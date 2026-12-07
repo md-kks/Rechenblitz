@@ -17,6 +17,7 @@ import '../models/learning_path.dart';
 import '../models/math_fact.dart';
 import '../models/method_key_label.dart';
 import '../models/micro_competency.dart';
+import '../models/micro_error_recovery.dart';
 import '../models/remediation_path.dart';
 import '../models/reward_badge.dart';
 import '../models/support_session_progress.dart';
@@ -624,13 +625,14 @@ class AppController extends ChangeNotifier {
     NumberRangeLevel? numberRangeOverride,
   }) async {
     if (evidenceWeight <= 0) return;
+    final effectiveUsedHelp = usedHelp || helpLevel > 0;
     final helpWeight = !correct
         ? 1.0
         : switch (helpLevel) {
             >= 3 => 0.50,
             2 => 0.65,
             1 => 0.80,
-            _ => usedHelp ? 0.80 : 1.0,
+            _ => effectiveUsedHelp ? 0.80 : 1.0,
           };
     microObservations.insert(
       0,
@@ -641,7 +643,7 @@ class AppController extends ChangeNotifier {
         evidenceWeight:
             evidenceWeight.clamp(0.10, 0.50).toDouble() * helpWeight,
         source: MicroEvidenceSource.independentStep,
-        usedHelp: usedHelp,
+        usedHelp: effectiveUsedHelp,
         helpLevel: helpLevel,
         methodKey: methodKey,
         mode: mode,
@@ -1407,13 +1409,14 @@ class AppController extends ChangeNotifier {
       MicroEvidenceSource.review ||
       MicroEvidenceSource.transfer => 1.0,
     };
+    final effectiveUsedHelp = usedHelp || helpLevel > 0;
     final helpWeight = !correct
         ? 1.0
         : switch (helpLevel) {
             >= 3 => 0.50,
             2 => 0.65,
             1 => 0.80,
-            _ => usedHelp ? 0.80 : 1.0,
+            _ => effectiveUsedHelp ? 0.80 : 1.0,
           };
     final now = DateTime.now();
 
@@ -1433,7 +1436,7 @@ class AppController extends ChangeNotifier {
             correct: correct,
             evidenceWeight: tag.weight * sourceWeight * helpWeight,
             source: source,
-            usedHelp: usedHelp,
+            usedHelp: effectiveUsedHelp,
             helpLevel: helpLevel,
             methodKey: methodKey,
             mode: mode,
@@ -2408,6 +2411,15 @@ class AppController extends ChangeNotifier {
       });
     return candidates.isEmpty ? null : candidates.first;
   }
+
+  // Error follow-up is observational; response speed never affects mastery.
+  MicroErrorRecoverySummary microErrorRecovery(MicroCompetencyId id) =>
+      MicroErrorRecoverySummary.analyze(
+        observations: microObservations,
+        competency: id,
+        gradeLevel: gradeLevel,
+        numberRange: numberRange,
+      );
 
   DateTime? nextReviewDueAt(MicroCompetencyId id) {
     final progress = microCompetencyProgress(id);

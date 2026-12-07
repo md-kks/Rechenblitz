@@ -182,6 +182,9 @@ class _CompetencyMapScreenState extends State<CompetencyMapScreen> {
     final confidence = widget.controller.microEvidenceConfidence(
       progress.definition.id,
     );
+    final recovery = widget.controller.microErrorRecovery(
+      progress.definition.id,
+    );
 
     await showModalBottomSheet<void>(
       context: context,
@@ -266,6 +269,13 @@ class _CompetencyMapScreenState extends State<CompetencyMapScreen> {
                 _EvidenceLine(label: 'Mit Hilfe', value: aided),
                 _EvidenceLine(label: 'Später noch einmal', value: review),
                 _EvidenceLine(label: 'Bei anderer Aufgabe', value: transfer),
+                if (recovery.transitions >= 3)
+                  _EvidenceLine(
+                    label: 'Nach einem Fehler',
+                    value: '${recovery.nextCorrect} von ${recovery.transitions} '
+                        'nächsten, anderen Aufgaben selbstständig richtig. '
+                        'Nur Beobachtung – keine Diagnose.',
+                  ),
                 if (progress.fluencyState != MicroFluencyState.notApplicable)
                   _EvidenceLine(
                     label: 'Automatisierung',

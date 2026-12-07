@@ -6,6 +6,28 @@ enum GermanCompetencyState { newSkill, learning, secure }
 
 enum GermanPracticeAttention { needsPractice, reviewDue, none }
 
+// This describes the quality of observed evidence, not the child's confidence.
+enum GermanEvidenceConfidenceLevel {
+  insufficient,
+  building,
+  current,
+  reconfirmationNeeded,
+  reviewDue,
+}
+
+extension GermanEvidenceConfidenceLabel on GermanEvidenceConfidenceLevel {
+  String get label => switch (this) {
+    GermanEvidenceConfidenceLevel.insufficient =>
+      'Noch keine selbstständigen Belege',
+    GermanEvidenceConfidenceLevel.building => 'Sicherheit wird noch geprüft',
+    GermanEvidenceConfidenceLevel.current =>
+      'Durch zeitliche Abstände bestätigt',
+    GermanEvidenceConfidenceLevel.reconfirmationNeeded =>
+      'Erneute Bestätigung nötig',
+    GermanEvidenceConfidenceLevel.reviewDue => 'Wiederholung ist fällig',
+  };
+}
+
 class GermanCompetencyProgress {
   const GermanCompetencyProgress({
     required this.competencyId,
@@ -19,6 +41,9 @@ class GermanCompetencyProgress {
     required this.recentAttempts,
     required this.recentCorrectFirstTry,
     required this.recentDistinctFailedTaskCount,
+    this.spacedIndependentSuccessDays = 0,
+    this.longTermIndependentEvidence = false,
+    this.latestIndependentCorrect = true,
     this.lastPracticedAt,
   });
 
@@ -33,6 +58,10 @@ class GermanCompetencyProgress {
   final int recentAttempts;
   final int recentCorrectFirstTry;
   final int recentDistinctFailedTaskCount;
+  // Only independently correct first attempts, on meaningfully separated days.
+  final int spacedIndependentSuccessDays;
+  final bool longTermIndependentEvidence;
+  final bool latestIndependentCorrect;
   final DateTime? lastPracticedAt;
 
   double get accuracy =>
@@ -59,14 +88,38 @@ class GermanCompetencyProgress {
     return GermanCompetencyState.learning;
   }
 
-  bool needsReview({
-    DateTime? now,
-    Duration interval = const Duration(days: 14),
-  }) {
+  // Conservative, transparent spacing: never upgrade the interval through
+  // repeated tasks in one session, assisted reading, or response speed alone.
+  Duration get recommendedReviewInterval {
+    if (!latestIndependentCorrect) return const Duration(days: 1);
+    if (longTermIndependentEvidence) return const Duration(days: 14);
+    if (spacedIndependentSuccessDays >= 2) return const Duration(days: 7);
+    return const Duration(days: 2);
+  }
+
+  bool needsReview({DateTime? now, Duration? interval}) {
     final last = lastPracticedAt;
     if (state != GermanCompetencyState.secure || last == null) return false;
     final reference = now ?? DateTime.now();
-    return reference.difference(last) >= interval;
+    return reference.difference(last) >=
+        (interval ?? recommendedReviewInterval);
+  }
+
+  GermanEvidenceConfidenceLevel evidenceConfidence({DateTime? now}) {
+    if (independentAttempts == 0) {
+      return GermanEvidenceConfidenceLevel.insufficient;
+    }
+    if (!latestIndependentCorrect) {
+      return GermanEvidenceConfidenceLevel.reconfirmationNeeded;
+    }
+    if (state != GermanCompetencyState.secure ||
+        spacedIndependentSuccessDays < 2) {
+      return GermanEvidenceConfidenceLevel.building;
+    }
+    if (needsReview(now: now)) {
+      return GermanEvidenceConfidenceLevel.reviewDue;
+    }
+    return GermanEvidenceConfidenceLevel.current;
   }
 
   GermanPracticeAttention attention({DateTime? now}) {
@@ -136,6 +189,22 @@ class GermanProgressAnalyzer {
         .where((entry) => !entry.result.usedReadAloud)
         .toList(growable: false);
     final recent = independent.take(5).toList(growable: false);
+    // Count successful independent retrievals separated by at least two
+    // calendar days; a failure breaks the streak and requires reconfirmation.
+    final spacedDays = <DateTime>[];
+    for (final entry in independent) {
+      if (!entry.result.correctFirstTry || entry.result.incorrectAttempts > 0) {
+        break;
+      }
+      final at = entry.finishedAt;
+      final day = DateTime.utc(at.year, at.month, at.day);
+      if (spacedDays.isEmpty || spacedDays.last.difference(day).inDays >= 2) {
+        spacedDays.add(day);
+      }
+    }
+    final longTermEvidence =
+        spacedDays.length >= 3 &&
+        spacedDays.first.difference(spacedDays.last).inDays >= 7;
     final correct = independent
         .where((entry) => entry.result.correctFirstTry)
         .length;
@@ -191,6 +260,12 @@ class GermanProgressAnalyzer {
       recentAttempts: recent.length,
       recentCorrectFirstTry: recentCorrect,
       recentDistinctFailedTaskCount: recentDistinctFailedTaskCount,
+      spacedIndependentSuccessDays: spacedDays.length,
+      longTermIndependentEvidence: longTermEvidence,
+      latestIndependentCorrect:
+          independent.isEmpty ||
+          (independent.first.result.correctFirstTry &&
+              independent.first.result.incorrectAttempts == 0),
       lastPracticedAt: lastPracticedAt,
     );
   }

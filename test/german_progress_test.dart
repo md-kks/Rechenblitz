@@ -358,7 +358,7 @@ void main() {
       GermanPracticeAttention.reviewDue,
     );
     expect(
-      progress.attention(now: DateTime(2026, 8, 30)),
+      progress.attention(now: DateTime(2026, 8, 28)),
       GermanPracticeAttention.none,
     );
   });
