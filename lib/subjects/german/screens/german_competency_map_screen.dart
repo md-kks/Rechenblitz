@@ -147,6 +147,7 @@ class GermanCompetencyMapScreen extends StatelessWidget {
             label: definition.label,
             description: definition.description,
             progress: progress,
+            confidenceLabel: progress.evidenceConfidence(now: now).label,
             gradeBridge: bridgePending ? bridge : null,
             reviewDue:
                 !bridgePending &&
@@ -184,6 +185,7 @@ class _CompetencyCard extends StatelessWidget {
     required this.label,
     required this.description,
     required this.progress,
+    required this.confidenceLabel,
     required this.gradeBridge,
     required this.reviewDue,
     required this.unlock,
@@ -194,6 +196,7 @@ class _CompetencyCard extends StatelessWidget {
   final String label;
   final String description;
   final GermanCompetencyProgress progress;
+  final String confidenceLabel;
   final GermanGradeBridgeStatus? gradeBridge;
   final bool reviewDue;
   final GermanCompetencyUnlockStatus unlock;
@@ -219,7 +222,7 @@ class _CompetencyCard extends StatelessWidget {
           };
     final evidence = progress.attempts == 0
         ? 'Noch keine Übungsergebnisse'
-        : _evidenceLabel(progress);
+        : '${_evidenceLabel(progress)}\nBeleglage: $confidenceLabel';
     final bridgeEvidence = bridge == null
         ? evidence
         : '$evidence\nGrundlage aus ${bridge.sourceGrade?.label ?? 'einer früheren Klasse'} sicher · ${bridge.currentGrade.label} kurz bestätigen';

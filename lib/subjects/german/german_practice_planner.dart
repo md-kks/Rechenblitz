@@ -1,6 +1,7 @@
 import '../../core/grade_level.dart';
 import 'german_competency.dart';
 import 'german_competency_catalog.dart';
+import 'german_foundation_diagnostics.dart';
 import 'german_grade_bridge.dart';
 import 'german_history_scope.dart';
 import 'german_learning_domain.dart';
@@ -417,6 +418,31 @@ class _GermanRankingContext {
         }
       }
     }
+    final reference =
+        now ??
+        (_latestCompetencyPracticeAt.values.isEmpty
+            ? DateTime.now()
+            : _latestCompetencyPracticeAt.values.reduce(
+                (a, b) => a.isAfter(b) ? a : b,
+              ));
+    final cutoff = reference.subtract(const Duration(days: 7));
+    for (final session in this.history) {
+      if (session.finishedAt.isBefore(cutoff) ||
+          session.finishedAt.isAfter(reference)) {
+        continue;
+      }
+      final at = session.finishedAt;
+      final day = DateTime.utc(at.year, at.month, at.day);
+      for (final result in session.taskResults) {
+        if (result.usedReadAloud ||
+            (result.correctFirstTry && result.incorrectAttempts == 0)) {
+          continue;
+        }
+        _recentFailedDaysByTask
+            .putIfAbsent(result.taskId, () => <DateTime>{})
+            .add(day);
+      }
+    }
     mistakeFocus = GermanMistakeFocusAnalyzer.analyze(
       history: this.history,
       now: now,
@@ -438,6 +464,8 @@ class _GermanRankingContext {
   final Map<String, DateTime> _lastPracticedTaskAt = <String, DateTime>{};
   final Map<String, GermanTaskResult> _latestTaskResult =
       <String, GermanTaskResult>{};
+  final Map<String, Set<DateTime>> _recentFailedDaysByTask =
+      <String, Set<DateTime>>{};
   final Map<GermanCompetencyId, DateTime> _latestCompetencyPracticeAt =
       <GermanCompetencyId, DateTime>{};
   final Map<GermanCompetencyId, GermanTaskResult> _latestCompetencyResult =
@@ -466,6 +494,9 @@ class _GermanRankingContext {
     final competencyProgress = progress ?? progressFor(task.competencyId);
     final attention = competencyProgress.attention(now: now);
     final bridge = bridgeFor(task.competencyId);
+    // Repeated independent mistakes on distinct tasks justify checking a
+    // prerequisite before assigning even more of the same exercise.
+    if (needsFoundationDiagnostic(task)) return 0;
     if (mistakeFocus.isGuidedPriority(task)) return 0;
     final isBridgeTask =
         bridge.isPending &&
@@ -508,6 +539,29 @@ class _GermanRankingContext {
     };
   }
 
+  bool needsFoundationDiagnostic(GermanTask task) {
+    if (progressFor(task.competencyId).state == GermanCompetencyState.secure) {
+      return false;
+    }
+    for (final pattern in mistakeFocus.patterns) {
+      if (!pattern.needsGuidedPractice ||
+          pattern.evidenceTaskIds.contains(task.id)) {
+        continue;
+      }
+      final prerequisites = GermanCompetencyCatalog.definition(
+        pattern.competencyId,
+      ).prerequisites;
+      if (prerequisites.contains(task.competencyId) &&
+          GermanFoundationDiagnostics.relevant(
+            pattern.kind,
+            task.competencyId,
+          )) {
+        return true;
+      }
+    }
+    return false;
+  }
+
   int compare(GermanTask a, GermanTask b) {
     final aProgress = progressFor(a.competencyId);
     final bProgress = progressFor(b.competencyId);
@@ -515,6 +569,11 @@ class _GermanRankingContext {
     final bBucket = priorityBucket(b, progress: bProgress);
     final aHasAdaptivePriority = aBucket <= 2;
     final bHasAdaptivePriority = bBucket <= 2;
+    if (aBucket == 0 && bBucket == 0) {
+      final aFoundation = needsFoundationDiagnostic(a);
+      final bFoundation = needsFoundationDiagnostic(b);
+      if (aFoundation != bFoundation) return aFoundation ? -1 : 1;
+    }
 
     // Proven weakness, independent-reading follow-up, grade bridges and due
     // reviews may intentionally pull older material forward. In ordinary
@@ -561,6 +620,11 @@ class _GermanRankingContext {
     }
 
     if (a.competencyId == b.competencyId) {
+      // If the identical task failed on separate days, prefer a different
+      // example. Repeating one memorized answer cannot diagnose the cause.
+      final aRepeated = (_recentFailedDaysByTask[a.id]?.length ?? 0) >= 2;
+      final bRepeated = (_recentFailedDaysByTask[b.id]?.length ?? 0) >= 2;
+      if (aRepeated != bRepeated) return aRepeated ? 1 : -1;
       final aTaskLast = _lastPracticedTaskAt[a.id];
       final bTaskLast = _lastPracticedTaskAt[b.id];
       if (aTaskLast == null && bTaskLast != null) {

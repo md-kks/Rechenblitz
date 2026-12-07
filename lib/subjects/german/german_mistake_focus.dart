@@ -282,7 +282,8 @@ class GermanMistakeFocusAnalyzer {
     for (final session in recent) {
       for (final result in session.taskResults) {
         final kind = result.firstMistakeKind;
-        if (kind == null) continue;
+        // Reading with read-aloud support cannot diagnose independent decoding.
+        if (kind == null || result.usedReadAloud) continue;
         final key = (kind: kind, competency: result.competencyId);
         final stat = stats.putIfAbsent(key, _MistakeStats.new);
         stat.count += 1;

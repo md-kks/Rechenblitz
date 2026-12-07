@@ -217,7 +217,9 @@ class MicroCompetencyObservation {
             : MicroEvidenceSource.values.byName(
                 json['source'] as String,
               ),
-        usedHelp: json['usedHelp'] as bool? ?? false,
+        // Help levels are assistance even if a legacy flag says otherwise.
+        usedHelp: (json['usedHelp'] as bool? ?? false) ||
+            ((json['helpLevel'] as num?)?.toInt() ?? 0) > 0,
         helpLevel: json['helpLevel'] as int? ?? ((json['usedHelp'] as bool? ?? false) ? 1 : 0),
         methodKey: json['methodKey'] as String?,
         mode: TrainingMode.values.byName(json['mode'] as String),

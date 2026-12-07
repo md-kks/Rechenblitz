@@ -445,6 +445,12 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
     final hint = _incorrectAttempts >= 2
         ? GermanSupportCatalog.secondHintForTask(_task)
         : GermanSupportCatalog.firstHintForTask(_task);
+    final foundation = _incorrectAttempts >= 3
+        ? GermanSupportCatalog.foundationalHintForTask(
+            _task,
+            mistakeKind: _firstMistakeKind,
+          )
+        : null;
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -454,6 +460,14 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
             Text('Denkhinweis', style: Theme.of(context).textTheme.titleMedium),
             const SizedBox(height: 6),
             Text(hint),
+            if (foundation != null) ...<Widget>[
+              const SizedBox(height: 10),
+              const Text(
+                'Grundlage prüfen',
+                style: TextStyle(fontWeight: FontWeight.w600),
+              ),
+              Text(foundation, key: const ValueKey('german-foundation-hint')),
+            ],
             const SizedBox(height: 10),
             Wrap(
               spacing: 8,

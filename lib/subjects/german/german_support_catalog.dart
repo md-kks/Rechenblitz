@@ -1,8 +1,27 @@
 import 'german_competency.dart';
+import 'german_competency_catalog.dart';
+import 'german_foundation_diagnostics.dart';
+import 'german_mistake_kind.dart';
 import 'german_task.dart';
 
 class GermanSupportCatalog {
   const GermanSupportCatalog._();
+
+  // A diagnostic suggestion, not a claim that the prerequisite is missing.
+  // Never reveals the answer to the current task.
+  static String? foundationalHintForTask(
+    GermanTask task, {
+    GermanMistakeKind? mistakeKind,
+  }) {
+    if (mistakeKind == null) return null;
+    final prerequisites = GermanCompetencyCatalog.definition(task.competencyId)
+        .prerequisites
+        .where((id) => GermanFoundationDiagnostics.relevant(mistakeKind, id));
+    if (prerequisites.isEmpty) return null;
+    final first = prerequisites.first;
+    final label = GermanCompetencyCatalog.definition(first).label;
+    return 'Prüfe zuerst den Baustein „$label“: ${firstHint(first)}';
+  }
 
   static String firstHint(GermanCompetencyId id) => switch (id) {
     GermanCompetencyId.letterSoundMatch =>
