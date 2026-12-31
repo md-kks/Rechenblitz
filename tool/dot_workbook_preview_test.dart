@@ -1470,6 +1470,93 @@ void main() {
       matchesGoldenFile('goldens/dot-hoerreihenfolge.png'),
     );
   });
+  testWidgets('full probability bag workbook screen preview', (tester) async {
+    screen(tester);
+    final controller = AppController();
+    await controller.load();
+    controller.gradeLevel = GradeLevel.fourth;
+    controller.numberRange = NumberRangeLevel.thousand;
+    const exercise = CurriculumExercise(
+      mode: TrainingMode.probability,
+      prompt: 'Im Beutel liegen 7 rote und 4 blaue Kugeln. Was stimmt?',
+      answer: 0,
+      hint: 'Vergleiche die Anzahlen.',
+      key: 'prob:bag:kugeln:7:4',
+      choices: [
+        'Rot wahrscheinlicher',
+        'Blau wahrscheinlicher',
+        'gleich wahrscheinlich',
+      ],
+    );
+    await tester.pumpWidget(
+      RepaintBoundary(
+        key: screenshotKey,
+        child: MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: theme(LearningSubject.mathematics),
+          home: CurriculumTrainingScreen(
+            controller: controller,
+            mode: TrainingMode.probability,
+            targetTasks: 1,
+            exerciseGenerator: _FixedCurriculumExercise(exercise),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tapVisible(tester, find.byKey(const ValueKey('touch-bag-target-2')));
+    expect(find.textContaining('Gleichstand gewählt'), findsOneWidget);
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, 900));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    await expectLater(
+      find.byKey(screenshotKey),
+      matchesGoldenFile('goldens/dot-wahrscheinlichkeitsbeutel.png'),
+    );
+  });
+  testWidgets('full word-class workbook screen preview', (tester) async {
+    screen(tester);
+    final task = GermanTaskCatalog.tasks.firstWhere(
+      (task) => task.id == 'g2-mark-nouns-teacher-window',
+    );
+    await tester.pumpWidget(
+      RepaintBoundary(
+        key: screenshotKey,
+        child: MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: theme(LearningSubject.german),
+          home: GermanTrainingScreen(
+            gradeLevel: task.recommendedFromGrade,
+            tasks: [task],
+            speak: (_) async {},
+            now: () => DateTime(2026, 12, 31),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tapVisible(
+      tester,
+      find.byKey(
+        ValueKey(
+          'german-token-${task.id}-${task.choices.indexOf("Die Lehrerin")}',
+        ),
+      ),
+    );
+    await tapVisible(tester, find.byKey(const ValueKey('german-token-submit')));
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, 900));
+    await tester.pumpAndSettle();
+    expect(
+      find.byKey(const ValueKey('german-inline-word-class-marking')),
+      findsOneWidget,
+    );
+    expect(find.text(task.prompt), findsNothing);
+    expect(tester.takeException(), isNull);
+    await expectLater(
+      find.byKey(screenshotKey),
+      matchesGoldenFile('goldens/dot-wortarten.png'),
+    );
+  });
 }
 
 class _FixedCurriculumExercise extends CurriculumExerciseGenerator {
