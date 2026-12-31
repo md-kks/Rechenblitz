@@ -17,9 +17,15 @@ Eigenständige, schulbuch- und übungsheftähnliche Aufgabenflächen für Klasse
 - Flutter-Widgettests und tatsächliche UI/Build noch nicht ausgeführt: SDK-Initialisierung auf dem Cloud-Rechner blockiert. Keine Wiederholung oder Umgehung derselben Sicherheitsentscheidung.
 - Keine Freigabe, kein Merge auf Main oder feat/learning-core-v1.
 
+## V2 – konkrete Heftaufgaben
+- Mathematik: Zahlenfreunde-Training nutzt strukturierte Zehner-/Zwanzigerfelder mit Fünferreihen, vorgegebenen gefüllten und selbst gelegten ringförmigen Punkten. Falsche Überfüllung bleibt möglich; keine automatische Korrektheitsanzeige. Antwortprüfung unverändert, Aufgabenwechsel setzt Eingabe zurück. Commit `35eae3e0d87fed32b9f6708e16be585a53a87623`.
+- Wortblitz: Silbenbögen erscheinen ausschließlich unter vom Kind gewählten Bausteinen bei den vorhandenen Silbenbau-Aufgaben; auch falsche Bausteine neutral, Undo aktualisiert die Darstellung. Keine Zielanzahl/Ansicht der korrekten Trennung vorab. Commit `15407708f21d26edf102f7e9346501c862638856`.
+- Beide V2-Branches basieren auf `e98e791d2111cfda032e1a9a27ea49ad25ae481f` (gemeinsame V1); keine überschneidenden Dateipfade. Beide enthalten zusätzliche Widgettests. Git-Diff-Prüfungen bestanden; mathematische Mengenregeln zusätzlich in einem Python-Spiegel für 3.310 Kombinationen geprüft (kein Flutter-Test). Dart/Flutter in neuem Cloud-Checkout nicht verfügbar. Keine erneute SDK-Initialisierung nach Sperre, keine kompilierten Tests oder UI-Sichtung.
+- Didaktischer Rahmen: [PIKAS – Darstellungsmittel](https://pikas.dzlm.de/unterricht/zahlen-und-operationen/darstellungsmittel) und [KMK Deutsch Primarbereich](https://www.kmk.org/fileadmin/Dateien/veroeffentlichungen_beschluesse/2022/2022_06_23-Bista-Primarbereich-Deutsch.pdf); eigene Darstellungen, keine vorweggenommene Lösung.
+
 ## Nächste Schritte
 1. Autorisierte, regulär verfügbare Flutter-Umgebung zur Verifikation verwenden, ohne laufende private Projekte zu stören; neue und bestehende Widgettests ausführen und echte UI auf kleinen und großen Displays prüfen.
-2. Layoutfehler beheben. Die Heftgestaltung anhand konkreter Aufgabentypen weiterentwickeln (Zehnerfelder, Zahlenstrahl, Schrift-/Schreiblinien, Silbenstruktur); relevante Darstellungen an bestehende Aufgabenlogik anbinden.
+2. Layoutfehler beheben und weitere Heft-Aufgabentypen gezielt entwickeln (Zahlenstrahl/Stellenwerttafel; Wortstämme oder Verlängern/Ableiten, Schreiblinien für relevante Aufgaben). Relevante Darstellungen an bestehende Aufgabenlogik anbinden; bereits umgesetzte Zehnerfelder/Silbenbögen nicht duplizieren.
 3. Bestehende adaptive Funktionalität prüfen: Fehlerhypothesen, gezielte Kontrollaufgaben, gestufte Hilfen, selbstständiger Transfer, Spacing. Neue Mechanismen mit synthetischen Fällen testen, nicht als validierte Lernwirkung ausgeben.
 
 Fortlaufend echte Ergebnisse, offene Punkte und nächste Schritte dokumentieren. Keine automatische CI auslösen oder Veröffentlichung ohne entsprechende Freigabe.
