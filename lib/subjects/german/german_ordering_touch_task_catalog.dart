@@ -170,11 +170,13 @@ class GermanOrderingTouchTaskCatalog {
       id: 'g3-sequence-cocoa-order',
       competencyId: GermanCompetencyId.textSequence,
       recommendedFromGrade: GradeLevel.third,
-      instruction: 'Ordne die Handlungsschritte sinnvoll.',
+      instruction: 'Ordne die Handlungsschritte sinnvoll. Die Milch wird im Topf erwärmt.',
       prompt: 'Kakao zubereiten',
       interaction: GermanTaskInteraction.wordOrder,
       acceptedAnswers: <String>[
         'Milch erwärmen. Kakao einrühren. In die Tasse gießen.',
+        'Milch erwärmen. In die Tasse gießen. Kakao einrühren.',
+        'Kakao einrühren. Milch erwärmen. In die Tasse gießen.',
       ],
       choices: <String>[
         'In die Tasse gießen.',
@@ -225,6 +227,7 @@ class GermanOrderingTouchTaskCatalog {
       interaction: GermanTaskInteraction.wordOrder,
       acceptedAnswers: <String>[
         'Erde in den Topf füllen. Samen einsetzen. Vorsichtig gießen. Topf ans Licht stellen.',
+        'Erde in den Topf füllen. Samen einsetzen. Topf ans Licht stellen. Vorsichtig gießen.',
       ],
       choices: <String>[
         'Topf ans Licht stellen.',

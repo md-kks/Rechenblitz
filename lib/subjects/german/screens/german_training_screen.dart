@@ -11,6 +11,7 @@ import '../german_competency.dart';
 import '../german_compound_error.dart';
 import '../german_alphabetical_workbook.dart';
 import '../german_sentence_order_workbook.dart';
+import '../german_sequence_workbook.dart';
 import '../german_direct_speech_template.dart';
 import '../german_spelling_transform.dart';
 import '../german_verb_gap.dart';
@@ -81,6 +82,7 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
   GermanVerbGapError? _lastVerbGapError;
   GermanAlphabeticalError? _lastAlphabeticalError;
   GermanSentenceOrderError? _lastSentenceOrderError;
+  GermanSequenceError? _lastSequenceError;
   bool _completed = false;
   bool _usedReadAloudForCurrentTask = false;
   GermanSessionResult? _completedResult;
@@ -146,6 +148,8 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
           ? draft.currentAlphabeticalError : null;
       _lastSentenceOrderError = GermanSentenceOrderWorkbook.appliesTo(widget.tasks[_index])
           ? draft.currentSentenceOrderError : null;
+      _lastSequenceError = GermanSequenceWorkbook.appliesTo(widget.tasks[_index])
+          ? draft.currentSequenceError : null;
       _usedReadAloudForCurrentTask = draft.currentReadAloudUsed;
       _results.addAll(draft.completedResults);
       final currentTask = widget.tasks[_index];
@@ -215,6 +219,7 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
         currentVerbGapError: _lastVerbGapError,
         currentAlphabeticalError: _lastAlphabeticalError,
         currentSentenceOrderError: _lastSentenceOrderError,
+        currentSequenceError: _lastSequenceError,
         currentAnswer: _task.interaction == GermanTaskInteraction.typedText
             ? _answerController.text
             : '',
@@ -303,6 +308,7 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
       final verbGapError = GermanVerbGap.forTask(_task)?.classify(_task, _orderedWords);
       final alphabeticalError = GermanAlphabeticalWorkbook.classify(_task, _orderedWords);
       final sentenceOrderError = GermanSentenceOrderWorkbook.classify(_task, _orderedWords);
+      final sequenceError = GermanSequenceWorkbook.classify(_task, _orderedWords);
       setState(() {
         _incorrectAttempts += 1;
         _firstMistakeKind ??= mistakeKind;
@@ -313,6 +319,7 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
         _lastVerbGapError = verbGapError;
         _lastAlphabeticalError = alphabeticalError;
         _lastSentenceOrderError = sentenceOrderError;
+        _lastSequenceError = sequenceError;
         _feedback = widget.supportEnabled
             ? switch (compoundError) {
                 GermanCompoundError.incomplete =>
@@ -375,6 +382,7 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
       _lastVerbGapError = null;
       _lastAlphabeticalError = null;
       _lastSentenceOrderError = null;
+      _lastSequenceError = null;
       _usedReadAloudForCurrentTask = false;
       _feedback = null;
       _answerController.clear();
@@ -583,11 +591,11 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
     );
   }
 
-  Widget _buildAlphabeticalSheet(BuildContext context) {
+  Widget _buildAlphabeticalSheet(BuildContext context, {bool sequence = false}) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     return Card(
-      key: const ValueKey('german-alphabetical-sheet'),
+      key: ValueKey(sequence ? 'german-sequence-sheet' : 'german-alphabetical-sheet'),
       margin: EdgeInsets.zero,
       color: scheme.surface,
       elevation: 0,
@@ -600,14 +608,14 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
-            Text('Meine Reihenfolge', style: theme.textTheme.titleMedium),
+            Text(sequence ? 'Mein Ablauf' : 'Meine Reihenfolge', style: theme.textTheme.titleMedium),
             const SizedBox(height: 8),
             if (_orderedWords.isEmpty)
-              Text('Tippe das erste Wort an.', style: theme.textTheme.bodyMedium)
+              Text(sequence ? 'Tippe die Schritte in der richtigen Reihenfolge an.' : 'Tippe das erste Wort an.', style: theme.textTheme.bodyMedium)
             else
               for (var index = 0; index < _orderedWords.length; index++)
                 Container(
-                  key: ValueKey('german-alphabetical-row-$index'),
+                  key: ValueKey(sequence ? 'german-sequence-row-$index' : 'german-alphabetical-row-$index'),
                   padding: const EdgeInsets.symmetric(vertical: 6),
                   decoration: BoxDecoration(
                     border: Border(bottom: BorderSide(color: scheme.outlineVariant)),
@@ -1081,6 +1089,7 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
             verbGapError: _lastVerbGapError,
             alphabeticalError: _lastAlphabeticalError,
             sentenceOrderError: _lastSentenceOrderError,
+            sequenceError: _lastSequenceError,
           )
         : GermanSupportCatalog.firstHintForTask(
             _task,
@@ -1091,6 +1100,7 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
             verbGapError: _lastVerbGapError,
             alphabeticalError: _lastAlphabeticalError,
             sentenceOrderError: _lastSentenceOrderError,
+            sequenceError: _lastSequenceError,
           );
     final foundation = _incorrectAttempts >= 3
         ? GermanSupportCatalog.foundationalHintForTask(
@@ -1295,6 +1305,7 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
   }
 
   Widget _buildWordOrder(BuildContext context) {
+    final isSequenceSheet = GermanSequenceWorkbook.appliesTo(_task);
     final isSentenceSheet = GermanSentenceOrderWorkbook.appliesTo(_task);
     final isAlphabeticalSheet = GermanAlphabeticalWorkbook.appliesTo(_task);
     final isTextSequence =
@@ -1321,7 +1332,8 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
     final available = <String>[];
     for (final word in isAlphabeticalSheet
         ? GermanAlphabeticalWorkbook.sourceWords(_task)
-        : isSentenceSheet ? GermanSentenceOrderWorkbook.sourceWords(_task) : _presentedChoices()) {
+        : isSentenceSheet ? GermanSentenceOrderWorkbook.sourceWords(_task)
+        : isSequenceSheet ? GermanSequenceWorkbook.sourceSteps(_task) : _presentedChoices()) {
       final used = remainingUsed[word] ?? 0;
       if (used > 0) {
         remainingUsed[word] = used - 1;
@@ -1332,7 +1344,9 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        if (!isAlphabeticalSheet && !isSentenceSheet)
+        if (isSequenceSheet)
+          _buildAlphabeticalSheet(context, sequence: true)
+        else if (!isAlphabeticalSheet && !isSentenceSheet)
         Container(
           constraints: const BoxConstraints(minHeight: 64),
           padding: const EdgeInsets.all(16),
@@ -1351,7 +1365,9 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
           Text('Wörter zum Ordnen', style: Theme.of(context).textTheme.titleMedium),
         if (isSentenceSheet && available.isNotEmpty)
           Text('Satzbausteine', style: Theme.of(context).textTheme.titleMedium),
-        SizedBox(height: isAlphabeticalSheet || isSentenceSheet ? 8 : 16),
+        if (isSequenceSheet && available.isNotEmpty)
+          Text('Arbeitsschritte', style: Theme.of(context).textTheme.titleMedium),
+        SizedBox(height: isAlphabeticalSheet || isSentenceSheet || isSequenceSheet ? 8 : 16),
         Wrap(
           spacing: 10,
           runSpacing: 10,

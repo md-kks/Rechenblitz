@@ -260,6 +260,7 @@ class GermanGradeFourDiversityTaskCatalog {
       interaction: GermanTaskInteraction.wordOrder,
       acceptedAnswers: <String>[
         'Thema klären. Informationen auswählen. Entwurf skizzieren. Plakat gestalten.',
+        'Thema klären. Entwurf skizzieren. Informationen auswählen. Plakat gestalten.',
       ],
       choices: <String>[
         'Plakat gestalten.',
@@ -277,6 +278,7 @@ class GermanGradeFourDiversityTaskCatalog {
       interaction: GermanTaskInteraction.wordOrder,
       acceptedAnswers: <String>[
         'Fragestellung notieren. Material aufschreiben. Durchführung beschreiben. Ergebnis festhalten.',
+        'Material aufschreiben. Fragestellung notieren. Durchführung beschreiben. Ergebnis festhalten.',
       ],
       choices: <String>[
         'Ergebnis festhalten.',
@@ -294,6 +296,7 @@ class GermanGradeFourDiversityTaskCatalog {
       interaction: GermanTaskInteraction.wordOrder,
       acceptedAnswers: <String>[
         'Buch auswählen. Wichtige Notizen sammeln. Lesestelle festlegen. Vorstellung üben.',
+        'Buch auswählen. Lesestelle festlegen. Wichtige Notizen sammeln. Vorstellung üben.',
       ],
       choices: <String>[
         'Vorstellung üben.',
@@ -311,6 +314,7 @@ class GermanGradeFourDiversityTaskCatalog {
       interaction: GermanTaskInteraction.wordOrder,
       acceptedAnswers: <String>[
         'Ziel festlegen. Karte prüfen. Weg auswählen. Zeiten notieren.',
+        'Karte prüfen. Ziel festlegen. Weg auswählen. Zeiten notieren.',
       ],
       choices: <String>[
         'Zeiten notieren.',
@@ -328,6 +332,7 @@ class GermanGradeFourDiversityTaskCatalog {
       interaction: GermanTaskInteraction.wordOrder,
       acceptedAnswers: <String>[
         'Frage festlegen. Töpfe beschriften. Bedingungen verändern. Beobachtungen notieren.',
+        'Töpfe beschriften. Frage festlegen. Bedingungen verändern. Beobachtungen notieren.',
       ],
       choices: <String>[
         'Beobachtungen notieren.',
@@ -362,6 +367,7 @@ class GermanGradeFourDiversityTaskCatalog {
       interaction: GermanTaskInteraction.wordOrder,
       acceptedAnswers: <String>[
         'Themen sammeln. Aufgaben verteilen. Beiträge schreiben. Texte gemeinsam prüfen.',
+        'Aufgaben verteilen. Themen sammeln. Beiträge schreiben. Texte gemeinsam prüfen.',
       ],
       choices: <String>[
         'Texte gemeinsam prüfen.',
