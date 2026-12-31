@@ -1,3 +1,4 @@
+import '../widgets/workbook_money.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -419,6 +420,7 @@ class _RemediationScreenState extends State<RemediationScreen> {
                 taskKey: current.sourceTaskKey,
                 expected: current.answer,
                 methodKey: _guide.methodKey,
+                moneyGivensVisible: stimulus is WorkbookMoneyGivens,
               ),
               const SizedBox(height: 10),
               _HintCard(text: current.hint),

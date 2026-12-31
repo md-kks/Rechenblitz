@@ -811,6 +811,7 @@ class _StructuredTrainingScreenState extends State<StructuredTrainingScreen>
                   maxLevel: _helpPreferences.maxLevel ?? HelpLevel.nudge,
                   taskKey: current.key,
                   expected: current.answer,
+                  moneyGivensVisible: MoneyGiven.fromTaskKey(current.key) != null,
                   onStepAttempt: (step, correct) =>
                       widget.controller.recordGuidedStepAttempt(
                         mode: widget.mode,
