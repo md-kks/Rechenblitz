@@ -482,6 +482,85 @@ void main() {
       matchesGoldenFile('goldens/dot-umfang.png'),
     );
   });
+  testWidgets('full grammar marking screen preview', (tester) async {
+    screen(tester);
+    final task = GermanTaskCatalog.tasks.firstWhere(
+      (task) => task.id == 'g4-subpred-prepare-separable',
+    );
+    await tester.pumpWidget(
+      RepaintBoundary(
+        key: screenshotKey,
+        child: MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: theme(LearningSubject.german),
+          home: GermanTrainingScreen(
+            gradeLevel: task.recommendedFromGrade,
+            tasks: [task],
+            speak: (_) async {},
+            now: () => DateTime(2026, 12, 31),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    for (final choice in ['bereitet', 'die Klasse']) {
+      final index = task.choices.indexOf(choice);
+      expect(index, greaterThanOrEqualTo(0));
+      await tapVisible(
+        tester,
+        find.byKey(ValueKey('german-token-${task.id}-$index')),
+      );
+    }
+    await tapVisible(tester, find.byKey(const ValueKey('german-token-submit')));
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, 600));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    await expectLater(
+      find.byKey(screenshotKey),
+      matchesGoldenFile('goldens/dot-satzglieder.png'),
+    );
+  });
+  testWidgets('full length ruler screen preview', (tester) async {
+    screen(tester);
+    final controller = AppController();
+    await controller.load();
+    controller.gradeLevel = GradeLevel.second;
+    controller.numberRange = NumberRangeLevel.twenty;
+    const exercise = StructuredExercise(
+      mode: TrainingMode.measures,
+      prompt:
+          'Ein Band ist 7 cm lang. Ein zweites Stück ist 5 cm lang. Wie lang sind beide zusammen?',
+      answer: 12,
+      hint: 'Beide Stücke kommen zusammen.',
+      key: 'measure:add:ribbon:7:5',
+      answerSuffix: 'cm',
+    );
+    await tester.pumpWidget(
+      RepaintBoundary(
+        key: screenshotKey,
+        child: MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: theme(LearningSubject.mathematics),
+          home: StructuredTrainingScreen(
+            controller: controller,
+            mode: TrainingMode.measures,
+            targetTasks: 1,
+            exerciseGenerator: _FixedExercise(exercise),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final slider = find.byKey(const ValueKey('touch-length-ruler-slider'));
+    expect(tester.widget<Slider>(slider).max, 30);
+    tester.widget<Slider>(slider).onChanged!(9);
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    await expectLater(
+      find.byKey(screenshotKey),
+      matchesGoldenFile('goldens/dot-lineal.png'),
+    );
+  });
 }
 
 class _FixedCurriculumExercise extends CurriculumExerciseGenerator {
