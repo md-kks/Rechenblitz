@@ -18,6 +18,7 @@ import '../services/app_controller.dart';
 import '../widgets/guided_method_panel.dart';
 import '../widgets/independent_step_card.dart';
 import '../widgets/number_answer_pad.dart';
+import '../widgets/place_value_workbook_table.dart';
 import '../widgets/round_completion_dialog.dart';
 import '../widgets/touch_answer_interaction.dart';
 import '../widgets/workbook_task_panel.dart';
@@ -957,65 +958,31 @@ class _PlaceValueVisual extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const labels = ['E', 'Z', 'H', 'T', 'ZT', 'HT', 'M'];
-    final digits = <int>[];
-    var remaining = number;
-    do {
-      digits.add(remaining % 10);
-      remaining ~/= 10;
-    } while (remaining > 0);
+    final places = <int>[1];
+    while (places.last * 10 <= number) {
+      places.add(places.last * 10);
+    }
 
     return Semantics(
       label: 'Stellenwertdarstellung für eine Zahl',
-      child: Center(
-        child: Wrap(
-          alignment: WrapAlignment.center,
-          spacing: 8,
-          runSpacing: 8,
-          children: List.generate(
-            digits.length,
-            (index) {
-              final reversedIndex = digits.length - 1 - index;
-              final label = labels[reversedIndex];
-              final digit = digits[reversedIndex];
-              return Container(
-                width: 58,
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 8,
-                  vertical: 10,
+      child: PlaceValueWorkbookTable(
+        key: const ValueKey('structured-place-value-table'),
+        minColumnWidth: 44,
+        columns: [
+          for (final place in places.reversed)
+            PlaceValueWorkbookColumn(
+              place: place,
+              content: Text(
+                '${(number ~/ place) % 10}',
+                key: ValueKey('structured-place-value-digit-$place'),
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  fontSize: 24,
+                  fontWeight: FontWeight.w900,
                 ),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(
-                    color: Theme.of(context).colorScheme.outline,
-                  ),
-                  color:
-                      Theme.of(context).colorScheme.surfaceContainerHighest,
-                ),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      label,
-                      style: const TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      '$digit',
-                      style: const TextStyle(
-                        fontSize: 24,
-                        fontWeight: FontWeight.w900,
-                      ),
-                    ),
-                  ],
-                ),
-              );
-            },
-          ),
-        ),
+              ),
+            ),
+        ],
       ),
     );
   }

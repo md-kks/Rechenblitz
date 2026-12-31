@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import '../models/touch_interaction.dart';
 import 'number_answer_pad.dart';
 import 'number_bond_frame.dart';
+import 'place_value_workbook_table.dart';
 
 class TouchAnswerInteraction extends StatefulWidget {
   const TouchAnswerInteraction({
@@ -3662,29 +3663,33 @@ class _TouchAnswerInteractionState extends State<TouchAnswerInteraction> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: Row(
-            key: const ValueKey('touch-large-decompose-table'),
-            children: List<Widget>.generate(places.length, (index) {
+        PlaceValueWorkbookTable(
+          key: const ValueKey('touch-large-decompose-table'),
+          columns: List<PlaceValueWorkbookColumn>.generate(
+            places.length,
+            (index) {
               final place = places[index];
               final digit = largePlaceDigits[index];
-              return SizedBox(
-                width: 72,
-                child: Column(
+              return PlaceValueWorkbookColumn(
+                place: place,
+                content: Column(
                   children: [
-                    Text(_largePlaceLabel(place),
-                        style: const TextStyle(fontWeight: FontWeight.w800)),
                     IconButton(
                       key: ValueKey('touch-large-digit-plus-$place'),
+                      tooltip: '${PlaceValueWorkbookTable.fullName(place)} erhöhen',
                       onPressed: widget.locked || digit >= 9
                           ? null
                           : () => setState(() => largePlaceDigits[index]++),
                       icon: const Icon(Icons.add_circle_outline),
                     ),
-                    Text('$digit', style: Theme.of(context).textTheme.headlineSmall),
+                    Text(
+                      '$digit',
+                      key: ValueKey('touch-large-decompose-digit-$place'),
+                      style: Theme.of(context).textTheme.headlineSmall,
+                    ),
                     IconButton(
                       key: ValueKey('touch-large-digit-minus-$place'),
+                      tooltip: '${PlaceValueWorkbookTable.fullName(place)} verringern',
                       onPressed: widget.locked || digit <= 0
                           ? null
                           : () => setState(() => largePlaceDigits[index]--),
@@ -3693,7 +3698,7 @@ class _TouchAnswerInteractionState extends State<TouchAnswerInteraction> {
                   ],
                 ),
               );
-            }),
+            },
           ),
         ),
         Text(
@@ -3733,44 +3738,27 @@ class _TouchAnswerInteractionState extends State<TouchAnswerInteraction> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: Row(
-            key: const ValueKey('touch-large-place-table'),
-            children: places.map((place) {
-              final digit = (number ~/ place) % 10;
-              final selected = selectedLargeDigitPlace == place;
-              return InkWell(
-                key: ValueKey('touch-large-place-$place'),
+        PlaceValueWorkbookTable(
+          key: const ValueKey('touch-large-place-table'),
+          columnWidth: 70,
+          minColumnWidth: 44,
+          columns: [
+            for (final place in places)
+              PlaceValueWorkbookColumn(
+                place: place,
+                interactionKey: ValueKey('touch-large-place-$place'),
+                selected: selectedLargeDigitPlace == place,
                 onTap: widget.locked
                     ? null
                     : () => setState(() => selectedLargeDigitPlace = place),
-                child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 120),
-                  width: 64,
-                  margin: const EdgeInsets.symmetric(horizontal: 3),
-                  padding: const EdgeInsets.symmetric(vertical: 10),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(
-                      width: selected ? 3 : 1.5,
-                      color: selected
-                          ? Theme.of(context).colorScheme.primary
-                          : Theme.of(context).colorScheme.outlineVariant,
-                    ),
-                  ),
-                  child: Column(
-                    children: [
-                      Text(_largePlaceLabel(place),
-                          style: const TextStyle(fontWeight: FontWeight.w800)),
-                      const SizedBox(height: 6),
-                      Text('$digit', style: Theme.of(context).textTheme.headlineSmall),
-                    ],
-                  ),
+                content: Text(
+                  '${(number ~/ place) % 10}',
+                  key: ValueKey('touch-large-place-digit-$place'),
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.headlineSmall,
                 ),
-              );
-            }).toList(growable: false),
-          ),
+              ),
+          ],
         ),
         const SizedBox(height: 10),
         FilledButton(
