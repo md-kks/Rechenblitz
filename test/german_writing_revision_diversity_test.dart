@@ -7,6 +7,7 @@ import 'package:rechenblitz/subjects/german/german_session.dart';
 import 'package:rechenblitz/subjects/german/german_task.dart';
 import 'package:rechenblitz/subjects/german/german_task_catalog.dart';
 import 'package:rechenblitz/subjects/german/german_writing_revision_expansion_task_catalog.dart';
+import 'package:rechenblitz/subjects/german/german_writing_workbook.dart';
 
 GermanSessionResult _completedRound(List<GermanTask> tasks) =>
     GermanSessionResult(
@@ -144,13 +145,23 @@ void main() {
       (task) => task.competencyId == GermanCompetencyId.textRevision,
     );
 
+    expect(connection.id, 'g4-connect-frost-write');
+    expect(revision.id, 'g4-revision-jacket-pronouns');
+    expect(
+      GermanWritingWorkbook.classify(connection, 'Die Wege sind glatt.'),
+      GermanWritingWorkbookError.missingConnector,
+    );
     expect(
       GermanAnswerFeedback.forIncorrect(connection, 'Die Wege sind glatt.'),
-      contains('Verbindungswort'),
+      'Noch nicht. Das geforderte Verbindungswort fehlt noch.',
+    );
+    expect(
+      GermanWritingWorkbook.classify(revision, revision.prompt),
+      GermanWritingWorkbookError.remainingRepetition,
     );
     expect(
       GermanAnswerFeedback.forIncorrect(revision, revision.prompt),
-      contains('verlangte Überarbeitung'),
+      'Noch nicht. Nicht alle verlangten Fürwörter stehen in deiner Überarbeitung.',
     );
   });
 }
