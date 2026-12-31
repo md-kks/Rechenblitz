@@ -24,6 +24,7 @@ import '../widgets/number_answer_pad.dart';
 import '../widgets/round_completion_dialog.dart';
 import '../widgets/touch_answer_interaction.dart';
 import '../widgets/workbook_task_panel.dart';
+import '../widgets/workbook_rectangle.dart';
 
 class CurriculumTrainingScreen extends StatefulWidget {
   const CurriculumTrainingScreen({
@@ -964,6 +965,16 @@ class _CurriculumTrainingScreenState extends State<CurriculumTrainingScreen>
                     ),
                   ],
                 ),
+                if ((!useTouchInput || !_checkpointsComplete) &&
+                    _touchInteraction?.kind ==
+                        TouchInteractionKind.rectanglePerimeterEdges) ...[
+                  SizedBox(height: visualGap),
+                  WorkbookRectangle(
+                    widthCm: _touchInteraction!.rectangleWidth!,
+                    heightCm: _touchInteraction!.rectangleHeight!,
+                    previewKey: const ValueKey('workbook-perimeter-preview'),
+                  ),
+                ],
                 if (current.key.startsWith('geomrel:') &&
                     !(useTouchInput &&
                         _touchInteraction?.kind ==

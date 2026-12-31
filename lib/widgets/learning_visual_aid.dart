@@ -8,6 +8,7 @@ import '../models/math_fact.dart';
 import '../models/number_wall_relation.dart';
 import 'place_value_workbook_table.dart';
 import 'workbook_number_wall.dart';
+import 'workbook_rectangle.dart';
 
 class LearningVisualAid extends StatelessWidget {
   const LearningVisualAid({
@@ -61,6 +62,7 @@ class LearningVisualAid extends StatelessWidget {
         taskKey.startsWith('measure:subtract:') ||
         taskKey.startsWith('money:') ||
         taskKey.startsWith('clock:') ||
+        taskKey.startsWith('rect:') ||
         taskKey.startsWith('geometry:') ||
         taskKey.startsWith('round:') ||
         taskKey.startsWith('estimate:') ||
@@ -198,7 +200,9 @@ class LearningVisualAid extends StatelessWidget {
                             : taskKey.startsWith('process:representation:')
                                 ? _representationAid(context)
                                 : null;
-    final extendedChild = taskKey.startsWith('large:')
+    final extendedChild = taskKey.startsWith('rect:')
+        ? _RectangleAid(taskKey: taskKey)
+        : taskKey.startsWith('large:')
         ? _largeNumberAid(context)
         : taskKey.startsWith('body:cube-net:')
             ? _cubeNetAid(context)
@@ -3128,45 +3132,19 @@ class _RectangleAid extends StatelessWidget {
               : 'Der Umfang zählt die Länge aller vier Randseiten.',
         ),
         const SizedBox(height: 12),
-        Center(
-          child: Column(
-            children: [
-              if (width != null) Text('$width cm'),
-              Container(
-                width: 180,
-                height: 100,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: area
-                      ? Theme.of(context).colorScheme.primaryContainer
-                      : Theme.of(context)
-                          .colorScheme
-                          .surfaceContainerHighest,
-                  border: Border.all(
-                    color: Theme.of(context).colorScheme.primary,
-                    width: area ? 2 : 5,
-                  ),
-                ),
-                child: Text(
-                  area ? 'Länge × Breite' : 'alle Seiten zusammen',
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(fontWeight: FontWeight.w900),
-                ),
-              ),
-              if (height != null)
-                Padding(
-                  padding: const EdgeInsets.only(top: 4),
-                  child: Text('Breite: $height cm'),
-                ),
-            ],
+        if (width != null && height != null && width > 0 && height > 0) ...[
+          WorkbookRectangle(
+            widthCm: width,
+            heightCm: height,
+            shadeInterior: area,
+            selectedEdges: area ? const <int>{} : const <int>{0, 1, 2, 3},
+            previewKey: const ValueKey('help-rectangle-preview'),
           ),
-        ),
-        if (width != null && height != null) ...[
           const SizedBox(height: 10),
           Text(
             area
-                ? '$width × $height = ${width * height} cm²'
-                : '2 × ($width + $height) = ${2 * (width + height)} cm',
+                ? '$width × $height = ? cm²'
+                : '2 × ($width + $height) = ? cm',
             style: const TextStyle(fontWeight: FontWeight.w800),
           ),
         ],

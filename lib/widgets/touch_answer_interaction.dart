@@ -9,6 +9,7 @@ import 'number_bond_frame.dart';
 import 'place_value_workbook_table.dart';
 import 'workbook_number_line.dart';
 import 'workbook_number_wall.dart';
+import 'workbook_rectangle.dart';
 
 class TouchAnswerInteraction extends StatefulWidget {
   const TouchAnswerInteraction({
@@ -6797,63 +6798,35 @@ class _TouchAnswerInteractionState extends State<TouchAnswerInteraction> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Center(
-          child: SizedBox(
-            width: 250,
-            height: 190,
-            child: Stack(
-              children: [
-                Positioned.fill(
-                  child: CustomPaint(
-                    key: const ValueKey('touch-perimeter-preview'),
-                    painter: _TouchPerimeterPainter(
-                      selectedEdges: selectedPerimeterEdges,
-                      color: Theme.of(context).colorScheme.onSurface,
-                      accent: Theme.of(context).colorScheme.primary,
-                    ),
-                  ),
-                ),
-                _perimeterTapTarget(
-                  index: 0,
-                  label: 'obere Kante, $width cm',
-                  left: 35,
-                  top: 12,
-                  width: 180,
-                  height: 42,
-                ),
-                _perimeterTapTarget(
-                  index: 1,
-                  label: 'rechte Kante, $height cm',
-                  left: 196,
-                  top: 34,
-                  width: 42,
-                  height: 122,
-                ),
-                _perimeterTapTarget(
-                  index: 2,
-                  label: 'untere Kante, $width cm',
-                  left: 35,
-                  top: 136,
-                  width: 180,
-                  height: 42,
-                ),
-                _perimeterTapTarget(
-                  index: 3,
-                  label: 'linke Kante, $height cm',
-                  left: 12,
-                  top: 34,
-                  width: 42,
-                  height: 122,
-                ),
-              ],
-            ),
-          ),
+        WorkbookRectangle(
+          widthCm: width,
+          heightCm: height,
+          selectedEdges: Set<int>.of(selectedPerimeterEdges),
+          previewKey: const ValueKey('touch-perimeter-preview'),
+          onEdgeTap: widget.locked ? null : _togglePerimeterEdge,
         ),
-        Text(
-          'Oben/unten: $width cm · Links/rechts: $height cm',
-          textAlign: TextAlign.center,
+        const SizedBox(height: 8),
+        Wrap(
+          alignment: WrapAlignment.center,
+          spacing: 6,
+          runSpacing: 4,
+          children: [
+            for (var index = 0; index < 4; index++)
+              FilterChip(
+                key: ValueKey('touch-perimeter-edge-$index'),
+                selected: selectedPerimeterEdges.contains(index),
+                showCheckmark: true,
+                label: Text(
+                  '${['Oben', 'Rechts', 'Unten', 'Links'][index]}\n'
+                  '${index == 0 || index == 2 ? width : height} cm',
+                  textAlign: TextAlign.center,
+                ),
+                onSelected: widget.locked
+                    ? null
+                    : (_) => _togglePerimeterEdge(index),
+              ),
+          ],
         ),
-        const SizedBox(height: 6),
         Text(
           'Markierte Kanten zusammen: $selectedLength cm',
           key: const ValueKey('touch-perimeter-length'),
@@ -6873,38 +6846,12 @@ class _TouchAnswerInteractionState extends State<TouchAnswerInteraction> {
     );
   }
 
-  Widget _perimeterTapTarget({
-    required int index,
-    required String label,
-    required double left,
-    required double top,
-    required double width,
-    required double height,
-  }) {
-    final selected = selectedPerimeterEdges.contains(index);
-    return Positioned(
-      left: left,
-      top: top,
-      width: width,
-      height: height,
-      child: Semantics(
-        button: true,
-        selected: selected,
-        label: label,
-        child: GestureDetector(
-          key: ValueKey('touch-perimeter-edge-$index'),
-          behavior: HitTestBehavior.opaque,
-          onTap: widget.locked
-              ? null
-              : () => setState(() {
-                  if (!selectedPerimeterEdges.add(index)) {
-                    selectedPerimeterEdges.remove(index);
-                  }
-                }),
-          child: const SizedBox.expand(),
-        ),
-      ),
-    );
+  void _togglePerimeterEdge(int index) {
+    setState(() {
+      if (!selectedPerimeterEdges.add(index)) {
+        selectedPerimeterEdges.remove(index);
+      }
+    });
   }
 
   Widget _buildRectangleArea(BuildContext context) {
@@ -8558,50 +8505,6 @@ class _TouchAreaPainter extends CustomPainter {
   bool shouldRepaint(covariant _TouchAreaPainter oldDelegate) =>
       columns != oldDelegate.columns ||
       rows != oldDelegate.rows ||
-      color != oldDelegate.color ||
-      accent != oldDelegate.accent;
-}
-
-class _TouchPerimeterPainter extends CustomPainter {
-  const _TouchPerimeterPainter({
-    required this.selectedEdges,
-    required this.color,
-    required this.accent,
-  });
-
-  final Set<int> selectedEdges;
-  final Color color;
-  final Color accent;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final rect = Rect.fromLTWH(34, 34, size.width - 68, size.height - 68);
-    final base = Paint()
-      ..color = color
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 3;
-    canvas.drawRect(rect, base);
-    final selected = Paint()
-      ..color = accent
-      ..strokeWidth = 8
-      ..strokeCap = StrokeCap.round;
-    if (selectedEdges.contains(0)) {
-      canvas.drawLine(rect.topLeft, rect.topRight, selected);
-    }
-    if (selectedEdges.contains(1)) {
-      canvas.drawLine(rect.topRight, rect.bottomRight, selected);
-    }
-    if (selectedEdges.contains(2)) {
-      canvas.drawLine(rect.bottomLeft, rect.bottomRight, selected);
-    }
-    if (selectedEdges.contains(3)) {
-      canvas.drawLine(rect.topLeft, rect.bottomLeft, selected);
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant _TouchPerimeterPainter oldDelegate) =>
-      !setEquals(selectedEdges, oldDelegate.selectedEdges) ||
       color != oldDelegate.color ||
       accent != oldDelegate.accent;
 }

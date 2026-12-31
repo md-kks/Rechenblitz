@@ -396,6 +396,33 @@ class ErrorClassifier {
       return wall.feedback(actual);
     }
 
+    final rectIndex = parts.indexOf('rect');
+    if (rectIndex >= 0 &&
+        parts.length > rectIndex + 4 &&
+        parts[rectIndex + 1] == 'perimeter') {
+      final width = int.tryParse(parts[rectIndex + 3]);
+      final height = int.tryParse(parts[rectIndex + 4]);
+      if (width != null && height != null && width > 0 && height > 0 &&
+          expected == 2 * (width + height)) {
+        if (actual == width + height) {
+          return 'Deine Zahl passt zu einer Länge und einer Breite. Denke auch an die gegenüberliegenden Seiten.';
+        }
+        if (actual == width * height) {
+          return 'Deine Zahl passt zur Flächenrechnung. Beim Umfang bestimmst du aber die Länge des Randes.';
+        }
+        if (actual == 2 * width || actual == 2 * height) {
+          return 'Deine Zahl passt zu zwei gleich langen Seiten. Zum Rand gehören auch die beiden anderen Seiten.';
+        }
+        if (actual == 0) {
+          return 'Fahre einmal am Rand entlang. Markiere jede Seite, die du dabei entlanggehst.';
+        }
+        if (actual < expected) {
+          return 'Der Rand ist noch nicht vollständig erfasst. Prüfe, welche Seiten in deiner Rechnung fehlen.';
+        }
+        return 'Prüfe, ob eine Randseite mehrfach gezählt wurde. Jede Seite gehört genau einmal zum Umfang.';
+      }
+    }
+
     final isSmallNeighbor = taskKey.startsWith('neighbor:');
     final isLargeNeighbor = taskKey.startsWith('large:neighbor:');
     if (isSmallNeighbor || isLargeNeighbor) {
