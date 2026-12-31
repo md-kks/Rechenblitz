@@ -4,6 +4,8 @@ import 'package:flutter/foundation.dart' show setEquals;
 import 'package:flutter/material.dart';
 
 import '../models/touch_interaction.dart';
+import '../models/cube_net.dart';
+import 'workbook_cube_net.dart';
 import 'number_answer_pad.dart';
 import 'number_bond_frame.dart';
 import 'place_value_workbook_table.dart';
@@ -3799,42 +3801,11 @@ class _TouchAnswerInteractionState extends State<TouchAnswerInteraction> {
   }
 
   Widget _buildCubeNetFoldChoice(BuildContext context) {
-    final cells = widget.plan.dataLabels
-        .map((raw) => raw.split(','))
-        .where((parts) => parts.length == 2)
-        .map((parts) => (int.tryParse(parts[0]) ?? 0, int.tryParse(parts[1]) ?? 0))
-        .toList(growable: false);
-    final maxX = cells.isEmpty ? 0 : cells.map((c) => c.$1).reduce(math.max);
-    final maxY = cells.isEmpty ? 0 : cells.map((c) => c.$2).reduce(math.max);
-    final occupied = cells.toSet();
+    final given=CubeNetGiven.fromTaskKey(widget.plan.taskKey,labels:widget.plan.cubeNetGiven?.labels);
+    if(given==null)return const Text('Dieses Netz ist nicht vollständig gespeichert. Nutze die alternative Eingabe.');
     return Column(
       children: [
-        Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 300),
-            child: AspectRatio(
-              aspectRatio: (maxX + 1) / math.max(1, maxY + 1),
-              child: GridView.builder(
-                key: const ValueKey('touch-cube-net-grid'),
-                physics: const NeverScrollableScrollPhysics(),
-                itemCount: (maxX + 1) * (maxY + 1),
-                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: maxX + 1),
-                itemBuilder: (context, index) {
-                  final cell = (index % (maxX + 1), index ~/ (maxX + 1));
-                  return Container(
-                    margin: const EdgeInsets.all(1.5),
-                    decoration: occupied.contains(cell)
-                        ? BoxDecoration(
-                            color: Theme.of(context).colorScheme.primaryContainer,
-                            border: Border.all(color: Theme.of(context).colorScheme.primary, width: 2),
-                          )
-                        : null,
-                  );
-                },
-              ),
-            ),
-          ),
-        ),
+        WorkbookCubeNet(key:const ValueKey('touch-cube-net-grid'),given:given),
         const SizedBox(height: 12),
         Wrap(
           alignment: WrapAlignment.center,

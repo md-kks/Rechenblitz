@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'arithmetic_strategy.dart';
 import 'clock_reading.dart';
+import 'cube_net.dart';
 import 'math_fact.dart';
 import 'micro_competency.dart';
 import 'training.dart';
@@ -117,6 +118,7 @@ class TouchInteractionPlan {
     this.dataValues = const <int>[],
     this.dataLabels = const <String>[],
     this.dataOperation,
+    this.cubeNetGiven,
   });
 
   final String taskKey;
@@ -152,6 +154,7 @@ class TouchInteractionPlan {
   final List<int> dataValues;
   final List<String> dataLabels;
   final String? dataOperation;
+  final CubeNetGiven? cubeNetGiven;
 
   bool get hasInteractiveWall => wallValues != null && hiddenWallIndex != null;
 
@@ -168,6 +171,7 @@ class TouchInteractionPlan {
     String? answerSuffix,
     MicroCompetencyId? targetCompetency,
     bool skipFirstArithmeticStep = false,
+    CubeNetGiven? cubeNetGiven,
   }) {
     if (mode == TrainingMode.rounding && taskKey.startsWith('round:')) {
       final parts = taskKey.split(':');
@@ -1163,15 +1167,15 @@ class TouchInteractionPlan {
         taskKey.startsWith('body:cube-net:fold:') &&
         choices != null &&
         choices.length == 2) {
-      final parts = taskKey.split(':');
-      if (parts.length >= 7) {
-        final pattern = parts.sublist(6).join(':');
+      final given = CubeNetGiven.fromTaskKey(taskKey,labels:cubeNetGiven?.labels);
+      if (given != null) {
         return TouchInteractionPlan(
           taskKey: taskKey,
           kind: TouchInteractionKind.cubeNetFoldChoice,
           instruction:
               'Prüfe das Netz selbst: Würden beim Falten sechs verschiedene Würfelflächen entstehen?',
-          dataLabels: pattern.split(';'),
+          dataLabels: given.cells.map((c)=>'${c.x},${c.y}').toList(),
+          cubeNetGiven: given,
           answerChoices: choices,
           expectedAnswer: answer,
         );

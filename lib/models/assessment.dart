@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'curriculum_exercise.dart';
+import 'cube_net.dart';
 import 'math_fact.dart';
 import 'micro_competency.dart';
 import 'structured_exercise.dart';
@@ -21,6 +22,7 @@ class AssessmentTask {
     this.answerSuffix,
     this.fact,
     this.targetCompetency,
+    this.cubeNetGiven,
   });
 
   final TrainingMode mode;
@@ -36,6 +38,7 @@ class AssessmentTask {
   final String? answerSuffix;
   final MathFact? fact;
   final MicroCompetencyId? targetCompetency;
+  final CubeNetGiven? cubeNetGiven;
 
   bool get usesChoices => choices != null && choices!.isNotEmpty;
 
@@ -53,11 +56,13 @@ class AssessmentTask {
         'answerSuffix': answerSuffix,
         'fact': fact?.toJson(),
         'targetCompetency': targetCompetency?.name,
+        if (cubeNetGiven != null) 'cubeNetGiven': cubeNetGiven!.toJson(),
       };
 
   factory AssessmentTask.fromJson(Map<String, dynamic> json) => AssessmentTask(
         mode: TrainingMode.values.byName(json['mode'] as String),
         taskKey: json['taskKey'] as String,
+        cubeNetGiven: CubeNetGiven.restore(json['taskKey'] as String,json['cubeNetGiven']),
         prompt: json['prompt'] as String,
         answer: json['answer'] as int,
         maxAnswerValue: json['maxAnswerValue'] as int,
@@ -508,6 +513,7 @@ class AssessmentGenerator {
       maxAnswerValue: exercise.maxAnswerValue ?? maxValue,
       choices: exercise.choices,
       answerSuffix: exercise.answerSuffix,
+      cubeNetGiven: CubeNetGiven.fromTaskKey(exercise.key,labels:exercise.cubeNetLabels),
       targetCompetency: _resolvedTarget(
         mode: mode,
         taskKey: exercise.key,

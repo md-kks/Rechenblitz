@@ -385,6 +385,13 @@ class ErrorClassifier {
     if (actual == expected) return null;
     final parts = taskKey.split(':');
 
+    if(mode==TrainingMode.geometryBodies && taskKey.contains('body:cube-net:fold:') &&
+        (actual==0||actual==1) && (expected==0||expected==1)) {
+      return actual==0
+          ? 'Sechs Quadrate allein reichen nicht. Prüfe, ob beim Falten zwei Flächen denselben Platz einnehmen könnten.'
+          : 'Eine ungewöhnliche Form kann trotzdem faltbar sein. Wähle eine Bodenfläche und klappe die Nachbarn Schritt für Schritt hoch.';
+    }
+
     final money = parts.indexOf('money');
     if(money >= 0 && parts.length >= money + 4) {
       final family = parts[money+1];

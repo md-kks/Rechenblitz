@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'arithmetic_strategy.dart';
 import 'curriculum_exercise.dart';
+import 'cube_net.dart';
 import 'german_number_words.dart';
 import 'error_diagnosis.dart';
 import 'learning_methods.dart';
@@ -139,6 +140,7 @@ class RemediationTask {
     this.clockHour,
     this.clockMinute,
     this.targetCompetency,
+    this.cubeNetGiven,
   });
 
   final RemediationStage stage;
@@ -155,6 +157,7 @@ class RemediationTask {
   final int? clockHour;
   final int? clockMinute;
   final MicroCompetencyId? targetCompetency;
+  final CubeNetGiven? cubeNetGiven;
 
   MicroCompetencyId? get effectiveTargetCompetency {
     if (targetCompetency != null) return targetCompetency;
@@ -5543,6 +5546,7 @@ class RemediationGenerator {
       maxAnswerValue: exercise.maxAnswerValue ?? range.maxValue,
       choices: exercise.choices,
       answerSuffix: exercise.answerSuffix,
+      cubeNetGiven: CubeNetGiven.fromTaskKey(exercise.key,labels:exercise.cubeNetLabels),
       hint: '${pattern.firstResponseHint} ${exercise.hint}',
       targetCompetency: competency,
     );
@@ -5751,6 +5755,7 @@ class RemediationGenerator {
         maxAnswerValue: exercise.maxAnswerValue ?? range.maxValue,
         choices: exercise.choices,
         answerSuffix: exercise.answerSuffix,
+      cubeNetGiven: CubeNetGiven.fromTaskKey(exercise.key,labels:exercise.cubeNetLabels),
         hint: '${pattern.action} ${exercise.hint}',
       );
     }

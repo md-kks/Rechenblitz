@@ -1,3 +1,4 @@
+import 'cube_net.dart';
 import 'error_diagnosis.dart';
 import 'micro_competency.dart';
 import 'remediation_path.dart';
@@ -18,12 +19,14 @@ Map<String, dynamic> _taskToJson(RemediationTask task) => {
   'clockHour': task.clockHour,
   'clockMinute': task.clockMinute,
   'targetCompetency': task.targetCompetency?.name,
+  if(task.cubeNetGiven != null) 'cubeNetGiven':task.cubeNetGiven!.toJson(),
 };
 
 RemediationTask _taskFromJson(Map<String, dynamic> json) => RemediationTask(
   stage: RemediationStage.values.byName(json['stage'] as String),
   mode: TrainingMode.values.byName(json['mode'] as String),
   taskKey: json['taskKey'] as String,
+  cubeNetGiven: CubeNetGiven.restore(json['taskKey'] as String,json['cubeNetGiven']),
   prompt: json['prompt'] as String,
   answer: json['answer'] as int,
   maxAnswerValue: json['maxAnswerValue'] as int,

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../models/cube_net.dart';
+import '../widgets/workbook_cube_net.dart';
 import '../models/curriculum_exercise.dart';
 import '../models/active_response_timer.dart';
 import '../models/adaptive_segment.dart';
@@ -96,6 +97,7 @@ class _CurriculumTrainingScreenState extends State<CurriculumTrainingScreen>
       answerSuffix: current.answerSuffix,
       targetCompetency: widget.targetCompetency,
       skipFirstArithmeticStep: targetedFamily != null && checkpointIndex > 0,
+      cubeNetGiven:CubeNetGiven.fromTaskKey(current.key,labels:current.cubeNetLabels),
     );
   }
 
@@ -440,9 +442,12 @@ class _CurriculumTrainingScreenState extends State<CurriculumTrainingScreen>
       ) ??
       ErrorPattern.unknown;
 
+  bool get _hasUnlabeledCubeNet => current.key.startsWith('body:cube-net:fold:') &&
+      (CubeNetGiven.fromTaskKey(current.key,labels:current.cubeNetLabels)?.labels.isEmpty ?? true);
+
   GuidedMethodGuide get _guide => GuidedMethodFactory.forTask(
         mode: _generationMode,
-        taskKey: current.key,
+        taskKey: _hasUnlabeledCubeNet ? 'body:cube-net:fold' : current.key,
         expected: current.answer,
         preferences: widget.controller.effectiveMethodPreferences,
         targetCompetency: widget.targetCompetency,
@@ -455,7 +460,7 @@ class _CurriculumTrainingScreenState extends State<CurriculumTrainingScreen>
     }
     return GuidedMethodFactory.alternativesForTask(
       mode: _generationMode,
-      taskKey: current.key,
+      taskKey: _hasUnlabeledCubeNet ? 'body:cube-net:fold' : current.key,
       expected: current.answer,
       preferences: widget.controller.effectiveMethodPreferences,
       targetCompetency: widget.targetCompetency,
@@ -464,7 +469,7 @@ class _CurriculumTrainingScreenState extends State<CurriculumTrainingScreen>
   }
 
   List<GuidedMethodStep> get _independentWrittenSteps {
-    if (widget.reviewEmphasis ||
+    if (_hasUnlabeledCubeNet || widget.reviewEmphasis ||
         widget.transferEmphasis ||
         !IndependentArithmeticStepPolicy.shouldProbeTask(
           taskIndex,
@@ -474,7 +479,7 @@ class _CurriculumTrainingScreenState extends State<CurriculumTrainingScreen>
     }
     return GuidedMethodFactory.independentWrittenStepsForTask(
       mode: _generationMode,
-      taskKey: current.key,
+      taskKey: _hasUnlabeledCubeNet ? 'body:cube-net:fold' : current.key,
       expected: current.answer,
       preferences: widget.controller.effectiveMethodPreferences,
       targetCompetency: widget.targetCompetency,
@@ -1010,14 +1015,11 @@ class _CurriculumTrainingScreenState extends State<CurriculumTrainingScreen>
                     values: current.bars!.map((bar) => bar.value).toList(),
                   ),
                 ],
-                if (current.hasCubeNet &&
-                    !(useTouchInput &&
+                if (CubeNetGiven.fromTaskKey(current.key,labels:current.cubeNetLabels) != null &&
+                    !(_checkpointsComplete && useTouchInput &&
                         _touchInteraction?.kind == TouchInteractionKind.cubeNetFoldChoice)) ...[
                   SizedBox(height: visualGap),
-                  _CubeNetView(
-                    cells: current.cubeNetCells!,
-                    labels: current.cubeNetLabels ?? const <GridCell, String>{},
-                  ),
+                  WorkbookCubeNet(given:CubeNetGiven.fromTaskKey(current.key,labels:current.cubeNetLabels)!),
                 ],
               ],
             ),
@@ -1211,76 +1213,3 @@ class _CurriculumTrainingScreenState extends State<CurriculumTrainingScreen>
     );
   }
 }
-
-class _CubeNetView extends StatelessWidget {
-  const _CubeNetView({
-    required this.cells,
-    required this.labels,
-  });
-
-  final List<GridCell> cells;
-  final Map<GridCell, String> labels;
-
-  @override
-  Widget build(BuildContext context) {
-    final maxX = cells.map((cell) => cell.x).reduce((a, b) => a > b ? a : b);
-    final maxY = cells.map((cell) => cell.y).reduce((a, b) => a > b ? a : b);
-    final columns = maxX + 1;
-    final rows = maxY + 1;
-    final occupied = cells.toSet();
-
-    return Semantics(
-      label: labels.isEmpty
-          ? 'Würfelnetz aus sechs Quadraten'
-          : 'Würfelnetz aus sechs Quadraten. Die Flächen A, B und C sind markiert.',
-      child: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 320),
-          child: AspectRatio(
-            aspectRatio: columns / rows,
-            child: GridView.builder(
-              physics: const NeverScrollableScrollPhysics(),
-              itemCount: rows * columns,
-              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: columns,
-              ),
-              itemBuilder: (context, index) {
-                final x = index % columns;
-                final y = index ~/ columns;
-                final cell = GridCell(x, y);
-                final filled = occupied.contains(cell);
-                final label = labels[cell];
-                return Container(
-                  margin: const EdgeInsets.all(1.5),
-                  decoration: filled
-                      ? BoxDecoration(
-                          color: Theme.of(context)
-                              .colorScheme
-                              .primaryContainer,
-                          border: Border.all(
-                            color: Theme.of(context).colorScheme.primary,
-                            width: 2,
-                          ),
-                        )
-                      : null,
-                  child: filled && label != null
-                      ? Center(
-                          child: Text(
-                            label,
-                            style: Theme.of(context)
-                                .textTheme
-                                .titleLarge
-                                ?.copyWith(fontWeight: FontWeight.w900),
-                          ),
-                        )
-                      : null,
-                );
-              },
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-

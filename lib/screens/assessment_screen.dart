@@ -119,6 +119,7 @@ class _AssessmentScreenState extends State<AssessmentScreen> {
         clockHour: current.clockHour,
         clockMinute: current.clockMinute,
         answerSuffix: current.answerSuffix,
+        cubeNetGiven:current.cubeNetGiven,
         targetCompetency: null,
       );
 
@@ -200,6 +201,7 @@ class _AssessmentScreenState extends State<AssessmentScreen> {
       clockMinute: current.clockMinute,
       wallValues: current.wallValues,
       hiddenWallIndex: current.hiddenWallIndex,
+      cubeNetGiven:current.cubeNetGiven,
       activeTouch: useTouchInput ? _touchInteraction?.kind : null,
     );
     return Scaffold(

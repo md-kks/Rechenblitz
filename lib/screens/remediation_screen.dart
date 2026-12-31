@@ -65,6 +65,7 @@ class _RemediationScreenState extends State<RemediationScreen> {
     clockHour: current.clockHour,
     clockMinute: current.clockMinute,
     answerSuffix: current.answerSuffix,
+        cubeNetGiven:current.cubeNetGiven,
     targetCompetency: current.effectiveTargetCompetency,
   );
 
@@ -352,6 +353,7 @@ class _RemediationScreenState extends State<RemediationScreen> {
       clockMinute: current.clockMinute,
       wallValues: current.wallValues,
       hiddenWallIndex: current.hiddenWallIndex,
+      cubeNetGiven:current.cubeNetGiven,
       activeTouch: useTouchInput ? _touchInteraction?.kind : null,
     );
     final autoHint =

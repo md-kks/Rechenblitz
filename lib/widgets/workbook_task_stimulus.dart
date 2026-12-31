@@ -1,3 +1,5 @@
+import '../models/cube_net.dart';
+import 'workbook_cube_net.dart';
 import '../models/money_given.dart';
 import 'workbook_money.dart';
 import 'dart:math' as math;
@@ -26,6 +28,7 @@ class WorkbookTaskStimulus {
     int? clockMinute,
     TouchInteractionKind? activeTouch,
     bool retainedFieldsOnly = false,
+    CubeNetGiven? cubeNetGiven,
   }) {
     final clock = clockHour != null && clockMinute != null
         ? ClockReading(clockHour == 0 ? 12 : ((clockHour - 1) % 12) + 1, clockMinute)
@@ -45,6 +48,10 @@ class WorkbookTaskStimulus {
       );
     }
     if (retainedFieldsOnly) return null;
+    final net = CubeNetGiven.fromTaskKey(taskKey,labels:cubeNetGiven?.labels);
+    if(net != null && activeTouch != TouchInteractionKind.cubeNetFoldChoice) {
+      return WorkbookCubeNet(key:const ValueKey('workbook-given-cube-net'),given:net);
+    }
     final money = MoneyGiven.fromTaskKey(taskKey);
     if (money != null) return WorkbookMoneyGivens(givens: money);
     final parts = taskKey.split(':');

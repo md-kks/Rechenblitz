@@ -4006,7 +4006,9 @@ void main() {
     await tester.pump();
 
     expect(find.byKey(const ValueKey('touch-cube-net-grid')), findsOneWidget);
-    expect(find.text('A'), findsNothing);
+    expect(find.text('A'), findsOneWidget);
+    expect(find.text('B'), findsOneWidget);
+    expect(find.text('C'), findsOneWidget);
     final fallback = find.byKey(const ValueKey('touch-switch-choices'));
     await tester.scrollUntilVisible(fallback, 240, scrollable: find.byType(Scrollable).first);
     await tester.tap(fallback);

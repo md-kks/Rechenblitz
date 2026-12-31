@@ -280,3 +280,67 @@ class _Orientation {
   @override
   int get hashCode => Object.hash(normal, up, right);
 }
+
+/// The six visible squares and optional original labels, independent of the
+/// foldability answer or the local-relation token in the task key.
+class CubeNetGiven {
+  const CubeNetGiven(this.cells, {this.labels = const {}});
+  final List<GridCell> cells;
+  final Map<GridCell,String> labels;
+
+  static CubeNetGiven? fromTaskKey(String taskKey, {Map<GridCell,String>? labels}) {
+    final parts=taskKey.split(':');
+    final i=parts.indexOf('cube-net');
+    if(i<0||parts.length!=i+6||parts[i+1]!='fold'||parts[i+3]!='local')return null;
+    final cells=<GridCell>[];
+    for(final raw in parts.last.split(';')){
+      final xy=raw.split(',');
+      if(xy.length!=2)return null;
+      final x=int.tryParse(xy[0]),y=int.tryParse(xy[1]);
+      if(x==null||y==null||x<0||y<0||x>5||y>5)return null;
+      cells.add(GridCell(x,y));
+    }
+    if(cells.length!=6||cells.toSet().length!=6||!CubeNetValidator._connected(cells.toSet()))return null;
+    final safeLabels=labels!=null&&labels.length==3&&
+        labels.keys.every(cells.contains)&&labels.values.toSet().containsAll(['A','B','C'])
+        ? Map<GridCell,String>.unmodifiable(labels) : const <GridCell,String>{};
+    if(safeLabels.isNotEmpty){
+      GridCell where(String label)=>safeLabels.entries.firstWhere((e)=>e.value==label).key;
+      final a=where('A'),b=where('B'),c=where('C');
+      if((a.x-b.x).abs()+(a.y-b.y).abs()!=1 ||
+          (c.x-b.x).abs()+(c.y-b.y).abs()!=1) {
+        return CubeNetGiven(List<GridCell>.unmodifiable(cells));
+      }
+    }
+    return CubeNetGiven(List<GridCell>.unmodifiable(cells),labels:safeLabels);
+  }
+
+  Map<String,dynamic> toJson()=> {
+    'cells':cells.map((c)=>[c.x,c.y]).toList(),
+    'labels':[
+      for(final entry in labels.entries) [entry.key.x,entry.key.y,entry.value],
+    ],
+  };
+
+  static CubeNetGiven? restore(String key, Object? json) {
+    final base=fromTaskKey(key);
+    if(base==null||json is! Map)return base;
+    final rawCells=json['cells'];
+    if(rawCells is! List||rawCells.length!=6)return base;
+    final cells=<GridCell>[];
+    for(final item in rawCells){
+      if(item is! List||item.length!=2||item[0] is! int||item[1] is! int)return base;
+      cells.add(GridCell(item[0] as int,item[1] as int));
+    }
+    if(cells.toSet().length!=6||!cells.every(base.cells.contains))return base;
+    final labels=<GridCell,String>{};
+    final rawLabels=json['labels'];
+    if(rawLabels is List){
+      for(final item in rawLabels){
+        if(item is! List||item.length!=3||item[0] is! int||item[1] is! int||item[2] is! String)return base;
+        labels[GridCell(item[0] as int,item[1] as int)]=item[2] as String;
+      }
+    }
+    return fromTaskKey(key,labels:labels);
+  }
+}
