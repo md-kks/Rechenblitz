@@ -162,7 +162,7 @@ class GermanExtraTaskCatalog {
       id: 'g2-punctuation-statement',
       competencyId: GermanCompetencyId.sentencePunctuation,
       recommendedFromGrade: GradeLevel.second,
-      instruction: 'Welches Satzzeichen gehört ans Ende?',
+      instruction: 'Der Satz wird ohne besonderen Nachdruck gesprochen. Welches Satzzeichen gehört ans Ende?',
       prompt: 'Heute scheint die Sonne',
       interaction: GermanTaskInteraction.singleChoice,
       acceptedAnswers: <String>['.'],

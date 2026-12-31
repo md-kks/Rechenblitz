@@ -1,6 +1,7 @@
 import 'german_competency.dart';
 import 'german_mistake_kind.dart';
 import 'german_task.dart';
+import 'german_rule_choice_workbook.dart';
 import 'german_writing_workbook.dart';
 import 'german_listening_choice_workbook.dart';
 
@@ -14,6 +15,8 @@ class GermanAnswerFeedback {
 
     switch (task.interaction) {
       case GermanTaskInteraction.singleChoice:
+        final rule = GermanRuleChoiceWorkbook.guidance(GermanRuleChoiceWorkbook.classify(task, answer));
+        if (rule != null) return 'Noch nicht. ${rule.$1}';
         if (task.competencyId == GermanCompetencyId.wordRecognition) {
           return 'Noch nicht. Lies die Wörter langsam von links nach rechts. '
               'Achte besonders auf die Stelle, an der sie sich unterscheiden.';
@@ -193,6 +196,11 @@ class GermanAnswerFeedback {
     if (task.acceptedAnswers.isEmpty) return null;
     switch (task.interaction) {
       case GermanTaskInteraction.singleChoice:
+        if (GermanRuleChoiceWorkbook.classify(task, answer) != null) {
+          if (task.competencyId == GermanCompetencyId.spellingStrategies) return GermanMistakeKind.spelling;
+          if (task.competencyId == GermanCompetencyId.directSpeechPunctuation) return GermanMistakeKind.directSpeechPunctuation;
+          if (task.competencyId == GermanCompetencyId.sentencePunctuation) return GermanMistakeKind.endingPunctuation;
+        }
         return task.competencyId == GermanCompetencyId.wordRecognition
             ? GermanMistakeKind.wordRecognition
             : null;

@@ -152,7 +152,7 @@ class GermanMoreTaskCatalog {
       id: 'g2-punctuation-warning',
       competencyId: GermanCompetencyId.sentencePunctuation,
       recommendedFromGrade: GradeLevel.second,
-      instruction: 'Welches Satzzeichen gehört ans Ende?',
+      instruction: 'Der Satz ist als deutlicher Warnruf gemeint. Welches Satzzeichen gehört ans Ende?',
       prompt: 'Pass auf',
       interaction: GermanTaskInteraction.singleChoice,
       acceptedAnswers: <String>['!'],

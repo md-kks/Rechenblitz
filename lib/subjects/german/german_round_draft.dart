@@ -34,6 +34,7 @@ class GermanRoundDraft {
     this.currentSentencePairError,
     this.currentListeningChoiceError,
     this.currentWritingWorkbookError,
+    this.currentRuleChoiceAnswer,
     this.currentListeningOrderPlayed = false,
     this.currentAnswer = '',
     this.currentOrderedWords = const <String>[],
@@ -63,6 +64,7 @@ class GermanRoundDraft {
   final GermanSentencePairError? currentSentencePairError;
   final GermanListeningChoiceError? currentListeningChoiceError;
   final GermanWritingWorkbookError? currentWritingWorkbookError;
+  final String? currentRuleChoiceAnswer;
   final bool currentListeningOrderPlayed;
   final String currentAnswer;
   final List<String> currentOrderedWords;
@@ -130,6 +132,8 @@ class GermanRoundDraft {
       'currentListeningChoiceError': currentListeningChoiceError!.name,
     if (currentWritingWorkbookError != null)
       'currentWritingWorkbookError': currentWritingWorkbookError!.name,
+    if (currentRuleChoiceAnswer != null)
+      'currentRuleChoiceAnswer': currentRuleChoiceAnswer,
     if (currentListeningOrderPlayed) 'currentListeningOrderPlayed': true,
     'currentAnswer': currentAnswer,
     'currentOrderedWords': currentOrderedWords,
@@ -174,6 +178,7 @@ class GermanRoundDraft {
       currentSentencePairError: _parseSentencePairError(json['currentSentencePairError']),
       currentListeningChoiceError: _parseListeningChoiceError(json['currentListeningChoiceError']),
       currentWritingWorkbookError: _parseWritingWorkbookError(json['currentWritingWorkbookError']),
+      currentRuleChoiceAnswer: json['currentRuleChoiceAnswer'] is String ? json['currentRuleChoiceAnswer'] as String : null,
       currentListeningOrderPlayed: json['currentListeningOrderPlayed'] == true,
       currentAnswer: json['currentAnswer'] as String? ?? '',
       currentOrderedWords: rawOrderedWords is List<dynamic>
