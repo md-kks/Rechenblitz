@@ -5,6 +5,7 @@ import 'package:rechenblitz/subjects/german/german_sentence_order_workbook.dart'
 import 'package:rechenblitz/subjects/german/german_sequence_workbook.dart';
 import 'package:rechenblitz/subjects/german/german_competency.dart';
 import 'package:rechenblitz/subjects/german/german_compound_error.dart';
+import 'package:rechenblitz/subjects/german/german_basic_word_workbook.dart';
 import 'package:rechenblitz/subjects/german/german_direct_speech_template.dart';
 import 'package:rechenblitz/subjects/german/german_spelling_transform.dart';
 import 'package:rechenblitz/subjects/german/german_task.dart';
@@ -23,6 +24,7 @@ String layoutFamily(GermanTask task) {
       if (task.spellingBlankBase != null) return 'spellingBlank';
       if (GermanDirectSpeechTemplate.forTask(task) != null) return 'directSpeech';
       if (GermanCompoundAnalysis.appliesTo(task)) return 'compound';
+      if (GermanBasicWordWorkbook.appliesTo(task)) return 'basicWord';
       final transform = GermanSpellingTransform.forTask(task);
       if (transform != null) return transform.isPlural ? 'pluralTransform' : 'spellingTransform';
       if (GermanVerbGap.forTask(task) != null) return 'verbGap';
@@ -71,8 +73,8 @@ void main() {
     });
     expect(families, <String, int>{
       'singleChoice': 208, 'listeningChoice': 58, 'wordOrder': 36, 'sequenceWorkbook': 24, 'sentenceOrderWorkbook': 24, 'alphabeticalWorkbook': 36,
-      'typedText': 48, 'spellingBlank': 13, 'spellingTransform': 7,
-      'verbGap': 36, 'pluralTransform': 12, 'builderFallback': 18, 'compound': 24,
+      'typedText': 48, 'spellingBlank': 13, 'spellingTransform': 11,
+      'verbGap': 36, 'pluralTransform': 12, 'basicWord': 14, 'compound': 24,
       'inlineGrammar': 23, 'inlinePassage': 40, 'syllable': 12,
       'directSpeech': 12, 'inlineSentence': 12, 'wordFamilies': 36,
       'tokenFallback': 153,

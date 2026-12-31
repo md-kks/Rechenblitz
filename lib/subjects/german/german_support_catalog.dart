@@ -1,5 +1,6 @@
 import 'german_competency.dart';
 import 'german_compound_error.dart';
+import 'german_basic_word_workbook.dart';
 import 'german_alphabetical_workbook.dart';
 import 'german_sentence_order_workbook.dart';
 import 'german_sequence_workbook.dart';
@@ -393,6 +394,9 @@ class GermanSupportCatalog {
       GermanSpellingTransformKind.pluralEnding => second
           ? 'Sprich Einzahl und Mehrzahl langsam. Höre auf die letzte Silbe der Mehrzahl und vergleiche die angebotenen Endungen.'
           : 'Lies dein Wort mit „viele“. Prüfe, wie die Mehrzahl endet.',
+      GermanSpellingTransformKind.backConsonant => second
+          ? 'Sprich das gegebene Prüfwort langsam. Achte auf den Mitlaut direkt vor der Endung und vergleiche ihn mit deinen Bausteinen.'
+          : 'Nutze das verlängerte Prüfwort für den unsicheren letzten Laut.',
       GermanSpellingTransformKind.consonantLink => transform.targetLabel == 'Mehrzahl'
           ? (second
               ? 'Sprich Grundwort und Mehrzahl im Wechsel. Welchen Laut hörst '
@@ -544,6 +548,42 @@ class GermanSupportCatalog {
     };
   }
 
+  static String? basicWordHint(
+    GermanTask task,
+    GermanCompoundError? error, {
+    required bool second,
+  }) {
+    if (!GermanBasicWordWorkbook.appliesTo(task) || error == null) return null;
+    if (error == GermanCompoundError.incomplete) {
+      return second
+          ? 'Sprich das gesuchte Wort langsam ganz aus. Prüfe, ob du jeden hörbaren Wortteil gebaut hast.'
+          : 'Dein Wort ist noch nicht fertig. Sprich es langsam.';
+    }
+    if (error == GermanCompoundError.order) {
+      return second
+          ? 'Höre, welcher Wortteil zuerst und welcher danach kommt. Beginne mit dem großen Anfangsbuchstaben.'
+          : 'Die Bausteine passen. Prüfe, in welcher Reihenfolge du sie sprichst.';
+    }
+    if (task.competencyId == GermanCompetencyId.wordFamilies) {
+      return second
+          ? 'Vergleiche das gegebene Wort und das gesuchte Wort. Welcher gemeinsame Stamm hat dieselbe Bedeutung? Prüfe deinen Wortanfang.'
+          : 'Suche den gemeinsamen Wortstamm im gegebenen Wort.';
+    }
+    if (task.id == 'g1-build-touch-haus' || task.id == 'g1-build-touch-mond') {
+      return second
+          ? 'Sag das gesuchte Wort mit „viele“. Höre auf den Laut vor der Endung. Vergleiche, wie er in der Einzahl geschrieben wird.'
+          : 'Wenn das Wortende schwer zu hören ist, sprich die Mehrzahl.';
+    }
+    if (task.id == 'g1-build-sun') {
+      return second
+          ? 'Sprich den Anfangsteil ganz langsam. Achte auf den Mitlaut am Ende dieses Teils, bevor du den nächsten anhängst.'
+          : 'Vergleiche die Wortanfänge. Welcher klingt richtig?';
+    }
+    return second
+        ? 'Sprich das Wort langsam und höre besonders auf den letzten Wortteil. Vergleiche die angebotenen Enden Laut für Laut.'
+        : 'Höre noch einmal auf das Wortende und prüfe deinen Baustein.';
+  }
+
   static String firstHintForTask(
     GermanTask task, {
     GermanMistakeKind? mistakeKind,
@@ -567,6 +607,8 @@ class GermanSupportCatalog {
     if (transform != null) return transform;
     final speech = directSpeechHint(task, directSpeechError, second: false);
     if (speech != null) return speech;
+    final basic = basicWordHint(task, compoundError, second: false);
+    if (basic != null) return basic;
     final compound = compoundHint(task, compoundError, second: false);
     if (compound != null) return compound;
     final grammarHint = _inlineGrammarHint(task, mistakeKind, second: false);
@@ -697,6 +739,8 @@ class GermanSupportCatalog {
     if (transform != null) return transform;
     final speech = directSpeechHint(task, directSpeechError, second: true);
     if (speech != null) return speech;
+    final basic = basicWordHint(task, compoundError, second: true);
+    if (basic != null) return basic;
     final compound = compoundHint(task, compoundError, second: true);
     if (compound != null) return compound;
     final grammarHint = _inlineGrammarHint(task, mistakeKind, second: true);

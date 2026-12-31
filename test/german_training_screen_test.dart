@@ -997,7 +997,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Denkhinweis'), findsOneWidget);
     expect(
-      find.textContaining('Nicht jeder angebotene Baustein'),
+      find.textContaining('verlängerte Prüfwort'),
       findsOneWidget,
     );
 

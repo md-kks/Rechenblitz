@@ -9,6 +9,7 @@ import '../german_answer_feedback.dart';
 import '../german_choice_presentation.dart';
 import '../german_competency.dart';
 import '../german_compound_error.dart';
+import '../german_basic_word_workbook.dart';
 import '../german_alphabetical_workbook.dart';
 import '../german_sentence_order_workbook.dart';
 import '../german_sequence_workbook.dart';
@@ -135,7 +136,8 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
       _incorrectAttempts = draft.incorrectAttempts;
       _firstMistakeKind = draft.currentFirstMistakeKind;
       _lastMistakeKind = draft.currentLastMistakeKind ?? _firstMistakeKind;
-      _lastCompoundError = GermanCompoundAnalysis.appliesTo(widget.tasks[_index])
+      _lastCompoundError = (GermanCompoundAnalysis.appliesTo(widget.tasks[_index]) ||
+          GermanBasicWordWorkbook.appliesTo(widget.tasks[_index]))
           ? draft.currentCompoundError
           : null;
       _lastDirectSpeechError = GermanDirectSpeechTemplate.forTask(widget.tasks[_index]) != null
@@ -300,7 +302,8 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
     _draftDebounce?.cancel();
     if (!correct) {
       final mistakeKind = GermanAnswerFeedback.kindForIncorrect(_task, answer);
-      final compoundError = GermanCompoundAnalysis.classify(_task, _orderedWords);
+      final compoundError = GermanCompoundAnalysis.classify(_task, _orderedWords) ??
+          GermanBasicWordWorkbook.classify(_task, _orderedWords);
       final directSpeechError = GermanDirectSpeechTemplate.forTask(_task)
           ?.classify(_task, _orderedWords);
       final spellingTransformError = GermanSpellingTransform.forTask(_task)
@@ -1475,13 +1478,14 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
     final isSyllableTask =
         _task.competencyId == GermanCompetencyId.syllableSegmentation;
     final isCompound = GermanCompoundAnalysis.appliesTo(_task);
+    final isBasicWord = GermanBasicWordWorkbook.appliesTo(_task);
     final isTransform = GermanSpellingTransform.forTask(_task) != null;
     final isVerbGap = GermanVerbGap.forTask(_task) != null;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        if (isCompound)
-          _buildCompoundField(context, builtWord)
+        if (isCompound || isBasicWord)
+          _buildCompoundField(context, builtWord, basic: isBasicWord)
         else if (!isTransform && !isVerbGap)
         Container(
           constraints: const BoxConstraints(minHeight: 72),
@@ -1503,7 +1507,7 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
             ),
           ),
         ),
-        if (!isCompound && _orderedWords.isNotEmpty) ...<Widget>[
+        if (!isCompound && !isBasicWord && _orderedWords.isNotEmpty) ...<Widget>[
           const SizedBox(height: 8),
           if (isSyllableTask)
             _SyllableBowStrip(parts: _orderedWords)
@@ -1745,11 +1749,11 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
     );
   }
 
-  Widget _buildCompoundField(BuildContext context, String builtWord) {
+  Widget _buildCompoundField(BuildContext context, String builtWord, {bool basic = false}) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     return Card(
-      key: const ValueKey('german-compound-workbook'),
+      key: ValueKey(basic ? 'german-basic-word-workbook' : 'german-compound-workbook'),
       margin: EdgeInsets.zero,
       color: scheme.surface,
       elevation: 0,
@@ -1793,7 +1797,7 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
                 ],
               ),
             const SizedBox(height: 14),
-            Text('Zusammengesetztes Wort', style: theme.textTheme.titleSmall),
+            Text(basic ? 'Mein Wort' : 'Zusammengesetztes Wort', style: theme.textTheme.titleSmall),
             Container(
               constraints: const BoxConstraints(minHeight: 48),
               alignment: AlignmentDirectional.centerStart,

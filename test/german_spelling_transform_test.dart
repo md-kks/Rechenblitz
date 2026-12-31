@@ -64,11 +64,11 @@ void expectGlyphs(WidgetTester tester, Finder target, String text) {
 }
 
 void main() {
-  test('seven exact transformations preserve existing source, chunks and spelling', () {
+  test('eleven exact transformations preserve existing source, chunks and spelling', () {
     final tasks = GermanTaskCatalog.tasks
         .where((task) => GermanSpellingTransform.forTask(task)?.isPlural == false)
         .toList();
-    expect(tasks, hasLength(7));
+    expect(tasks, hasLength(11));
     expect(
       tasks.map((task) => task.recommendedFromGrade).toSet(),
       <GradeLevel>{GradeLevel.third, GradeLevel.fourth},
@@ -92,8 +92,6 @@ void main() {
     }
     for (final id in <String>[
       'g3-spell-hand-build',
-      'g4-spell-trip-build',
-      'g4-spell-forest-build',
     ]) {
       expect(GermanSpellingTransform.forTask(task(id)), isNull, reason: id);
     }
