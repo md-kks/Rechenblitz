@@ -1,4 +1,5 @@
 import '../models/length_conversion_given.dart';
+import 'workbook_dice_outcomes.dart';
 import 'workbook_length_conversion.dart';
 import '../models/probability_bag_given.dart';
 import 'workbook_probability_bag.dart';
@@ -1665,18 +1666,7 @@ class LearningVisualAid extends StatelessWidget {
             text: 'Ein normaler Würfel kann genau diese sechs Ergebnisse zeigen. Vergleiche das Ereignis erst danach mit dieser Menge.',
           ),
           const SizedBox(height: 12),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              for (var face = 1; face <= 6; face++)
-                CircleAvatar(
-                  radius: 20,
-                  backgroundColor: Theme.of(context).colorScheme.surfaceContainerHighest,
-                  child: Text('$face', style: const TextStyle(fontWeight: FontWeight.w900)),
-                ),
-            ],
-          ),
+          const WorkbookDiceOutcomes(),
           const SizedBox(height: 10),
           const Text('Passt jedes Ergebnis, nur ein Teil oder keines?', style: TextStyle(fontWeight: FontWeight.w800)),
         ],

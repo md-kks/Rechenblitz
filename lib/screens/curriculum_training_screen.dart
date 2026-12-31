@@ -656,7 +656,7 @@ class _CurriculumTrainingScreenState extends State<CurriculumTrainingScreen>
     await _persistSession();
   }
 
-  Future<void> _answer(int answer, {int? fractionPartSize, int? fractionMarkedCount,int? measureChoice,int? measureMarkedCount,int? relativePercent,String? lengthRelation,int? lengthNumber}) async {
+  Future<void> _answer(int answer, {int? fractionPartSize, int? fractionMarkedCount,int? measureChoice,int? measureMarkedCount,int? relativePercent,Set<int>? diceIndexes,bool? diceNone,String? lengthRelation,int? lengthNumber}) async {
     if (locked || finishing || !_checkpointsComplete) return;
     final response = responseTimer.elapsed();
     final diagnosedPattern = answer == current.answer
@@ -709,6 +709,7 @@ class _CurriculumTrainingScreenState extends State<CurriculumTrainingScreen>
                     observedMeasureChoice:measureChoice,
                     observedMeasureMarkedCount:measureMarkedCount,
                     observedRelativePercent:relativePercent,
+                    observedDiceIndexes:diceIndexes,observedDiceNone:diceNone,
                     relativeFrequencyChoices:current.choices,
                     probabilityBagChoices:current.choices,
                     observedLengthRelation:lengthRelation,observedLengthNumber:lengthNumber,
@@ -1152,6 +1153,7 @@ class _CurriculumTrainingScreenState extends State<CurriculumTrainingScreen>
                   onFractionMeasureAnswer:(answer,count,choice)=>_answer(answer,
                     measureMarkedCount:count,measureChoice:choice),
                   onRelativeFrequencyAnswer:(answer,percent)=>_answer(answer,relativePercent:percent),
+                  onDiceOutcomeAnswer:(answer,indexes,none)=>_answer(answer,diceIndexes:indexes,diceNone:none),
                   onLengthConversionAnswer:(answer,relation,number)=>_answer(answer,lengthRelation:relation,lengthNumber:number),
                 ),
                 const SizedBox(height: 6),
@@ -1212,6 +1214,7 @@ class _CurriculumTrainingScreenState extends State<CurriculumTrainingScreen>
                   onFractionMeasureAnswer:(answer,count,choice)=>_answer(answer,
                     measureMarkedCount:count,measureChoice:choice),
                   onRelativeFrequencyAnswer:(answer,percent)=>_answer(answer,relativePercent:percent),
+                  onDiceOutcomeAnswer:(answer,indexes,none)=>_answer(answer,diceIndexes:indexes,diceNone:none),
                   onLengthConversionAnswer:(answer,relation,number)=>_answer(answer,lengthRelation:relation,lengthNumber:number),
                   ),
                   const SizedBox(height: 6),

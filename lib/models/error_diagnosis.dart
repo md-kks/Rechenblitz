@@ -1,4 +1,5 @@
 import 'length_conversion_given.dart';
+import 'dice_event_given.dart';
 import 'probability_bag_given.dart';
 import 'relative_frequency_given.dart';
 import 'measure_fraction_given.dart';
@@ -391,6 +392,8 @@ class ErrorClassifier {
     int? observedMeasureChoice,
     int? observedMeasureMarkedCount,
     int? observedRelativePercent,
+    Set<int>? observedDiceIndexes,
+    bool? observedDiceNone,
     List<String>? relativeFrequencyChoices,
     List<String>? probabilityBagChoices,
     String? observedLengthRelation,
@@ -428,6 +431,25 @@ class ErrorClassifier {
         return 'Deine Zahl passt zur ersten Etappe. Prüfe auch den nächsten Schritt bis zur gesuchten Einheit.';
       }
       return 'Prüfe die gewählte Beziehung und rechne den Zahlenwert noch einmal. Die Größe selbst bleibt unverändert.';
+    }
+
+    final dice=DiceEventGiven.fromTaskKey(taskKey);
+    if(dice!=null){
+      final matching=dice.matchingIndexes;
+      if(observedDiceIndexes!=null){
+        if(observedDiceIndexes.isEmpty&&observedDiceNone!=true){
+          return 'Du hast noch kein Ergebnis markiert. Prüfe jede Würfelseite oder wähle ausdrücklich, dass keines passt.';
+        }
+        final omitted=matching.difference(observedDiceIndexes);
+        final extra=observedDiceIndexes.difference(matching);
+        if(omitted.isNotEmpty&&extra.isNotEmpty)return 'Einige passende Seiten fehlen und andere Markierungen passen nicht. Vergleiche jede Seite einzeln mit der Aussage.';
+        if(omitted.isNotEmpty)return 'Du hast nicht alle passenden Ergebnisse markiert. Prüfe auch die übrigen Würfelseiten einzeln.';
+        if(extra.isNotEmpty)return 'Du hast auch Ergebnisse markiert, die die Aussage nicht erfüllen. Prüfe jede deiner Markierungen noch einmal.';
+      }else if(actual>=0&&actual<3){
+        if(actual==0)return 'Du hast sicher gewählt. Prüfe, ob wirklich jede der sechs Seiten die Aussage erfüllt.';
+        if(actual==1)return 'Du hast möglich gewählt. Prüfe, ob nur ein Teil oder doch alle beziehungsweise keine Seiten passen.';
+        return 'Du hast unmöglich gewählt. Prüfe, ob es wirklich keine passende Würfelseite gibt.';
+      }
     }
 
     final bag=ProbabilityBagGiven.fromTaskKey(taskKey);

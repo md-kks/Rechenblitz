@@ -205,7 +205,7 @@ class _RemediationScreenState extends State<RemediationScreen> {
     unawaited(_persistSession());
   }
 
-  Future<void> _answer(int answer, {int? clockHour, int? clockMinute, int? partSize, int? markedCount,int? measureChoice,int? measureMarkedCount,int? relativePercent,String? lengthRelation,int? lengthNumber}) async {
+  Future<void> _answer(int answer, {int? clockHour, int? clockMinute, int? partSize, int? markedCount,int? measureChoice,int? measureMarkedCount,int? relativePercent,Set<int>? diceIndexes,bool? diceNone,String? lengthRelation,int? lengthNumber}) async {
     if (locked || submitting || finishing) return;
     final answeredIndex = index;
     final answeredTask = current;
@@ -256,6 +256,7 @@ class _RemediationScreenState extends State<RemediationScreen> {
                 observedMeasureChoice:measureChoice,
                 observedMeasureMarkedCount:measureMarkedCount,
                 observedRelativePercent:relativePercent,
+                    observedDiceIndexes:diceIndexes,observedDiceNone:diceNone,
                 relativeFrequencyChoices:answeredTask.choices,
                 probabilityBagChoices:answeredTask.choices,
                 observedLengthRelation:lengthRelation,observedLengthNumber:lengthNumber,
@@ -488,6 +489,7 @@ class _RemediationScreenState extends State<RemediationScreen> {
                 onFractionAnswer: (answer, size, count) => _answer(answer, partSize: size, markedCount: count),
                 onFractionMeasureAnswer:(answer,count,choice)=>_answer(answer,measureMarkedCount:count,measureChoice:choice),
                 onRelativeFrequencyAnswer:(answer,percent)=>_answer(answer,relativePercent:percent),
+                  onDiceOutcomeAnswer:(answer,indexes,none)=>_answer(answer,diceIndexes:indexes,diceNone:none),
                 onLengthConversionAnswer:(answer,relation,number)=>_answer(answer,lengthRelation:relation,lengthNumber:number),
               ),
               const SizedBox(height: 6),

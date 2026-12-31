@@ -5160,11 +5160,6 @@ class GuidedMethodFactory {
       );
     }
 
-    final numbers = _numbers(key);
-    final value = numbers.isEmpty ? null : numbers.last;
-    final sure = key.startsWith('prob:sure:');
-    final possible = key.startsWith('prob:possible:');
-    final impossible = key.startsWith('prob:impossible:');
     return GuidedMethodGuide(
       methodKey: 'probability:sample-space',
       methodLabel: 'Mögliche Würfelergebnisse zuerst prüfen',
@@ -5176,25 +5171,11 @@ class GuidedMethodFactory {
         ),
         GuidedMethodStep(
           title: 'Ereignis vergleichen',
-          instruction: value == null
-              ? 'Prüfe, ob das beschriebene Ereignis immer, manchmal oder nie in dieser Menge liegt.'
-              : sure
-                  ? 'Alle Würfelergebnisse 1 bis 6 erfüllen „kleiner als $value“.'
-                  : possible
-                      ? '$value gehört zu 1 bis 6, kann also fallen, muss aber nicht.'
-                      : impossible
-                          ? '$value gehört nicht zu den möglichen Würfelergebnissen 1 bis 6.'
-                          : 'Vergleiche das Ereignis mit den möglichen Würfelergebnissen.',
+          instruction: 'Vergleiche jede der sechs Würfelseiten mit der angegebenen Aussage. Markiere nur die passenden Ergebnisse.',
         ),
         GuidedMethodStep(
           title: 'Wahrscheinlichkeitswort wählen',
-          instruction: sure
-              ? 'Wenn jedes mögliche Ergebnis passt, ist das Ereignis sicher.'
-              : possible
-                  ? 'Wenn das Ergebnis vorkommen kann, aber nicht muss, ist es möglich.'
-                  : impossible
-                      ? 'Wenn kein mögliches Ergebnis passt, ist das Ereignis unmöglich.'
-                      : 'Ordne erst jetzt sicher, möglich oder unmöglich zu.',
+          instruction: 'Prüfe, ob alle, nur ein Teil oder keine Seiten passen. Ordne dann selbst sicher, möglich oder unmöglich zu.',
         ),
       ],
     );

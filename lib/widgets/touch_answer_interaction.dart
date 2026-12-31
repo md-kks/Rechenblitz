@@ -1,4 +1,5 @@
 import '../models/length_conversion_given.dart';
+import 'workbook_dice_outcomes.dart';
 import 'workbook_length_conversion.dart';
 import '../models/probability_bag_given.dart';
 import 'workbook_probability_bag.dart';
@@ -39,6 +40,7 @@ class TouchAnswerInteraction extends StatefulWidget {
     this.onFractionAnswer,
     this.onFractionMeasureAnswer,
     this.onRelativeFrequencyAnswer,
+    this.onDiceOutcomeAnswer,
     this.onLengthConversionAnswer,
     this.onClockAnswer,
     this.locked = false,
@@ -52,6 +54,7 @@ class TouchAnswerInteraction extends StatefulWidget {
   final void Function(int answer, int partSize, int markedCount)? onFractionAnswer;
   final void Function(int answer,int markedCount,int selectedChoice)? onFractionMeasureAnswer;
   final void Function(int answer,int observedPercent)? onRelativeFrequencyAnswer;
+  final void Function(int answer,Set<int> markedIndexes,bool noOutcome)? onDiceOutcomeAnswer;
   final void Function(int answer,String? observedRelation,int observedNumber)? onLengthConversionAnswer;
   final void Function(int answer, int hour, int minute)? onClockAnswer;
   final bool locked;
@@ -4949,29 +4952,12 @@ class _TouchAnswerInteractionState extends State<TouchAnswerInteraction> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Wrap(
-          alignment: WrapAlignment.center,
-          spacing: 8,
-          runSpacing: 8,
-          children: [
-            for (var index = 0; index < widget.plan.selectionLabels.length; index++)
-              FilterChip(
-                key: ValueKey('touch-probability-face-$index'),
-                selected: selectedProbabilityOutcomes.contains(index),
-                label: Text(widget.plan.selectionLabels[index]),
-                avatar: const Icon(Icons.casino_outlined, size: 18),
-                onSelected: widget.locked
-                    ? null
-                    : (selected) => setState(() {
-                        probabilityNoOutcome = false;
-                        if (selected) {
-                          selectedProbabilityOutcomes.add(index);
-                        } else {
-                          selectedProbabilityOutcomes.remove(index);
-                        }
-                      }),
-              ),
-          ],
+        WorkbookDiceOutcomes(
+          selected:selectedProbabilityOutcomes,interactive:true,
+          onToggle:widget.locked?null:(index)=>setState((){
+            probabilityNoOutcome=false;
+            if(!selectedProbabilityOutcomes.add(index))selectedProbabilityOutcomes.remove(index);
+          }),
         ),
         const SizedBox(height: 10),
         OutlinedButton.icon(
@@ -5007,11 +4993,10 @@ class _TouchAnswerInteractionState extends State<TouchAnswerInteraction> {
                   final structureCorrect = emptyIsExplicit &&
                       setEquals(selectedProbabilityOutcomes, correct);
                   final expected = widget.plan.expectedAnswer ?? 0;
-                  widget.onAnswer(
-                    structureCorrect
-                        ? expected
-                        : _wrongAnswer(selectedProbabilityOutcomes.length, expected),
-                  );
+                  final answer=structureCorrect?expected:_wrongAnswer(selectedProbabilityOutcomes.length,expected);
+                  final callback=widget.onDiceOutcomeAnswer;
+                  if(callback!=null)callback(answer,Set<int>.of(selectedProbabilityOutcomes),probabilityNoOutcome);
+                  else widget.onAnswer(answer);
                 },
           icon: const Icon(Icons.check_rounded),
           label: const Text('Ergebnisraum prüfen'),

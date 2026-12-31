@@ -1,4 +1,6 @@
 import '../models/length_conversion_given.dart';
+import '../models/dice_event_given.dart';
+import 'workbook_dice_outcomes.dart';
 import 'workbook_length_conversion.dart';
 import '../models/probability_bag_given.dart';
 import 'workbook_probability_bag.dart';
@@ -59,6 +61,9 @@ class WorkbookTaskStimulus {
     final length=UnitConversionGiven.fromTaskKey(taskKey);
     if(length!=null&&activeTouch!=TouchInteractionKind.unitConversionMachine){
       return WorkbookUnitConversion.forGiven(key:ValueKey(length is LengthConversionGiven?'workbook-given-length-conversion':'workbook-given-unit-conversion'),given:length);
+    }
+    if(DiceEventGiven.fromTaskKey(taskKey)!=null&&activeTouch!=TouchInteractionKind.probabilityOutcomes){
+      return const WorkbookDiceOutcomes(key:ValueKey('workbook-given-dice-outcomes'));
     }
     final bag=ProbabilityBagGiven.fromTaskKey(taskKey);
     if(bag!=null&&activeTouch!=TouchInteractionKind.probabilityBagComparison){
