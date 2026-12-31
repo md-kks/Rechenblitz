@@ -174,7 +174,7 @@ void main() {
       'Ein ausgewogenes Frühstück liefert dem Körper Energie.',
       'Manche Müslischalen sind blau.',
     ]) {
-      final chip = find.widgetWithText(FilterChip, value);
+      final chip = find.widgetWithText(OutlinedButton, value);
       await tester.ensureVisible(chip);
       await tester.tap(chip);
     }
@@ -185,13 +185,13 @@ void main() {
     expect(completed, isNull);
 
     final decorative = find.widgetWithText(
-      FilterChip,
+      OutlinedButton,
       'Manche Müslischalen sind blau.',
     );
     await tester.ensureVisible(decorative);
     await tester.tap(decorative);
     final concentration = find.widgetWithText(
-      FilterChip,
+      OutlinedButton,
       'Wer morgens etwas isst, kann sich in der Schule oft besser konzentrieren.',
     );
     await tester.ensureVisible(concentration);

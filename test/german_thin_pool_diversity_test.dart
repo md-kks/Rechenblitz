@@ -212,7 +212,7 @@ void main() {
       'Im Mantel steckt ein kleiner Nagel.',
       'Der Helm hängt am Lenker.',
     ]) {
-      final chip = find.widgetWithText(FilterChip, value);
+      final chip = find.widgetWithText(OutlinedButton, value);
       await tester.ensureVisible(chip);
       await tester.tap(chip);
     }
@@ -222,11 +222,11 @@ void main() {
     await tester.pump();
     expect(completed, isNull);
 
-    final helmet = find.widgetWithText(FilterChip, 'Der Helm hängt am Lenker.');
+    final helmet = find.widgetWithText(OutlinedButton, 'Der Helm hängt am Lenker.');
     await tester.ensureVisible(helmet);
     await tester.tap(helmet);
     final escapingAir = find.widgetWithText(
-      FilterChip,
+      OutlinedButton,
       'Nach dem Aufpumpen entweicht die Luft sofort wieder.',
     );
     await tester.ensureVisible(escapingAir);
