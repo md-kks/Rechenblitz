@@ -1774,33 +1774,48 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
   Widget _buildTypedAnswer() => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: <Widget>[
-      TextField(
-        controller: _answerController,
-        minLines: 1,
-        maxLines: 3,
-        textCapitalization: TextCapitalization.sentences,
-        key: const ValueKey('german-workbook-writing-line'),
-        style: Theme.of(context).textTheme.titleLarge?.copyWith(height: 1.5),
-        decoration: InputDecoration(
-          filled: false,
-          border: const UnderlineInputBorder(),
-          enabledBorder: UnderlineInputBorder(
-            borderSide: BorderSide(
-              color: Theme.of(context).colorScheme.outline,
-            ),
-          ),
-          focusedBorder: UnderlineInputBorder(
-            borderSide: BorderSide(
-              color: Theme.of(context).colorScheme.primary,
-              width: 2,
-            ),
-          ),
-          labelText: 'Deine Antwort',
+      // InputDecorator's floating label has a single-line height even
+      // at a large accessibility text size. Keep the visual label outside
+      // that constrained region; the editable field still has a spoken label.
+      ExcludeSemantics(
+        child: Text(
+          'Deine Antwort',
+          key: const ValueKey('german-workbook-writing-label'),
+          style: Theme.of(context).textTheme.titleMedium,
+          softWrap: true,
+          overflow: TextOverflow.visible,
         ),
-        onChanged: (_) => _scheduleDraftSave(),
-        onSubmitted: (value) {
-          if (value.trim().isNotEmpty) _submit(value);
-        },
+      ),
+      const SizedBox(height: 4),
+      Semantics(
+        label: 'Deine Antwort',
+        child: TextField(
+          controller: _answerController,
+          minLines: 1,
+          maxLines: 3,
+          textCapitalization: TextCapitalization.sentences,
+          key: const ValueKey('german-workbook-writing-line'),
+          style: Theme.of(context).textTheme.titleLarge?.copyWith(height: 1.5),
+          decoration: InputDecoration(
+            filled: false,
+            border: const UnderlineInputBorder(),
+            enabledBorder: UnderlineInputBorder(
+              borderSide: BorderSide(
+                color: Theme.of(context).colorScheme.outline,
+              ),
+            ),
+            focusedBorder: UnderlineInputBorder(
+              borderSide: BorderSide(
+                color: Theme.of(context).colorScheme.primary,
+                width: 2,
+              ),
+            ),
+          ),
+          onChanged: (_) => _scheduleDraftSave(),
+          onSubmitted: (value) {
+            if (value.trim().isNotEmpty) _submit(value);
+          },
+        ),
       ),
       const SizedBox(height: 12),
       FilledButton(
