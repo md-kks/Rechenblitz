@@ -1,4 +1,7 @@
+import 'dart:ui' show SemanticsAction, SemanticsFlag;
+
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rechenblitz/core/grade_level.dart';
 import 'package:rechenblitz/subjects/german/german_answer_feedback.dart';
@@ -210,29 +213,70 @@ void main() {
     final task = GermanVocabularyTouchTaskCatalog.tasks.firstWhere(
       (task) => task.id == 'g3-family-mark-write',
     );
-    await tester.pumpWidget(
-      MaterialApp(
-        home: GermanTrainingScreen(
-          gradeLevel: GradeLevel.third,
-          tasks: <GermanTask>[task],
-          speak: (_) async {},
+    GermanSessionResult? completed;
+    final semantics = tester.ensureSemantics();
+    try {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: GermanTrainingScreen(
+            gradeLevel: GradeLevel.third,
+            tasks: <GermanTask>[task],
+            speak: (_) async {},
+            onComplete: (result) => completed = result,
+          ),
         ),
-      ),
-    );
-    final target = find.widgetWithText(FilterChip, 'Schreibheft');
-    await tester.scrollUntilVisible(
-      target,
-      100,
-      scrollable: find.byType(Scrollable).first,
-    );
-    await tester.pumpAndSettle();
-    await tester.ensureVisible(target);
-    await tester.pumpAndSettle();
-    expect(target.hitTestable(), findsOneWidget);
-    await tester.tap(target);
-    await tester.pumpAndSettle();
-    expect(tester.widget<FilterChip>(target).selected, isTrue);
-    expect(tester.takeException(), isNull);
+      );
+      final target = find.widgetWithText(OutlinedButton, 'Schreibheft');
+      await tester.scrollUntilVisible(
+        target,
+        100,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(target);
+      await tester.pumpAndSettle();
+      expect(target.hitTestable(), findsOneWidget);
+      final paragraph = tester.renderObject<RenderParagraph>(find.text('Schreibheft'));
+      expect(paragraph.maxLines, isNull);
+      expect(paragraph.overflow, TextOverflow.visible);
+      for (final glyph in RegExp(r'\S').allMatches('Schreibheft')) {
+        final boxes = paragraph.getBoxesForSelection(
+          TextSelection(baseOffset: glyph.start, extentOffset: glyph.end),
+        );
+        expect(boxes, isNotEmpty);
+        for (final box in boxes) {
+          expect(box.left, greaterThanOrEqualTo(-1));
+          expect(box.right, lessThanOrEqualTo(paragraph.size.width + 1));
+          expect(box.bottom, lessThanOrEqualTo(paragraph.size.height + 1));
+        }
+      }
+      final before = tester.getSemantics(target).getSemanticsData();
+      expect(before.hasAction(SemanticsAction.tap), isTrue);
+      expect(before.hasFlag(SemanticsFlag.isSelected), isFalse);
+      await tester.tap(target);
+      await tester.pumpAndSettle();
+      expect(tester.getSemantics(target).getSemanticsData().hasFlag(SemanticsFlag.isSelected), isTrue);
+      for (final word in task.acceptedAnswers.where((word) => word != 'Schreibheft')) {
+        final button = find.widgetWithText(OutlinedButton, word);
+        final chip = find.widgetWithText(FilterChip, word);
+        final choice = button.evaluate().isNotEmpty ? button : chip;
+        await tester.ensureVisible(choice);
+        await tester.pumpAndSettle();
+        expect(choice.hitTestable(), findsOneWidget);
+        await tester.tap(choice);
+        await tester.pumpAndSettle();
+      }
+      final submit = find.byKey(const ValueKey('german-token-submit'));
+      await tester.scrollUntilVisible(submit, 100, scrollable: find.byType(Scrollable).first);
+      await tester.ensureVisible(submit);
+      await tester.pumpAndSettle();
+      await tester.tap(submit);
+      await tester.pumpAndSettle();
+      expect(completed?.taskResults.single.independentCorrectFirstTry, isTrue);
+      expect(tester.takeException(), isNull);
+    } finally {
+      semantics.dispose();
+    }
   });
 
   testWidgets('word-family help follows latest submitted error across resume', (
