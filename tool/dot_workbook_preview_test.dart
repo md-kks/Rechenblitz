@@ -1003,6 +1003,96 @@ void main() {
       matchesGoldenFile('goldens/dot-ein-mehrzahl.png'),
     );
   });
+  testWidgets('full money workbook screen preview', (tester) async {
+    screen(tester);
+    final controller = AppController();
+    await controller.load();
+    controller.gradeLevel = GradeLevel.second;
+    controller.numberRange = NumberRangeLevel.twenty;
+    const exercise = StructuredExercise(
+      mode: TrainingMode.money,
+      prompt:
+          'Ein Heft kostet 7 € und ein Buch 5 €. Wie viel kosten beide zusammen?',
+      answer: 12,
+      hint: 'Lege beide Beträge zusammen.',
+      key: 'money:add:school:7:5',
+      answerSuffix: '€',
+      moneyPartsCents: [1000, 200],
+    );
+    await tester.pumpWidget(
+      RepaintBoundary(
+        key: screenshotKey,
+        child: MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: theme(LearningSubject.mathematics),
+          home: StructuredTrainingScreen(
+            controller: controller,
+            mode: TrainingMode.money,
+            targetTasks: 1,
+            exerciseGenerator: _FixedExercise(exercise),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    for (final value in [5, 2]) {
+      await tapVisible(tester, find.byKey(ValueKey('touch-money-add-$value')));
+    }
+    await tapVisible(tester, find.byKey(const ValueKey('touch-money-submit')));
+    expect(find.textContaining('einzelnen Betrag'), findsOneWidget);
+    await tapVisible(tester, find.byKey(const ValueKey('touch-money-submit')));
+    await tapVisible(tester, find.byKey(const ValueKey('help-show-visual')));
+    expect(find.text('zusammen: ? €'), findsOneWidget);
+    expect(find.text('12 €'), findsNothing);
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, 900));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    await expectLater(
+      find.byKey(screenshotKey),
+      matchesGoldenFile('goldens/dot-geld.png'),
+    );
+  });
+  testWidgets('full alphabetical workbook screen preview', (tester) async {
+    screen(tester);
+    final task = GermanTaskCatalog.tasks.firstWhere(
+      (task) => task.id == 'g3-dictionary-order-band',
+    );
+    await tester.pumpWidget(
+      RepaintBoundary(
+        key: screenshotKey,
+        child: MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: theme(LearningSubject.german),
+          home: GermanTrainingScreen(
+            gradeLevel: task.recommendedFromGrade,
+            tasks: [task],
+            speak: (_) async {},
+            now: () => DateTime(2026, 12, 31),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    for (final word in ['Bart', 'Bank', 'Band']) {
+      await tapVisible(tester, find.widgetWithText(FilledButton, word));
+    }
+    await tapVisible(
+      tester,
+      find.byKey(const ValueKey('german-word-order-submit')),
+    );
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, 700));
+    await tester.pumpAndSettle();
+    expect(
+      find.byKey(const ValueKey('german-alphabetical-row-0')),
+      findsOneWidget,
+    );
+    expect(find.text('Band Bank Bart'), findsNothing);
+    expect(tester.takeException(), isNull);
+    await expectLater(
+      find.byKey(screenshotKey),
+      matchesGoldenFile('goldens/dot-alphabet.png'),
+    );
+  });
 }
 
 class _FixedCurriculumExercise extends CurriculumExerciseGenerator {
