@@ -5,7 +5,9 @@ import 'package:flutter/material.dart';
 import '../models/arithmetic_strategy.dart';
 import '../models/error_diagnosis.dart';
 import '../models/math_fact.dart';
+import '../models/number_wall_relation.dart';
 import 'place_value_workbook_table.dart';
+import 'workbook_number_wall.dart';
 
 class LearningVisualAid extends StatelessWidget {
   const LearningVisualAid({
@@ -1916,44 +1918,33 @@ class LearningVisualAid extends StatelessWidget {
   }
 
   Widget _numberWallAid(BuildContext context) {
-    final parts = taskKey.split(':');
-    if (parts.length < 3 || parts[1] == 'fallback') {
+    final relation = NumberWallRelation.fromTaskKey(taskKey);
+    if (relation == null) {
       return const _AidLabel(
         title: 'Zahlenmauer: immer Nachbarsteine verbinden',
         text: 'Nach oben werden zwei benachbarte Steine addiert. Fehlt unten ein Stein, gehe von einem bekannten oberen Stein mit Minus zurück.',
       );
     }
-    final values = parts[1].split('-').map(int.tryParse).toList(growable: false);
-    final hidden = int.tryParse(parts[2]);
-    if (values.length != 6 || values.any((v) => v == null) || hidden == null) {
-      return const SizedBox.shrink();
-    }
-    final wall = values.cast<int>();
-    Widget stone(int index) => Container(
-          key: ValueKey('help-wall-stone-$index'),
-          constraints: const BoxConstraints(minWidth: 54),
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-          decoration: BoxDecoration(
-            border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
-            borderRadius: BorderRadius.circular(8),
-          ),
-          child: Text(index == hidden ? '?' : '${wall[index]}', textAlign: TextAlign.center,
-              style: const TextStyle(fontWeight: FontWeight.w900)),
-        );
+    final (first, second) = relation.operands;
     return Column(
       key: const ValueKey('help-number-wall'),
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const _AidLabel(
+        _AidLabel(
           title: 'Die Mauer zeigt Rechenbeziehungen',
-          text: 'Jeder obere Stein gehört genau zu den zwei Steinen direkt darunter. Nutze nur diese Nachbarschaft; das Fragezeichen bleibt offen.',
+          text: relation.adds
+              ? 'Addiere die zwei eingerahmten Steine direkt darunter.'
+              : 'Rechne vom eingerahmten Summenstein rückwärts: Ziehe den bekannten Teil ab.',
         ),
         const SizedBox(height: 12),
-        Center(child: stone(5)),
-        const SizedBox(height: 6),
-        Row(mainAxisAlignment: MainAxisAlignment.center, children: [stone(3), const SizedBox(width: 8), stone(4)]),
-        const SizedBox(height: 6),
-        Row(mainAxisAlignment: MainAxisAlignment.center, children: [stone(0), const SizedBox(width: 8), stone(1), const SizedBox(width: 8), stone(2)]),
+        WorkbookNumberWall(
+          values: relation.values,
+          hiddenIndex: relation.hidden,
+          highlighted: {first, second},
+          stoneKeyPrefix: 'help-wall-stone',
+        ),
+        const SizedBox(height: 8),
+        Center(child: Text(relation.equation)),
       ],
     );
   }

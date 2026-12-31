@@ -22,6 +22,7 @@ import '../widgets/place_value_workbook_table.dart';
 import '../widgets/round_completion_dialog.dart';
 import '../widgets/touch_answer_interaction.dart';
 import '../widgets/workbook_task_panel.dart';
+import '../widgets/workbook_number_wall.dart';
 
 class StructuredTrainingScreen extends StatefulWidget {
   const StructuredTrainingScreen({
@@ -725,7 +726,10 @@ class _StructuredTrainingScreenState extends State<StructuredTrainingScreen>
                           !useTouchInput ||
                           _touchInteraction == null)) ...[
                     SizedBox(height: visualGap),
-                    _NumberWall(exercise: current),
+                    WorkbookNumberWall(
+                      values: current.wallValues!,
+                      hiddenIndex: current.hiddenWallIndex!,
+                    ),
                   ],
                   if (current.hasClock) ...[
                     SizedBox(height: visualGap),
@@ -1065,55 +1069,6 @@ class _MoneyPiece extends StatelessWidget {
       ),
       child: Text(label,
           style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 13)),
-    );
-  }
-}
-
-class _NumberWall extends StatelessWidget {
-  const _NumberWall({required this.exercise});
-  final StructuredExercise exercise;
-
-  @override
-  Widget build(BuildContext context) {
-    final values = exercise.wallValues!;
-    final hidden = exercise.hiddenWallIndex!;
-    Widget brick(int index) => Container(
-          width: 78,
-          height: 54,
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(10),
-            border: Border.all(color: Theme.of(context).colorScheme.outline),
-            color: index == hidden
-                ? Theme.of(context).colorScheme.primaryContainer
-                : Theme.of(context).colorScheme.surfaceContainerHighest,
-          ),
-          child: Text(
-            index == hidden ? '?' : '${values[index]}',
-            style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w800),
-          ),
-        );
-
-    return Column(
-      children: [
-        brick(5),
-        const SizedBox(height: 8),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [brick(3), const SizedBox(width: 8), brick(4)],
-        ),
-        const SizedBox(height: 8),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            brick(0),
-            const SizedBox(width: 8),
-            brick(1),
-            const SizedBox(width: 8),
-            brick(2),
-          ],
-        ),
-      ],
     );
   }
 }

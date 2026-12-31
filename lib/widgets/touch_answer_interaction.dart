@@ -8,6 +8,7 @@ import 'number_answer_pad.dart';
 import 'number_bond_frame.dart';
 import 'place_value_workbook_table.dart';
 import 'workbook_number_line.dart';
+import 'workbook_number_wall.dart';
 
 class TouchAnswerInteraction extends StatefulWidget {
   const TouchAnswerInteraction({
@@ -5518,10 +5519,9 @@ class _TouchAnswerInteractionState extends State<TouchAnswerInteraction> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (plan.hasInteractiveWall)
-          _InteractiveNumberWall(
+          WorkbookNumberWall(
             values: plan.wallValues!,
             hiddenIndex: plan.hiddenWallIndex!,
-            targetLabel: plan.targetLabel,
             locked: widget.locked,
             onAccept: widget.onAnswer,
           )
@@ -9096,79 +9096,6 @@ class _NumberDropTarget extends StatelessWidget {
         label,
         style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800),
       ),
-    ),
-  );
-}
-
-class _InteractiveNumberWall extends StatelessWidget {
-  const _InteractiveNumberWall({
-    required this.values,
-    required this.hiddenIndex,
-    required this.targetLabel,
-    required this.locked,
-    required this.onAccept,
-  });
-
-  final List<int> values;
-  final int hiddenIndex;
-  final String targetLabel;
-  final bool locked;
-  final ValueChanged<int> onAccept;
-
-  Widget _brick(BuildContext context, int index) {
-    if (index == hiddenIndex) {
-      return SizedBox(
-        width: 82,
-        child: _NumberDropTarget(
-          label: '?',
-          locked: locked,
-          onAccept: onAccept,
-        ),
-      );
-    }
-    return Container(
-      width: 82,
-      height: 72,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Theme.of(context).colorScheme.outline),
-        color: Theme.of(context).colorScheme.surfaceContainerHighest,
-      ),
-      child: Text(
-        '${values[index]}',
-        style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w800),
-      ),
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) => Semantics(
-    label: 'Interaktive Zahlenmauer. $targetLabel.',
-    child: Column(
-      children: [
-        _brick(context, 5),
-        const SizedBox(height: 8),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            _brick(context, 3),
-            const SizedBox(width: 8),
-            _brick(context, 4),
-          ],
-        ),
-        const SizedBox(height: 8),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            _brick(context, 0),
-            const SizedBox(width: 8),
-            _brick(context, 1),
-            const SizedBox(width: 8),
-            _brick(context, 2),
-          ],
-        ),
-      ],
     ),
   );
 }

@@ -1,5 +1,6 @@
 import 'arithmetic_strategy.dart';
 import 'math_fact.dart';
+import 'number_wall_relation.dart';
 import 'training.dart';
 
 enum ErrorPattern {
@@ -388,6 +389,11 @@ class ErrorClassifier {
       return fact.a + actual < whole
           ? 'Dein gewählter Teil ist noch zu klein. Ergänze weiter bis zum Ganzen.'
           : 'Zusammen sind es zu viele Punkte. Entferne Punkte aus deinem Teil.';
+    }
+
+    final wall = NumberWallRelation.fromTaskKey(taskKey);
+    if (wall != null && wall.values[wall.hidden] == expected) {
+      return wall.feedback(actual);
     }
 
     final isSmallNeighbor = taskKey.startsWith('neighbor:');
