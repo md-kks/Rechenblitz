@@ -10,6 +10,7 @@ import 'package:rechenblitz/subjects/german/german_rule_choice_workbook.dart';
 import 'package:rechenblitz/subjects/german/german_session.dart';
 import 'package:rechenblitz/subjects/german/german_task.dart';
 import 'package:rechenblitz/subjects/german/german_task_catalog.dart';
+import 'package:rechenblitz/subjects/german/widgets/german_workbook_picture.dart';
 import 'package:rechenblitz/subjects/german/screens/german_training_screen.dart';
 
 GermanTask task(String id)=>GermanTaskCatalog.tasks.firstWhere((t)=>t.id==id);
@@ -77,7 +78,7 @@ void main(){
     try{
       await tester.pumpWidget(screen());await tester.pumpAndSettle();
       final picture=find.byKey(const ValueKey('german-reading-picture'));
-      expect(tester.widget<Text>(picture).data,first.prompt.substring('Bild:'.length).trim());
+      expect((tester.widget<CustomPaint>(picture).painter as GermanWorkbookPicturePainter).taskId,first.id);
       final pictureSemantics = find.byKey(const ValueKey('german-reading-picture-semantics'));
       final node = tester.getSemantics(pictureSemantics).getSemanticsData();
       expect(node.label, first.accessiblePrompt);
