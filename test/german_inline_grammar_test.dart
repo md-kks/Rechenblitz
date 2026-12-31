@@ -131,7 +131,7 @@ void main() {
     );
   });
 
-  test('grammar focus requires delayed independent evidence on new sentences', () {
+  test('grammar focus needs delayed independent evidence on distinct sentences', () {
     final tasks = <GermanTask>[
       task('g4-subpred-prepare-separable'),
       task('g4-subpred-letter-perfect'),
@@ -162,15 +162,29 @@ void main() {
       attempt(tasks[0], DateTime(2026, 12, 27, 10), correct: false),
       attempt(tasks[1], DateTime(2026, 12, 28, 10), correct: false),
     ];
-    GermanMistakeFocus focus() => GermanMistakeFocusAnalyzer.analyze(
-      history: history,
-      now: DateTime(2026, 12, 31),
-    );
+    GermanMistakeFocus focus([List<GermanSessionResult>? attempts]) =>
+        GermanMistakeFocusAnalyzer.analyze(
+          history: attempts ?? history,
+          now: DateTime(2026, 12, 31),
+        );
     expect(focus().isGuidedPriority(tasks[2]), isTrue);
     history.add(attempt(tasks[2], DateTime(2026, 12, 28, 10, 5)));
     expect(focus().patterns.single.cleanEvidenceCount, 0);
-    history.add(attempt(tasks[0], DateTime(2026, 12, 29, 10)));
+    history.add(attempt(tasks[2], DateTime(2026, 12, 28, 21, 59)));
     expect(focus().patterns.single.cleanEvidenceCount, 0);
+
+    // Repeated later success at the same task is only one item of
+    // confirmation evidence, even when it is a task previously missed.
+    final sameTaskOnly = <GermanSessionResult>[
+      ...history,
+      attempt(tasks[0], DateTime(2026, 12, 28, 22)),
+      attempt(tasks[0], DateTime(2026, 12, 29, 10)),
+      attempt(tasks[0], DateTime(2026, 12, 30, 10)),
+    ];
+    expect(focus(sameTaskOnly).patterns.single.cleanEvidenceCount, 1);
+    expect(focus(sameTaskOnly).isEmpty, isFalse);
+
+    // Two genuinely new sentences solved after the delay do resolve it.
     history.add(attempt(tasks[3], DateTime(2026, 12, 29, 11)));
     expect(focus().patterns.single.needsIndependentConfirmation, isTrue);
     history.add(attempt(tasks[4], DateTime(2026, 12, 30, 11)));
