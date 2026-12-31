@@ -1,5 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rechenblitz/subjects/german/german_answer_feedback.dart';
+import 'package:rechenblitz/subjects/german/german_mistake_kind.dart';
+import 'package:rechenblitz/subjects/german/german_task_catalog.dart';
 import 'package:rechenblitz/subjects/german/german_sentence_structure_expansion_task_catalog.dart';
 import 'package:rechenblitz/subjects/german/german_starter_task_catalog.dart';
 import 'package:rechenblitz/subjects/german/german_task.dart';
@@ -7,6 +9,26 @@ import 'package:rechenblitz/subjects/german/german_thin_pool_expansion_task_cata
 import 'package:rechenblitz/subjects/german/german_writing_revision_expansion_task_catalog.dart';
 
 void main() {
+  test('a correct word-family set has no mistake classification', () {
+    final task = GermanTaskCatalog.byId('g3-family-mark-play')!;
+    expect(
+      GermanAnswerFeedback.kindForIncorrect(
+        task,
+        'Spielplatz · spielen · Spieler',
+      ),
+      isNull,
+    );
+  });
+
+  test('spelling gap errors record spelling, not word-building difficulty', () {
+    final task = GermanTaskCatalog.byId('g3-spell-hand-build')!;
+    expect(
+      GermanAnswerFeedback.kindForIncorrect(task, 'Hant'),
+      GermanMistakeKind.spelling,
+    );
+    expect(GermanAnswerFeedback.kindForIncorrect(task, 'Hand'), isNull);
+  });
+
   final task = GermanStarterTaskCatalog.tasks.firstWhere(
     (task) => task.interaction == GermanTaskInteraction.typedText,
   );

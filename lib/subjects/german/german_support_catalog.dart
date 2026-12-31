@@ -98,7 +98,44 @@ class GermanSupportCatalog {
       'Trenne Begleitsatz und wörtliche Rede und prüfe Doppelpunkt, Anführungszeichen und Satzzeichen.',
   };
 
-  static String firstHintForTask(GermanTask task) {
+  // A missing and an extra marking are different observed states, not
+  // automatically the cause of the child's difficulty. Never name the answer.
+  static String? _wordFamilyHint(
+    GermanTask task,
+    GermanMistakeKind? mistakeKind, {
+    required bool second,
+  }) {
+    if (task.interaction != GermanTaskInteraction.tokenSelection ||
+        task.competencyId != GermanCompetencyId.wordFamilies) {
+      return null;
+    }
+    return switch (mistakeKind) {
+      GermanMistakeKind.selectionMissing => second
+          ? 'Gehe jedes noch unmarkierte Wort durch. Suche den gemeinsamen '
+              'Stamm auch hinter einer Vorsilbe und prüfe seine Bedeutung.'
+          : 'Schau bei den noch unmarkierten Wörtern nach verwandten '
+              'Wörtern. Auch zusammengesetzte Wörter können dazugehören.',
+      GermanMistakeKind.selectionExtra => second
+          ? 'Prüfe jedes markierte Wort: Kannst du seine Bedeutung mit dem '
+              'gesuchten Grundwort erklären? Ähnlicher Klang allein reicht nicht.'
+          : 'Vergleiche die markierten Wörter mit dem Grundwort. Entferne '
+              'Wörter, die nur ähnlich klingen oder aussehen.',
+      GermanMistakeKind.selectionSwap ||
+      GermanMistakeKind.selectionMixed => second
+          ? 'Prüfe erst jedes markierte Wort auf seine Grundbedeutung. '
+              'Suche danach bei den noch unmarkierten Wörtern nach Verwandten.'
+          : 'Prüfe sowohl deine Markierungen als auch die noch '
+              'unmarkierten Wörter. Gleiche Buchstaben allein genügen nicht.',
+      _ => null,
+    };
+  }
+
+  static String firstHintForTask(
+    GermanTask task, {
+    GermanMistakeKind? mistakeKind,
+  }) {
+    final familyHint = _wordFamilyHint(task, mistakeKind, second: false);
+    if (familyHint != null) return familyHint;
     if (task.spellingBlankBase != null) {
       return 'Sprich das Prüfwort langsam. In der Mehrzahl kannst du den '
           'gesuchten Laut besser hören.';
@@ -196,7 +233,12 @@ class GermanSupportCatalog {
     return firstHint(task.competencyId);
   }
 
-  static String secondHintForTask(GermanTask task) {
+  static String secondHintForTask(
+    GermanTask task, {
+    GermanMistakeKind? mistakeKind,
+  }) {
+    final familyHint = _wordFamilyHint(task, mistakeKind, second: true);
+    if (familyHint != null) return familyHint;
     if (task.spellingBlankBase != null) {
       return 'Achte im Prüfwort auf den Laut direkt vor der Endung -e '
           'oder -er. Wähle den passenden Buchstaben für die Lücke.';

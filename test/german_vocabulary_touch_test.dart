@@ -8,6 +8,7 @@ import 'package:rechenblitz/subjects/german/german_learning_domain.dart';
 import 'package:rechenblitz/subjects/german/german_practice_planner.dart';
 import 'package:rechenblitz/subjects/german/german_session.dart';
 import 'package:rechenblitz/subjects/german/german_round_draft.dart';
+import 'package:rechenblitz/subjects/german/german_mistake_kind.dart';
 import 'package:rechenblitz/subjects/german/german_support_catalog.dart';
 import 'package:rechenblitz/subjects/german/german_task.dart';
 import 'package:rechenblitz/subjects/german/german_vocabulary_touch_task_catalog.dart';
@@ -232,6 +233,92 @@ void main() {
     await tester.pumpAndSettle();
     expect(tester.widget<FilterChip>(target).selected, isTrue);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('word-family help follows latest submitted error across resume', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(800, 1200);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final task = GermanVocabularyTouchTaskCatalog.tasks.firstWhere(
+      (task) => task.id == 'g3-family-mark-play',
+    );
+    GermanRoundDraft? draft;
+    GermanSessionResult? completed;
+    Widget screen({GermanRoundDraft? saved}) => MaterialApp(
+      home: GermanTrainingScreen(
+        gradeLevel: GradeLevel.third,
+        tasks: <GermanTask>[task],
+        speak: (_) async {},
+        draft: saved,
+        onDraftChanged: (value) => draft = value,
+        onComplete: (value) => completed = value,
+      ),
+    );
+    await tester.pumpWidget(screen());
+    await tester.pumpAndSettle();
+    final submit = find.byKey(const ValueKey('german-token-submit'));
+    Future<void> tapWord(String word) async {
+      await tester.tap(find.widgetWithText(FilterChip, word));
+      await tester.pumpAndSettle();
+    }
+    await tapWord('spielen');
+    await tester.tap(submit);
+    await tester.pumpAndSettle();
+    expect(draft?.currentFirstMistakeKind, GermanMistakeKind.selectionMissing);
+    expect(draft?.currentLastMistakeKind, GermanMistakeKind.selectionMissing);
+    expect(
+      find.text(GermanSupportCatalog.firstHintForTask(
+        task,
+        mistakeKind: GermanMistakeKind.selectionMissing,
+      )),
+      findsOneWidget,
+    );
+
+    await tapWord('Spieler');
+    await tapWord('Spielplatz');
+    await tapWord('Spiegel');
+    await tester.tap(submit);
+    await tester.pumpAndSettle();
+    expect(draft?.currentFirstMistakeKind, GermanMistakeKind.selectionMissing);
+    expect(draft?.currentLastMistakeKind, GermanMistakeKind.selectionExtra);
+    final extraHint = GermanSupportCatalog.secondHintForTask(
+      task,
+      mistakeKind: GermanMistakeKind.selectionExtra,
+    );
+    expect(find.text(extraHint), findsOneWidget);
+    expect(
+      find.text(GermanSupportCatalog.secondHintForTask(
+        task,
+        mistakeKind: GermanMistakeKind.selectionMissing,
+      )),
+      findsNothing,
+    );
+
+    final saved = GermanRoundDraft.fromJson(draft!.toJson());
+    final oldPayload = draft!.toJson()..remove('currentLastMistakeKind');
+    final oldDraft = GermanRoundDraft.fromJson(oldPayload);
+    expect(oldDraft.currentFirstMistakeKind, GermanMistakeKind.selectionMissing);
+    expect(oldDraft.currentLastMistakeKind, isNull);
+    expect(oldDraft.currentOrderedWords, saved.currentOrderedWords);
+    expect(oldDraft.incorrectAttempts, 2);
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump();
+    await tester.pumpWidget(screen(saved: saved));
+    await tester.pumpAndSettle();
+    expect(find.text(extraHint), findsOneWidget);
+    await tapWord('Spiegel');
+    await tester.tap(submit);
+    await tester.pumpAndSettle();
+
+    expect(completed?.incorrectAttempts, 2);
+    expect(
+      completed?.taskResults.single.firstMistakeKind,
+      GermanMistakeKind.selectionMissing,
+    );
+    expect(completed?.taskResults.single.correctFirstTry, isFalse);
   });
 
   testWidgets('word-family task can be corrected entirely by touch', (

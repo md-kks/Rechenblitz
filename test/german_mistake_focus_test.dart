@@ -8,6 +8,7 @@ import 'package:rechenblitz/subjects/german/german_mistake_kind.dart';
 import 'package:rechenblitz/subjects/german/german_practice_planner.dart';
 import 'package:rechenblitz/subjects/german/german_session.dart';
 import 'package:rechenblitz/subjects/german/german_task.dart';
+import 'package:rechenblitz/subjects/german/german_task_catalog.dart';
 
 GermanTaskResult _result({
   required String id,
@@ -80,6 +81,40 @@ const _listeningTask = GermanTask(
 );
 
 void main() {
+  test('repeated spelling gaps target fresh spelling practice and confirmation', () {
+    final hand = GermanTaskCatalog.byId('g3-spell-hand-build')!;
+    final berg = GermanTaskCatalog.byId('g3-spell-berg-build')!;
+    final korb = GermanTaskCatalog.byId('g3-spell-korb-build')!;
+    final rad = GermanTaskCatalog.byId('g3-spell-rad-build')!;
+    GermanTaskResult error(GermanTask task) => _result(
+      id: task.id,
+      competency: task.competencyId,
+      mistake: GermanMistakeKind.spelling,
+    );
+    GermanTaskResult success(GermanTask task) => _result(
+      id: task.id,
+      competency: task.competencyId,
+      correct: true,
+    );
+    final history = <GermanSessionResult>[
+      _session(DateTime(2026, 9, 29, 10), [error(hand)]),
+      _session(DateTime(2026, 9, 30, 10), [error(berg)]),
+    ];
+    GermanMistakeFocus focus() => GermanMistakeFocusAnalyzer.analyze(
+      history: history,
+      now: DateTime(2026, 10, 3),
+    );
+    expect(focus().patterns.single.needsGuidedPractice, isTrue);
+    expect(focus().isGuidedPriority(korb), isTrue);
+    expect(focus().isGuidedPriority(hand), isFalse);
+    history.add(_session(DateTime(2026, 9, 30, 10, 5), [success(korb)]));
+    expect(focus().patterns.single.needsGuidedPractice, isTrue);
+    history.add(_session(DateTime(2026, 10, 1, 10), [success(korb)]));
+    expect(focus().patterns.single.needsIndependentConfirmation, isTrue);
+    history.add(_session(DateTime(2026, 10, 2, 10), [success(rad)]));
+    expect(focus().isEmpty, isTrue);
+  });
+
   test('one isolated mistake does not create adaptive focus', () {
     final history = <GermanSessionResult>[
       _session(DateTime(2026, 10, 1, 10), <GermanTaskResult>[

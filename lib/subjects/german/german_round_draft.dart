@@ -14,6 +14,7 @@ class GermanRoundDraft {
     required this.completedResults,
     this.incorrectAttempts = 0,
     this.currentFirstMistakeKind,
+    this.currentLastMistakeKind,
     this.currentAnswer = '',
     this.currentOrderedWords = const <String>[],
     this.currentReadAloudUsed = false,
@@ -31,6 +32,7 @@ class GermanRoundDraft {
   final List<GermanTaskResult> completedResults;
   final int incorrectAttempts;
   final GermanMistakeKind? currentFirstMistakeKind;
+  final GermanMistakeKind? currentLastMistakeKind;
   final String currentAnswer;
   final List<String> currentOrderedWords;
   final bool currentReadAloudUsed;
@@ -75,6 +77,8 @@ class GermanRoundDraft {
     'incorrectAttempts': incorrectAttempts,
     if (currentFirstMistakeKind != null)
       'currentFirstMistakeKind': currentFirstMistakeKind!.name,
+    if (currentLastMistakeKind != null)
+      'currentLastMistakeKind': currentLastMistakeKind!.name,
     'currentAnswer': currentAnswer,
     'currentOrderedWords': currentOrderedWords,
     'currentReadAloudUsed': currentReadAloudUsed,
@@ -104,6 +108,9 @@ class GermanRoundDraft {
       incorrectAttempts: (json['incorrectAttempts'] as num?)?.toInt() ?? 0,
       currentFirstMistakeKind: _parseMistakeKind(
         json['currentFirstMistakeKind'],
+      ),
+      currentLastMistakeKind: _parseMistakeKind(
+        json['currentLastMistakeKind'],
       ),
       currentAnswer: json['currentAnswer'] as String? ?? '',
       currentOrderedWords: rawOrderedWords is List<dynamic>

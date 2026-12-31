@@ -68,6 +68,7 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
   int _index = 0;
   int _incorrectAttempts = 0;
   GermanMistakeKind? _firstMistakeKind;
+  GermanMistakeKind? _lastMistakeKind;
   bool _completed = false;
   bool _usedReadAloudForCurrentTask = false;
   GermanSessionResult? _completedResult;
@@ -119,6 +120,7 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
       _index = draft.currentIndex;
       _incorrectAttempts = draft.incorrectAttempts;
       _firstMistakeKind = draft.currentFirstMistakeKind;
+      _lastMistakeKind = draft.currentLastMistakeKind ?? _firstMistakeKind;
       _usedReadAloudForCurrentTask = draft.currentReadAloudUsed;
       _results.addAll(draft.completedResults);
       final currentTask = widget.tasks[_index];
@@ -181,6 +183,7 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
         completedResults: List<GermanTaskResult>.unmodifiable(_results),
         incorrectAttempts: _incorrectAttempts,
         currentFirstMistakeKind: _firstMistakeKind,
+        currentLastMistakeKind: _lastMistakeKind,
         currentAnswer: _task.interaction == GermanTaskInteraction.typedText
             ? _answerController.text
             : '',
@@ -264,6 +267,7 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
       setState(() {
         _incorrectAttempts += 1;
         _firstMistakeKind ??= mistakeKind;
+        _lastMistakeKind = mistakeKind;
         _feedback = widget.supportEnabled
             ? GermanAnswerFeedback.forIncorrect(_task, answer)
             : GermanAnswerFeedback.retry;
@@ -311,6 +315,7 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
       _index += 1;
       _incorrectAttempts = 0;
       _firstMistakeKind = null;
+      _lastMistakeKind = null;
       _usedReadAloudForCurrentTask = false;
       _feedback = null;
       _answerController.clear();
@@ -478,8 +483,14 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
 
   Widget _buildSupportCard(BuildContext context) {
     final hint = _incorrectAttempts >= 2
-        ? GermanSupportCatalog.secondHintForTask(_task)
-        : GermanSupportCatalog.firstHintForTask(_task);
+        ? GermanSupportCatalog.secondHintForTask(
+            _task,
+            mistakeKind: _lastMistakeKind,
+          )
+        : GermanSupportCatalog.firstHintForTask(
+            _task,
+            mistakeKind: _lastMistakeKind,
+          );
     final foundation = _incorrectAttempts >= 3
         ? GermanSupportCatalog.foundationalHintForTask(
             _task,
