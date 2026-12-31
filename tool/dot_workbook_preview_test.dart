@@ -2198,6 +2198,104 @@ void main() {
       matchesGoldenFile('goldens/dot-satzverbindung-schreiben.png'),
     );
   });
+  testWidgets('full experiment tally workbook screen preview', (tester) async {
+    screen(tester);
+    final controller = AppController();
+    await controller.load();
+    controller.gradeLevel = GradeLevel.fourth;
+    controller.numberRange = NumberRangeLevel.thousand;
+    const exercise = CurriculumExercise(
+      mode: TrainingMode.probability,
+      prompt:
+          '30 Versuche: Rot 18-mal, Blau 12-mal. Was beschreibt die Beobachtung richtig?',
+      answer: 0,
+      hint: 'Vergleiche die beobachteten Häufigkeiten.',
+      key: 'prob:experiment:compare:30:18:12',
+      choices: [
+        'Rot kam häufiger vor',
+        'Blau kam häufiger vor',
+        'beide gleich oft',
+      ],
+    );
+    await tester.pumpWidget(
+      RepaintBoundary(
+        key: screenshotKey,
+        child: MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: theme(LearningSubject.mathematics),
+          home: CurriculumTrainingScreen(
+            controller: controller,
+            mode: exercise.mode,
+            targetTasks: 1,
+            exerciseGenerator: _FixedCurriculumExercise(exercise),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final list = find
+        .descendant(
+          of: find.byKey(const ValueKey('curriculum-training-scroll')),
+          matching: find.byType(Scrollable),
+        )
+        .first;
+    await tapVisible(
+      tester,
+      find.byKey(const ValueKey('touch-experiment-target-2')),
+    );
+    tester.state<ScrollableState>(list).position.jumpTo(0);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('gleiche Häufigkeit gewählt'), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('workbook-experiment-rot-group-0')),
+      findsOneWidget,
+    );
+    expect(tester.takeException(), isNull);
+    await expectLater(
+      find.byKey(screenshotKey),
+      matchesGoldenFile('goldens/dot-zufallsversuch-strichliste.png'),
+    );
+  });
+  testWidgets('full sentence ending rule workbook screen preview', (
+    tester,
+  ) async {
+    screen(tester);
+    final task = GermanTaskCatalog.tasks.firstWhere(
+      (task) => task.id == 'g2-punctuation-sun',
+    );
+    await tester.pumpWidget(
+      RepaintBoundary(
+        key: screenshotKey,
+        child: MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: theme(LearningSubject.german),
+          home: GermanTrainingScreen(
+            gradeLevel: task.recommendedFromGrade,
+            tasks: [task],
+            speak: (_) async {},
+            now: () => DateTime(2026, 12, 31),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tapVisible(tester, find.widgetWithText(FilledButton, '?'));
+    await tester.drag(find.byType(ListView), const Offset(0, -900));
+    await tester.pumpAndSettle();
+    expect(find.text('${task.prompt}?'), findsOneWidget);
+    expect(
+      find.text(
+        'Noch nicht. Prüfe, ob hier wirklich eine Antwort erwartet wird.',
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('${task.prompt}.'), findsNothing);
+    expect(tester.takeException(), isNull);
+    await expectLater(
+      find.byKey(screenshotKey),
+      matchesGoldenFile('goldens/dot-satzzeichen-eigene-wahl.png'),
+    );
+  });
 }
 
 class _FixedCurriculumExercise extends CurriculumExerciseGenerator {
