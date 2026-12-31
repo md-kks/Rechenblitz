@@ -523,6 +523,22 @@ class ErrorClassifier {
       if (observed != null) return clock.feedback(observed);
     }
 
+    final durationIndex = parts.indexOf('duration');
+    if (durationIndex >= 0 && parts.length > durationIndex + 2) {
+      final start = int.tryParse(parts[durationIndex + 1]);
+      final duration = int.tryParse(parts[durationIndex + 2]);
+      if (start != null && duration != null && duration == expected && duration > 0) {
+        final bridge = 60 - start % 60;
+        if (actual == bridge && actual < duration) {
+          return 'Du bist bis zur nächsten vollen Stunde gegangen. Gehe von dort bis zur Endzeit weiter.';
+        }
+        if (actual < duration) {
+          return 'Deine Zeitspanne endet noch vor der Endzeit. Gehe auf der Zeitlinie weiter.';
+        }
+        return 'Deine Zeitspanne reicht über die Endzeit hinaus. Gehe in kleineren Etappen und prüfe den Endpunkt.';
+      }
+    }
+
     final isSmallNeighbor = taskKey.startsWith('neighbor:');
     final isLargeNeighbor = taskKey.startsWith('large:neighbor:');
     if (isSmallNeighbor || isLargeNeighbor) {

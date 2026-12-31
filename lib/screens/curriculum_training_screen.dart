@@ -27,6 +27,7 @@ import '../widgets/workbook_task_panel.dart';
 import '../widgets/workbook_rectangle.dart';
 import '../widgets/workbook_bar_chart.dart';
 import '../widgets/workbook_fraction_strip.dart';
+import '../widgets/workbook_task_prompt.dart';
 
 class CurriculumTrainingScreen extends StatefulWidget {
   const CurriculumTrainingScreen({
@@ -951,10 +952,9 @@ class _CurriculumTrainingScreenState extends State<CurriculumTrainingScreen>
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Expanded(
-                      child: Text(
-                        current.prompt,
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
+                      child: WorkbookTaskPrompt(
+                        prompt: current.prompt,
+                        shortStyle: TextStyle(
                           fontSize: promptFontSize,
                           height: 1.3,
                           fontWeight: FontWeight.w800,

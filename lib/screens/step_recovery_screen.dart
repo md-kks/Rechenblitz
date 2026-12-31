@@ -8,6 +8,9 @@ import '../models/remediation_path.dart';
 import '../models/support_session_progress.dart';
 import '../services/app_controller.dart';
 import '../widgets/number_answer_pad.dart';
+import '../widgets/workbook_task_panel.dart';
+import '../widgets/workbook_task_prompt.dart';
+import '../widgets/workbook_task_stimulus.dart';
 
 class StepRecoveryScreen extends StatefulWidget {
   const StepRecoveryScreen({
@@ -255,6 +258,12 @@ class _StepRecoveryScreenState extends State<StepRecoveryScreen> {
   Widget build(BuildContext context) {
     final stage = current.stage;
     final progress = (index + 1) / plan.tasks.length;
+    final stimulus = WorkbookTaskStimulus.forTask(
+      taskKey: current.sourceTaskKey,
+      clockHour: current.clockHour, clockMinute: current.clockMinute,
+      wallValues: current.wallValues, hiddenWallIndex: current.hiddenWallIndex,
+      retainedFieldsOnly: true,
+    );
 
     return Scaffold(
       appBar: AppBar(
@@ -296,14 +305,17 @@ class _StepRecoveryScreenState extends State<StepRecoveryScreen> {
               ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
             ),
             const SizedBox(height: 10),
-            Text(
-              current.prompt,
-              textAlign: TextAlign.center,
-              style: const TextStyle(
-                fontSize: 26,
-                height: 1.3,
-                fontWeight: FontWeight.w900,
-              ),
+            WorkbookTaskPanel(
+              children: [
+                WorkbookTaskPrompt(
+                  prompt: current.prompt,
+                  shortStyle: const TextStyle(fontSize: 26, height: 1.3, fontWeight: FontWeight.w800),
+                ),
+                if (stimulus != null) ...[
+                  const SizedBox(height: 12),
+                  stimulus,
+                ],
+              ],
             ),
             const SizedBox(height: 10),
             if (_autoHint || showHint)

@@ -1,0 +1,153 @@
+import 'dart:math' as math;
+
+import 'package:flutter/material.dart';
+
+import '../models/clock_reading.dart';
+import '../models/fraction_quantity.dart';
+import '../models/structured_exercise.dart';
+import '../models/touch_interaction.dart';
+import 'workbook_bar_chart.dart';
+import 'workbook_clock_face.dart';
+import 'workbook_fraction_strip.dart';
+import 'workbook_number_wall.dart';
+import 'workbook_rectangle.dart';
+
+/// Neutral given figures for routes that store the exercise key/arguments
+/// rather than the complete practice exercise. Never takes an expected answer,
+/// help level or selection. Do not duplicate a figure already in touch input.
+class WorkbookTaskStimulus {
+  static Widget? forTask({
+    required String taskKey,
+    List<int>? wallValues,
+    int? hiddenWallIndex,
+    int? clockHour,
+    int? clockMinute,
+    TouchInteractionKind? activeTouch,
+    bool retainedFieldsOnly = false,
+  }) {
+    final clock = clockHour != null && clockMinute != null
+        ? ClockReading(clockHour == 0 ? 12 : ((clockHour - 1) % 12) + 1, clockMinute)
+        : retainedFieldsOnly ? null : ClockReading.fromTaskKey(taskKey);
+    if (clock != null) {
+      return WorkbookClockFace(
+        key: const ValueKey('workbook-given-clock'),
+        hour: clock.hour, minute: clock.minute, preferredDiameter: 190,
+      );
+    }
+    if (wallValues != null && wallValues.length == 6 &&
+        hiddenWallIndex != null && hiddenWallIndex >= 0 && hiddenWallIndex < 6 &&
+        activeTouch != TouchInteractionKind.dragNumberToTarget) {
+      return WorkbookNumberWall(
+        key: const ValueKey('workbook-given-wall'),
+        values: wallValues, hiddenIndex: hiddenWallIndex,
+      );
+    }
+    if (retainedFieldsOnly) return null;
+    final parts = taskKey.split(':');
+    if (parts.length == 3 && parts.first == 'geometry') {
+      final shape = ExerciseShape.values.where((shape) => shape.name == parts.last).firstOrNull;
+      if (shape != null &&
+          (parts[1] == 'name' ||
+              (activeTouch != TouchInteractionKind.shapeCorners &&
+                  activeTouch != TouchInteractionKind.shapeSides))) {
+        return WorkbookShapeVisual(shape: shape);
+      }
+    }
+    if (parts.length == 3 && parts.first == 'data' &&
+        const ['max', 'sum', 'diff'].contains(parts[1]) &&
+        activeTouch != TouchInteractionKind.dataChartSelection) {
+      final values = parts.last.split('-').map(int.tryParse).toList();
+      if (values.length == 4 && values.every((value) => value != null && value >= 0)) {
+        return WorkbookBarChart(
+          key: const ValueKey('workbook-given-chart'),
+          labels: const ['Rot','Blau','Grün','Gelb'],
+          values: values.cast<int>(),
+        );
+      }
+    }
+    if (parts.length == 5 && parts.first == 'rect' &&
+        activeTouch != TouchInteractionKind.rectanglePerimeterEdges &&
+        activeTouch != TouchInteractionKind.rectangleAreaBuilder) {
+      final width = int.tryParse(parts[3]);
+      final height = int.tryParse(parts[4]);
+      if (width != null && height != null && width > 0 && height > 0) {
+        return WorkbookRectangle(
+          widthCm: width, heightCm: height,
+          previewKey: const ValueKey('workbook-given-rectangle'),
+        );
+      }
+    }
+    final fraction = FractionQuantity.fromTaskKey(taskKey);
+    if (fraction != null && activeTouch != TouchInteractionKind.fractionBuilder) {
+      return WorkbookFractionStrip(
+        key: const ValueKey('workbook-given-fraction'),
+        denominator: fraction.denominator,
+      );
+    }
+    return null;
+  }
+}
+
+/// One faithful figure for reading/counting the basic geometric shapes.
+class WorkbookShapeVisual extends StatelessWidget {
+  const WorkbookShapeVisual({
+    super.key,
+    required this.shape,
+    this.width = 180,
+    this.height = 145,
+  });
+
+  final ExerciseShape shape;
+  final double width;
+  final double height;
+
+  @override
+  Widget build(BuildContext context) => Center(
+    child: SizedBox(
+      width: width,
+      height: height,
+      child: CustomPaint(
+        key: const ValueKey('workbook-given-shape'),
+        painter: _WorkbookShapePainter(
+          shape: shape,
+          color: Theme.of(context).colorScheme.primary,
+        ),
+      ),
+    ),
+  );
+}
+
+class _WorkbookShapePainter extends CustomPainter {
+  const _WorkbookShapePainter({required this.shape, required this.color});
+  final ExerciseShape shape;
+  final Color color;
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 3
+      ..strokeJoin = StrokeJoin.round;
+    final rect = Rect.fromLTWH(12, 12, size.width - 24, size.height - 24);
+    final side = math.min(rect.width, rect.height);
+    switch (shape) {
+      case ExerciseShape.triangle:
+        final path = Path()
+          ..moveTo(size.width / 2, 12)
+          ..lineTo(size.width - 12, size.height - 12)
+          ..lineTo(12, size.height - 12)
+          ..close();
+        canvas.drawPath(path, paint);
+      case ExerciseShape.square:
+        canvas.drawRect(Rect.fromCenter(center: rect.center,width: side,height: side),paint);
+      case ExerciseShape.rectangle:
+        canvas.drawRect(rect, paint);
+      case ExerciseShape.circle:
+        canvas.drawCircle(rect.center, side / 2, paint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _WorkbookShapePainter oldDelegate) =>
+      shape != oldDelegate.shape || color != oldDelegate.color;
+}

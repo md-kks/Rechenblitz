@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -24,6 +23,8 @@ import '../widgets/touch_answer_interaction.dart';
 import '../widgets/workbook_task_panel.dart';
 import '../widgets/workbook_number_wall.dart';
 import '../widgets/workbook_clock_face.dart';
+import '../widgets/workbook_task_prompt.dart';
+import '../widgets/workbook_task_stimulus.dart';
 
 class StructuredTrainingScreen extends StatefulWidget {
   const StructuredTrainingScreen({
@@ -656,13 +657,7 @@ class _StructuredTrainingScreenState extends State<StructuredTrainingScreen>
     final topGap = compactHeight ? 10.0 : 20.0;
     final visualGap = compactHeight ? 12.0 : 22.0;
     final sectionGap = compactHeight ? 10.0 : 18.0;
-    // Longer length stories are continuous reading text, not an arithmetic
-    // expression. Keep ordinary short prompts on the existing large face.
-    final isLengthStory = widget.mode == TrainingMode.measures &&
-        current.prompt.length >= 55;
-    final promptFontSize = isLengthStory
-        ? (compactHeight ? 22.0 : 24.0)
-        : widget.mode == TrainingMode.wordProblems
+    final promptFontSize = widget.mode == TrainingMode.wordProblems
         ? (compactHeight ? 22.0 : 25.0)
         : (compactHeight ? 30.0 : 34.0);
     final clockSize = compactHeight ? 150.0 : 190.0;
@@ -709,13 +704,12 @@ class _StructuredTrainingScreenState extends State<StructuredTrainingScreen>
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Expanded(
-                        child: Text(
-                          current.prompt,
-                          textAlign: isLengthStory ? TextAlign.start : TextAlign.center,
-                          style: TextStyle(
+                        child: WorkbookTaskPrompt(
+                          prompt: current.prompt,
+                          shortStyle: TextStyle(
                             fontSize: promptFontSize,
-                            height: isLengthStory ? 1.35 : 1.25,
-                            fontWeight: isLengthStory ? FontWeight.w500 : FontWeight.w800,
+                            height: 1.25,
+                            fontWeight: FontWeight.w800,
                           ),
                         ),
                       ),
@@ -751,17 +745,10 @@ class _StructuredTrainingScreenState extends State<StructuredTrainingScreen>
                   ],
                   if (current.shape != null) ...[
                     SizedBox(height: visualGap),
-                    Center(
-                      child: SizedBox(
-                        width: shapeWidth,
-                        height: shapeHeight,
-                        child: CustomPaint(
-                          painter: _ShapePainter(
-                            shape: current.shape!,
-                            color: Theme.of(context).colorScheme.primary,
-                          ),
-                        ),
-                      ),
+                    WorkbookShapeVisual(
+                      shape: current.shape!,
+                      width: shapeWidth,
+                      height: shapeHeight,
                     ),
                   ],
                   if (current.hasMoneyVisual) ...[
@@ -1077,44 +1064,3 @@ class _MoneyPiece extends StatelessWidget {
   }
 }
 
-class _ShapePainter extends CustomPainter {
-  const _ShapePainter({required this.shape, required this.color});
-
-  final ExerciseShape shape;
-  final Color color;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..color = color
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 5
-      ..strokeJoin = StrokeJoin.round;
-    final rect = Rect.fromLTWH(12, 12, size.width - 24, size.height - 24);
-    switch (shape) {
-      case ExerciseShape.triangle:
-        final path = Path()
-          ..moveTo(size.width / 2, 12)
-          ..lineTo(size.width - 12, size.height - 12)
-          ..lineTo(12, size.height - 12)
-          ..close();
-        canvas.drawPath(path, paint);
-      case ExerciseShape.square:
-        final side = math.min(rect.width, rect.height);
-        final square = Rect.fromCenter(
-          center: rect.center,
-          width: side,
-          height: side,
-        );
-        canvas.drawRect(square, paint);
-      case ExerciseShape.rectangle:
-        canvas.drawRect(rect, paint);
-      case ExerciseShape.circle:
-        canvas.drawOval(rect, paint);
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant _ShapePainter oldDelegate) =>
-      shape != oldDelegate.shape || color != oldDelegate.color;
-}

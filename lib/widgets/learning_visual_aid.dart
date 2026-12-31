@@ -13,6 +13,7 @@ import 'workbook_length_ruler.dart';
 import 'workbook_bar_chart.dart';
 import 'workbook_fraction_strip.dart';
 import 'workbook_clock_face.dart';
+import 'workbook_time_line.dart';
 import '../models/fraction_quantity.dart';
 
 class LearningVisualAid extends StatelessWidget {
@@ -2992,9 +2993,6 @@ class _TimelineAid extends StatelessWidget {
     final end = start + duration;
     final nextFullHour = ((start ~/ 60) + 1) * 60;
     final bridge = nextFullHour < end ? nextFullHour : end;
-    final firstPart = bridge - start;
-    final secondPart = end - bridge;
-
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -3003,76 +3001,20 @@ class _TimelineAid extends StatelessWidget {
           text: 'Teile die Zeitspanne an einer gut erreichbaren Uhrzeit.',
         ),
         const SizedBox(height: 12),
-        Row(
-          children: [
-            Expanded(
-              child: _TimePoint(
-                label: 'Start',
-                value: _clock(start),
-              ),
-            ),
-            Expanded(
-              child: Column(
-                children: [
-                  const Divider(thickness: 3),
-                  Text('+$firstPart min'),
-                ],
-              ),
-            ),
-            Expanded(
-              child: _TimePoint(
-                label: bridge == end ? 'Ende' : 'volle Stunde',
-                value: _clock(bridge),
-              ),
-            ),
-            if (secondPart > 0) ...[
-              Expanded(
-                child: Column(
-                  children: [
-                    const Divider(thickness: 3),
-                    Text('+$secondPart min'),
-                  ],
-                ),
-              ),
-              Expanded(
-                child: _TimePoint(
-                  label: 'Ende',
-                  value: _clock(end),
-                ),
-              ),
-            ],
-          ],
+        WorkbookTimeLine(
+          key: const ValueKey('help-duration-time-line'),
+          start: start, end: end,
         ),
+        const SizedBox(height: 8),
+        if (bridge < end) ...[
+          Text('${_clock(start)} → ${_clock(bridge)}: ? min'),
+          Text('${_clock(bridge)} → ${_clock(end)}: ? min'),
+          const Text('? min + ? min = ? min'),
+        ] else
+          Text('${_clock(start)} → ${_clock(end)}: ? min'),
       ],
     );
   }
-}
-
-class _TimePoint extends StatelessWidget {
-  const _TimePoint({
-    required this.label,
-    required this.value,
-  });
-
-  final String label;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) => Column(
-        children: [
-          const Icon(Icons.circle, size: 14),
-          const SizedBox(height: 4),
-          Text(
-            value,
-            style: const TextStyle(fontWeight: FontWeight.w900),
-          ),
-          Text(
-            label,
-            textAlign: TextAlign.center,
-            style: Theme.of(context).textTheme.bodySmall,
-          ),
-        ],
-      );
 }
 
 class _RectangleAid extends StatelessWidget {

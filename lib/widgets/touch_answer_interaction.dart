@@ -14,6 +14,7 @@ import 'workbook_rectangle.dart';
 import 'workbook_bar_chart.dart';
 import 'workbook_fraction_strip.dart';
 import 'workbook_clock_face.dart';
+import 'workbook_time_line.dart';
 
 class TouchAnswerInteraction extends StatefulWidget {
   const TouchAnswerInteraction({
@@ -4166,12 +4167,6 @@ class _TouchAnswerInteractionState extends State<TouchAnswerInteraction> {
     final end = widget.plan.dataValues.length > 1 ? widget.plan.dataValues[1] : start;
     final expected = widget.plan.expectedAnswer ?? math.max(0, end - start);
 
-    String clock(int total) {
-      final hour = (total ~/ 60) % 24;
-      final minute = total % 60;
-      return '${hour.toString().padLeft(2, '0')}:${minute.toString().padLeft(2, '0')}';
-    }
-
     void addStep(int minutes) {
       if (widget.locked) return;
       setState(() {
@@ -4183,25 +4178,13 @@ class _TouchAnswerInteractionState extends State<TouchAnswerInteraction> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Row(
-          children: [
-            Expanded(child: Text('Start\n${clock(start)}', textAlign: TextAlign.center)),
-            const Icon(Icons.arrow_forward_rounded),
-            Expanded(
-              child: Text(
-                'Jetzt\n${clock(durationCurrent)}',
-                key: const ValueKey('touch-duration-current'),
-                textAlign: TextAlign.center,
-                style: const TextStyle(fontWeight: FontWeight.w800),
-              ),
-            ),
-            const Icon(Icons.arrow_forward_rounded),
-            Expanded(child: Text('Ende\n${clock(end)}', textAlign: TextAlign.center)),
-          ],
-        ),
-        const SizedBox(height: 10),
-        LinearProgressIndicator(
-          value: expected <= 0 ? 0 : math.min(1.0, durationElapsed / expected),
+        WorkbookTimeLine(start: start, end: end, current: durationCurrent),
+        const SizedBox(height: 8),
+        Text(
+          'Jetzt: ${workbookClockLabel(durationCurrent)} Uhr',
+          key: const ValueKey('touch-duration-current'),
+          textAlign: TextAlign.center,
+          style: const TextStyle(fontWeight: FontWeight.w800),
         ),
         const SizedBox(height: 10),
         Wrap(
@@ -4224,36 +4207,28 @@ class _TouchAnswerInteractionState extends State<TouchAnswerInteraction> {
           textAlign: TextAlign.center,
         ),
         const SizedBox(height: 8),
-        Row(
+        Wrap(
+          alignment: WrapAlignment.center,
+          spacing: 8,
+          runSpacing: 8,
           children: [
-            Expanded(
-              child: OutlinedButton.icon(
-                key: const ValueKey('touch-duration-reset'),
-                onPressed: widget.locked
-                    ? null
-                    : () => setState(() {
-                          durationCurrent = start;
-                          durationElapsed = 0;
-                        }),
-                icon: const Icon(Icons.restart_alt_rounded),
-                label: const Text('Neu starten'),
-              ),
+            OutlinedButton.icon(
+              key: const ValueKey('touch-duration-reset'),
+              onPressed: widget.locked ? null : () => setState(() {
+                durationCurrent = start;
+                durationElapsed = 0;
+              }),
+              icon: const Icon(Icons.restart_alt_rounded),
+              label: const Text('Neu starten'),
             ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: FilledButton.icon(
-                key: const ValueKey('touch-duration-submit'),
-                onPressed: widget.locked
-                    ? null
-                    : () {
-                        final correct = durationCurrent == end && durationElapsed == expected;
-                        widget.onAnswer(correct
-                            ? expected
-                            : _wrongAnswer(durationElapsed, expected));
-                      },
-                icon: const Icon(Icons.check_rounded),
-                label: const Text('Dauer prüfen'),
-              ),
+            FilledButton.icon(
+              key: const ValueKey('touch-duration-submit'),
+              onPressed: widget.locked ? null : () {
+                final correct = durationCurrent == end && durationElapsed == expected;
+                widget.onAnswer(correct ? expected : _wrongAnswer(durationElapsed, expected));
+              },
+              icon: const Icon(Icons.check_rounded),
+              label: const Text('Dauer prüfen'),
             ),
           ],
         ),

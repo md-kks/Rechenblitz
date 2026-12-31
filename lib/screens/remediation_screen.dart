@@ -14,6 +14,9 @@ import '../services/app_controller.dart';
 import '../widgets/learning_visual_aid.dart';
 import '../widgets/number_answer_pad.dart';
 import '../widgets/touch_answer_interaction.dart';
+import '../widgets/workbook_task_panel.dart';
+import '../widgets/workbook_task_prompt.dart';
+import '../widgets/workbook_task_stimulus.dart';
 
 class RemediationScreen extends StatefulWidget {
   const RemediationScreen({
@@ -194,7 +197,7 @@ class _RemediationScreenState extends State<RemediationScreen> {
     unawaited(_persistSession());
   }
 
-  Future<void> _answer(int answer) async {
+  Future<void> _answer(int answer, {int? clockHour, int? clockMinute, int? partSize, int? markedCount}) async {
     if (locked || submitting || finishing) return;
     final answeredIndex = index;
     final answeredTask = current;
@@ -229,7 +232,18 @@ class _RemediationScreenState extends State<RemediationScreen> {
       setState(() {
         submitting = false;
         feedback = wrongOnCurrent == 1
-            ? widget.pattern.firstResponseHint
+            ? ErrorClassifier.firstResponseHintForAttempt(
+                mode: answeredTask.mode,
+                taskKey: answeredTask.sourceTaskKey,
+                expected: answeredTask.answer,
+                actual: answer,
+                pattern: widget.pattern,
+                observedClockHour: clockHour,
+                observedClockMinute: clockMinute,
+                clockChoices: answeredTask.clockHour != null ? answeredTask.choices : null,
+                fractionPartSize: partSize,
+                fractionMarkedCount: markedCount,
+              ) ?? widget.pattern.firstResponseHint
             : 'Nutze den Hinweis und probiere es noch einmal.';
         showHint = true;
       });
@@ -331,6 +345,14 @@ class _RemediationScreenState extends State<RemediationScreen> {
   Widget build(BuildContext context) {
     final stage = current.stage;
     final progress = (index + 1) / plan.tasks.length;
+    final stimulus = WorkbookTaskStimulus.forTask(
+      taskKey: current.sourceTaskKey,
+      clockHour: current.clockHour,
+      clockMinute: current.clockMinute,
+      wallValues: current.wallValues,
+      hiddenWallIndex: current.hiddenWallIndex,
+      activeTouch: useTouchInput ? _touchInteraction?.kind : null,
+    );
     final autoHint =
         stage == RemediationStage.guided || stage == RemediationStage.supported;
 
@@ -370,14 +392,17 @@ class _RemediationScreenState extends State<RemediationScreen> {
               style: Theme.of(context).textTheme.bodySmall,
             ),
             const SizedBox(height: 10),
-            Text(
-              current.prompt,
-              textAlign: TextAlign.center,
-              style: const TextStyle(
-                fontSize: 30,
-                height: 1.3,
-                fontWeight: FontWeight.w900,
-              ),
+            WorkbookTaskPanel(
+              children: [
+                WorkbookTaskPrompt(
+                  prompt: current.prompt,
+                  shortStyle: const TextStyle(fontSize: 30, height: 1.3, fontWeight: FontWeight.w800),
+                ),
+                if (stimulus != null) ...[
+                  const SizedBox(height: 12),
+                  stimulus,
+                ],
+              ],
             ),
             if (current.answerSuffix != null) ...[
               const SizedBox(height: 8),
@@ -439,6 +464,8 @@ class _RemediationScreenState extends State<RemediationScreen> {
                 plan: _touchInteraction!,
                 locked: locked || submitting,
                 onAnswer: _answer,
+                onClockAnswer: (answer, hour, minute) => _answer(answer, clockHour: hour, clockMinute: minute),
+                onFractionAnswer: (answer, size, count) => _answer(answer, partSize: size, markedCount: count),
               ),
               const SizedBox(height: 6),
               TextButton.icon(

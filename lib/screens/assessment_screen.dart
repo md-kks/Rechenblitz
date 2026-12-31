@@ -6,6 +6,9 @@ import '../models/training.dart';
 import '../services/app_controller.dart';
 import '../widgets/number_answer_pad.dart';
 import '../widgets/touch_answer_interaction.dart';
+import '../widgets/workbook_task_panel.dart';
+import '../widgets/workbook_task_prompt.dart';
+import '../widgets/workbook_task_stimulus.dart';
 import 'my_round_screen.dart';
 
 class AssessmentScreen extends StatefulWidget {
@@ -191,6 +194,14 @@ class _AssessmentScreenState extends State<AssessmentScreen> {
     if (finished) return _buildResult(context);
 
     final progress = (index + 1) / tasks.length;
+    final stimulus = WorkbookTaskStimulus.forTask(
+      taskKey: current.taskKey,
+      clockHour: current.clockHour,
+      clockMinute: current.clockMinute,
+      wallValues: current.wallValues,
+      hiddenWallIndex: current.hiddenWallIndex,
+      activeTouch: useTouchInput ? _touchInteraction?.kind : null,
+    );
     return Scaffold(
       appBar: AppBar(
         automaticallyImplyLeading: !widget.fromOnboarding,
@@ -239,10 +250,17 @@ class _AssessmentScreenState extends State<AssessmentScreen> {
               ),
             ],
             const SizedBox(height: 34),
-            Text(
-              current.prompt,
-              textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.headlineMedium,
+            WorkbookTaskPanel(
+              children: [
+                WorkbookTaskPrompt(
+                  prompt: current.prompt,
+                  shortStyle: Theme.of(context).textTheme.headlineMedium!,
+                ),
+                if (stimulus != null) ...[
+                  const SizedBox(height: 12),
+                  stimulus,
+                ],
+              ],
             ),
             if (current.answerSuffix != null) ...[
               const SizedBox(height: 8),
