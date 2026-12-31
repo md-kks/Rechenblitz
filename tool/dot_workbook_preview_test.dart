@@ -728,6 +728,93 @@ void main() {
       matchesGoldenFile('goldens/dot-bruchstreifen.png'),
     );
   });
+  testWidgets('full spelling transformation workbook screen preview', (
+    tester,
+  ) async {
+    screen(tester);
+    final task = GermanTaskCatalog.tasks.firstWhere(
+      (task) => task.id == 'g3-spell-tree-build',
+    );
+    await tester.pumpWidget(
+      RepaintBoundary(
+        key: screenshotKey,
+        child: MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: theme(LearningSubject.german),
+          home: GermanTrainingScreen(
+            gradeLevel: task.recommendedFromGrade,
+            tasks: [task],
+            speak: (_) async {},
+            now: () => DateTime(2026, 12, 31),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tapVisible(tester, find.widgetWithText(FilledButton, 'Beu'));
+    await tapVisible(tester, find.widgetWithText(FilledButton, 'me'));
+    await tapVisible(
+      tester,
+      find.byKey(const ValueKey('german-word-builder-submit')),
+    );
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, 600));
+    await tester.pumpAndSettle();
+    expect(find.text('Beume'), findsOneWidget);
+    expect(find.text('Bäume'), findsNothing);
+    expect(tester.takeException(), isNull);
+    await expectLater(
+      find.byKey(screenshotKey),
+      matchesGoldenFile('goldens/dot-rechtschreibstrategie.png'),
+    );
+  });
+  testWidgets('full clock workbook screen preview', (tester) async {
+    screen(tester);
+    final controller = AppController();
+    await controller.load();
+    controller.gradeLevel = GradeLevel.second;
+    controller.numberRange = NumberRangeLevel.twenty;
+    const exercise = StructuredExercise(
+      mode: TrainingMode.clock,
+      prompt: 'Welche Uhrzeit zeigt die Uhr?',
+      answer: 0,
+      hint: 'Lies beide Zeiger.',
+      key: 'clock:7:30',
+      choices: ['7:30 Uhr', '12:00 Uhr', '6:30 Uhr', '9:00 Uhr'],
+      clockHour: 7,
+      clockMinute: 30,
+    );
+    await tester.pumpWidget(
+      RepaintBoundary(
+        key: screenshotKey,
+        child: MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: theme(LearningSubject.mathematics),
+          home: StructuredTrainingScreen(
+            controller: controller,
+            mode: TrainingMode.clock,
+            targetTasks: 1,
+            exerciseGenerator: _FixedExercise(exercise),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    for (var i = 0; i < 5; i++) {
+      await tapVisible(tester, find.byKey(const ValueKey('touch-clock-back')));
+    }
+    expect(find.text('7:00 Uhr'), findsOneWidget);
+    await tapVisible(tester, find.byKey(const ValueKey('touch-clock-submit')));
+    expect(find.textContaining('kurze Zeiger stimmt'), findsOneWidget);
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, 900));
+    await tester.pumpAndSettle();
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, -180));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    await expectLater(
+      find.byKey(screenshotKey),
+      matchesGoldenFile('goldens/dot-uhrzeit.png'),
+    );
+  });
 }
 
 class _FixedCurriculumExercise extends CurriculumExerciseGenerator {
