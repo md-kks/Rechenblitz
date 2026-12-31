@@ -83,13 +83,20 @@ void main() {
     expect(find.byType(WorkbookTaskPanel), findsOneWidget);
     expect(find.byType(LearningVisualAid), findsNothing);
     final fallback = find.byKey(const ValueKey('assessment-touch-switch-classic'));
+    if (fallback.evaluate().isEmpty) {
+      await tester.scrollUntilVisible(fallback, 240, scrollable: find.byType(Scrollable).first);
+    }
     await tester.ensureVisible(fallback);
     await tester.pumpAndSettle();
+    expect(fallback.hitTestable(), findsOneWidget);
     await tester.tap(fallback);
     await tester.pumpAndSettle();
     expect(given, findsOneWidget);
     expect(find.byType(TouchAnswerInteraction), findsNothing);
     final choice = find.byKey(const ValueKey('assessment-choice-0'));
+    if (choice.evaluate().isEmpty) {
+      await tester.scrollUntilVisible(choice, -240, scrollable: find.byType(Scrollable).first);
+    }
     await tester.ensureVisible(choice);
     await tester.pumpAndSettle();
     expect(choice.hitTestable(), findsOneWidget);

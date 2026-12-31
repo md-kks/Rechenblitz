@@ -1,10 +1,17 @@
-// Opt-in audit: flutter test --no-pub --concurrency=1 tool/dot_math_catalog_layout_audit_test.dart
+// Opt-in audit: FLUTTER_ROOT=/path/to/flutter flutter test --no-pub --concurrency=1 tool/dot_math_catalog_layout_audit_test.dart
 // Synthetic tasks only. A representative render is not an exhaustive visual
 // certification of every possible generated task.
+import 'dart:io';
 import 'dart:math';
+import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:rechenblitz/core/accessibility_preferences.dart';
+import 'package:rechenblitz/core/learning_app_theme.dart';
+import 'package:rechenblitz/core/learning_subject.dart';
 import 'package:rechenblitz/models/assessment.dart';
 import 'package:rechenblitz/models/curriculum_exercise.dart';
 import 'package:rechenblitz/models/error_diagnosis.dart';
@@ -26,6 +33,37 @@ import 'package:rechenblitz/services/app_controller.dart';
 import 'package:rechenblitz/widgets/learning_visual_aid.dart';
 import 'package:rechenblitz/widgets/workbook_task_panel.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+Future<void> loadFont(String family, List<String> names) async {
+  final flutterRoot = Platform.environment['FLUTTER_ROOT'] ??
+      (throw StateError('Set FLUTTER_ROOT to the installed Flutter SDK.'));
+  final directory = '$flutterRoot/bin/cache/artifacts/material_fonts';
+  final loader = FontLoader(family);
+  for (final name in names) {
+    loader.addFont(Future.value(
+      ByteData.sublistView(File('$directory/$name').readAsBytesSync()),
+    ));
+  }
+  await loader.load();
+}
+
+ThemeData auditTheme() {
+  final base = LearningAppTheme.build(
+    subject: LearningSubject.mathematics,
+    accessibility: const AccessibilityPreferences(),
+  );
+  ButtonStyle? fontStyle(ButtonStyle? style) => style?.copyWith(
+    textStyle: WidgetStatePropertyAll(
+      (style.textStyle?.resolve({}) ?? const TextStyle()).copyWith(fontFamily: 'Roboto'),
+    ),
+  );
+  return base.copyWith(
+    textTheme: base.textTheme.apply(fontFamily:'Roboto'),
+    primaryTextTheme: base.primaryTextTheme.apply(fontFamily:'Roboto'),
+    filledButtonTheme: FilledButtonThemeData(style:fontStyle(base.filledButtonTheme.style)),
+    elevatedButtonTheme: ElevatedButtonThemeData(style:fontStyle(base.elevatedButtonTheme.style)),
+  );
+}
 
 const configurable = [
   TrainingMode.practice, TrainingMode.minus, TrainingMode.multiply,
@@ -66,6 +104,12 @@ Future<AppController> controllerFor(GradeLevel grade, NumberRangeLevel range) as
 }
 
 void main() {
+  setUpAll(() async {
+    const roboto=['Roboto-Regular.ttf','Roboto-Medium.ttf','Roboto-Bold.ttf'];
+    await loadFont('Roboto',roboto);
+    await loadFont('Ahem',roboto);
+    await loadFont('MaterialIcons',['MaterialIcons-Regular.otf']);
+  });
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
   test('All 43 registered modes covered; seeded families, variants and help availability inventoried', () {
@@ -136,17 +180,65 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
-    await tester.pumpWidget(MaterialApp(home:screen));
+    final problems=<String>{};
+    var frames=0;
+    var paragraphs=0;
+    void inspect(String viewport) {
+      frames++;
+      final exception=tester.takeException();
+      if(exception!=null) problems.add('$viewport framework: ${exception.toString().split('\n').first}');
+      for(final element in find.byType(RichText,skipOffstage:false).evaluate()){
+        final object=element.renderObject;
+        if(object is! RenderParagraph||!object.attached||!object.hasSize) continue;
+        final value=object.text.toPlainText();
+        if(value.trim().isEmpty) continue;
+        paragraphs++;
+        // Line-breaking whitespace paints no visible glyph. Use a one-pixel
+        // rounding margin, as in the actual catalog glyph audit.
+        for(final word in RegExp(r'\S+').allMatches(value)){
+          final boxes=object.getBoxesForSelection(TextSelection(baseOffset:word.start,extentOffset:word.end));
+          if(boxes.isEmpty||boxes.any((box)=>box.left < -1 ||
+              box.right > object.size.width+1 ||box.top < -1||box.bottom > object.size.height+1)){
+            final sample=value.length<=64?value:'${value.substring(0,61)}…';
+            problems.add('$viewport glyph "$sample" at ${word.start}: ${object.size.width.toStringAsFixed(0)}×${object.size.height.toStringAsFixed(0)}');
+            break;
+          }
+        }
+      }
+    }
+    Future<void> sweep(String viewport)async{
+      inspect(viewport);
+      final scrolls=find.byType(Scrollable);
+      if(scrolls.evaluate().isEmpty)return;
+      // Every initial vertical extent, including lazily-built response
+      // controls. Horizontal manipulatives are inspected when built, not
+      // independently traversed or visually certified at every position.
+      final position=tester.state<ScrollableState>(scrolls.first).position;
+      var steps=0;
+      while(position.pixels<position.maxScrollExtent-.5 && steps++<100){
+        position.jumpTo(min(position.maxScrollExtent,position.pixels+position.viewportDimension*.75));
+        await tester.pumpAndSettle();
+        inspect(viewport);
+      }
+      if(steps>=100)problems.add('$viewport vertical extent sweep exceeded safety bound');
+      position.jumpTo(position.minScrollExtent);
+      await tester.pumpAndSettle();
+    }
+    await tester.pumpWidget(MaterialApp(
+      theme:auditTheme(),debugShowCheckedModeBanner:false,home:screen,
+    ));
     await tester.pumpAndSettle();
     expect(find.byType(WorkbookTaskPanel),findsOneWidget);
-    expect(tester.takeException(),isNull);
+    await sweep('412/100');
     tester.view.physicalSize=const Size(320,640);
     tester.platformDispatcher.textScaleFactorTestValue=2;
     await tester.pumpAndSettle();
     expect(find.byType(WorkbookTaskPanel),findsOneWidget);
-    expect(tester.takeException(),isNull);
+    await sweep('320/200');
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pumpAndSettle();
+    print('AUDIT RENDER frames=$frames paragraphs=$paragraphs');
+    expect(problems,isEmpty,reason:problems.join('\n'));
   }
 
   for(final grade in GradeLevel.values){

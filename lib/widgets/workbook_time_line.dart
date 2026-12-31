@@ -94,9 +94,19 @@ class WorkbookTimeLine extends StatelessWidget {
               alignment: WrapAlignment.center,
               spacing: 12, runSpacing: 4,
               children: [
-                Text('○ Beginn: ${workbookClockLabel(start)}'),
-                Text('⚑ Ende: ${workbookClockLabel(end)}'),
-                if (current != null) Text('● Jetzt: ${workbookClockLabel(current!)}'),
+                _TimeLineLegend(
+                  icon: Icons.radio_button_unchecked, color: colors.onSurface,
+                  label: 'Beginn: ${workbookClockLabel(start)}',
+                ),
+                _TimeLineLegend(
+                  icon: Icons.flag_outlined, color: colors.onSurface,
+                  label: 'Ende: ${workbookClockLabel(end)}',
+                ),
+                if (current != null)
+                  _TimeLineLegend(
+                    icon: Icons.circle, color: colors.primary,
+                    label: 'Jetzt: ${workbookClockLabel(current!)}',
+                  ),
               ],
             ),
           ],
@@ -104,6 +114,26 @@ class WorkbookTimeLine extends StatelessWidget {
       );
     });
   }
+}
+
+class _TimeLineLegend extends StatelessWidget {
+  const _TimeLineLegend({
+    required this.icon, required this.color, required this.label,
+  });
+
+  final IconData icon;
+  final Color color;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      ExcludeSemantics(child: Icon(icon, size: 18, color: color)),
+      const SizedBox(width: 4),
+      Flexible(child: Text(label)),
+    ],
+  );
 }
 
 class _TimeLinePainter extends CustomPainter {

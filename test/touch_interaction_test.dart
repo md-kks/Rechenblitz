@@ -2386,9 +2386,20 @@ void main() {
       240,
       scrollable: find.byType(Scrollable).first,
     );
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(choicesSwitch);
+    await tester.pumpAndSettle();
+    expect(choicesSwitch.hitTestable(), findsOneWidget);
     await tester.tap(choicesSwitch);
-    await tester.pump();
-    expect(find.text('Rot wahrscheinlicher'), findsOneWidget);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('touch-bag-marker')), findsNothing);
+    final redChoice = find.text('Rot wahrscheinlicher');
+    if (redChoice.evaluate().isEmpty) {
+      await tester.scrollUntilVisible(redChoice, -240, scrollable: find.byType(Scrollable).first);
+    }
+    await tester.ensureVisible(redChoice);
+    await tester.pumpAndSettle();
+    expect(redChoice.hitTestable(), findsOneWidget);
 
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump();
@@ -2420,9 +2431,14 @@ void main() {
       240,
       scrollable: find.byType(Scrollable).first,
     );
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(keypadSwitch);
+    await tester.pumpAndSettle();
+    expect(keypadSwitch.hitTestable(), findsOneWidget);
     await tester.tap(keypadSwitch);
-    await tester.pump();
+    await tester.pumpAndSettle();
     expect(find.byType(NumberAnswerPad), findsOneWidget);
+    expect(find.byKey(const ValueKey('touch-combo-grid')), findsNothing);
   });
 
   testWidgets('combination touch stays stable at 200 percent text scale', (tester) async {
@@ -5887,9 +5903,12 @@ void main() {
       200,
       scrollable: find.byType(Scrollable).first,
     );
+    await tester.pumpAndSettle();
     await tester.ensureVisible(fallback);
+    await tester.pumpAndSettle();
+    expect(fallback.hitTestable(), findsOneWidget);
     await tester.tap(fallback);
-    await tester.pump();
+    await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('touch-family-backward')), findsNothing);
     expect(find.text('Antwort eingeben'), findsOneWidget);
   });

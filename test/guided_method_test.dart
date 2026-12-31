@@ -14,6 +14,7 @@ import 'package:rechenblitz/screens/training_screen.dart';
 import 'package:rechenblitz/widgets/guided_method_panel.dart';
 import 'package:rechenblitz/widgets/learning_visual_aid.dart';
 import 'package:rechenblitz/widgets/workbook_fraction_strip.dart';
+import 'package:rechenblitz/widgets/workbook_time_line.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
@@ -3670,12 +3671,18 @@ void main() {
     );
     await tester.pump();
 
-    expect(find.text('14:35'), findsOneWidget);
-    expect(find.text('15:00'), findsOneWidget);
-    expect(find.text('15:20'), findsOneWidget);
-    expect(find.text('+25 min'), findsOneWidget);
-    expect(find.text('+20 min'), findsOneWidget);
-    expect(find.text('volle Stunde'), findsOneWidget);
+    final timeline = tester.widget<WorkbookTimeLine>(
+      find.byKey(const ValueKey('help-duration-time-line')),
+    );
+    expect(timeline.start, 875);
+    expect(timeline.end, 920);
+    expect(timeline.current, isNull);
+    expect(find.text('14:35 → 15:00: ? min'), findsOneWidget);
+    expect(find.text('15:00 → 15:20: ? min'), findsOneWidget);
+    expect(find.text('? min + ? min = ? min'), findsOneWidget);
+    expect(find.text('+25 min'), findsNothing);
+    expect(find.text('+20 min'), findsNothing);
+    expect(find.text('45 min'), findsNothing);
   });
 
   testWidgets(
