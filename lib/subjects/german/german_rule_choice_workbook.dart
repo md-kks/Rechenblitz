@@ -10,6 +10,10 @@ enum GermanRuleChoiceError {
   readingStart, readingMiddle, readingEnd, readingSeveral,
   familyTopic, familyEnding, familyMixed, familyUnrelated,
   compoundFirst, compoundMiddle, compoundLast, compoundHead, compoundRelation, compoundModifier,
+  grammarSubject, grammarPredicate, grammarTime, grammarPlace, grammarDirection,
+  grammarMeans, grammarObject, grammarManner, grammarCircumstances,
+  tensePresent, tensePast, tenseFuture, tenseInfinitive, tenseAgreement, tenseAuxiliary, tenseSimplePast,
+
 }
 
 class GermanRuleChoiceWorkbook {
@@ -27,6 +31,9 @@ class GermanRuleChoiceWorkbook {
         GermanCompetencyId.wordRecognition,
         GermanCompetencyId.wordFamilies,
         GermanCompetencyId.compoundWords,
+        GermanCompetencyId.subjectPredicate,
+        GermanCompetencyId.sentenceConstituents,
+        GermanCompetencyId.verbTenses,
       ].contains(task.competencyId);
 
   static bool isLexical(GermanTask task) => appliesTo(task) &&
@@ -34,8 +41,48 @@ class GermanRuleChoiceWorkbook {
         GermanCompetencyId.wordRecognition, GermanCompetencyId.wordFamilies, GermanCompetencyId.compoundWords,
       ].contains(task.competencyId);
 
+  static bool isGrammar(GermanTask task) => appliesTo(task) &&
+      const <GermanCompetencyId>[
+        GermanCompetencyId.subjectPredicate, GermanCompetencyId.sentenceConstituents, GermanCompetencyId.verbTenses,
+      ].contains(task.competencyId);
+
+  // The actual original distractors describe these grammatical roles. Their
+  // order is the authored choice order, never the shuffled screen order.
+  static const _grammarDistractors=<String,List<GermanRuleChoiceError>>{
+    'g4-predicate-separable-rest': [GermanRuleChoiceError.grammarSubject,GermanRuleChoiceError.grammarTime],
+    'g4-predicate-separable-prepare': [GermanRuleChoiceError.grammarSubject,GermanRuleChoiceError.grammarObject],
+    'g4-constituent-means-train': [GermanRuleChoiceError.grammarTime,GermanRuleChoiceError.grammarDirection],
+    'g4-constituent-reason-rain': [GermanRuleChoiceError.grammarSubject,GermanRuleChoiceError.grammarCircumstances],
+    'g4-tense-perfect-read': [GermanRuleChoiceError.tenseSimplePast,GermanRuleChoiceError.tensePresent],
+    'g4-tense-future-plan': [GermanRuleChoiceError.tensePast,GermanRuleChoiceError.tenseAuxiliary],
+    'g3-subject-sister': [GermanRuleChoiceError.grammarPredicate,GermanRuleChoiceError.grammarTime],
+    'g3-predicate-birds': [GermanRuleChoiceError.grammarSubject,GermanRuleChoiceError.grammarDirection],
+    'g3-subject-friends': [GermanRuleChoiceError.grammarPredicate,GermanRuleChoiceError.grammarObject],
+    'g3-constituent-where-playground': [GermanRuleChoiceError.grammarSubject,GermanRuleChoiceError.grammarObject],
+    'g3-constituent-when-afternoon': [GermanRuleChoiceError.grammarSubject,GermanRuleChoiceError.grammarObject],
+    'g3-constituent-where-to-library': [GermanRuleChoiceError.grammarTime,GermanRuleChoiceError.grammarSubject],
+    'g3-tense-read': [GermanRuleChoiceError.tensePresent,GermanRuleChoiceError.tenseInfinitive],
+    'g3-tense-come': [GermanRuleChoiceError.tensePresent,GermanRuleChoiceError.tenseInfinitive],
+    'g3-tense-present': [GermanRuleChoiceError.tensePast,GermanRuleChoiceError.tenseFuture],
+    'g3-subject-dog': [GermanRuleChoiceError.grammarPredicate,GermanRuleChoiceError.grammarManner],
+    'g3-predicate-play': [GermanRuleChoiceError.grammarSubject,GermanRuleChoiceError.grammarPlace],
+    'g3-subject-build': [GermanRuleChoiceError.grammarPredicate,GermanRuleChoiceError.grammarObject],
+    'g3-constituent-when': [GermanRuleChoiceError.grammarSubject,GermanRuleChoiceError.grammarMeans],
+    'g3-constituent-where': [GermanRuleChoiceError.grammarSubject,GermanRuleChoiceError.grammarObject],
+    'g3-constituent-how': [GermanRuleChoiceError.grammarSubject,GermanRuleChoiceError.grammarDirection],
+    'g3-tense-play': [GermanRuleChoiceError.tensePresent,GermanRuleChoiceError.tenseInfinitive],
+    'g3-tense-go': [GermanRuleChoiceError.tensePresent,GermanRuleChoiceError.tenseAgreement],
+    'g3-tense-recognize': [GermanRuleChoiceError.tensePresent,GermanRuleChoiceError.tenseFuture],
+  };
+
   static GermanRuleChoiceError? classify(GermanTask task, String answer) {
     if (!appliesTo(task) || task.accepts(answer) || !task.choices.contains(answer)) return null;
+    if (isGrammar(task)) {
+      final choices=task.choices.where((value)=>!task.accepts(value)).toList();
+      final index=choices.indexOf(answer);
+      final errors=_grammarDistractors[task.id];
+      return errors!=null && index>=0 && index<errors.length ? errors[index] : null;
+    }
     switch(task.competencyId) {
       case GermanCompetencyId.wordRecognition:
         // Identify the portion of the written contrast, not the child's
@@ -230,6 +277,70 @@ class GermanRuleChoiceWorkbook {
       'Die Grundbedeutung passt, aber der bestimmende Wortteil stimmt nicht.',
       'Achte darauf, wofür oder für wen das zusammengesetzte Wort steht.',
       'Vergleiche die vorderen Teile der Wahlwörter mit der gegebenen Erklärung. Prüfe, welcher die Grundbedeutung genau ergänzt.'),
+    GermanRuleChoiceError.grammarSubject => (
+      'Deine Wahl bezeichnet, wer oder was im Satz handelt.',
+      'Vergleiche die gewählte Wortgruppe mit der Frage im Arbeitsauftrag.',
+      'Stelle zuerst die Frage „Wer oder was?“ an den Satz. Prüfe danach, welche andere Frage der Arbeitsauftrag stellt oder welcher Verbteil gesucht wird.'),
+    GermanRuleChoiceError.grammarPredicate => (
+      'Deine Wahl ist eine Verbform.',
+      'Prüfe, ob nach der Handlung oder nach der handelnden Person gefragt wird.',
+      'Suche die Verbform und stelle dann die Frage „Wer oder was?“ an den ganzen Satz. Achte auch auf zusammengehörende Wortgruppen.'),
+    GermanRuleChoiceError.grammarTime => (
+      'Deine Wahl ist eine Zeitangabe.',
+      'Diese Wortgruppe beantwortet die Frage, wann etwas geschieht. Vergleiche das mit dem Auftrag.',
+      'Stelle die geforderte Frage direkt an den vollständigen Satz. Wähle die Wortgruppe, die genau darauf antwortet, statt nur den Satzanfang.'),
+    GermanRuleChoiceError.grammarPlace => (
+      'Deine Wahl bezeichnet einen Ort.',
+      'Prüfe, ob nach einem Ort oder nach einem anderen Satzteil gefragt wird.',
+      'Stelle die geforderte Frage direkt an den Satz. Prüfe, welche vollständige Wortgruppe wirklich darauf antwortet.'),
+    GermanRuleChoiceError.grammarDirection => (
+      'Deine Wahl beschreibt einen Weg oder eine Richtung.',
+      'Vergleiche die Bedeutung dieser Angabe mit der Frage oder dem gesuchten Satzteil.',
+      'Stelle gedanklich die Frage nach dem Weg oder der Richtung und danach die Frage aus dem Arbeitsauftrag. Welche Wortgruppe beantwortet genau die zweite Frage?'),
+    GermanRuleChoiceError.grammarMeans => (
+      'Deine Wahl beschreibt, womit jemand etwas tut.',
+      'Prüfe, ob nach einem Mittel oder nach einer anderen Information gefragt wird.',
+      'Stelle die Frage „Womit?“ und anschließend die geforderte Frage an den Satz. Achte darauf, welche Wortgruppe jeweils antwortet.'),
+    GermanRuleChoiceError.grammarObject => (
+      'Deine Wahl bezeichnet, worauf sich die Handlung richtet.',
+      'Überlege, welche Frage die gewählte Wortgruppe beantwortet.',
+      'Unterscheide die handelnde Person, das Verb und die Gegenstände oder Personen, auf die sich die Handlung richtet. Vergleiche das mit dem Arbeitsauftrag.'),
+    GermanRuleChoiceError.grammarManner => (
+      'Deine Wahl beschreibt, wie etwas geschieht.',
+      'Prüfe, ob nach der Art und Weise oder nach einem anderen Satzteil gefragt wird.',
+      'Stelle die geforderte Frage an den vollständigen Satz und suche die ganze Wortgruppe, die darauf antwortet.'),
+    GermanRuleChoiceError.grammarCircumstances => (
+      'Deine Wahl enthält Angaben zu Zeit und Ort, nicht zum Grund.',
+      'Unterscheide, wann und wo etwas geschieht, von der Frage nach seinem Grund.',
+      'Stelle „Wann?“, „Wo?“ und danach die Frage aus dem Auftrag an den Satz. Vergleiche jeweils die vollständigen Antworten.'),
+    GermanRuleChoiceError.tensePresent => (
+      'Deine Wahl steht für die Gegenwart.',
+      'Achte darauf, ob der Satz von heute, früher oder später erzählt.',
+      'Lies den Zeithinweis und prüfe das Verb. Steht bereits ein Hilfsverb im Satz, muss die eingesetzte Form auch dazu passen.'),
+    GermanRuleChoiceError.tensePast => (
+      'Deine Wahl steht für die Vergangenheit.',
+      'Prüfe, zu welcher Zeit der Satz etwas beschreibt.',
+      'Vergleiche Zeithinweise und Verbformen. Prüfe auch, ob ein Hilfsverb zur Grundform am Satzende passt.'),
+    GermanRuleChoiceError.tenseFuture => (
+      'Deine Wahl steht für die Zukunft.',
+      'Vergleiche die gewählte Zeitform mit der tatsächlichen Verbform.',
+      'Lies den Satz langsam und prüfe, ob die Handlung gerade geschieht, schon geschehen ist oder erst erwartet wird.'),
+    GermanRuleChoiceError.tenseInfinitive => (
+      'Deine Wahl ist die Grundform des Verbs.',
+      'Prüfe, ob eine gebeugte Form zur Person und Zeit des Satzes gebraucht wird.',
+      'Sprich den vollständigen Satz und frage, wer handelt und wann. Vergleiche die Verbformen damit.'),
+    GermanRuleChoiceError.tenseAgreement => (
+      'Deine Wahl passt nicht zur Person und Zeit des Satzes.',
+      'Prüfe, wer handelt und zu welchem Zeitpunkt.',
+      'Vergleiche Einzahl und Mehrzahl der handelnden Person. Kontrolliere danach, welche Verbform zur Zeitangabe passt.'),
+    GermanRuleChoiceError.tenseAuxiliary => (
+      'Die gewählte Hilfsverbform bildet hier nicht die verlangte Zeitform.',
+      'Prüfe, welches Hilfsverb mit der vorhandenen Grundform zusammenpasst.',
+      'Lies den Satz mit Zeitangabe und Grundform am Ende. Überlege, wie eine zukünftige Handlung mit einem Hilfsverb gebildet wird.'),
+    GermanRuleChoiceError.tenseSimplePast => (
+      'Deine Wahl ist eine einfache Vergangenheitsform.',
+      'Im Satz steht bereits ein Hilfsverb. Prüfe, welche Verbform es ergänzt.',
+      'Unterscheide eine einzelne gebeugte Vergangenheitsform vom Perfekt aus Hilfsverb und zweitem Verbteil.'),
     null => null,
   };
 }
