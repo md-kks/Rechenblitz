@@ -65,8 +65,19 @@ void main() {
       expect(labelSemantics, findsOneWidget);
       final data = tester.getSemantics(field).getSemanticsData();
       expect(data.hasFlag(SemanticsFlag.isTextField), isTrue);
-      expect(data.hasAction(SemanticsAction.setText), isTrue);
       expect(data.label, contains('Deine Antwort'));
+      // EditableText exposes editing actions when focused. Activate the
+      // visible field through its normal touch target before checking them.
+      await tester.tap(field);
+      await tester.pumpAndSettle();
+      final editable = tester.widget<EditableText>(
+        find.descendant(of: field, matching: find.byType(EditableText)),
+      );
+      expect(editable.focusNode.hasFocus, isTrue);
+      final focused = tester.getSemantics(field).getSemanticsData();
+      expect(focused.hasFlag(SemanticsFlag.isTextField), isTrue);
+      expect(focused.hasAction(SemanticsAction.setText), isTrue);
+      expect(focused.label, contains('Deine Antwort'));
 
       final accepted = task.acceptedAnswers.first;
       final incorrect = accepted.substring(0, accepted.length - 1);
