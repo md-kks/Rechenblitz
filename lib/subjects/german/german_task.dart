@@ -53,6 +53,20 @@ class GermanTask {
 
   bool get requiresSpeech => spokenText?.trim().isNotEmpty ?? false;
 
+  /// The given sentence parts must reconstruct the original reading text
+  /// exactly. No answer key is used to decide whether text can be marked.
+  /// Other tasks retain their existing prompt and separate choice list.
+  bool get usesInlineSentenceMarking =>
+      recommendedFromGrade == GradeLevel.first &&
+      competencyId == GermanCompetencyId.sentenceComprehension &&
+      interaction == GermanTaskInteraction.tokenSelection &&
+      !requiresSpeech &&
+      accessiblePrompt == null &&
+      choices.length >= 2 &&
+      choices.toSet().length == choices.length &&
+      choices.every((part) => part.isNotEmpty && part.trim() == part) &&
+      prompt == '${choices.join(' ')}.';
+
   bool acceptsSelection(Iterable<String> selection) {
     if (interaction != GermanTaskInteraction.tokenSelection) return false;
     final selected = selection.map(_normalize).toSet();

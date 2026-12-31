@@ -130,10 +130,39 @@ class GermanSupportCatalog {
     };
   }
 
+  static String? _inlineReadingHint(
+    GermanTask task,
+    GermanMistakeKind? mistakeKind, {
+    required bool second,
+  }) {
+    if (!task.usesInlineSentenceMarking) return null;
+    return switch (mistakeKind) {
+      GermanMistakeKind.selectionMissing => second
+          ? 'Lies jede Frage einzeln. Zeige im Satz auf eine Antwort '
+              'und prüfe, ob du auch die andere Frage beantwortet hast.'
+          : 'Lies die Frage noch einmal. Hast du für jedes Fragewort '
+              'eine Textstelle markiert?',
+      GermanMistakeKind.selectionExtra => second
+          ? 'Prüfe jede markierte Stelle einzeln: Auf welche Frage '
+              'antwortet sie? Entferne nur Markierungen ohne passende Frage.'
+          : 'Lies nur die markierten Stellen. Beantwortet wirklich '
+              'jede davon eine der Fragen?',
+      GermanMistakeKind.selectionSwap ||
+      GermanMistakeKind.selectionMixed => second
+          ? 'Prüfe erst, welche Markierungen eine Frage beantworten. '
+              'Suche danach für die noch offene Frage eine Textstelle.'
+          : 'Eine Markierung kann fehlen und eine andere zu viel sein. '
+              'Vergleiche jede Frage mit dem Satz.',
+      _ => null,
+    };
+  }
+
   static String firstHintForTask(
     GermanTask task, {
     GermanMistakeKind? mistakeKind,
   }) {
+    final inlineHint = _inlineReadingHint(task, mistakeKind, second: false);
+    if (inlineHint != null) return inlineHint;
     final familyHint = _wordFamilyHint(task, mistakeKind, second: false);
     if (familyHint != null) return familyHint;
     if (task.spellingBlankBase != null) {
@@ -237,6 +266,8 @@ class GermanSupportCatalog {
     GermanTask task, {
     GermanMistakeKind? mistakeKind,
   }) {
+    final inlineHint = _inlineReadingHint(task, mistakeKind, second: true);
+    if (inlineHint != null) return inlineHint;
     final familyHint = _wordFamilyHint(task, mistakeKind, second: true);
     if (familyHint != null) return familyHint;
     if (task.spellingBlankBase != null) {
