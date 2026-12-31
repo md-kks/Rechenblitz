@@ -4,9 +4,10 @@ import '../models/rounding_given.dart';
 /// Exact decimal interval, with a neutral marker for the given number and
 /// an emphasized (but not selected) midpoint tick. No rounded result.
 class WorkbookRoundingLine extends StatelessWidget{
-  const WorkbookRoundingLine({super.key,required this.given,this.markerKey});
+  const WorkbookRoundingLine({super.key,required this.given,this.markerKey,this.showNumberLabel=true});
   final RoundingGiven given;
   final Key? markerKey;
+  final bool showNumberLabel;
   @override
   Widget build(BuildContext context){
     final colors=Theme.of(context).colorScheme;
@@ -22,7 +23,7 @@ class WorkbookRoundingLine extends StatelessWidget{
       final lower=Text('${given.lower}',key:const ValueKey('workbook-rounding-label-lower'));
       final upper=Text('${given.upper}',key:const ValueKey('workbook-rounding-label-upper'));
       return Column(mainAxisSize:MainAxisSize.min,crossAxisAlignment:CrossAxisAlignment.stretch,children:[
-        Text('Zahl: ${given.number}',textAlign:TextAlign.center,
+        if(showNumberLabel)Text('Zahl: ${given.number}',textAlign:TextAlign.center,
           style:const TextStyle(fontWeight:FontWeight.w800)),
         const SizedBox(height:4),
         Semantics(image:true,label:'Zahlenlinie von ${given.lower} bis ${given.upper}; Mitte ${given.midpoint}; '

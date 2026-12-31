@@ -1,4 +1,6 @@
 import '../models/length_conversion_given.dart';
+import '../models/estimation_given.dart';
+import 'workbook_estimation_sheet.dart';
 import '../models/rounding_given.dart';
 import 'workbook_rounding_line.dart';
 import '../models/fact_family_given.dart';
@@ -50,6 +52,7 @@ class LearningVisualAid extends StatelessWidget {
     this.moneyGivensVisible = false,
     this.bagGivensVisible = false,
     this.experimentGivensVisible = false,
+    this.estimationGivensVisible = false,
   });
 
   final ErrorPattern pattern;
@@ -60,6 +63,7 @@ class LearningVisualAid extends StatelessWidget {
   final bool moneyGivensVisible;
   final bool bagGivensVisible;
   final bool experimentGivensVisible;
+  final bool estimationGivensVisible;
 
   static String _baseTaskKey(String key) {
     if (!key.startsWith('remediation:')) return key;
@@ -183,6 +187,7 @@ class LearningVisualAid extends StatelessWidget {
         moneyGivensVisible: moneyGivensVisible,
         bagGivensVisible:bagGivensVisible,
         experimentGivensVisible:experimentGivensVisible,
+        estimationGivensVisible:estimationGivensVisible,
       );
     }
     final processChild = methodKey != null && methodKey!.endsWith(':placeValueChunks')
@@ -1454,36 +1459,15 @@ class LearningVisualAid extends StatelessWidget {
   }
 
   Widget _estimationAid(BuildContext context) {
-    final numbers = _numbers(taskKey);
-    if (numbers.length < 3) {
-      return const _AidLabel(
-        title: 'Überschlag vorbereiten',
-        text: 'Runde beide Summanden getrennt auf dieselbe Stelle. Addiere erst danach.',
-      );
-    }
-    final a = numbers[numbers.length - 3];
-    final b = numbers[numbers.length - 2];
-    final place = numbers.last;
-    if (place <= 0) return const SizedBox.shrink();
-    return Column(
-      key: const ValueKey('help-estimation-anchors'),
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const _AidLabel(
-          title: 'Beide Zahlen getrennt runden',
-          text: 'Bestimme für jeden Summanden zuerst nur den passenden Rundungsanker. Der Überschlag selbst bleibt noch offen.',
-        ),
-        const SizedBox(height: 12),
-        Text('1. Summand: $a', style: const TextStyle(fontWeight: FontWeight.w800)),
-        _RoundingAnchorBar(value: a, place: place),
-        const SizedBox(height: 12),
-        Text('2. Summand: $b', style: const TextStyle(fontWeight: FontWeight.w800)),
-        _RoundingAnchorBar(value: b, place: place),
-        const SizedBox(height: 8),
-        const Text(
-          'Erst wenn beide Rundungswerte feststehen, werden sie zum Überschlag addiert.',
-          style: TextStyle(fontWeight: FontWeight.w700),
-        ),
+    final given=EstimationGiven.fromTaskKey(taskKey);
+    if(given==null)return const _AidLabel(title:'Überschlag vorbereiten',
+      text:'Runde beide Summanden getrennt auf dieselbe Stelle. Addiere erst danach.');
+    return Column(key:const ValueKey('help-estimation-anchors'),
+      crossAxisAlignment:CrossAxisAlignment.stretch,children:[
+        _AidLabel(title:'Beide Zahlen getrennt runden',
+          text:'Vergleiche bei jedem Summanden die beiden Nachbarwerte auf ${given.placeLabel}. Addiere die gerundeten Zahlen erst danach.'),
+        if(!estimationGivensVisible)...[const SizedBox(height:8),WorkbookEstimationSheet(given:given)]
+        else const Text('? + ? = ?',textAlign:TextAlign.center,style:TextStyle(fontWeight:FontWeight.w800)),
       ],
     );
   }

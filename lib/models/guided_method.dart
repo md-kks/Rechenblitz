@@ -6302,7 +6302,7 @@ class GuidedMethodFactory {
         GuidedMethodStep(
           title: 'Überschlag bilden',
           instruction:
-              'Addiere jetzt $roundedA und $roundedB. So erhältst du eine grobe Erwartung.',
+              'Addiere jetzt die beiden von dir gefundenen Rundungswerte. So erhältst du eine grobe Erwartung.',
         ),
       ],
     );

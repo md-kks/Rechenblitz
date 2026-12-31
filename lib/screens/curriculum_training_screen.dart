@@ -1,4 +1,6 @@
 import '../models/length_conversion_given.dart';
+import '../models/estimation_given.dart';
+import '../widgets/workbook_estimation_sheet.dart';
 import '../models/rounding_given.dart';
 import '../widgets/workbook_rounding_line.dart';
 import '../models/experiment_comparison_given.dart';
@@ -261,7 +263,7 @@ class _CurriculumTrainingScreenState extends State<CurriculumTrainingScreen>
       if (resumeResolvedTask) {
         unawaited(_continueResolvedSession());
       } else {
-        unawaited(widget.controller.speak(current.prompt));
+        unawaited(widget.controller.speak(EstimationGiven.openPrompt(current.key,current.prompt)));
       }
     });
     if (widget.timeLimit != null) {
@@ -384,7 +386,7 @@ class _CurriculumTrainingScreenState extends State<CurriculumTrainingScreen>
       feedback = '';
     });
     await _persistSession();
-    unawaited(widget.controller.speak(current.prompt));
+    unawaited(widget.controller.speak(EstimationGiven.openPrompt(current.key,current.prompt)));
   }
 
   void _showManualHelp() {
@@ -664,7 +666,7 @@ class _CurriculumTrainingScreenState extends State<CurriculumTrainingScreen>
     await _persistSession();
   }
 
-  Future<void> _answer(int answer, {int? fractionPartSize, int? fractionMarkedCount,int? measureChoice,int? measureMarkedCount,int? relativePercent,Set<int>? diceIndexes,bool? diceNone,int? volumeLayers,int? volumeNumber,String? lengthRelation,int? lengthNumber}) async {
+  Future<void> _answer(int answer, {int? fractionPartSize, int? fractionMarkedCount,int? measureChoice,int? measureMarkedCount,int? relativePercent,Set<int>? diceIndexes,bool? diceNone,int? volumeLayers,int? volumeNumber,String? lengthRelation,int? lengthNumber,int? estimationA,int? estimationB,int? estimationChoice}) async {
     if (locked || finishing || !_checkpointsComplete) return;
     final response = responseTimer.elapsed();
     final diagnosedPattern = answer == current.answer
@@ -722,6 +724,8 @@ class _CurriculumTrainingScreenState extends State<CurriculumTrainingScreen>
                     relativeFrequencyChoices:current.choices,
                     probabilityBagChoices:current.choices,
                     probabilityExperimentChoices:current.choices,
+                    observedEstimationA:estimationA,observedEstimationB:estimationB,observedEstimationChoice:estimationChoice,
+                    estimationChoices:current.choices,
                     observedLengthRelation:lengthRelation,observedLengthNumber:lengthNumber,
                   ) ?? 'Probier es noch einmal.'
                 : 'Probier es noch einmal.';
@@ -792,7 +796,7 @@ class _CurriculumTrainingScreenState extends State<CurriculumTrainingScreen>
     });
     await _persistSession();
     WidgetsBinding.instance.addPostFrameCallback(
-      (_) => widget.controller.speak(current.prompt),
+      (_) => widget.controller.speak(EstimationGiven.openPrompt(current.key,current.prompt)),
     );
   }
 
@@ -994,7 +998,7 @@ class _CurriculumTrainingScreenState extends State<CurriculumTrainingScreen>
                   children: [
                     Expanded(
                       child: WorkbookTaskPrompt(
-                        prompt: GeometryCandidate.clarifyPrompt(current.key,current.prompt),
+                        prompt: GeometryCandidate.clarifyPrompt(current.key,EstimationGiven.openPrompt(current.key,current.prompt)),
                         shortStyle: TextStyle(
                           fontSize: promptFontSize,
                           height: 1.3,
@@ -1005,7 +1009,7 @@ class _CurriculumTrainingScreenState extends State<CurriculumTrainingScreen>
                     IconButton(
                       tooltip: 'Aufgabe vorlesen',
                       onPressed: () =>
-                          widget.controller.speakOnDemand(current.prompt),
+                          widget.controller.speakOnDemand(EstimationGiven.openPrompt(current.key,current.prompt)),
                       icon: const Icon(Icons.volume_up_outlined),
                     ),
                   ],
@@ -1062,6 +1066,10 @@ class _CurriculumTrainingScreenState extends State<CurriculumTrainingScreen>
                 if (RoundingGiven.fromTaskKey(current.key) case final rounding?)
                   if (!(_checkpointsComplete&&useTouchInput&&_touchInteraction?.kind==TouchInteractionKind.roundingNumberLine)) ...[
                     SizedBox(height:visualGap),WorkbookRoundingLine(given:rounding),
+                  ],
+                if (EstimationGiven.fromTaskKey(current.key) case final estimation?)
+                  if (!(_checkpointsComplete&&useTouchInput&&_touchInteraction?.kind==TouchInteractionKind.estimationRounding)) ...[
+                    SizedBox(height:visualGap),WorkbookEstimationSheet(given:estimation),
                   ],
                 if (UnitConversionGiven.fromTaskKey(current.key) case final length?)
                   if (!(_checkpointsComplete&&useTouchInput&&_touchInteraction?.kind==TouchInteractionKind.unitConversionMachine)) ...[
@@ -1126,6 +1134,7 @@ class _CurriculumTrainingScreenState extends State<CurriculumTrainingScreen>
                 expected: current.answer,
                   bagGivensVisible:ProbabilityBagGiven.fromTaskKey(current.key)!=null,
                   experimentGivensVisible:ExperimentComparisonGiven.fromTaskKey(current.key)!=null,
+                  estimationGivensVisible:EstimationGiven.fromTaskKey(current.key)!=null,
                 onStepAttempt: (step, correct) {
                   return widget.controller.recordGuidedStepAttempt(
                     mode: _generationMode,
@@ -1183,6 +1192,7 @@ class _CurriculumTrainingScreenState extends State<CurriculumTrainingScreen>
                   onDiceOutcomeAnswer:(answer,indexes,none)=>_answer(answer,diceIndexes:indexes,diceNone:none),
                   onVolumeAnswer:(answer,layers,number)=>_answer(answer,volumeLayers:layers,volumeNumber:number),
                   onLengthConversionAnswer:(answer,relation,number)=>_answer(answer,lengthRelation:relation,lengthNumber:number),
+                  onEstimationAnswer:(answer,a,b,choice)=>_answer(answer,estimationA:a,estimationB:b,estimationChoice:choice),
                 ),
                 const SizedBox(height: 6),
                 TextButton.icon(
@@ -1245,6 +1255,7 @@ class _CurriculumTrainingScreenState extends State<CurriculumTrainingScreen>
                   onDiceOutcomeAnswer:(answer,indexes,none)=>_answer(answer,diceIndexes:indexes,diceNone:none),
                   onVolumeAnswer:(answer,layers,number)=>_answer(answer,volumeLayers:layers,volumeNumber:number),
                   onLengthConversionAnswer:(answer,relation,number)=>_answer(answer,lengthRelation:relation,lengthNumber:number),
+                  onEstimationAnswer:(answer,a,b,choice)=>_answer(answer,estimationA:a,estimationB:b,estimationChoice:choice),
                   ),
                   const SizedBox(height: 6),
                   TextButton.icon(

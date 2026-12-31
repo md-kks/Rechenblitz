@@ -1,4 +1,5 @@
 import 'length_conversion_given.dart';
+import 'estimation_given.dart';
 import 'rounding_given.dart';
 import 'double_half_given.dart';
 import 'experiment_comparison_given.dart';
@@ -265,28 +266,14 @@ class TouchInteractionPlan {
       }
     }
 
-    if (mode == TrainingMode.estimation &&
-        taskKey.startsWith('estimate:') &&
-        choices != null &&
-        choices.isNotEmpty) {
-      final parts = taskKey.split(':');
-      if (parts.length == 4) {
-        final a = int.tryParse(parts[1]);
-        final b = int.tryParse(parts[2]);
-        final place = int.tryParse(parts[3]);
-        if (a != null && b != null && place != null && place > 0) {
-          int rounded(int value) => ((value + place ~/ 2) ~/ place) * place;
-          return TouchInteractionPlan(
-            taskKey: taskKey,
-            kind: TouchInteractionKind.estimationRounding,
-            instruction:
-                'Runde beide Summanden passend. Wähle danach selbst den passenden Überschlag.',
-            dataValues: <int>[a, b, place, rounded(a), rounded(b)],
-            answerChoices: choices,
-            expectedAnswer: answer,
-          );
-        }
-      }
+    if(mode==TrainingMode.estimation){
+      final given=EstimationGiven.fromTaskKey(taskKey);
+      if(given!=null&&choices!=null&&choices.isNotEmpty)return TouchInteractionPlan(
+        taskKey:taskKey,kind:TouchInteractionKind.estimationRounding,
+        instruction:'Runde beide Summanden passend. Wähle danach selbst den passenden Überschlag.',
+        dataValues:[given.a,given.b,given.place,given.rounded(given.a),given.rounded(given.b)],
+        answerChoices:choices,expectedAnswer:answer,
+      );
     }
 
     if(mode==TrainingMode.volumeCubes){

@@ -1,4 +1,6 @@
 import '../models/length_conversion_given.dart';
+import '../models/estimation_given.dart';
+import 'workbook_estimation_sheet.dart';
 import '../models/rounding_given.dart';
 import 'workbook_rounding_line.dart';
 import '../models/fact_family_given.dart';
@@ -54,6 +56,7 @@ class TouchAnswerInteraction extends StatefulWidget {
     this.onVolumeAnswer,
     this.onDoubleHalfAnswer,
     this.onFactFamilyAnswer,
+    this.onEstimationAnswer,
     this.onLengthConversionAnswer,
     this.onClockAnswer,
     this.locked = false,
@@ -71,6 +74,7 @@ class TouchAnswerInteraction extends StatefulWidget {
   final void Function(int answer,int builtLayers,int enteredNumber)? onVolumeAnswer;
   final void Function(int answer,List<int> groups)? onDoubleHalfAnswer;
   final void Function(int answer,bool operationCorrect,int enteredNumber)? onFactFamilyAnswer;
+  final void Function(int answer,int? roundedA,int? roundedB,int selectedChoice)? onEstimationAnswer;
   final void Function(int answer,String? observedRelation,int observedNumber)? onLengthConversionAnswer;
   final void Function(int answer, int hour, int minute)? onClockAnswer;
   final bool locked;
@@ -4689,6 +4693,7 @@ class _TouchAnswerInteractionState extends State<TouchAnswerInteraction> {
     final place = values[2];
     final roundedA = values[3];
     final roundedB = values[4];
+    final estimation=EstimationGiven.fromTaskKey(widget.plan.taskKey);
 
     List<int> candidates(int value) {
       final lower = (value ~/ place) * place;
@@ -4744,7 +4749,12 @@ class _TouchAnswerInteractionState extends State<TouchAnswerInteraction> {
               'Referenz-Überschlag ${roundedA + roundedB} – schon geprüft',
             ),
           ),
-        ] else ...[
+        ] else if(estimation!=null)
+          WorkbookEstimationSheet(given:estimation,selectedA:selectedEstimateA,selectedB:selectedEstimateB,
+            interactive:true,
+            onA:widget.locked?null:(n)=>setState(()=>selectedEstimateA=n),
+            onB:widget.locked?null:(n)=>setState(()=>selectedEstimateB=n))
+        else ...[
           rowFor(label: 'Erster Summand', value: a, first: true),
           const SizedBox(height: 12),
           rowFor(label: 'Zweiter Summand', value: b, first: false),
@@ -4773,11 +4783,10 @@ class _TouchAnswerInteractionState extends State<TouchAnswerInteraction> {
                       final expected = widget.plan.expectedAnswer ?? 0;
                       final structureCorrect = skipEstimate ||
                           (selectedEstimateA == roundedA && selectedEstimateB == roundedB);
-                      widget.onAnswer(
-                        structureCorrect && index == expected
-                            ? expected
-                            : _wrongAnswer(index, expected),
-                      );
+                      final answer=structureCorrect&&index==expected?expected:_wrongAnswer(index,expected);
+                      final callback=widget.onEstimationAnswer;
+                      if(callback!=null&&estimation!=null)callback(answer,selectedEstimateA,selectedEstimateB,index);
+                      else widget.onAnswer(answer);
                     },
               child: Text(widget.plan.answerChoices[index]),
             ),

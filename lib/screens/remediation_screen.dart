@@ -1,4 +1,6 @@
 import '../models/length_conversion_given.dart';
+import '../models/estimation_given.dart';
+import '../widgets/workbook_estimation_sheet.dart';
 import '../models/fact_family_given.dart';
 import '../models/experiment_comparison_given.dart';
 import '../widgets/workbook_experiment_tally.dart';
@@ -158,7 +160,7 @@ class _RemediationScreenState extends State<RemediationScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       if (resetViewport) _resetViewportToStart();
-      unawaited(widget.controller.speak(FactFamilyGiven.openPrompt(current.sourceTaskKey,current.prompt)));
+      unawaited(widget.controller.speak(FactFamilyGiven.openPrompt(current.sourceTaskKey,EstimationGiven.openPrompt(current.sourceTaskKey,current.prompt))));
     });
   }
 
@@ -212,7 +214,7 @@ class _RemediationScreenState extends State<RemediationScreen> {
     unawaited(_persistSession());
   }
 
-  Future<void> _answer(int answer, {int? clockHour, int? clockMinute, int? partSize, int? markedCount,int? measureChoice,int? measureMarkedCount,int? relativePercent,Set<int>? diceIndexes,bool? diceNone,int? volumeLayers,int? volumeNumber,List<int>? doubleHalfGroups,bool? familyOperationCorrect,int? familyNumber,String? lengthRelation,int? lengthNumber}) async {
+  Future<void> _answer(int answer, {int? clockHour, int? clockMinute, int? partSize, int? markedCount,int? measureChoice,int? measureMarkedCount,int? relativePercent,Set<int>? diceIndexes,bool? diceNone,int? volumeLayers,int? volumeNumber,List<int>? doubleHalfGroups,bool? familyOperationCorrect,int? familyNumber,String? lengthRelation,int? lengthNumber,int? estimationA,int? estimationB,int? estimationChoice}) async {
     if (locked || submitting || finishing) return;
     final answeredIndex = index;
     final answeredTask = current;
@@ -270,6 +272,8 @@ class _RemediationScreenState extends State<RemediationScreen> {
                 relativeFrequencyChoices:answeredTask.choices,
                 probabilityBagChoices:answeredTask.choices,
                  probabilityExperimentChoices:answeredTask.choices,
+                 observedEstimationA:estimationA,observedEstimationB:estimationB,observedEstimationChoice:estimationChoice,
+                 estimationChoices:answeredTask.choices,
                 observedLengthRelation:lengthRelation,observedLengthNumber:lengthNumber,
               ) ?? widget.pattern.firstResponseHint
             : 'Nutze den Hinweis und probiere es noch einmal.';
@@ -424,7 +428,7 @@ class _RemediationScreenState extends State<RemediationScreen> {
             WorkbookTaskPanel(
               children: [
                 WorkbookTaskPrompt(
-                  prompt: FactFamilyGiven.openPrompt(current.sourceTaskKey,GeometryCandidate.clarifyPrompt(current.sourceTaskKey,current.prompt)),
+                  prompt: FactFamilyGiven.openPrompt(current.sourceTaskKey,GeometryCandidate.clarifyPrompt(current.sourceTaskKey,EstimationGiven.openPrompt(current.sourceTaskKey,current.prompt))),
                   shortStyle: const TextStyle(fontSize: 30, height: 1.3, fontWeight: FontWeight.w800),
                 ),
                 if (stimulus != null) ...[
@@ -449,6 +453,8 @@ class _RemediationScreenState extends State<RemediationScreen> {
                 expected: current.answer,
                 methodKey: _guide.methodKey,
                 moneyGivensVisible: stimulus is WorkbookMoneyGivens,
+                estimationGivensVisible:EstimationGiven.fromTaskKey(current.sourceTaskKey)!=null &&
+                  (stimulus is WorkbookEstimationSheet||(useTouchInput&&_touchInteraction?.kind==TouchInteractionKind.estimationRounding)),
                 experimentGivensVisible:ExperimentComparisonGiven.fromTaskKey(current.sourceTaskKey)!=null &&
                   (stimulus is WorkbookExperimentTally || (useTouchInput&&_touchInteraction?.kind==TouchInteractionKind.probabilityExperimentComparison)),
                 bagGivensVisible: ProbabilityBagGiven.fromTaskKey(current.sourceTaskKey)!=null &&
@@ -507,6 +513,7 @@ class _RemediationScreenState extends State<RemediationScreen> {
                   onDoubleHalfAnswer:(answer,groups)=>_answer(answer,doubleHalfGroups:groups),
                   onFactFamilyAnswer:(answer,operationCorrect,number)=>_answer(answer,familyOperationCorrect:operationCorrect,familyNumber:number),
                 onLengthConversionAnswer:(answer,relation,number)=>_answer(answer,lengthRelation:relation,lengthNumber:number),
+                  onEstimationAnswer:(answer,a,b,choice)=>_answer(answer,estimationA:a,estimationB:b,estimationChoice:choice),
               ),
               const SizedBox(height: 6),
               TextButton.icon(

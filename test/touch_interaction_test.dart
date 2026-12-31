@@ -2573,16 +2573,16 @@ void main() {
       ),
     );
 
-    await tester.tap(find.byKey(const ValueKey('touch-estimate-a-100')));
-    await tester.tap(find.byKey(const ValueKey('touch-estimate-b-200')));
+    await _tapVisibleWorkbookControl(tester,find.byKey(const ValueKey('touch-estimate-a-100')));
+    await _tapVisibleWorkbookControl(tester,find.byKey(const ValueKey('touch-estimate-b-200')));
     await tester.pump();
-    await tester.tap(find.byKey(const ValueKey('touch-estimate-result-1')));
+    await _tapVisibleWorkbookControl(tester,find.byKey(const ValueKey('touch-estimate-result-1')));
     expect(answer, isNot(1), reason: 'Ein geratenes Endergebnis darf falsches Runden nicht verdecken.');
 
     answer = -1;
-    await tester.tap(find.byKey(const ValueKey('touch-estimate-b-300')));
+    await _tapVisibleWorkbookControl(tester,find.byKey(const ValueKey('touch-estimate-b-300')));
     await tester.pump();
-    await tester.tap(find.byKey(const ValueKey('touch-estimate-result-1')));
+    await _tapVisibleWorkbookControl(tester,find.byKey(const ValueKey('touch-estimate-result-1')));
     expect(answer, 1);
   });
 

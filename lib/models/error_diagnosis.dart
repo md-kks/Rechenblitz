@@ -1,4 +1,5 @@
 import 'length_conversion_given.dart';
+import 'estimation_given.dart';
 import 'rounding_given.dart';
 import 'fact_family_given.dart';
 import 'double_half_given.dart';
@@ -404,6 +405,10 @@ class ErrorClassifier {
     List<int>? observedDoubleHalfGroups,
     bool? observedFamilyOperationCorrect,
     int? observedFamilyNumber,
+    int? observedEstimationA,
+    int? observedEstimationB,
+    int? observedEstimationChoice,
+    List<String>? estimationChoices,
     List<String>? relativeFrequencyChoices,
     List<String>? probabilityBagChoices,
     List<String>? probabilityExperimentChoices,
@@ -442,6 +447,24 @@ class ErrorClassifier {
         return 'Deine Zahl passt zur ersten Etappe. Prüfe auch den nächsten Schritt bis zur gesuchten Einheit.';
       }
       return 'Prüfe die gewählte Beziehung und rechne den Zahlenwert noch einmal. Die Größe selbst bleibt unverändert.';
+    }
+
+    final estimate=EstimationGiven.fromTaskKey(taskKey);
+    if(estimate!=null){
+      if(observedEstimationA!=null&&observedEstimationB!=null){
+        final wrongA=observedEstimationA!=estimate.rounded(estimate.a);
+        final wrongB=observedEstimationB!=estimate.rounded(estimate.b);
+        if(wrongA&&wrongB)return 'Beide Summanden sind noch nicht passend gerundet. Vergleiche bei jeder Zahl die Lage zur Mitte.';
+        if(wrongA)return 'Beim ersten Summanden passt der gewählte Nachbarwert noch nicht. Vergleiche seine Lage zur Mitte.';
+        if(wrongB)return 'Beim zweiten Summanden passt der gewählte Nachbarwert noch nicht. Vergleiche seine Lage zur Mitte.';
+        return 'Deine beiden Rundungswerte stimmen. Prüfe jetzt ihre Summe, nicht die ungerundete Rechnung.';
+      }
+      final choice=observedEstimationChoice??actual;
+      if(estimationChoices!=null&&choice>=0&&choice<estimationChoices.length){
+        final number=int.tryParse(estimationChoices[choice].replaceAll(RegExp(r'[. ]'),''));
+        if(number==estimate.a+estimate.b)return 'Deine Wahl passt zur genauen Rechnung. Beim Überschlag werden beide Summanden zuerst gerundet.';
+      }
+      return 'Runde die beiden Summanden getrennt auf dieselbe Stelle und addiere erst danach.';
     }
 
     final rounding=RoundingGiven.fromTaskKey(taskKey);

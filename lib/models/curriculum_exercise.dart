@@ -1,3 +1,4 @@
+import 'estimation_given.dart';
 // ignore_for_file: prefer_interpolation_to_compose_strings
 
 import 'dart:math';
@@ -1167,7 +1168,7 @@ class CurriculumExerciseGenerator {
       ..shuffle(_random);
     return CurriculumExercise(
       mode: TrainingMode.estimation,
-      prompt: 'Welcher Überschlag passt am besten zu\n' + _fmt(a) + ' + ' + _fmt(b) + '?',
+      prompt: EstimationGiven(a,b,place).prompt,
       answer: values.indexOf(estimate),
       hint: 'Runde beide Zahlen zuerst sinnvoll.',
       key: 'estimate:$a:$b:$place',
