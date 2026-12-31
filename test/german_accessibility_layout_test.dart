@@ -142,6 +142,7 @@ void main() {
       (candidate) =>
           candidate.interaction == GermanTaskInteraction.singleChoice,
     );
+    GermanSessionResult? completed;
     await tester.pumpWidget(
       MaterialApp(
         home: GermanTrainingScreen(
@@ -149,16 +150,18 @@ void main() {
           tasks: <GermanTask>[task],
           speak: (_) async {},
           now: () => DateTime(2026, 9, 18, 10, 0, 2),
+          onComplete: (result) => completed = result,
         ),
       ),
     );
     await tester.pumpAndSettle();
     final taskList = find.byType(ListView);
     expect(taskList, findsOneWidget);
-    await tester.drag(taskList, const Offset(0, -480));
-    await tester.pumpAndSettle();
-    final answer = find.text(task.acceptedAnswers.first);
-    expect(answer, findsOneWidget);
+    final answer = find.widgetWithText(FilledButton, task.acceptedAnswers.first);
+    if (answer.evaluate().isEmpty) {
+      await tester.scrollUntilVisible(answer, 100,
+          scrollable: find.byType(Scrollable).first);
+    }
     await tester.ensureVisible(answer);
     await tester.pumpAndSettle();
     final visibleAnswer = answer.hitTestable();
@@ -166,10 +169,17 @@ void main() {
     await tester.tap(visibleAnswer);
     await tester.pumpAndSettle();
 
+    expect(completed?.taskResults.single.independentCorrectFirstTry, isTrue);
+    expect(find.text('Runde geschafft'), findsWidgets);
     expect(tester.takeException(), isNull);
     final done = find.byKey(const ValueKey('german-round-done'));
-    expect(done, findsOneWidget);
+    if (done.evaluate().isEmpty) {
+      await tester.scrollUntilVisible(done, 100,
+          scrollable: find.byType(Scrollable).first);
+    }
     await tester.ensureVisible(done);
+    await tester.pumpAndSettle();
+    expect(done.hitTestable(), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
