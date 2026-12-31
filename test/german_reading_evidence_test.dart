@@ -1,4 +1,7 @@
+import 'dart:ui' show SemanticsAction, SemanticsFlag;
+
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rechenblitz/core/grade_level.dart';
 import 'package:rechenblitz/subjects/german/german_competency.dart';
@@ -11,6 +14,7 @@ import 'package:rechenblitz/subjects/german/german_round_draft.dart';
 import 'package:rechenblitz/subjects/german/german_session.dart';
 import 'package:rechenblitz/subjects/german/german_support_catalog.dart';
 import 'package:rechenblitz/subjects/german/german_task.dart';
+import 'package:rechenblitz/subjects/german/german_task_catalog.dart';
 import 'package:rechenblitz/subjects/german/screens/german_training_screen.dart';
 
 void main() {
@@ -314,6 +318,322 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  test('complete passages are literal and partial choices keep the fallback', () {
+    final tasks = GermanTaskCatalog.tasks
+        .where((task) => task.usesInlinePassageMarking)
+        .toList();
+    expect(tasks, hasLength(40));
+    expect(
+      tasks.map((task) => task.recommendedFromGrade).toSet(),
+      <GradeLevel>{GradeLevel.second, GradeLevel.third, GradeLevel.fourth},
+    );
+    for (final task in tasks) {
+      expect(task.choices.join(' '), task.prompt, reason: task.id);
+    }
+    for (final id in <String>[
+      'g2-evidence-school-time',
+      'g2-evidence-swimming-day',
+      'g2-evidence-library-book',
+    ]) {
+      final task = GermanReadingEvidenceTaskCatalog.tasks.firstWhere(
+        (task) => task.id == id,
+      );
+      expect(task.usesInlinePassageMarking, isFalse, reason: id);
+    }
+  });
+
+  test('passage hints distinguish observed errors and reading competencies', () {
+    final cases = <String>[
+      'g2-evidence-zoo-order',
+      'g3-evidence-inference-rain',
+      'g4-evidence-mainidea-water',
+    ];
+    final distinctMissing = <String>{};
+    for (final id in cases) {
+      final task = GermanReadingEvidenceTaskCatalog.tasks.firstWhere(
+        (task) => task.id == id,
+      );
+      final missing = GermanSupportCatalog.firstHintForTask(
+        task, mistakeKind: GermanMistakeKind.selectionMissing,
+      );
+      distinctMissing.add(missing);
+      final hints = <String>{};
+      for (final kind in <GermanMistakeKind>[
+        GermanMistakeKind.selectionMissing,
+        GermanMistakeKind.selectionExtra,
+        GermanMistakeKind.selectionMixed,
+      ]) {
+        final first = GermanSupportCatalog.firstHintForTask(task, mistakeKind: kind);
+        final second = GermanSupportCatalog.secondHintForTask(task, mistakeKind: kind);
+        expect(first, isNot(second), reason: '$id/$kind');
+        hints.addAll(<String>[first, second]);
+        for (final answer in task.acceptedAnswers) {
+          expect(first, isNot(contains(answer)));
+          expect(second, isNot(contains(answer)));
+        }
+      }
+      expect(hints, hasLength(6), reason: id);
+    }
+    expect(distinctMissing, hasLength(3));
+  });
+
+  test('passage inference focus requires different delayed independent texts', () {
+    final tasks = GermanTaskCatalog.tasks.where(
+      (task) => task.usesInlinePassageMarking &&
+          task.recommendedFromGrade == GradeLevel.third &&
+          task.competencyId == GermanCompetencyId.readingInference,
+    ).toList();
+    expect(tasks.length, greaterThanOrEqualTo(5));
+
+    GermanSessionResult session(
+      GermanTask task,
+      DateTime when, {
+      bool correct = true,
+      bool readAloud = false,
+    }) => GermanSessionResult(
+      gradeLevel: task.recommendedFromGrade,
+      startedAt: when.subtract(const Duration(minutes: 5)),
+      finishedAt: when,
+      taskResults: <GermanTaskResult>[
+        GermanTaskResult(
+          taskId: task.id,
+          competencyId: task.competencyId,
+          correctFirstTry: correct,
+          incorrectAttempts: correct ? 0 : 1,
+          responseMs: 1200,
+          usedReadAloud: readAloud,
+          firstMistakeKind: correct ? null : GermanMistakeKind.selectionExtra,
+        ),
+      ],
+    );
+    final history = <GermanSessionResult>[
+      session(tasks[0], DateTime(2026, 9, 29, 10), correct: false),
+      session(tasks[1], DateTime(2026, 9, 30, 10), correct: false),
+    ];
+    GermanMistakeFocus focus() => GermanMistakeFocusAnalyzer.analyze(
+      history: history,
+      now: DateTime(2026, 10, 4),
+    );
+    expect(focus().isGuidedPriority(tasks[2]), isTrue);
+    expect(focus().isGuidedPriority(tasks[0]), isFalse);
+    history.add(session(tasks[2], DateTime(2026, 9, 30, 10, 5)));
+    expect(focus().patterns.single.cleanEvidenceCount, 0);
+    history.add(session(tasks[2], DateTime(2026, 10, 1, 10), readAloud: true));
+    expect(focus().patterns.single.cleanEvidenceCount, 0);
+    history.add(session(tasks[3], DateTime(2026, 10, 2, 10)));
+    expect(focus().patterns.single.needsIndependentConfirmation, isTrue);
+    history.add(session(tasks[4], DateTime(2026, 10, 3, 10)));
+    expect(focus().isEmpty, isTrue);
+  });
+
+  testWidgets('second-grade passage marking preserves retry, draft and new evidence', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(800, 1400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final first = GermanReadingEvidenceTaskCatalog.tasks.firstWhere(
+      (task) => task.id == 'g2-evidence-zoo-order',
+    );
+    final second = GermanReadingEvidenceTaskCatalog.tasks.firstWhere(
+      (task) => task.id == 'g2-evidence-cake-family',
+    );
+    GermanRoundDraft? draft;
+    GermanSessionResult? completed;
+    Widget screen({GermanRoundDraft? saved}) => MaterialApp(
+      home: GermanTrainingScreen(
+        gradeLevel: GradeLevel.second,
+        tasks: <GermanTask>[first, second],
+        speak: (_) async {},
+        draft: saved,
+        onDraftChanged: (value) => draft = value,
+        onComplete: (value) => completed = value,
+      ),
+    );
+    await tester.pumpWidget(screen());
+    await tester.pumpAndSettle();
+    final card = find.byKey(const ValueKey('german-inline-passage-marking'));
+    expect(card, findsOneWidget);
+    expect(find.text(first.prompt), findsNothing);
+    final chips = find.descendant(of: card, matching: find.byType(OutlinedButton));
+    expect(chips, findsNWidgets(first.choices.length));
+    for (var index = 0; index < first.choices.length; index++) {
+      final chip = tester.widget<OutlinedButton>(chips.at(index));
+      expect(chip.key, ValueKey('german-token-${first.id}-$index'));
+      expect(passageSelected(tester, chips.at(index)), isFalse);
+      expect(find.text(first.choices[index]), findsOneWidget);
+    }
+
+    Future<void> tapWord(String sentence) async {
+      final target = find.widgetWithText(OutlinedButton, sentence);
+      await tester.ensureVisible(target);
+      await tester.pumpAndSettle();
+      expect(target.hitTestable(), findsOneWidget);
+      await tester.tap(target);
+      await tester.pumpAndSettle();
+    }
+    Future<void> submit() async {
+      final target = find.byKey(const ValueKey('german-token-submit'));
+      await tester.ensureVisible(target);
+      await tester.pumpAndSettle();
+      expect(target.hitTestable(), findsOneWidget);
+      await tester.tap(target);
+      await tester.pumpAndSettle();
+    }
+
+    await tapWord('Zuerst sieht sie die Giraffen.');
+    await submit();
+    expect(draft?.currentLastMistakeKind, GermanMistakeKind.selectionMissing);
+    expect(
+      find.text(GermanSupportCatalog.firstHintForTask(
+        first, mistakeKind: GermanMistakeKind.selectionMissing,
+      )),
+      findsOneWidget,
+    );
+    await tapWord('Danach geht sie zu den Pinguinen.');
+    await tapWord('Nia besucht den Zoo.');
+    await submit();
+    expect(draft?.currentLastMistakeKind, GermanMistakeKind.selectionExtra);
+    final extraHint = GermanSupportCatalog.secondHintForTask(
+      first, mistakeKind: GermanMistakeKind.selectionExtra,
+    );
+    expect(find.text(extraHint), findsOneWidget);
+    final saved = GermanRoundDraft.fromJson(draft!.toJson());
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump();
+    await tester.pumpWidget(screen(saved: saved));
+    await tester.pumpAndSettle();
+    expect(find.text(extraHint), findsOneWidget);
+    await tapWord('Nia besucht den Zoo.');
+    await submit();
+    expect(find.text('Denkhinweis'), findsNothing);
+    await tapWord('Ihr Vater backt einen Kuchen.');
+    await tapWord('Danach essen beide zusammen.');
+    await submit();
+    expect(completed, isNotNull);
+    expect(completed!.taskResults.first.incorrectAttempts, 2);
+    expect(completed!.taskResults.first.independentCorrectFirstTry, isFalse);
+    expect(
+      completed!.taskResults.first.firstMistakeKind,
+      GermanMistakeKind.selectionMissing,
+    );
+    expect(completed!.taskResults.last.independentCorrectFirstTry, isTrue);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('fourth-grade long passage can be completed at 320px and 200% text', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(320, 640);
+    tester.view.devicePixelRatio = 1;
+    tester.platformDispatcher.textScaleFactorTestValue = 2.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    final task = GermanReadingDiversityTaskCatalog.tasks.firstWhere(
+      (task) => task.id == 'g4-read-main-breakfast',
+    );
+    GermanSessionResult? completed;
+    await tester.pumpWidget(MaterialApp(
+      home: GermanTrainingScreen(
+        gradeLevel: GradeLevel.fourth,
+        tasks: <GermanTask>[task],
+        speak: (_) async {},
+        onComplete: (value) => completed = value,
+      ),
+    ));
+    await tester.pumpAndSettle();
+    for (final sentence in task.choices) {
+      expectFullSentenceLayout(tester, sentence);
+    }
+    final longSentence = task.choices[1];
+    final paragraph = tester.renderObject<RenderParagraph>(find.text(longSentence));
+    final boxes = paragraph.getBoxesForSelection(
+      TextSelection(baseOffset: 0, extentOffset: longSentence.length),
+    );
+    expect(boxes.last.top, greaterThan(boxes.first.top));
+    for (final answer in task.acceptedAnswers) {
+      final target = find.widgetWithText(OutlinedButton, answer);
+      await tester.scrollUntilVisible(
+        target,
+        120,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(target);
+      await tester.pumpAndSettle();
+      expect(target.hitTestable(), findsOneWidget);
+      await tester.tap(target);
+      await tester.pumpAndSettle();
+      expect(passageSelected(tester, target), isTrue);
+    }
+    final submit = find.byKey(const ValueKey('german-token-submit'));
+    await tester.scrollUntilVisible(
+      submit,
+      120,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(submit);
+    await tester.pumpAndSettle();
+    expect(submit.hitTestable(), findsOneWidget);
+    await tester.tap(submit);
+    await tester.pumpAndSettle();
+    expect(completed?.taskResults.single.independentCorrectFirstTry, isTrue);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('passage labels render all text across natural lines at 412px', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(412, 915);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final semantics = tester.ensureSemantics();
+    addTearDown(semantics.dispose);
+    final task = GermanReadingDiversityTaskCatalog.tasks.firstWhere(
+      (task) => task.id == 'g4-read-main-breakfast',
+    );
+    await tester.pumpWidget(MaterialApp(
+      home: GermanTrainingScreen(
+        gradeLevel: GradeLevel.fourth,
+        tasks: <GermanTask>[task],
+        speak: (_) async {},
+      ),
+    ));
+    await tester.pumpAndSettle();
+    for (final sentence in task.choices) {
+      expectFullSentenceLayout(tester, sentence);
+    }
+    final sentence = task.choices[1];
+    final paragraph = tester.renderObject<RenderParagraph>(find.text(sentence));
+    final boxes = paragraph.getBoxesForSelection(
+      TextSelection(baseOffset: 0, extentOffset: sentence.length),
+    );
+    expect(boxes.last.top, greaterThan(boxes.first.top));
+    final button = find.widgetWithText(OutlinedButton, sentence);
+    await tester.ensureVisible(button);
+    await tester.pumpAndSettle();
+    expect(passageSelected(tester, button), isFalse);
+    final semanticsTarget = find.bySemanticsLabel(sentence);
+    expect(semanticsTarget, findsOneWidget);
+    final before = tester.getSemantics(button).getSemanticsData();
+    expect(before.hasFlag(SemanticsFlag.isButton), isTrue);
+    expect(before.hasAction(SemanticsAction.tap), isTrue);
+    expect(before.hasFlag(SemanticsFlag.isSelected), isFalse);
+    await tester.tap(button);
+    await tester.pumpAndSettle();
+    expect(passageSelected(tester, button), isTrue);
+    expectFullSentenceLayout(tester, sentence);
+    expect(semanticsTarget, findsOneWidget);
+    final after = tester.getSemantics(button).getSemanticsData();
+    expect(after.hasFlag(SemanticsFlag.isSelected), isTrue);
+    expect(after.hasAction(SemanticsAction.tap), isTrue);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('read-aloud evidence marking stays assisted reading', (
     tester,
   ) async {
@@ -380,4 +700,36 @@ void main() {
     expect(result.usedReadAloud, isFalse);
     expect(result.independentCorrectFirstTry, isTrue);
   });
+}
+
+bool passageSelected(WidgetTester tester, Finder button) {
+  final semantics = find.ancestor(
+    of: button,
+    matching: find.byWidgetPredicate(
+      (widget) => widget is Semantics && widget.properties.selected != null,
+    ),
+  ).first;
+  return tester.widget<Semantics>(semantics).properties.selected!;
+}
+
+void expectFullSentenceLayout(WidgetTester tester, String sentence) {
+  final textFinder = find.text(sentence);
+  final paragraph = tester.renderObject<RenderParagraph>(textFinder);
+  final button = find.widgetWithText(OutlinedButton, sentence);
+  expect(paragraph.maxLines, isNull);
+  expect(paragraph.overflow, TextOverflow.visible);
+  final boxes = paragraph.getBoxesForSelection(
+    TextSelection(baseOffset: 0, extentOffset: sentence.length),
+  );
+  expect(boxes, isNotEmpty);
+  final lastGlyph = paragraph.getBoxesForSelection(
+    TextSelection(baseOffset: sentence.length - 1, extentOffset: sentence.length),
+  );
+  expect(lastGlyph, isNotEmpty);
+  for (final box in boxes) {
+    expect(box.left, greaterThanOrEqualTo(-1));
+    expect(box.right, lessThanOrEqualTo(paragraph.size.width + 1));
+    expect(box.bottom, lessThanOrEqualTo(paragraph.size.height + 1));
+  }
+  expect(tester.getSize(button).height, greaterThanOrEqualTo(paragraph.size.height));
 }

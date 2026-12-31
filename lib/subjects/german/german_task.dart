@@ -67,6 +67,27 @@ class GermanTask {
       choices.every((part) => part.isNotEmpty && part.trim() == part) &&
       prompt == '${choices.join(' ')}.';
 
+  /// Long passages use the original full sentence text exactly once.
+  /// Partial phrases, paraphrases and choices absent from the source remain
+  /// ordinary marking tasks. Eligibility depends only on the source text.
+  bool get usesInlinePassageMarking =>
+      recommendedFromGrade != GradeLevel.first &&
+      (competencyId == GermanCompetencyId.textInformation ||
+          competencyId == GermanCompetencyId.readingInference ||
+          competencyId == GermanCompetencyId.textMainIdea) &&
+      interaction == GermanTaskInteraction.tokenSelection &&
+      !requiresSpeech &&
+      accessiblePrompt == null &&
+      choices.length >= 2 &&
+      choices.toSet().length == choices.length &&
+      choices.every(
+        (part) => part.trim() == part && RegExp(r'[.!?]$').hasMatch(part),
+      ) &&
+      prompt == choices.join(' ');
+
+  bool get usesInlineReadingMarking =>
+      usesInlineSentenceMarking || usesInlinePassageMarking;
+
   bool acceptsSelection(Iterable<String> selection) {
     if (interaction != GermanTaskInteraction.tokenSelection) return false;
     final selected = selection.map(_normalize).toSet();

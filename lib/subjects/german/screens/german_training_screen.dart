@@ -438,6 +438,9 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
   // Keep the prompt intact (including whitespace and accessibility labels),
   // and do not mark a correct word or syllable before the child answers.
   Widget _buildWorkbookPrompt(BuildContext context) {
+    if (_task.usesInlinePassageMarking) {
+      return _buildInlinePassageMarking(context);
+    }
     if (_task.usesInlineSentenceMarking) {
       return _buildInlineSentenceMarking(context);
     }
@@ -521,6 +524,76 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
               showCheckmark: false,
               materialTapTargetSize: MaterialTapTargetSize.padded,
               onSelected: (value) => _selectToken(entry.value, value),
+            );
+          }).toList(),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildInlinePassageMarking(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    return Card(
+      key: const ValueKey('german-inline-passage-marking'),
+      margin: EdgeInsets.zero,
+      color: scheme.surface,
+      elevation: 0,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(8),
+        side: BorderSide(color: scheme.outlineVariant),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: _task.choices.asMap().entries.map((entry) {
+            final selected = _orderedWords.contains(entry.value);
+            // The sentence itself is the touch target. Text and punctuation
+            // are unchanged; only the child's chosen sentences are marked.
+            return Padding(
+              padding: const EdgeInsets.only(bottom: 6),
+              child: MergeSemantics(
+                child: Semantics(
+                  selected: selected,
+                  child: OutlinedButton(
+                    key: ValueKey('german-token-${_task.id}-${entry.key}'),
+                    // Unlike a chip, a button permits its label to grow
+                    // vertically. Keep the whole sentence in the touch target.
+                    style: OutlinedButton.styleFrom(
+                      backgroundColor:
+                          selected ? scheme.primaryContainer : scheme.surface,
+                      foregroundColor:
+                          selected ? scheme.onPrimaryContainer : scheme.onSurface,
+                      textStyle: theme.textTheme.titleLarge?.copyWith(
+                        fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                        height: 1.4,
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(4),
+                      ),
+                      side: BorderSide(
+                        color: selected ? scheme.onPrimaryContainer : scheme.outline,
+                        width: selected ? 2 : 1,
+                      ),
+                      minimumSize: const Size(48, 48),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 10,
+                      ),
+                      alignment: AlignmentDirectional.centerStart,
+                      tapTargetSize: MaterialTapTargetSize.padded,
+                    ),
+                    onPressed: () => _selectToken(entry.value, !selected),
+                    child: Text(
+                      entry.value,
+                      textAlign: TextAlign.start,
+                      softWrap: true,
+                      overflow: TextOverflow.visible,
+                    ),
+                  ),
+                ),
+              ),
             );
           }).toList(),
         ),
@@ -710,7 +783,7 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        if (!_task.usesInlineSentenceMarking && isWordFamily)
+        if (!_task.usesInlineReadingMarking && isWordFamily)
           Card(
             key: const ValueKey('german-word-family-sheet'),
             margin: EdgeInsets.zero,
@@ -725,7 +798,7 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
               child: wordField,
             ),
           )
-        else if (!_task.usesInlineSentenceMarking)
+        else if (!_task.usesInlineReadingMarking)
           wordField,
         const SizedBox(height: 14),
         Row(

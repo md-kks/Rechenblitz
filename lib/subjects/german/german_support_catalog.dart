@@ -130,6 +130,75 @@ class GermanSupportCatalog {
     };
   }
 
+  static String? _inlinePassageHint(
+    GermanTask task,
+    GermanMistakeKind? mistakeKind, {
+    required bool second,
+  }) {
+    if (!task.usesInlinePassageMarking) return null;
+    final missing = mistakeKind == GermanMistakeKind.selectionMissing;
+    final extra = mistakeKind == GermanMistakeKind.selectionExtra;
+    final mixed = mistakeKind == GermanMistakeKind.selectionSwap ||
+        mistakeKind == GermanMistakeKind.selectionMixed;
+    if (!missing && !extra && !mixed) return null;
+
+    switch (task.competencyId) {
+      case GermanCompetencyId.textInformation:
+        if (missing) {
+          return second
+              ? 'Lies jede gesuchte Information einzeln. Prüfe, ob du '
+                  'für jede davon eine passende Textstelle markiert hast.'
+              : 'Welche gesuchte Information fehlt in deinen Markierungen?';
+        }
+        if (extra) {
+          return second
+              ? 'Vergleiche jede markierte Aussage mit der Frage. '
+                  'Entferne Aussagen, die keine gesuchte Information enthalten.'
+              : 'Lies deine Markierungen: Gehört jede davon zur Frage?';
+        }
+        return second
+            ? 'Entferne zuerst nicht gefragte Angaben. Suche danach '
+                'für jede noch offene Information eine passende Textstelle.'
+            : 'Vergleiche die gefragten Informationen einzeln mit deinen Markierungen.';
+      case GermanCompetencyId.readingInference:
+        if (missing) {
+          return second
+              ? 'Lies die noch unmarkierten Sätze. Überlege für jeden, '
+                  'wie er deine Schlussfolgerung stützen könnte.'
+              : 'Suche noch einen Hinweis, der zu deiner Schlussfolgerung passt.';
+        }
+        if (extra) {
+          return second
+              ? 'Erkläre dir für jeden markierten Satz, warum er deine '
+                  'Schlussfolgerung stützt. Ein bloßes Detail genügt nicht.'
+              : 'Prüfe, ob jede Markierung wirklich ein Beleg ist.';
+        }
+        return second
+            ? 'Trenne Belege von Nebendetails. Suche danach weitere '
+                'Hinweise, die zusammen deine Schlussfolgerung stützen.'
+            : 'Unterscheide Hinweise von bloßen Nebendetails und lies den Text noch einmal.';
+      case GermanCompetencyId.textMainIdea:
+        if (missing) {
+          return second
+              ? 'Fasse den Text in eigenen Worten zusammen. Suche noch '
+                  'einen Satz, ohne den diese Zusammenfassung unvollständig wäre.'
+              : 'Fehlt noch eine Aussage, die für die Kernaussage wichtig ist?';
+        }
+        if (extra) {
+          return second
+              ? 'Überlege bei jedem markierten Satz: Bliebe die '
+                  'Kernaussage ohne diesen Satz erhalten? Ist er nur ein Nebendetail?'
+              : 'Prüfe, ob jede Markierung zum Hauptgedanken gehört.';
+        }
+        return second
+            ? 'Fasse den Hauptgedanken in eigenen Worten zusammen. '
+                'Entferne Nebendetails und ergänze fehlende zentrale Aussagen.'
+            : 'Vergleiche jede Markierung mit dem Hauptgedanken des ganzen Textes.';
+      default:
+        return null;
+    }
+  }
+
   static String? _inlineReadingHint(
     GermanTask task,
     GermanMistakeKind? mistakeKind, {
@@ -161,6 +230,8 @@ class GermanSupportCatalog {
     GermanTask task, {
     GermanMistakeKind? mistakeKind,
   }) {
+    final passageHint = _inlinePassageHint(task, mistakeKind, second: false);
+    if (passageHint != null) return passageHint;
     final inlineHint = _inlineReadingHint(task, mistakeKind, second: false);
     if (inlineHint != null) return inlineHint;
     final familyHint = _wordFamilyHint(task, mistakeKind, second: false);
@@ -266,6 +337,8 @@ class GermanSupportCatalog {
     GermanTask task, {
     GermanMistakeKind? mistakeKind,
   }) {
+    final passageHint = _inlinePassageHint(task, mistakeKind, second: true);
+    if (passageHint != null) return passageHint;
     final inlineHint = _inlineReadingHint(task, mistakeKind, second: true);
     if (inlineHint != null) return inlineHint;
     final familyHint = _wordFamilyHint(task, mistakeKind, second: true);
