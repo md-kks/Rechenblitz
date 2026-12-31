@@ -9,6 +9,7 @@ import 'package:rechenblitz/subjects/german/german_session.dart';
 import 'package:rechenblitz/subjects/german/german_storage_service.dart';
 import 'package:rechenblitz/subjects/german/german_task.dart';
 import 'package:rechenblitz/subjects/german/german_task_catalog.dart';
+import 'package:rechenblitz/subjects/german/widgets/german_workbook_picture.dart';
 import 'package:rechenblitz/subjects/german/screens/german_home_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -96,7 +97,7 @@ void main() {
       expect(find.text('1 von 6'), findsOneWidget);
       final picture = find.byKey(const ValueKey('german-reading-picture'));
       expect(picture, findsOneWidget);
-      expect(tester.widget<Text>(picture).data, expectedFirst.prompt.substring('Bild:'.length).trim());
+      expect((tester.widget<CustomPaint>(picture).painter as GermanWorkbookPicturePainter).taskId, expectedFirst.id);
       final pictureSemantics = tester.widget<Semantics>(
         find.byKey(const ValueKey('german-reading-picture-semantics')),
       );

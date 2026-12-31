@@ -8,6 +8,7 @@ import 'package:rechenblitz/core/learning_subject.dart';
 import 'package:rechenblitz/subjects/german/german_round_draft.dart';
 import 'package:rechenblitz/subjects/german/german_session.dart';
 import 'package:rechenblitz/subjects/german/german_task_catalog.dart';
+import 'package:rechenblitz/subjects/german/widgets/german_workbook_picture.dart';
 import 'package:rechenblitz/subjects/german/german_starter_task_catalog.dart';
 import 'package:rechenblitz/subjects/german/german_support_catalog.dart';
 import 'package:rechenblitz/subjects/german/german_task.dart';
@@ -177,7 +178,7 @@ void main() {
 
     final visualPrompt = find.byKey(const ValueKey('german-reading-picture'));
     expect(visualPrompt, findsOneWidget);
-    expect(tester.widget<Text>(visualPrompt).data, task.prompt.substring('Bild:'.length).trim());
+    expect((tester.widget<CustomPaint>(visualPrompt).painter as GermanWorkbookPicturePainter).taskId, task.id);
     final semanticsFinder = find.ancestor(
       of: visualPrompt,
       matching: find.byType(Semantics),

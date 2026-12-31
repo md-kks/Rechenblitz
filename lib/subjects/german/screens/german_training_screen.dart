@@ -28,6 +28,7 @@ import '../german_round_feedback.dart';
 import '../german_session.dart';
 import '../german_support_catalog.dart';
 import '../german_task.dart';
+import '../widgets/german_workbook_picture.dart';
 
 typedef GermanSpeak = Future<void> Function(String text);
 typedef GermanNow = DateTime Function();
@@ -904,11 +905,13 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
                       container: true,
                       label: _task.accessiblePrompt,
                       excludeSemantics: _task.accessiblePrompt != null,
-                      child: Text(_task.prompt.substring('Bild:'.length).trim(),
-                        key: const ValueKey('german-reading-picture'),
-                        textAlign: TextAlign.center,
-                        style: theme.textTheme.displayMedium?.copyWith(height: 1.2),
-                        softWrap: true, overflow: TextOverflow.visible),
+                      child: Center(
+                        child: CustomPaint(
+                          key: const ValueKey('german-reading-picture'),
+                          size: const Size(144, 108),
+                          painter: GermanWorkbookPicturePainter(_task.id),
+                        ),
+                      ),
                     )
                   : Text(punctuation ? '${_task.prompt}${_lastRuleChoiceAnswer ?? " ___"}' : _task.prompt,
                       key: const ValueKey('german-rule-choice-line'),
