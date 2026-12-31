@@ -22,6 +22,7 @@ class GermanTask {
     this.choices = const <String>[],
     this.spokenText,
     this.accessiblePrompt,
+    this.spellingBlankBase,
   });
 
   final String id;
@@ -38,6 +39,15 @@ class GermanTask {
   ///
   /// It is used for semantics and automatic read-aloud instead of [prompt].
   final String? accessiblePrompt;
+
+  /// Authored word beginning for a final-letter spelling exercise.
+  /// The missing letters remain ordinary word-builder choices and evaluation
+  /// continues to use the complete assembled word.
+  final String? spellingBlankBase;
+
+  List<String> get spellingBlankLetters => choices
+      .where((choice) => choice != spellingBlankBase)
+      .toList(growable: false);
 
   String get promptForSpeech => accessiblePrompt ?? prompt;
 
@@ -84,6 +94,9 @@ class GermanTask {
       return false;
     }
 
+    final blankBase = spellingBlankBase;
+    if (blankBase != null && !_validSpellingBlank(blankBase)) return false;
+
     switch (interaction) {
       case GermanTaskInteraction.singleChoice:
       case GermanTaskInteraction.listeningChoice:
@@ -99,6 +112,19 @@ class GermanTask {
       case GermanTaskInteraction.typedText:
         return choices.isEmpty;
     }
+  }
+
+  bool _validSpellingBlank(String base) {
+    final letters = spellingBlankLetters;
+    return competencyId == GermanCompetencyId.spellingStrategies &&
+        interaction == GermanTaskInteraction.wordBuilder &&
+        base.trim() == base &&
+        base.length > 1 &&
+        choices.contains(base) &&
+        letters.length >= 2 &&
+        letters.every((letter) => RegExp(r'^[a-zäöüß]$').hasMatch(letter)) &&
+        acceptedAnswers.length == 1 &&
+        letters.any((letter) => acceptedAnswers.single == '$base$letter');
   }
 
   bool _singleChoiceAnswersValid() {

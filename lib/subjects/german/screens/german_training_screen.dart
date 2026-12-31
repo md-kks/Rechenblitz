@@ -761,6 +761,9 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
   }
 
   Widget _buildWordBuilder(BuildContext context) {
+    final blankBase = _task.spellingBlankBase;
+    if (blankBase != null) return _buildSpellingBlank(context, blankBase);
+
     final isDirectSpeech =
         _task.competencyId == GermanCompetencyId.directSpeechPunctuation;
     final emptyPrompt = isDirectSpeech
@@ -883,6 +886,103 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
                 onPressed: builtWord.isEmpty ? null : () => _submit(builtWord),
                 child: const Text('Prüfen'),
               ),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  Widget _buildSpellingBlank(BuildContext context, String base) {
+    final theme = Theme.of(context);
+    final letters = _presentedChoices()
+        .where((choice) => choice != base)
+        .toList(growable: false);
+    // Keep existing word-builder draft data and full-word evaluation.
+    // Legacy partially assembled drafts simply show an empty blank.
+    final selected = _orderedWords.length == 2 &&
+            _orderedWords.first == base &&
+            letters.contains(_orderedWords.last)
+        ? _orderedWords.last
+        : null;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        Semantics(
+          label: 'Wortanfang $base, letzter Buchstabe ${selected ?? 'fehlt'}',
+          excludeSemantics: true,
+          child: Wrap(
+            alignment: WrapAlignment.center,
+            crossAxisAlignment: WrapCrossAlignment.end,
+            children: <Widget>[
+              Text(base, style: theme.textTheme.headlineMedium),
+              Container(
+                constraints: const BoxConstraints(minWidth: 42),
+                padding: const EdgeInsets.symmetric(horizontal: 6),
+                decoration: BoxDecoration(
+                  border: Border(
+                    bottom: BorderSide(color: theme.colorScheme.onSurface, width: 2),
+                  ),
+                ),
+                child: Text(
+                  selected ?? ' ',
+                  key: const ValueKey('german-spelling-blank'),
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.headlineMedium,
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 16),
+        Wrap(
+          alignment: WrapAlignment.center,
+          spacing: 12,
+          runSpacing: 8,
+          children: <Widget>[
+            for (final letter in letters)
+              FilledButton.tonal(
+                key: ValueKey('german-spelling-choice-$letter'),
+                style: _workbookChoiceStyle(context),
+                onPressed: () {
+                  setState(() {
+                    _orderedWords
+                      ..clear()
+                      ..addAll(<String>[base, letter]);
+                    _feedback = null;
+                  });
+                  _emitDraft();
+                },
+                child: Text(letter),
+              ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        Wrap(
+          alignment: WrapAlignment.center,
+          spacing: 12,
+          runSpacing: 8,
+          children: <Widget>[
+            OutlinedButton(
+              key: const ValueKey('german-spelling-clear'),
+              onPressed: _orderedWords.isEmpty
+                  ? null
+                  : () {
+                      setState(() {
+                        _orderedWords.clear();
+                        _feedback = null;
+                      });
+                      _emitDraft();
+                    },
+              child: const Text('Lücke leeren'),
+            ),
+            FilledButton(
+              key: const ValueKey('german-word-builder-submit'),
+              onPressed: selected == null
+                  ? null
+                  : () => _submit(_orderedWords.join()),
+              child: const Text('Prüfen'),
             ),
           ],
         ),

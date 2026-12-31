@@ -46,6 +46,10 @@ class GermanAnswerFeedback {
         return 'Alle Satzbausteine sind da. Prüfe noch einmal ihre '
             'Reihenfolge.';
       case GermanTaskInteraction.wordBuilder:
+        if (task.spellingBlankBase != null) {
+          return 'Noch nicht. Prüfe den fehlenden Buchstaben mit dem '
+              'verlängerten Wort.';
+        }
         if (task.competencyId == GermanCompetencyId.directSpeechPunctuation) {
           return 'Noch nicht. Prüfe Begleitsatz, Doppelpunkt oder Komma sowie '
               'Anführungszeichen und Satzzeichen der wörtlichen Rede.';

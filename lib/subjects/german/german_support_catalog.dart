@@ -99,6 +99,10 @@ class GermanSupportCatalog {
   };
 
   static String firstHintForTask(GermanTask task) {
+    if (task.spellingBlankBase != null) {
+      return 'Sprich das Prüfwort langsam. In der Mehrzahl kannst du den '
+          'gesuchten Laut besser hören.';
+    }
     if (task.requiresSpeech &&
         task.interaction == GermanTaskInteraction.tokenSelection) {
       return 'Hör den Text noch einmal mit der Frage im Kopf. Markiere nur '
@@ -193,6 +197,10 @@ class GermanSupportCatalog {
   }
 
   static String secondHintForTask(GermanTask task) {
+    if (task.spellingBlankBase != null) {
+      return 'Achte im Prüfwort auf den Laut direkt vor der Endung -e '
+          'oder -er. Wähle den passenden Buchstaben für die Lücke.';
+    }
     if (task.requiresSpeech &&
         task.interaction == GermanTaskInteraction.tokenSelection) {
       return 'Prüfe jede Markierung einzeln: Hast du diese Aussage wirklich '
