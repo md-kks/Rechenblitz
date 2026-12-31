@@ -42,9 +42,11 @@ class WorkbookClockFace extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    final style = Theme.of(context).textTheme.bodySmall!.copyWith(
-      fontSize: 12,
-      fontWeight: FontWeight.w700,
+    final style = DefaultTextStyle.of(context).style.merge(
+      Theme.of(context).textTheme.bodySmall!.copyWith(
+        fontSize: 12,
+        fontWeight: FontWeight.w700,
+      ),
     );
     final scaler = MediaQuery.textScalerOf(context);
     final sizes = <Size>[];
@@ -55,7 +57,23 @@ class WorkbookClockFace extends StatelessWidget {
         textScaler: scaler,
         maxLines: 1,
       )..layout();
-      sizes.add(painter.size);
+      // Selection/glyph bounds can exceed the nominal paragraph advance
+      // by a fraction of a logical pixel (e.g. trailing letter spacing).
+      // Reserve measured overflow symmetrically plus a real one-pixel
+      // margin, then give Text that exact width. Never shrink glyphs.
+      var horizontalOverflow = 0.0;
+      var verticalOverflow = 0.0;
+      for (final box in painter.getBoxesForSelection(
+          TextSelection(baseOffset: 0, extentOffset: '$number'.length))) {
+        horizontalOverflow = math.max(horizontalOverflow,
+            math.max(-box.left, box.right - painter.width));
+        verticalOverflow = math.max(verticalOverflow,
+            math.max(-box.top, box.bottom - painter.height));
+      }
+      sizes.add(Size(
+        (painter.width + 2 * horizontalOverflow + 2).ceilToDouble(),
+        (painter.height + 2 * verticalOverflow + 2).ceilToDouble(),
+      ));
       painter.dispose();
     }
     final maxExtent = sizes.fold<double>(
@@ -119,10 +137,13 @@ class WorkbookClockFace extends StatelessWidget {
               Positioned(
                 left: rects[number - 1].left,
                 top: rects[number - 1].top,
+                width: rects[number - 1].width,
+                height: rects[number - 1].height,
                 child: Text(
                   '$number',
                   key: ValueKey('$numberKeyPrefix-$number'),
                   textDirection: TextDirection.ltr,
+                  textAlign: TextAlign.center,
                   style: style,
                   maxLines: 1,
                   softWrap: false,
