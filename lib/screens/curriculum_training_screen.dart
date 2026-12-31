@@ -1,4 +1,6 @@
 import '../models/length_conversion_given.dart';
+import '../models/rounding_given.dart';
+import '../widgets/workbook_rounding_line.dart';
 import '../models/experiment_comparison_given.dart';
 import '../widgets/workbook_experiment_tally.dart';
 import '../models/volume_cuboid_given.dart';
@@ -1056,6 +1058,10 @@ class _CurriculumTrainingScreenState extends State<CurriculumTrainingScreen>
                 if (DiceEventGiven.fromTaskKey(current.key)!=null)
                   if (!(_checkpointsComplete&&useTouchInput&&_touchInteraction?.kind==TouchInteractionKind.probabilityOutcomes)) ...[
                     SizedBox(height:visualGap),const WorkbookDiceOutcomes(),
+                  ],
+                if (RoundingGiven.fromTaskKey(current.key) case final rounding?)
+                  if (!(_checkpointsComplete&&useTouchInput&&_touchInteraction?.kind==TouchInteractionKind.roundingNumberLine)) ...[
+                    SizedBox(height:visualGap),WorkbookRoundingLine(given:rounding),
                   ],
                 if (UnitConversionGiven.fromTaskKey(current.key) case final length?)
                   if (!(_checkpointsComplete&&useTouchInput&&_touchInteraction?.kind==TouchInteractionKind.unitConversionMachine)) ...[

@@ -1,4 +1,5 @@
 import 'length_conversion_given.dart';
+import 'rounding_given.dart';
 import 'fact_family_given.dart';
 import 'double_half_given.dart';
 import 'experiment_comparison_given.dart';
@@ -441,6 +442,26 @@ class ErrorClassifier {
         return 'Deine Zahl passt zur ersten Etappe. Prüfe auch den nächsten Schritt bis zur gesuchten Einheit.';
       }
       return 'Prüfe die gewählte Beziehung und rechne den Zahlenwert noch einmal. Die Größe selbst bleibt unverändert.';
+    }
+
+    final rounding=RoundingGiven.fromTaskKey(taskKey);
+    if(rounding!=null){
+      if(rounding.number==rounding.lower){
+        return 'Die gegebene Zahl liegt bereits genau auf einem glatten Nachbarwert. Prüfe, ob sie beim Runden unverändert bleiben kann.';
+      }
+      if(rounding.number==rounding.midpoint&&actual==rounding.lower){
+        return 'Die Zahl liegt genau auf der Mitte. Beim schulischen Runden entscheidet die 5 für das Aufrunden.';
+      }
+      if(actual==rounding.lower||actual==rounding.upper){
+        return 'Vergleiche den Abstand zu beiden Nachbarwerten. Auf welcher Seite der Mitte liegt die markierte Zahl?';
+      }
+      if(actual==rounding.number){
+        return 'Deine Zahl ist noch unverändert. Prüfe, ob sie bereits ein glatter Wert der verlangten Stelle ist.';
+      }
+      if(actual%rounding.place!=0){
+        return 'Dein Ergebnis passt noch nicht zur verlangten Rundungsstelle. Die Stellen rechts davon müssen null sein.';
+      }
+      return 'Suche die beiden direkt benachbarten glatten Werte zur gegebenen Zahl und vergleiche ihre Abstände.';
     }
 
     final family=FactFamilyGiven.fromTaskKey(taskKey);

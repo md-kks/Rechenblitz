@@ -518,7 +518,7 @@ void main() {
     expect(find.byKey(const ValueKey('help-rounding-anchors')), findsOneWidget);
     expect(find.text('300'), findsOneWidget);
     expect(find.text('400'), findsOneWidget);
-    expect(find.text('Mitte\n350'), findsOneWidget);
+    expect(find.text('Mitte 350'), findsOneWidget);
     expect(find.text('347 ≈ 300'), findsNothing);
     expect(find.text('Das Ergebnis ist 300.'), findsNothing);
   });

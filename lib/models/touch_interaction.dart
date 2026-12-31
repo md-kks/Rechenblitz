@@ -1,4 +1,5 @@
 import 'length_conversion_given.dart';
+import 'rounding_given.dart';
 import 'double_half_given.dart';
 import 'experiment_comparison_given.dart';
 import 'volume_cuboid_given.dart';
@@ -180,27 +181,14 @@ class TouchInteractionPlan {
     bool skipFirstArithmeticStep = false,
     CubeNetGiven? cubeNetGiven,
   }) {
-    if (mode == TrainingMode.rounding && taskKey.startsWith('round:')) {
-      final parts = taskKey.split(':');
-      if (parts.length == 3) {
-        final number = int.tryParse(parts[1]);
-        final place = int.tryParse(parts[2]);
-        if (number != null && place != null && place > 0) {
-          final lower = (number ~/ place) * place;
-          final upper = lower + place;
-          return TouchInteractionPlan(
-            taskKey: taskKey,
-            kind: TouchInteractionKind.roundingNumberLine,
-            instruction:
-                'Finde die beiden Nachbarwerte und entscheide auf der Zahlengeraden, welcher näher liegt.',
-            minValue: lower,
-            maxValue: upper,
-            startValue: number,
-            dataValues: <int>[place],
-            expectedAnswer: answer,
-          );
-        }
-      }
+    if(mode==TrainingMode.rounding){
+      final given=RoundingGiven.fromTaskKey(taskKey);
+      if(given!=null)return TouchInteractionPlan(
+        taskKey:taskKey,kind:TouchInteractionKind.roundingNumberLine,
+        instruction:'Finde die beiden Nachbarwerte und entscheide auf der Zahlengeraden, welcher näher liegt.',
+        minValue:given.lower,maxValue:given.upper,startValue:given.number,
+        dataValues:[given.place],expectedAnswer:answer,
+      );
     }
 
     if (mode == TrainingMode.writtenAddSub &&

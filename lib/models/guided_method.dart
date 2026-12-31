@@ -1437,7 +1437,6 @@ class GuidedMethodFactory {
     final decisionPlace = place ~/ 10;
     final decisionDigit = (number ~/ decisionPlace) % 10;
     final choices = _numberChoices(decisionDigit, maxValue: 9);
-    final roundsUp = decisionDigit >= 5;
     final placeLabel = _largePlaceLabel(place);
     final decisionLabel = _largePlaceLabel(decisionPlace);
 
@@ -1459,14 +1458,12 @@ class GuidedMethodFactory {
           evidenceWeight: 0.40,
         ),
         GuidedMethodStep(
-          title: roundsUp ? 'Aufrunden' : 'Abrunden',
-          instruction: roundsUp
-              ? '$decisionDigit liegt zwischen 5 und 9. Deshalb wird aufgerundet.'
-              : '$decisionDigit liegt zwischen 0 und 4. Deshalb wird abgerundet.',
+          title: 'Rundungsrichtung bestimmen',
+          instruction: 'Vergleiche deine Entscheidungsziffer mit 5: 0–4 abrunden, 5–9 aufrunden.',
         ),
         GuidedMethodStep(
           title: 'Gerundete Zahl bilden',
-          instruction: 'Das Ergebnis ist $expected.',
+          instruction: 'Wähle jetzt den passenden glatten Nachbarwert auf der Zahlengeraden selbst.',
         ),
       ],
     );

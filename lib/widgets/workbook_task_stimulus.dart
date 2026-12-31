@@ -1,4 +1,6 @@
 import '../models/length_conversion_given.dart';
+import '../models/rounding_given.dart';
+import 'workbook_rounding_line.dart';
 import '../models/fact_family_given.dart';
 import 'workbook_fact_family.dart';
 import '../models/double_half_given.dart';
@@ -77,6 +79,10 @@ class WorkbookTaskStimulus {
     final family=FactFamilyGiven.fromTaskKey(taskKey);
     if(family!=null&&activeTouch!=TouchInteractionKind.inverseFamilyMachine){
       return WorkbookFactFamily(key:const ValueKey('workbook-given-fact-family'),given:family);
+    }
+    final rounding=RoundingGiven.fromTaskKey(taskKey);
+    if(rounding!=null&&activeTouch!=TouchInteractionKind.roundingNumberLine){
+      return WorkbookRoundingLine(key:const ValueKey('workbook-given-rounding'),given:rounding);
     }
     final length=UnitConversionGiven.fromTaskKey(taskKey);
     if(length!=null&&activeTouch!=TouchInteractionKind.unitConversionMachine){

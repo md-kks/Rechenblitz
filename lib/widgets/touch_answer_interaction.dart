@@ -1,4 +1,6 @@
 import '../models/length_conversion_given.dart';
+import '../models/rounding_given.dart';
+import 'workbook_rounding_line.dart';
 import '../models/fact_family_given.dart';
 import 'workbook_fact_family.dart';
 import '../models/double_half_given.dart';
@@ -4657,51 +4659,25 @@ class _TouchAnswerInteractionState extends State<TouchAnswerInteraction> {
     final lower = widget.plan.minValue;
     final upper = widget.plan.maxValue;
     final number = widget.plan.startValue;
-    final midpoint = lower + (upper - lower) ~/ 2;
+    final given=RoundingGiven(number,upper-lower);
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Text(
-          '$number liegt zwischen $lower und $upper.',
-          key: const ValueKey('touch-rounding-range'),
-          textAlign: TextAlign.center,
-          style: const TextStyle(fontWeight: FontWeight.w800),
-        ),
-        const SizedBox(height: 8),
-        Slider(
-          key: const ValueKey('touch-rounding-position'),
-          value: number.clamp(lower, upper).toDouble(),
-          min: lower.toDouble(),
-          max: upper.toDouble(),
-          onChanged: null,
-        ),
-        Row(
-          children: [
-            Expanded(child: Text('$lower', textAlign: TextAlign.start)),
-            Expanded(child: Text('Mitte $midpoint', textAlign: TextAlign.center)),
-            Expanded(child: Text('$upper', textAlign: TextAlign.end)),
-          ],
-        ),
+      crossAxisAlignment:CrossAxisAlignment.stretch,children:[
+        WorkbookRoundingLine(given:given,markerKey:const ValueKey('touch-rounding-position')),
         const SizedBox(height: 10),
-        Row(
-          children: [
-            Expanded(
-              child: FilledButton.tonal(
-                key: const ValueKey('touch-rounding-lower'),
-                onPressed: widget.locked ? null : () => widget.onAnswer(lower),
-                child: Text('Zu $lower'),
-              ),
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: FilledButton.tonal(
-                key: const ValueKey('touch-rounding-upper'),
-                onPressed: widget.locked ? null : () => widget.onAnswer(upper),
-                child: Text('Zu $upper'),
-              ),
-            ),
-          ],
-        ),
+        LayoutBuilder(builder:(context,constraints){
+          Widget choice(int n,Key key)=>FilledButton.tonal(
+            key:key,onPressed:widget.locked?null:()=>widget.onAnswer(n),
+            child:Text('Zu $n',textAlign:TextAlign.center));
+          final choices=[
+            choice(lower,const ValueKey('touch-rounding-lower')),
+            choice(upper,const ValueKey('touch-rounding-upper')),
+          ];
+          final scaled=MediaQuery.textScalerOf(context).scale(14);
+          final vertical=constraints.maxWidth<(upper.toString().length+4)*scaled*2+30;
+          return vertical?Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
+            choices[0],const SizedBox(height:6),choices[1],
+          ]):Row(children:[Expanded(child:choices[0]),const SizedBox(width:10),Expanded(child:choices[1])]);
+        }),
       ],
     );
   }

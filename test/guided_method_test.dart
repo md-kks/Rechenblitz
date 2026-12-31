@@ -2943,8 +2943,9 @@ void main() {
     expect(evidence.choices[evidence.correctChoice!], '6');
     expect(evidence.instruction, isNot(contains('6')));
     expect(evidence.instruction, contains('Zehnerstelle'));
-    expect(guide.steps[1].title, 'Aufrunden');
-    expect(guide.steps.last.instruction, contains('500'));
+    expect(guide.steps[1].title, 'Rundungsrichtung bestimmen');
+    expect(guide.steps[1].instruction,contains('0–4 abrunden, 5–9 aufrunden'));
+    expect(guide.steps.last.instruction,isNot(contains('500')));
     expect(
       GuidedStepCatalog.labelFor('roundingDecisionDigit'),
       contains('entscheidende Ziffer'),
@@ -2986,7 +2987,8 @@ void main() {
           ),
       '3',
     );
-    expect(guide.steps[1].title, 'Abrunden');
+    expect(guide.steps[1].title, 'Rundungsrichtung bestimmen');
+    expect(guide.steps.last.instruction,isNot(contains('400')));
   });
 
   testWidgets('Curriculum speichert Rundungs-Entscheidungsziffer selbstständig',
@@ -3023,7 +3025,11 @@ void main() {
     expect(find.text('Schritt 1 von 1'), findsOneWidget);
     expect(find.text('Antwort eingeben'), findsNothing);
 
-    await tester.tap(find.widgetWithText(FilledButton, '6'));
+    final digit=find.widgetWithText(FilledButton,'6');
+    final scroll=find.byType(Scrollable).first;
+    if(digit.evaluate().isEmpty)await tester.scrollUntilVisible(digit,200,scrollable:scroll);
+    await tester.ensureVisible(digit);await tester.pumpAndSettle();
+    expect(digit.hitTestable(),findsOneWidget);await tester.tap(digit);
     await tester.pump(const Duration(milliseconds: 400));
 
     final steps = controller.microObservations
@@ -3037,8 +3043,10 @@ void main() {
       steps.single.taskKey,
       'independent:roundingDecisionDigit:round:467:100',
     );
+    final figure=find.byKey(const ValueKey('touch-rounding-position'));
+    if(figure.evaluate().isEmpty)await tester.scrollUntilVisible(figure,200,scrollable:scroll);
     expect(
-      find.byKey(const ValueKey('touch-rounding-position')),
+      figure,
       findsOneWidget,
     );
   });

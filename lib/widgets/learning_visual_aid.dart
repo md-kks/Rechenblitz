@@ -1,4 +1,6 @@
 import '../models/length_conversion_given.dart';
+import '../models/rounding_given.dart';
+import 'workbook_rounding_line.dart';
 import '../models/fact_family_given.dart';
 import 'workbook_fact_family.dart';
 import '../models/double_half_given.dart';
@@ -2307,44 +2309,9 @@ class _RoundingAnchorBar extends StatelessWidget {
   final int place;
 
   @override
-  Widget build(BuildContext context) {
-    final lower = (value ~/ place) * place;
-    final upper = lower + place;
-    final midpoint = lower + place ~/ 2;
-    final fraction = ((value - lower) / place).clamp(0.0, 1.0);
-    return Column(
-      children: [
-        SliderTheme(
-          data: SliderTheme.of(context).copyWith(
-            disabledActiveTrackColor: Theme.of(context).colorScheme.primary,
-            disabledInactiveTrackColor: Theme.of(context).colorScheme.outlineVariant,
-            disabledThumbColor: Theme.of(context).colorScheme.primary,
-            showValueIndicator: ShowValueIndicator.never,
-          ),
-          child: Slider(
-            key: ValueKey('help-rounding-marker-$value-$place'),
-            value: fraction,
-            onChanged: null,
-          ),
-        ),
-        Row(
-          children: [
-            Expanded(child: Text('$lower', textAlign: TextAlign.left)),
-            Expanded(
-              child: Text(
-                'Mitte\n$midpoint',
-                textAlign: TextAlign.center,
-                style: const TextStyle(fontWeight: FontWeight.w700),
-              ),
-            ),
-            Expanded(child: Text('$upper', textAlign: TextAlign.right)),
-          ],
-        ),
-        const SizedBox(height: 4),
-        Text('Zahl: $value', style: const TextStyle(fontWeight: FontWeight.w800)),
-      ],
-    );
-  }
+  Widget build(BuildContext context)=>WorkbookRoundingLine(
+    given:RoundingGiven(value,place),markerKey:ValueKey('help-rounding-marker-$value-$place'),
+  );
 }
 
 class _ProcessAid extends StatelessWidget {
