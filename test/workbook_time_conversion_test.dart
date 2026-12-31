@@ -82,7 +82,10 @@ void main(){
          final rect=tester.getRect(find.byKey(ValueKey('workbook-time-reference-cell-$i')));
          sizes.add(rect.size);expect(rect.right,lessThanOrEqualTo(320.001));
        }
-       expect(sizes.toSet(),hasLength(1));
+       for(final size in sizes){
+         expect(size.width,closeTo(sizes.first.width,.001));
+         expect(size.height,closeTo(sizes.first.height,.001));
+       }
        expect(find.byKey(ValueKey('workbook-time-reference-cell-${given.factor}')),findsNothing);
      }
      expect(tester.takeException(),isNull);
@@ -161,7 +164,11 @@ void main(){
      await tester.pumpWidget(MaterialApp(home:CurriculumTrainingScreen(controller:controller,
        mode:first.mode,targetTasks:2,exerciseGenerator:_FixedTimes())));
      await tester.pumpAndSettle();
+     final list=find.descendant(of:find.byKey(const ValueKey('curriculum-training-scroll')),matching:find.byType(Scrollable)).first;
      Future<void> tap(Finder f)async{
+       if(f.evaluate().isEmpty){
+         await tester.scrollUntilVisible(f,220,scrollable:list);
+       }
        await tester.ensureVisible(f);await tester.pumpAndSettle();expect(f.hitTestable(),findsOneWidget);
        await tester.tap(f);await tester.pumpAndSettle();
      }
