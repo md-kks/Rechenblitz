@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'package:rechenblitz/subjects/german/widgets/german_workbook_picture.dart';
 import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -2294,6 +2295,187 @@ void main() {
     await expectLater(
       find.byKey(screenshotKey),
       matchesGoldenFile('goldens/dot-satzzeichen-eigene-wahl.png'),
+    );
+  });
+  testWidgets('full doubling group workbook screen preview', (tester) async {
+    screen(tester);
+    final controller = AppController();
+    await controller.load();
+    controller.gradeLevel = GradeLevel.second;
+    controller.numberRange = NumberRangeLevel.twenty;
+    const exercise = StructuredExercise(
+      mode: TrainingMode.doublesHalves,
+      prompt: 'Was ist das Doppelte von 4?',
+      answer: 8,
+      hint: 'Doppelt bedeutet zweimal gleich viel.',
+      key: 'double:4',
+    );
+    await tester.pumpWidget(
+      RepaintBoundary(
+        key: screenshotKey,
+        child: MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: theme(LearningSubject.mathematics),
+          home: StructuredTrainingScreen(
+            controller: controller,
+            mode: exercise.mode,
+            targetTasks: 1,
+            exerciseGenerator: _FixedExercise(exercise),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final list = find
+        .descendant(
+          of: find.byKey(const ValueKey('structured-training-scroll')),
+          matching: find.byType(Scrollable),
+        )
+        .first;
+    for (var i = 0; i < 3; i++) {
+      await tapVisible(
+        tester,
+        find.byKey(const ValueKey('touch-equal-group-0-add')),
+      );
+    }
+    for (var i = 0; i < 5; i++) {
+      await tapVisible(
+        tester,
+        find.byKey(const ValueKey('touch-equal-group-1-add')),
+      );
+    }
+    await tapVisible(
+      tester,
+      find.byKey(const ValueKey('touch-equal-groups-submit')),
+    );
+    tester.state<ScrollableState>(list).position.jumpTo(0);
+    await tester.pumpAndSettle();
+    expect(
+      find.textContaining('Gruppen sind unterschiedlich groß'),
+      findsOneWidget,
+    );
+    expect(find.text('Teil 1: 3'), findsOneWidget);
+    expect(find.text('Teil 2: 5'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await expectLater(
+      find.byKey(screenshotKey),
+      matchesGoldenFile('goldens/dot-verdoppeln-punktmengen.png'),
+    );
+  });
+  testWidgets('full lexical picture reading workbook screen preview', (
+    tester,
+  ) async {
+    screen(tester);
+    final task = GermanTaskCatalog.tasks.firstWhere(
+      (task) => task.id == 'g1-read-word-sonne',
+    );
+    await tester.pumpWidget(
+      RepaintBoundary(
+        key: screenshotKey,
+        child: MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: theme(LearningSubject.german),
+          home: GermanTrainingScreen(
+            gradeLevel: task.recommendedFromGrade,
+            tasks: [task],
+            speak: (_) async {},
+            now: () => DateTime(2026, 12, 31),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tapVisible(tester, find.widgetWithText(FilledButton, 'Tonne'));
+    await tester.drag(find.byType(ListView), const Offset(0, -900));
+    await tester.pumpAndSettle();
+    expect(find.text('Denkhinweis'), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('german-rule-choice-workbook')),
+      findsOneWidget,
+    );
+    expect(find.text('Tonne'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await expectLater(
+      find.byKey(screenshotKey),
+      matchesGoldenFile('goldens/dot-worterkennung-bild.png'),
+    );
+  });
+  testWidgets('all 24 workbook picture motifs preview', (tester) async {
+    tester.view.physicalSize = const Size(800, 1100);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final tasks = GermanTaskCatalog.tasks
+        .where(
+          (task) => GermanWorkbookPicturePainter.supportedIds.contains(task.id),
+        )
+        .toList();
+    expect(tasks, hasLength(24));
+    await tester.pumpWidget(
+      RepaintBoundary(
+        key: screenshotKey,
+        child: MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: theme(LearningSubject.german),
+          home: Scaffold(
+            body: Padding(
+              padding: const EdgeInsets.all(24),
+              child: Column(
+                children: [
+                  Text(
+                    '24 eigene Lesebilder',
+                    style: const TextStyle(
+                      fontSize: 28,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const SizedBox(height: 18),
+                  Expanded(
+                    child: GridView.count(
+                      crossAxisCount: 4,
+                      childAspectRatio: 1.18,
+                      mainAxisSpacing: 10,
+                      crossAxisSpacing: 10,
+                      children: [
+                        for (final task in tasks)
+                          Card(
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                CustomPaint(
+                                  size: const Size(144, 108),
+                                  painter: GermanWorkbookPicturePainter(
+                                    task.id,
+                                  ),
+                                ),
+                                Text(
+                                  task.acceptedAnswers.first,
+                                  style: const TextStyle(fontSize: 16),
+                                ),
+                              ],
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(
+      find.byWidgetPredicate(
+        (w) => w is CustomPaint && w.painter is GermanWorkbookPicturePainter,
+      ),
+      findsNWidgets(24),
+    );
+    expect(tester.takeException(), isNull);
+    await expectLater(
+      find.byKey(screenshotKey),
+      matchesGoldenFile('goldens/dot-lesebilder-uebersicht.png'),
     );
   });
 }
