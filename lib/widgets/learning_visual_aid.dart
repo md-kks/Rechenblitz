@@ -10,6 +10,7 @@ import 'place_value_workbook_table.dart';
 import 'workbook_number_wall.dart';
 import 'workbook_rectangle.dart';
 import 'workbook_length_ruler.dart';
+import 'workbook_bar_chart.dart';
 
 class LearningVisualAid extends StatelessWidget {
   const LearningVisualAid({
@@ -2322,7 +2323,6 @@ class _DataChartAid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final maximum = values.reduce(math.max).toDouble();
     const labels = ['Rot', 'Blau', 'Grün', 'Gelb'];
     final instruction = switch (operation) {
       'max' => 'Suche den höchsten Balken. Lies noch keine fertige Antwort aus einem Text ab.',
@@ -2335,45 +2335,20 @@ class _DataChartAid extends StatelessWidget {
       children: [
         _AidLabel(title: 'Balken an einer gemeinsamen Skala lesen', text: instruction),
         const SizedBox(height: 12),
-        SizedBox(
-          height: 150,
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              for (var i = 0; i < values.length; i++)
-                Expanded(
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 4),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.end,
-                      children: [
-                        Expanded(
-                          child: Align(
-                            alignment: Alignment.bottomCenter,
-                            child: FractionallySizedBox(
-                              heightFactor: values[i] / maximum,
-                              widthFactor: 0.65,
-                              child: DecoratedBox(
-                                decoration: BoxDecoration(
-                                  color: Theme.of(context).colorScheme.primaryContainer,
-                                  border: Border.all(color: Theme.of(context).colorScheme.primary),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: 4),
-                        Text(labels[i], style: const TextStyle(fontWeight: FontWeight.w700)),
-                      ],
-                    ),
-                  ),
-                ),
-            ],
-          ),
+        WorkbookBarChart(
+          labels: labels,
+          values: values,
+          barKeyPrefix: 'help-data-bar',
         ),
-        const Divider(height: 2),
-        const SizedBox(height: 6),
-        const Text('Tipp: Eine gedachte waagerechte Linie vom Balkenkopf zur Skala hilft beim genauen Ablesen.', style: TextStyle(fontWeight: FontWeight.w700)),
+        const SizedBox(height: 8),
+        Text(
+          operation == 'max'
+              ? 'Vergleiche die Endpunkte an der Skala.'
+              : operation == 'sum'
+                  ? '? + ? + ? + ? = ?'
+                  : 'größerer Wert − kleinerer Wert = ?',
+          style: const TextStyle(fontWeight: FontWeight.w700),
+        ),
       ],
     );
   }

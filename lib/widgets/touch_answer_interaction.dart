@@ -11,6 +11,7 @@ import 'workbook_number_line.dart';
 import 'workbook_length_ruler.dart';
 import 'workbook_number_wall.dart';
 import 'workbook_rectangle.dart';
+import 'workbook_bar_chart.dart';
 
 class TouchAnswerInteraction extends StatefulWidget {
   const TouchAnswerInteraction({
@@ -7204,86 +7205,19 @@ class _TouchAnswerInteractionState extends State<TouchAnswerInteraction> {
   Widget _buildDataChart(BuildContext context) {
     final values = widget.plan.dataValues;
     final labels = widget.plan.dataLabels;
-    const scaleMax = 12;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const Text(
-          'Ein Kästchen steht für 1. Tippe die Balken an, die du für die Aufgabe brauchst.',
-          textAlign: TextAlign.center,
+        WorkbookBarChart(
+          labels: labels,
+          values: values,
+          selected: Set<int>.of(selectedDataBars),
+          barKeyPrefix: 'touch-data-bar',
+          locked: widget.locked,
+          onSelect: (index) => setState(() {
+            if (!selectedDataBars.add(index)) selectedDataBars.remove(index);
+          }),
         ),
-        const SizedBox(height: 10),
-        for (var index = 0; index < values.length; index++) ...[
-          Semantics(
-            button: true,
-            selected: selectedDataBars.contains(index),
-            label: 'Balken ${index < labels.length ? labels[index] : index + 1}',
-            child: InkWell(
-              key: ValueKey('touch-data-bar-$index'),
-              borderRadius: BorderRadius.circular(10),
-              onTap: widget.locked
-                  ? null
-                  : () => setState(() {
-                      if (!selectedDataBars.add(index)) {
-                        selectedDataBars.remove(index);
-                      }
-                    }),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 6),
-                child: Row(
-                  children: [
-                    SizedBox(
-                      width: 52,
-                      child: Text(
-                        index < labels.length ? labels[index] : '${index + 1}',
-                        style: const TextStyle(fontWeight: FontWeight.w700),
-                      ),
-                    ),
-                    Expanded(
-                      child: Row(
-                        children: List<Widget>.generate(scaleMax, (cell) {
-                          final filled = cell < values[index];
-                          return Expanded(
-                            child: Container(
-                              height: 24,
-                              margin: const EdgeInsets.symmetric(horizontal: 1),
-                              decoration: BoxDecoration(
-                                color: filled
-                                    ? Theme.of(context).colorScheme.primaryContainer
-                                    : Theme.of(context).colorScheme.surfaceContainerHighest,
-                                borderRadius: BorderRadius.circular(3),
-                                border: Border.all(
-                                  color: selectedDataBars.contains(index)
-                                      ? Theme.of(context).colorScheme.primary
-                                      : Theme.of(context).colorScheme.outlineVariant,
-                                  width: selectedDataBars.contains(index) ? 2 : 1,
-                                ),
-                              ),
-                            ),
-                          );
-                        }),
-                      ),
-                    ),
-                    const SizedBox(width: 6),
-                    SizedBox(
-                      width: 28,
-                      child: Icon(
-                        selectedDataBars.contains(index)
-                            ? Icons.check_circle_rounded
-                            : Icons.radio_button_unchecked_rounded,
-                        size: 22,
-                        color: selectedDataBars.contains(index)
-                            ? Theme.of(context).colorScheme.primary
-                            : Theme.of(context).colorScheme.outline,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-          if (index != values.length - 1) const SizedBox(height: 2),
-        ],
         const SizedBox(height: 10),
         Text(
           '${selectedDataBars.length} Balken markiert',

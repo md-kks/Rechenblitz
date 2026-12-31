@@ -25,6 +25,7 @@ import '../widgets/round_completion_dialog.dart';
 import '../widgets/touch_answer_interaction.dart';
 import '../widgets/workbook_task_panel.dart';
 import '../widgets/workbook_rectangle.dart';
+import '../widgets/workbook_bar_chart.dart';
 
 class CurriculumTrainingScreen extends StatefulWidget {
   const CurriculumTrainingScreen({
@@ -983,11 +984,14 @@ class _CurriculumTrainingScreenState extends State<CurriculumTrainingScreen>
                   GeometryRelationVisual(taskKey: current.key),
                 ],
                 if (current.hasBars &&
-                    !(useTouchInput &&
+                    !(useTouchInput && _checkpointsComplete &&
                         _touchInteraction?.kind ==
                             TouchInteractionKind.dataChartSelection)) ...[
                   SizedBox(height: visualGap),
-                  _BarChart(bars: current.bars!),
+                  WorkbookBarChart(
+                    labels: current.bars!.map((bar) => bar.label).toList(),
+                    values: current.bars!.map((bar) => bar.value).toList(),
+                  ),
                 ],
                 if (current.hasCubeNet &&
                     !(useTouchInput &&
@@ -1257,57 +1261,3 @@ class _CubeNetView extends StatelessWidget {
   }
 }
 
-class _BarChart extends StatelessWidget {
-  const _BarChart({required this.bars});
-
-  final List<CurriculumBar> bars;
-
-  @override
-  Widget build(BuildContext context) {
-    final maxValue = bars.fold<int>(
-      1,
-      (current, bar) => bar.value > current ? bar.value : current,
-    );
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          children: bars
-              .map(
-                (bar) => Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 6),
-                  child: Row(
-                    children: [
-                      SizedBox(
-                        width: 52,
-                        child: Text(
-                          bar.label,
-                          style: const TextStyle(fontWeight: FontWeight.w700),
-                        ),
-                      ),
-                      Expanded(
-                        child: LinearProgressIndicator(
-                          value: bar.value / maxValue,
-                          minHeight: 18,
-                          borderRadius: BorderRadius.circular(99),
-                        ),
-                      ),
-                      const SizedBox(width: 10),
-                      SizedBox(
-                        width: 30,
-                        child: Text(
-                          '${bar.value}',
-                          textAlign: TextAlign.end,
-                          style: const TextStyle(fontWeight: FontWeight.w800),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              )
-              .toList(),
-        ),
-      ),
-    );
-  }
-}

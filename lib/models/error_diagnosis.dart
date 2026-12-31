@@ -452,6 +452,33 @@ class ErrorClassifier {
       }
     }
 
+    final dataIndex = parts.indexOf('data');
+    if (dataIndex >= 0 && parts.length > dataIndex + 2) {
+      final kind = parts[dataIndex + 1];
+      final parsed = parts[dataIndex + 2].split('-').map(int.tryParse).toList();
+      if (parsed.length == 4 && parsed.every((value) => value != null)) {
+        final values = parsed.cast<int>();
+        if (kind == 'diff' && expected == (values[0] - values[1]).abs()) {
+          if (actual == values[0] + values[1]) {
+            return 'Deine Zahl passt zur Summe von Rot und Blau. Gesucht ist der Unterschied, nicht die Gesamtzahl.';
+          }
+          if (actual == values[0] || actual == values[1]) {
+            return 'Deine Zahl passt zu einem einzelnen Balken. Lies beide Werte ab und bestimme ihren Abstand.';
+          }
+          return 'Prüfe, ob Rot und Blau markiert sind. Vergleiche ihre Endpunkte auf derselben Skala.';
+        }
+        if (kind == 'sum' && expected == values.fold<int>(0, (a, b) => a + b)) {
+          if (values.contains(actual)) {
+            return 'Deine Zahl passt zu einem Balken. Für die Gesamtzahl brauchst du alle vier Werte.';
+          }
+          return 'Prüfe, ob alle vier Balken berücksichtigt sind. Lies jeden Wert an der Skala ab und addiere.';
+        }
+        if (kind == 'max') {
+          return 'Vergleiche die vier Endpunkte auf derselben Skala. Markiere nur einen Balken mit der größten Anzahl.';
+        }
+      }
+    }
+
     final isSmallNeighbor = taskKey.startsWith('neighbor:');
     final isLargeNeighbor = taskKey.startsWith('large:neighbor:');
     if (isSmallNeighbor || isLargeNeighbor) {

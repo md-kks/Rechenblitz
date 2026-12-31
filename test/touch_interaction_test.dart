@@ -1802,9 +1802,34 @@ void main() {
       240,
       scrollable: find.byType(Scrollable).first,
     );
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(fallback);
+    await tester.pumpAndSettle();
+    expect(fallback.hitTestable(), findsOneWidget);
     await tester.tap(fallback);
-    await tester.pump();
+    await tester.pumpAndSettle();
     expect(find.byType(NumberAnswerPad), findsOneWidget);
+    final staticBar = find.byKey(const ValueKey('workbook-data-bar-0'));
+    if (staticBar.evaluate().isEmpty) {
+      await tester.scrollUntilVisible(staticBar, -240,
+          scrollable: find.byType(Scrollable).first);
+    }
+    await tester.ensureVisible(staticBar);
+    await tester.pumpAndSettle();
+    expect(staticBar.hitTestable(), findsOneWidget);
+    expect(find.byKey(const ValueKey('touch-data-bar-0')), findsNothing);
+    final touch = find.byKey(const ValueKey('touch-switch-interaction'));
+    if (touch.evaluate().isEmpty) {
+      await tester.scrollUntilVisible(touch, 240,
+          scrollable: find.byType(Scrollable).first);
+    }
+    await tester.ensureVisible(touch);
+    await tester.pumpAndSettle();
+    expect(touch.hitTestable(), findsOneWidget);
+    await tester.tap(touch);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('touch-data-bar-0')), findsOneWidget);
+    expect(find.byKey(const ValueKey('workbook-data-bar-0')), findsNothing);
   });
 
   test('touch planner covers representation sorting and probability outcomes', () {
