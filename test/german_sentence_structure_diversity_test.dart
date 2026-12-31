@@ -204,7 +204,11 @@ void main() {
     await tester.pumpAndSettle();
 
     for (final value in <String>['Mia', 'hat', 'einen langen Brief']) {
-      await tester.tap(find.widgetWithText(FilterChip, value));
+      final target = find.widgetWithText(OutlinedButton, value);
+      await tester.ensureVisible(target);
+      await tester.pumpAndSettle();
+      await tester.tap(target);
+      await tester.pumpAndSettle();
     }
     await tester.pump();
     final submit = find.byKey(const ValueKey('german-token-submit'));
@@ -213,8 +217,13 @@ void main() {
     await tester.pump();
     expect(find.textContaining('Verbteile'), findsOneWidget);
 
-    await tester.tap(find.widgetWithText(FilterChip, 'einen langen Brief'));
-    await tester.tap(find.widgetWithText(FilterChip, 'geschrieben'));
+    for (final value in <String>['einen langen Brief', 'geschrieben.']) {
+      final target = find.widgetWithText(OutlinedButton, value);
+      await tester.ensureVisible(target);
+      await tester.pumpAndSettle();
+      await tester.tap(target);
+      await tester.pumpAndSettle();
+    }
     await tester.pump();
     await tester.ensureVisible(submit);
     await tester.tap(submit);

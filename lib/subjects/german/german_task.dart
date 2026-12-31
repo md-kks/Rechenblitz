@@ -88,6 +88,23 @@ class GermanTask {
   bool get usesInlineReadingMarking =>
       usesInlineSentenceMarking || usesInlinePassageMarking;
 
+  /// Only present grammar choices as parts of the sentence when they
+  /// reconstruct the original source in order, including its punctuation.
+  /// Non-contiguous groups (for example a reflexive pronoun plus a separated
+  /// verb prefix) must keep the original prompt and choice list.
+  bool get usesInlineGrammarMarking =>
+      competencyId == GermanCompetencyId.subjectPredicate &&
+      interaction == GermanTaskInteraction.tokenSelection &&
+      !requiresSpeech &&
+      accessiblePrompt == null &&
+      choices.length >= 2 &&
+      choices.toSet().length == choices.length &&
+      choices.every((part) => part.isNotEmpty && part.trim() == part) &&
+      prompt == '${choices.join(' ')}.';
+
+  bool get usesInlineTokenMarking =>
+      usesInlineReadingMarking || usesInlineGrammarMarking;
+
   bool acceptsSelection(Iterable<String> selection) {
     if (interaction != GermanTaskInteraction.tokenSelection) return false;
     final selected = selection.map(_normalize).toSet();
