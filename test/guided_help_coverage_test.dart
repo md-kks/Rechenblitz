@@ -110,8 +110,10 @@ void main() {
 
     expect(find.text('Lückenweg'), findsOneWidget);
     expect(find.text('+3'), findsOneWidget);
-    expect(find.text('+2'), findsOneWidget);
-    expect(find.textContaining('12 − 7 = 5'), findsOneWidget);
+    expect(find.text('+?'), findsOneWidget);
+    expect(find.textContaining('12 − 7 = ?'), findsOneWidget);
+    expect(find.text('+2'), findsNothing);
+    expect(find.textContaining('12 − 7 = 5'), findsNothing);
   });
 
   testWidgets('high contrast help visuals use theme contrast colors', (

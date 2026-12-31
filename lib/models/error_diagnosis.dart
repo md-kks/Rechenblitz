@@ -362,6 +362,110 @@ class DiagnosticSummary {
 class ErrorClassifier {
   const ErrorClassifier._();
 
+  /// A cautious immediate hint for the observed answer, not a second
+  /// diagnosis system. Persistent evidence and recovery still use classify.
+  /// Only directly interpretable numeric answers are used; a transformed
+  /// choice index cannot reliably tell us which mistake a learner made.
+  static String? firstResponseHintForAttempt({
+    required TrainingMode mode,
+    required String taskKey,
+    required int expected,
+    required int actual,
+    required ErrorPattern? pattern,
+    MathFact? fact,
+  }) {
+    if (actual == expected) return null;
+    final parts = taskKey.split(':');
+
+    if (mode == TrainingMode.numberFriends && fact != null) {
+      final whole = fact.result;
+      if (actual == whole) {
+        return 'Das Ganze ist bereits gegeben. Gesucht ist nur der fehlende Teil.';
+      }
+      if (actual == fact.a) {
+        return 'Diesen Teil kennst du schon. Ergänze die Punkte bis zum Ganzen.';
+      }
+      return fact.a + actual < whole
+          ? 'Dein gewählter Teil ist noch zu klein. Ergänze weiter bis zum Ganzen.'
+          : 'Zusammen sind es zu viele Punkte. Entferne Punkte aus deinem Teil.';
+    }
+
+    final isSmallNeighbor = taskKey.startsWith('neighbor:');
+    final isLargeNeighbor = taskKey.startsWith('large:neighbor:');
+    if (isSmallNeighbor || isLargeNeighbor) {
+      final index = isLargeNeighbor ? 2 : 1;
+      final start = parts.length > index ? int.tryParse(parts[index]) : null;
+      if (start != null && (expected - start).abs() == 1) {
+        if (actual == start) {
+          return 'Du stehst noch auf der Ausgangszahl. Bewege den Punkt um einen Strich.';
+        }
+        if ((actual - start).sign != (expected - start).sign) {
+          return expected < start
+              ? 'Prüfe die Richtung: Beim Vorgänger gehst du nach links.'
+              : 'Prüfe die Richtung: Beim Nachfolger gehst du nach rechts.';
+        }
+        return 'Die Richtung stimmt. Gehe nur einen Strich statt mehrere.';
+      }
+    }
+
+    if (taskKey.startsWith('gap:') && parts.length >= 5) {
+      final a = int.tryParse(parts[2]);
+      final b = int.tryParse(parts[3]);
+      final hidden = parts[4];
+      if (a != null && b != null && (hidden == 'a' || hidden == 'b')) {
+        if (parts[1] == '+') {
+          final known = hidden == 'b' ? a : b;
+          final whole = a + b;
+          if (actual == whole) {
+            return 'Die Summe ist gegeben. Gesucht ist nur der Teil in der Lücke.';
+          }
+          if (actual == known) {
+            return 'Diese Zahl steht schon in der Rechnung. Ergänze von ihr bis zur Summe.';
+          }
+          return 'Prüfe den Abstand zwischen der bekannten Zahl und der Summe.';
+        }
+        if (parts[1] == '-') {
+          return hidden == 'b'
+              ? 'Gesucht ist die weggenommene Menge. Vergleiche Startzahl und Rest.'
+              : 'Gesucht ist die ursprüngliche Menge. Mache das Wegnehmen rückgängig.';
+        }
+      }
+    }
+
+    if (taskKey.startsWith('sequence:') && parts.length >= 4) {
+      final start = int.tryParse(parts[2]);
+      final step = int.tryParse(parts[3]);
+      if (start != null && step != null && step > 0) {
+        final last = start + (parts[1] == '-' ? -2 : 2) * step;
+        final correctDirection = (expected - last).sign;
+        if (actual == last) {
+          return 'Das ist die letzte sichtbare Zahl. Setze die Folge mit einem weiteren Schritt fort.';
+        }
+        if ((actual - last).sign != correctDirection) {
+          return 'Prüfe zuerst die Richtung: Werden die sichtbaren Zahlen größer oder kleiner?';
+        }
+        return 'Die Richtung stimmt. Vergleiche die Abstände zwischen den sichtbaren Zahlen und übertrage genau diese Schrittweite.';
+      }
+    }
+
+    if ((taskKey.startsWith('place:') ||
+            taskKey.startsWith('large:decompose:')) &&
+        expected >= 10 && actual >= 0) {
+      if (expected < 100 &&
+          actual == expected % 10 * 10 + expected ~/ 10) {
+        return 'Prüfe die Reihenfolge: Zehner stehen links von den Einern.';
+      }
+      final digits = expected.toString();
+      if (digits.contains('0') &&
+          digits.replaceAll('0', '') == actual.toString()) {
+        return 'Prüfe die Nullstellen: Auch nicht genannte Stellen brauchen einen Platz.';
+      }
+      return 'Vergleiche jede Spalte mit der angegebenen Zerlegung. Prüfe danach deine ganze Zahl.';
+    }
+
+    return pattern?.firstResponseHint;
+  }
+
   static ErrorPattern? classify({
     required TrainingMode mode,
     required String taskKey,

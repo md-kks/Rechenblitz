@@ -494,7 +494,13 @@ class _StructuredTrainingScreenState extends State<StructuredTrainingScreen>
         feedback = wrongOnCurrent >= 2 && retryHelp != null
             ? 'Schau dir die Hilfe an und probier noch einmal.'
             : _helpAvailable
-                ? diagnosedPattern?.firstResponseHint ?? 'Probier es noch einmal.'
+                ? ErrorClassifier.firstResponseHintForAttempt(
+                    mode: widget.mode,
+                    taskKey: current.key,
+                    expected: current.answer,
+                    actual: answer,
+                    pattern: diagnosedPattern,
+                  ) ?? 'Probier es noch einmal.'
                 : 'Probier es noch einmal.';
         showHint = wrongOnCurrent >= 2 && retryHelp != null;
         if (showHint && helpLevel < retryHelp!.value) {

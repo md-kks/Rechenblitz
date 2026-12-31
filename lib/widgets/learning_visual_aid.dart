@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../models/arithmetic_strategy.dart';
 import '../models/error_diagnosis.dart';
 import '../models/math_fact.dart';
+import 'place_value_workbook_table.dart';
 
 class LearningVisualAid extends StatelessWidget {
   const LearningVisualAid({
@@ -1033,18 +1034,23 @@ class LearningVisualAid extends StatelessWidget {
       final total = a + b;
       start = hidden == 'b' ? a : b;
       end = total;
-      footer = '$end − $start = $expected';
+      footer = '$end − $start = ?';
     } else if (hidden == 'b') {
       start = a - b;
       end = a;
-      footer = '$a − $expected = $start';
+      footer = '$a − ? = $start';
     } else {
       start = a - b;
-      end = expected;
-      footer = '$start + $b = $expected';
+      return _ProcessAid(
+        title: 'Lückenweg',
+        text: 'Mache das Wegnehmen rückgängig. Starte beim bekannten Ergebnis.',
+        nodes: [start, null],
+        nodeLabels: const ['Start', 'Gesuchte Zahl'],
+        operations: ['+$b'],
+        footer: '$start + $b = ?',
+      );
     }
 
-    final jump = end - start;
     final nextTen = ((start ~/ 10) + 1) * 10;
     if (nextTen > start && nextTen < end) {
       return _ProcessAid(
@@ -1052,8 +1058,8 @@ class LearningVisualAid extends StatelessWidget {
         text: 'Ergänze von links nach rechts. Ein voller Zehner kann als Zwischenstopp helfen.',
         nodes: [start, nextTen, end],
         nodeLabels: const ['Start', 'voller Zehner', 'Ziel'],
-        operations: ['+${nextTen - start}', '+${end - nextTen}'],
-        footer: '$footer. Die beiden Sprünge zusammen sind $jump.',
+        operations: ['+${nextTen - start}', '+?'],
+        footer: '$footer. Bestimme den zweiten Sprung und die ganze Strecke selbst.',
       );
     }
 
@@ -1062,7 +1068,7 @@ class LearningVisualAid extends StatelessWidget {
       text: 'Ergänze von der bekannten Zahl bis zum Ziel.',
       nodes: [start, end],
       nodeLabels: const ['Start', 'Ziel'],
-      operations: ['+${end - start}'],
+      operations: const ['+?'],
       footer: footer,
     );
   }
@@ -1082,12 +1088,14 @@ class LearningVisualAid extends StatelessWidget {
       text: before
           ? 'Für den Vorgänger gehst du genau einen Schritt zurück.'
           : 'Für den Nachfolger gehst du genau einen Schritt weiter.',
-      nodes: [number, expected],
-      nodeLabels: const ['Ausgangszahl', 'Nachbarzahl'],
-      operations: [before ? '−1' : '+1'],
+      nodes: before ? [null, number] : [number, null],
+      nodeLabels: before
+          ? const ['Nachbarzahl', 'Ausgangszahl']
+          : const ['Ausgangszahl', 'Nachbarzahl'],
+      operations: const ['+1'],
       footer: before
-          ? '$number − 1 = $expected'
-          : '$number + 1 = $expected',
+          ? '$number − 1 = ?'
+          : '$number + 1 = ?',
     );
   }
 
@@ -1816,7 +1824,30 @@ class LearningVisualAid extends StatelessWidget {
         ],
       );
     }
-    if ((family == 'place' || family == 'decompose') && number != null) {
+    if (family == 'decompose' && number != null) {
+      return Column(
+        key: const ValueKey('help-large-decompose-table'),
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const _AidLabel(
+            title: 'Stellenwerte zuordnen',
+            text: 'Übertrage nur die gegebenen Ziffern in ihre Spalten. Nicht genannte Stellen müssen mit 0 besetzt werden.',
+          ),
+          const SizedBox(height: 10),
+          PlaceValueWorkbookTable(
+            minColumnWidth: 44,
+            columns: [
+              for (final place in [1000000, 100000, 10000, 1000, 100, 10, 1])
+                PlaceValueWorkbookColumn(
+                  place: place,
+                  content: const Text('?', textAlign: TextAlign.center),
+                ),
+            ],
+          ),
+        ],
+      );
+    }
+    if (family == 'place' && number != null) {
       final raw = number.toString().padLeft(7, '0');
       const labels = ['M', 'HT', 'ZT', 'T', 'H', 'Z', 'E'];
       final requestedPlace = family == 'place' && numbers.length >= 2 ? numbers[1] : null;
@@ -2551,7 +2582,7 @@ class _ProcessAid extends StatelessWidget {
 
   final String title;
   final String text;
-  final List<int> nodes;
+  final List<int?> nodes;
   final List<String> nodeLabels;
   final List<String> operations;
   final String footer;
@@ -2605,7 +2636,7 @@ class _ProcessAid extends StatelessWidget {
 class _ProcessNode extends StatelessWidget {
   const _ProcessNode({required this.value, required this.label});
 
-  final int value;
+  final int? value;
   final String label;
 
   @override
@@ -2621,7 +2652,7 @@ class _ProcessNode extends StatelessWidget {
         child: Column(
           children: [
             Text(
-              '$value',
+              value == null ? '?' : '$value',
               style: const TextStyle(
                 fontSize: 22,
                 fontWeight: FontWeight.w900,

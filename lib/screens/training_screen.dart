@@ -685,7 +685,14 @@ class _TrainingScreenState extends State<TrainingScreen>
         feedback = wrongOnCurrent >= 2 && retryHelp != null
             ? 'Schau dir die Hilfe an und probier noch einmal.'
             : _helpAvailable
-                ? diagnosedPattern?.firstResponseHint ?? 'Probier es noch einmal.'
+                ? ErrorClassifier.firstResponseHintForAttempt(
+                    mode: widget.mode,
+                    taskKey: current.key,
+                    expected: _expectedAnswer,
+                    actual: receipt.actualAnswer,
+                    pattern: diagnosedPattern,
+                    fact: current,
+                  ) ?? 'Probier es noch einmal.'
                 : 'Probier es noch einmal.';
         if (wrongOnCurrent >= 2 && retryHelp != null) {
           showHelp = true;
