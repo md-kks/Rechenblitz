@@ -3,6 +3,14 @@ import 'german_competency.dart';
 
 enum GermanSentencePairError { incomplete, multiple, sentenceType, punctuation, both }
 
+/// A slice of the exact source. A null index denotes ordinary, unselectable
+/// text; a choice index always maps to the original stored answer token.
+class GermanSourceMarkingSpan {
+  const GermanSourceMarkingSpan(this.text, this.choiceIndex);
+  final String text;
+  final int? choiceIndex;
+}
+
 enum GermanTaskInteraction {
   singleChoice,
   tokenSelection,
@@ -83,7 +91,7 @@ class GermanTask {
       choices.length >= 2 &&
       choices.toSet().length == choices.length &&
       choices.every(
-        (part) => part.trim() == part && RegExp(r'[.!?]$').hasMatch(part),
+        (part) => part.trim() == part && RegExp(r'[.!?][“”»]?$').hasMatch(part),
       ) &&
       prompt == choices.join(' ');
 
@@ -192,10 +200,65 @@ class GermanTask {
       choices.length == 4 && choices.toSet().length == 4 &&
       acceptedAnswers.length == 2 && acceptedAnswers.every(choices.contains);
 
+  /// Project only unambiguous original contiguous spans; do not construct
+  /// new sentences from choices or present a distractor as source evidence.
+  List<GermanSourceMarkingSpan>? get sourceMarkingSpans {
+    if (interaction != GermanTaskInteraction.tokenSelection ||
+        (competencyId != GermanCompetencyId.sentenceConstituents &&
+            competencyId != GermanCompetencyId.textInformation) ||
+        requiresSpeech || accessiblePrompt != null || usesInlinePassageMarking ||
+        choices.length < 2 || choices.toSet().length != choices.length) return null;
+    final lower = prompt.toLowerCase();
+    if (lower.length != prompt.length) return null;
+    final word = RegExp(r'[A-Za-zÄÖÜäöüß0-9]');
+    final found = <({int start, int end, int index})>[];
+    for (var index = 0; index < choices.length; index++) {
+      final token = choices[index];
+      if (token.isEmpty || token.trim() != token || token.toLowerCase().length != token.length) return null;
+      final matches = RegExp(RegExp.escape(token), caseSensitive: false)
+          .allMatches(prompt)
+          .where((m) =>
+              (m.start == 0 || !word.hasMatch(prompt[m.start - 1])) &&
+              (m.end == prompt.length || !word.hasMatch(prompt[m.end])))
+          .toList();
+      if (matches.length != 1) return null;
+      final match = matches.single;
+      found.add((start: match.start, end: match.end, index: index));
+    }
+    found.sort((a,b) => a.start.compareTo(b.start));
+    var cursor = 0;
+    final spans = <GermanSourceMarkingSpan>[];
+    for (final match in found) {
+      if (match.start < cursor) return null;
+      if (match.start > cursor) spans.add(GermanSourceMarkingSpan(prompt.substring(cursor, match.start), null));
+      var end = match.end;
+      // Preserve source punctuation without adding it to the answer token.
+      while (end < prompt.length && ',.!?;:'.contains(prompt[end])) { end++; }
+      spans.add(GermanSourceMarkingSpan(prompt.substring(match.start, end), match.index));
+      cursor = end;
+    }
+    if (cursor < prompt.length) spans.add(GermanSourceMarkingSpan(prompt.substring(cursor), null));
+    return spans;
+  }
+
+  bool get usesSourceMarkingWorkbook => sourceMarkingSpans != null;
+
+  bool get usesSeparateEvidenceWorkbook =>
+      interaction == GermanTaskInteraction.tokenSelection &&
+      competencyId == GermanCompetencyId.textInformation &&
+      !usesInlinePassageMarking && !usesSourceMarkingWorkbook &&
+      !requiresSpeech && accessiblePrompt == null &&
+      (id == 'g2-evidence-swimming-day' || id == 'g2-evidence-library-book');
+
+  bool get usesSeparateGrammarWorkbook =>
+      interaction == GermanTaskInteraction.tokenSelection &&
+      competencyId == GermanCompetencyId.subjectPredicate &&
+      id == 'g4-subpred-rest-separable' && !usesInlineGrammarMarking;
+
   bool get usesInlineTokenMarking =>
       usesInlineReadingMarking || usesInlineGrammarMarking ||
       usesInlineWordClassMarking || usesInlineLetterMarking ||
-      usesSentencePairWorkbook;
+      usesSentencePairWorkbook || usesSourceMarkingWorkbook;
 
   bool acceptsSelection(Iterable<String> selection) {
     if (interaction != GermanTaskInteraction.tokenSelection) return false;

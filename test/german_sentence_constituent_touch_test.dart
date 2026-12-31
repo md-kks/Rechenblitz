@@ -10,6 +10,17 @@ import 'package:rechenblitz/subjects/german/german_support_catalog.dart';
 import 'package:rechenblitz/subjects/german/german_task.dart';
 import 'package:rechenblitz/subjects/german/screens/german_training_screen.dart';
 
+Finder target(GermanTask task, String value) =>
+    find.byKey(ValueKey('german-token-${task.id}-${task.choices.indexOf(value)}'));
+
+Future<void> tapVisible(WidgetTester tester, Finder finder) async {
+  await tester.ensureVisible(finder);
+  await tester.pumpAndSettle();
+  expect(finder.hitTestable(), findsOneWidget);
+  await tester.tap(finder.hitTestable());
+  await tester.pumpAndSettle();
+}
+
 void main() {
   test(
     'sentence constituent touch catalog is valid for grades three and four',
@@ -81,9 +92,15 @@ void main() {
     final task = GermanSentenceConstituentTouchTaskCatalog.tasks.firstWhere(
       (task) => task.id == 'g3-constituents-when-means-school',
     );
+    tester.view.physicalSize = const Size(800, 1400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    GermanSessionResult? completed;
     await tester.pumpWidget(
       MaterialApp(
         home: GermanTrainingScreen(
+          onComplete: (v) => completed = v,
           gradeLevel: GradeLevel.third,
           tasks: <GermanTask>[task],
           speak: (_) async {},
@@ -92,19 +109,21 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.widgetWithText(FilterChip, 'Am Morgen'));
-    await tester.tap(find.widgetWithText(FilterChip, 'Lea'));
+    await tapVisible(tester, target(task, 'Am Morgen'));
+    await tapVisible(tester, target(task, 'Lea'));
     await tester.pump();
-    await tester.tap(find.byKey(const ValueKey('german-token-submit')));
+    await tapVisible(tester, find.byKey(const ValueKey('german-token-submit')));
     await tester.pump();
     expect(find.textContaining('Frageprobe'), findsOneWidget);
+    expect(find.text('Eine Antwort fehlt noch, und nicht jede Markierung beantwortet die Fragen.'), findsOneWidget);
 
-    await tester.tap(find.widgetWithText(FilterChip, 'Lea'));
-    await tester.tap(find.widgetWithText(FilterChip, 'mit dem Bus'));
+    await tapVisible(tester, target(task, 'Lea'));
+    await tapVisible(tester, target(task, 'mit dem Bus'));
     await tester.pump();
-    await tester.tap(find.byKey(const ValueKey('german-token-submit')));
+    await tapVisible(tester, find.byKey(const ValueKey('german-token-submit')));
     await tester.pump();
     expect(find.text('Runde geschafft'), findsWidgets);
+    expect(completed?.taskResults.single.incorrectAttempts, 1);
   });
 
   testWidgets('partial sentence constituent marking survives resume', (
@@ -137,11 +156,11 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    final reason = tester.widget<FilterChip>(
-      find.widgetWithText(FilterChip, 'Wegen starken Schnees'),
+    final reason = tester.widget<Text>(
+      find.descendant(of: target(task, 'Wegen starken Schnees'), matching: find.byType(Text)),
     );
-    expect(reason.selected, isTrue);
-    await tester.tap(find.widgetWithText(FilterChip, 'besonders langsam'));
+    expect(reason.style?.decoration, TextDecoration.underline);
+    await tapVisible(tester, target(task, 'besonders langsam'));
     await tester.pump();
     expect(saved, isNotNull);
     expect(saved!.currentOrderedWords.toSet(), <String>{

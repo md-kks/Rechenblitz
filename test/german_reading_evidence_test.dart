@@ -319,11 +319,11 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  test('complete passages are literal and partial choices keep the fallback', () {
+  test('complete passages retain literal punctuation; partial choices project only when present', () {
     final tasks = GermanTaskCatalog.tasks
         .where((task) => task.usesInlinePassageMarking)
         .toList();
-    expect(tasks, hasLength(40));
+    expect(tasks, hasLength(41));
     expect(
       tasks.map((task) => task.recommendedFromGrade).toSet(),
       <GradeLevel>{GradeLevel.second, GradeLevel.third, GradeLevel.fourth},
@@ -340,6 +340,8 @@ void main() {
         (task) => task.id == id,
       );
       expect(task.usesInlinePassageMarking, isFalse, reason: id);
+      expect(task.usesSourceMarkingWorkbook, id == 'g2-evidence-school-time', reason: id);
+      expect(task.usesSeparateEvidenceWorkbook, id != 'g2-evidence-school-time', reason: id);
     }
   });
 

@@ -16,6 +16,9 @@ import 'package:rechenblitz/subjects/german/german_verb_gap.dart';
 String layoutFamily(GermanTask task) {
   switch (task.interaction) {
     case GermanTaskInteraction.tokenSelection:
+      if (task.usesSourceMarkingWorkbook) return 'sourceMarking';
+      if (task.usesSeparateEvidenceWorkbook) return 'separateEvidence';
+      if (task.usesSeparateGrammarWorkbook) return 'separateGrammar';
       if (task.usesInlineSentenceMarking) return 'inlineSentence';
       if (task.usesInlinePassageMarking) return 'inlinePassage';
       if (task.usesInlineGrammarMarking) return 'inlineGrammar';
@@ -81,9 +84,9 @@ void main() {
       'singleChoice': 208, 'listeningChoice': 58, 'listeningOrderWorkbook': 36, 'sequenceWorkbook': 24, 'sentenceOrderWorkbook': 24, 'alphabeticalWorkbook': 36,
       'typedText': 48, 'spellingBlank': 13, 'spellingTransform': 11,
       'verbGap': 36, 'pluralTransform': 12, 'basicWord': 14, 'compound': 24,
-      'inlineGrammar': 23, 'inlinePassage': 40, 'syllable': 12,
+      'inlineGrammar': 23, 'inlinePassage': 41, 'syllable': 12,
       'directSpeech': 12, 'inlineSentence': 12, 'wordFamilies': 36,
-      'inlineWordClass': 36, 'inlineLetters': 12, 'sentencePair': 24, 'listeningMarking': 48, 'tokenFallback': 33,
+      'inlineWordClass': 36, 'inlineLetters': 12, 'sentencePair': 24, 'listeningMarking': 48, 'sourceMarking': 29, 'separateEvidence': 2, 'separateGrammar': 1,
     });
   });
 }

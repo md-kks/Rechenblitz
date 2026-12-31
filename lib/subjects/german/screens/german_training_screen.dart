@@ -558,6 +558,7 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
   // Keep the prompt intact (including whitespace and accessibility labels),
   // and do not mark a correct word or syllable before the child answers.
   Widget _buildWorkbookPrompt(BuildContext context) {
+    if (_task.usesSourceMarkingWorkbook) return _buildSourceMarkingWorkbook(context);
     if (_task.usesSentencePairWorkbook) return _buildSentencePairWorkbook(context);
     if (_task.usesInlineLetterMarking) return _buildInlineLetterMarking(context);
     if (GermanSentenceOrderWorkbook.appliesTo(_task)) return _buildSentenceOrderSheet(context);
@@ -839,6 +840,44 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
               ],
             );
           },
+        ),
+      ),
+    );
+  }
+
+  Widget _buildSourceMarkingWorkbook(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final spans = _task.sourceMarkingSpans!;
+    return Card(
+      key: const ValueKey('german-source-marking-workbook'),
+      margin: EdgeInsets.zero,
+      color: scheme.surface,
+      elevation: 0,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8),
+        side: BorderSide(color: scheme.outlineVariant)),
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Wrap(
+          alignment: WrapAlignment.start,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: 5,
+          runSpacing: 6,
+          children: [
+            for (final span in spans)
+              if (span.text.trim().isNotEmpty)
+                if (span.choiceIndex == null)
+                  Text(span.text.trim(),
+                    style: theme.textTheme.titleLarge?.copyWith(height: 1.4),
+                    softWrap: true, overflow: TextOverflow.visible)
+                else
+                  _multilineMarkingButton(
+                    context, span.choiceIndex!, _task.choices[span.choiceIndex!],
+                    span.text, _orderedWords.contains(_task.choices[span.choiceIndex!]),
+                    theme.textTheme.titleLarge?.copyWith(height: 1.4),
+                    underlineSelection: true,
+                  ),
+          ],
         ),
       ),
     );
@@ -1395,6 +1434,7 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
 
   Widget _buildTokenSelection(BuildContext context) {
     final listeningSheet = _task.usesListeningMarkingWorkbook;
+    final separateWorkbook = _task.usesSeparateEvidenceWorkbook || _task.usesSeparateGrammarWorkbook;
     if (listeningSheet && !_listeningOrderPlayed) {
       return Text(
         _listeningOrderPlaybackBusy ? 'Der Hörtext wird abgespielt.' : 'Höre zuerst den Hörtext an.',
@@ -1451,9 +1491,9 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        if (listeningSheet)
+        if (listeningSheet || separateWorkbook)
           Card(
-            key: const ValueKey('german-listening-marking-sheet'),
+            key: ValueKey(listeningSheet ? 'german-listening-marking-sheet' : 'german-separate-marking-workbook'),
             margin: EdgeInsets.zero,
             color: scheme.surface,
             elevation: 0,
@@ -1466,7 +1506,7 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Text('Meine Markierungen', style: theme.textTheme.titleMedium),
+                  Text(listeningSheet ? 'Meine Markierungen' : 'Meine Auswahl', style: theme.textTheme.titleMedium),
                   const SizedBox(height: 8),
                   for (final entry in choices.asMap().entries)
                     Padding(
