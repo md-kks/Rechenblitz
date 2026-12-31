@@ -7,6 +7,7 @@ import '../models/touch_interaction.dart';
 import 'number_answer_pad.dart';
 import 'number_bond_frame.dart';
 import 'place_value_workbook_table.dart';
+import 'workbook_number_line.dart';
 
 class TouchAnswerInteraction extends StatefulWidget {
   const TouchAnswerInteraction({
@@ -5474,7 +5475,6 @@ class _TouchAnswerInteractionState extends State<TouchAnswerInteraction> {
 
   Widget _buildNumberLine(BuildContext context) {
     final plan = widget.plan;
-    final span = plan.maxValue - plan.minValue;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -5490,20 +5490,13 @@ class _TouchAnswerInteractionState extends State<TouchAnswerInteraction> {
           ),
         ),
         const SizedBox(height: 4),
-        Slider(
-          key: const ValueKey('touch-number-line-slider'),
-          value: selectedValue.toDouble(),
-          min: plan.minValue.toDouble(),
-          max: plan.maxValue.toDouble(),
-          divisions: span > 0 ? span : null,
-          label: '$selectedValue',
+        WorkbookNumberLine(
+          minValue: plan.minValue,
+          maxValue: plan.maxValue,
+          selectedValue: selectedValue,
           onChanged: widget.locked
               ? null
               : (value) => setState(() => selectedValue = value.round()),
-        ),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [Text('${plan.minValue}'), Text('${plan.maxValue}')],
         ),
         const SizedBox(height: 10),
         FilledButton.tonalIcon(
