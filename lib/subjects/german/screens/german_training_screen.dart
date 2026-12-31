@@ -16,6 +16,7 @@ import '../german_sequence_workbook.dart';
 import '../german_listening_order_workbook.dart';
 import '../german_listening_choice_workbook.dart';
 import '../german_writing_workbook.dart';
+import '../german_rule_choice_workbook.dart';
 import '../german_direct_speech_template.dart';
 import '../german_spelling_transform.dart';
 import '../german_verb_gap.dart';
@@ -90,6 +91,7 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
   GermanSentencePairError? _lastSentencePairError;
   GermanListeningChoiceError? _lastListeningChoiceError;
   GermanWritingWorkbookError? _lastWritingWorkbookError;
+  String? _lastRuleChoiceAnswer;
   bool _listeningOrderPlayed = false;
   bool _listeningOrderPlaybackBusy = false;
   bool _listeningOrderPlaybackError = false;
@@ -168,6 +170,10 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
           ? draft.currentListeningChoiceError : null;
       _lastWritingWorkbookError = GermanWritingWorkbook.appliesTo(widget.tasks[_index])
           ? draft.currentWritingWorkbookError : null;
+      final savedRuleChoice = draft.currentRuleChoiceAnswer;
+      _lastRuleChoiceAnswer = savedRuleChoice != null &&
+          GermanRuleChoiceWorkbook.classify(widget.tasks[_index], savedRuleChoice) != null
+          ? savedRuleChoice : null;
       _listeningOrderPlayed = GermanListeningOrderWorkbook.requiresPlayback(widget.tasks[_index]) &&
           (draft.currentListeningOrderPlayed || draft.currentOrderedWords.isNotEmpty || draft.incorrectAttempts > 0);
       _usedReadAloudForCurrentTask = draft.currentReadAloudUsed;
@@ -243,6 +249,7 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
         currentSentencePairError: _lastSentencePairError,
         currentListeningChoiceError: _lastListeningChoiceError,
         currentWritingWorkbookError: _lastWritingWorkbookError,
+        currentRuleChoiceAnswer: _lastRuleChoiceAnswer,
         currentListeningOrderPlayed: _listeningOrderPlayed,
         currentAnswer: _task.interaction == GermanTaskInteraction.typedText
             ? _answerController.text
@@ -378,6 +385,7 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
         _lastSentencePairError = _task.sentencePairError(_orderedWords);
         _lastListeningChoiceError = GermanListeningChoiceWorkbook.classify(_task, answer);
         _lastWritingWorkbookError = GermanWritingWorkbook.classify(_task, answer);
+        _lastRuleChoiceAnswer = GermanRuleChoiceWorkbook.classify(_task, answer) != null ? answer : null;
         _feedback = widget.supportEnabled
             ? switch (compoundError) {
                 GermanCompoundError.incomplete =>
@@ -444,6 +452,7 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
       _lastSentencePairError = null;
       _lastListeningChoiceError = null;
       _lastWritingWorkbookError = null;
+      _lastRuleChoiceAnswer = null;
       _listeningOrderPlayed = false;
       _listeningOrderPlaybackBusy = false;
       _listeningOrderPlaybackError = false;
@@ -572,6 +581,7 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
   // Keep the prompt intact (including whitespace and accessibility labels),
   // and do not mark a correct word or syllable before the child answers.
   Widget _buildWorkbookPrompt(BuildContext context) {
+    if (GermanRuleChoiceWorkbook.appliesTo(_task)) return _buildRuleChoiceSource(context);
     if (_task.interaction == GermanTaskInteraction.typedText) return _buildWritingSourceWorkbook(context);
     if (_task.usesSourceMarkingWorkbook) return _buildSourceMarkingWorkbook(context);
     if (_task.usesSentencePairWorkbook) return _buildSentencePairWorkbook(context);
@@ -855,6 +865,41 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
               ],
             );
           },
+        ),
+      ),
+    );
+  }
+
+  Widget _buildRuleChoiceSource(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final punctuation = _task.competencyId == GermanCompetencyId.sentencePunctuation;
+    final spelling = _task.competencyId == GermanCompetencyId.spellingStrategies;
+    return Card(
+      key: const ValueKey('german-rule-choice-source'),
+      margin: EdgeInsets.zero,
+      color: scheme.surface,
+      elevation: 0,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8),
+        side: BorderSide(color: scheme.outlineVariant)),
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(spelling ? 'Wörter prüfen' : 'Satz', style: theme.textTheme.titleMedium),
+            const SizedBox(height: 8),
+            Container(
+              decoration: punctuation
+                  ? BoxDecoration(border: Border(bottom: BorderSide(color: scheme.outline)))
+                  : null,
+              padding: const EdgeInsets.only(bottom: 6),
+              child: Text(punctuation ? '${_task.prompt}${_lastRuleChoiceAnswer ?? " ___"}' : _task.prompt,
+                key: const ValueKey('german-rule-choice-line'),
+                style: theme.textTheme.titleLarge?.copyWith(height: 1.5),
+                softWrap: true, overflow: TextOverflow.visible),
+            ),
+          ],
         ),
       ),
     );
@@ -1376,6 +1421,7 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
             sentencePairError: _lastSentencePairError,
             listeningChoiceError: _lastListeningChoiceError,
             writingWorkbookError: _lastWritingWorkbookError,
+            ruleChoiceError: _lastRuleChoiceAnswer == null ? null : GermanRuleChoiceWorkbook.classify(_task, _lastRuleChoiceAnswer!),
           )
         : GermanSupportCatalog.firstHintForTask(
             _task,
@@ -1390,6 +1436,7 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
             sentencePairError: _lastSentencePairError,
             listeningChoiceError: _lastListeningChoiceError,
             writingWorkbookError: _lastWritingWorkbookError,
+            ruleChoiceError: _lastRuleChoiceAnswer == null ? null : GermanRuleChoiceWorkbook.classify(_task, _lastRuleChoiceAnswer!),
           );
     final foundation = _incorrectAttempts >= 3
         ? GermanSupportCatalog.foundationalHintForTask(
@@ -1458,6 +1505,57 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
 
   Widget _buildChoices() {
     final choices = _presentedChoices();
+    if (GermanRuleChoiceWorkbook.appliesTo(_task)) {
+      final theme = Theme.of(context);
+      final scheme = theme.colorScheme;
+      final punctuation = _task.competencyId == GermanCompetencyId.sentencePunctuation;
+      Widget option(MapEntry<int,String> entry) {
+        final selected = _lastRuleChoiceAnswer == entry.value;
+        return MergeSemantics(
+          child: Semantics(
+            selected: selected,
+            child: FilledButton.tonal(
+              key: ValueKey('german-choice-${_task.id}-${entry.key}'),
+              style: _workbookChoiceStyle(context).copyWith(
+                backgroundColor: WidgetStatePropertyAll(selected ? scheme.primaryContainer : scheme.surface),
+                foregroundColor: WidgetStatePropertyAll(selected ? scheme.onPrimaryContainer : scheme.onSurface),
+                side: WidgetStatePropertyAll(BorderSide(
+                  color: selected ? scheme.onPrimaryContainer : scheme.outline,
+                  width: selected ? 2 : 1)),
+                textStyle: punctuation ? WidgetStatePropertyAll(theme.textTheme.headlineSmall) : null,
+              ),
+              onPressed: () => _submit(entry.value),
+              child: Text(entry.value, softWrap: true, overflow: TextOverflow.visible,
+                style: TextStyle(decoration: selected ? TextDecoration.underline : TextDecoration.none)),
+            ),
+          ),
+        );
+      }
+      return Card(
+        key: const ValueKey('german-rule-choice-workbook'),
+        margin: EdgeInsets.zero,
+        color: scheme.surface,
+        elevation: 0,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8),
+          side: BorderSide(color: scheme.outlineVariant)),
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text('Meine Auswahl', style: theme.textTheme.titleMedium),
+              const SizedBox(height: 8),
+              if (punctuation)
+                Wrap(spacing: 8, runSpacing: 8, alignment: WrapAlignment.center,
+                  children: choices.asMap().entries.map(option).toList())
+              else
+                for (final entry in choices.asMap().entries)
+                  Padding(padding: const EdgeInsets.only(bottom: 6), child: option(entry)),
+            ],
+          ),
+        ),
+      );
+    }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: choices

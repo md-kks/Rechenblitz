@@ -11,6 +11,7 @@ import 'package:rechenblitz/subjects/german/german_basic_word_workbook.dart';
 import 'package:rechenblitz/subjects/german/german_direct_speech_template.dart';
 import 'package:rechenblitz/subjects/german/german_spelling_transform.dart';
 import 'package:rechenblitz/subjects/german/german_task.dart';
+import 'package:rechenblitz/subjects/german/german_rule_choice_workbook.dart';
 import 'package:rechenblitz/subjects/german/german_writing_workbook.dart';
 import 'package:rechenblitz/subjects/german/german_task_catalog.dart';
 import 'package:rechenblitz/subjects/german/german_verb_gap.dart';
@@ -49,6 +50,8 @@ String layoutFamily(GermanTask task) {
       return GermanListeningChoiceWorkbook.appliesTo(task) ? 'listeningChoiceWorkbook' : 'listeningChoice';
     case GermanTaskInteraction.typedText:
       return GermanWritingWorkbook.appliesTo(task) ? 'writingWorkbook' : 'typedText';
+    case GermanTaskInteraction.singleChoice:
+      return GermanRuleChoiceWorkbook.appliesTo(task) ? 'ruleChoiceWorkbook' : 'singleChoice';
     default:
       return task.interaction.name;
   }
@@ -87,7 +90,7 @@ void main() {
       'first': 188, 'second': 194, 'third': 214, 'fourth': 236,
     });
     expect(families, <String, int>{
-      'singleChoice': 208, 'listeningChoiceWorkbook': 58, 'listeningOrderWorkbook': 36, 'sequenceWorkbook': 24, 'sentenceOrderWorkbook': 24, 'alphabeticalWorkbook': 36,
+      'singleChoice': 182, 'ruleChoiceWorkbook': 26, 'listeningChoiceWorkbook': 58, 'listeningOrderWorkbook': 36, 'sequenceWorkbook': 24, 'sentenceOrderWorkbook': 24, 'alphabeticalWorkbook': 36,
       'writingWorkbook': 48, 'spellingBlank': 13, 'spellingTransform': 11,
       'verbGap': 36, 'pluralTransform': 12, 'basicWord': 14, 'compound': 24,
       'inlineGrammar': 23, 'inlinePassage': 41, 'syllable': 12,
