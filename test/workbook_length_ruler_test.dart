@@ -45,12 +45,107 @@ class _FixedLengths extends StructuredExerciseGenerator {
   }) => count++ == 0 ? first : next;
 }
 
+class _RecordingSpeechController extends AppController {
+  final spoken = <String>[];
+  @override
+  Future<void> speakOnDemand(String text) async {
+    spoken.add(text);
+  }
+}
+
 Finder rulerLabel(int n) =>
     find.byKey(ValueKey('workbook-length-ruler-label-$n'));
 Finder bar(int n) => find.byKey(ValueKey('workbook-length-bar-$n'));
 
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
+
+  for (final (screen, scale, fontSize) in [
+    (const Size(412, 915), 1.0, 24.0),
+    (const Size(320, 640), 2.0, 22.0),
+  ]) {
+    testWidgets('Längengeschichte bei ${screen.width}px und ${scale * 100}% bleibt lesbar und vorlesbar',
+        (tester) async {
+      tester.view.physicalSize = screen;
+      tester.view.devicePixelRatio = 1;
+      tester.platformDispatcher.textScaleFactorTestValue = scale;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      final controller = _RecordingSpeechController();
+      await controller.load();
+      controller.gradeLevel = GradeLevel.second;
+      controller.numberRange = NumberRangeLevel.twenty;
+      await tester.pumpWidget(MaterialApp(
+        home: StructuredTrainingScreen(
+          controller: controller,
+          mode: TrainingMode.measures,
+          targetTasks: 2,
+          exerciseGenerator: _FixedLengths(addition, subtraction),
+        ),
+      ));
+      await tester.pumpAndSettle();
+      final prompt = find.text(addition.prompt);
+      final style = tester.widget<Text>(prompt);
+      expect(style.textAlign, TextAlign.start);
+      expect(style.style!.fontSize, fontSize);
+      expect(style.style!.fontWeight, FontWeight.w500);
+      expect(MediaQuery.textScalerOf(tester.element(prompt))
+          .scale(style.style!.fontSize!), fontSize * scale);
+      expect(style.maxLines, isNull);
+      final speaker = find.byTooltip('Aufgabe vorlesen');
+      await tester.ensureVisible(speaker);
+      await tester.pumpAndSettle();
+      expect(speaker.hitTestable(), findsOneWidget);
+      await tester.tap(speaker);
+      await tester.pumpAndSettle();
+      expect(controller.spoken, [addition.prompt]);
+      final submit = find.byKey(const ValueKey('touch-length-ruler-submit'));
+      if (submit.evaluate().isEmpty) {
+        await tester.scrollUntilVisible(submit, 240,
+            scrollable: find.byType(Scrollable).first);
+      }
+      await tester.ensureVisible(submit);
+      await tester.pumpAndSettle();
+      expect(submit.hitTestable(), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  }
+
+  testWidgets('Kurze Umrechnungsaufgabe behält große Rechenheft-Schrift',
+      (tester) async {
+    tester.view.physicalSize = const Size(412, 915);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    const conversion = StructuredExercise(
+      mode: TrainingMode.measures,
+      prompt: '4 dm sind wie viele cm?',
+      answer: 40,
+      hint: '1 dm = 10 cm.',
+      key: 'measure:convert:dm-cm:4',
+      maxAnswerValue: 40,
+      answerSuffix: 'cm',
+    );
+    final controller = AppController();
+    await controller.load();
+    controller.gradeLevel = GradeLevel.second;
+    controller.numberRange = NumberRangeLevel.twenty;
+    await tester.pumpWidget(MaterialApp(
+      home: StructuredTrainingScreen(
+        controller: controller,
+        mode: TrainingMode.measures,
+        targetTasks: 2,
+        exerciseGenerator: _FixedLengths(conversion, addition),
+      ),
+    ));
+    await tester.pumpAndSettle();
+    final prompt = tester.widget<Text>(find.text(conversion.prompt));
+    expect(prompt.textAlign, TextAlign.center);
+    expect(prompt.style!.fontSize, 34);
+    expect(prompt.style!.fontWeight, FontWeight.w800);
+    expect(tester.takeException(), isNull);
+  });
 
   test('Linealbereich bleibt für alle geeigneten Aufgaben unabhängig von Sollantwort und Zahlenraum', () {
     for (final range in [10, 20, 100, 1000, 10000, 1000000]) {

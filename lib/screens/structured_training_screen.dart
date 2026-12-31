@@ -652,7 +652,13 @@ class _StructuredTrainingScreenState extends State<StructuredTrainingScreen>
     final topGap = compactHeight ? 10.0 : 20.0;
     final visualGap = compactHeight ? 12.0 : 22.0;
     final sectionGap = compactHeight ? 10.0 : 18.0;
-    final promptFontSize = widget.mode == TrainingMode.wordProblems
+    // Longer length stories are continuous reading text, not an arithmetic
+    // expression. Keep ordinary short prompts on the existing large face.
+    final isLengthStory = widget.mode == TrainingMode.measures &&
+        current.prompt.length >= 55;
+    final promptFontSize = isLengthStory
+        ? (compactHeight ? 22.0 : 24.0)
+        : widget.mode == TrainingMode.wordProblems
         ? (compactHeight ? 22.0 : 25.0)
         : (compactHeight ? 30.0 : 34.0);
     final clockSize = compactHeight ? 150.0 : 190.0;
@@ -701,11 +707,11 @@ class _StructuredTrainingScreenState extends State<StructuredTrainingScreen>
                       Expanded(
                         child: Text(
                           current.prompt,
-                          textAlign: TextAlign.center,
+                          textAlign: isLengthStory ? TextAlign.start : TextAlign.center,
                           style: TextStyle(
                             fontSize: promptFontSize,
-                            height: 1.25,
-                            fontWeight: FontWeight.w800,
+                            height: isLengthStory ? 1.35 : 1.25,
+                            fontWeight: isLengthStory ? FontWeight.w500 : FontWeight.w800,
                           ),
                         ),
                       ),

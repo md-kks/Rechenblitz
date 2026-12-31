@@ -4046,13 +4046,7 @@ class _TouchAnswerInteractionState extends State<TouchAnswerInteraction> {
                   textAlign: TextAlign.center,
                   style: const TextStyle(fontWeight: FontWeight.w800),
                 ),
-                const SizedBox(height: 8),
-                Text(
-                  subtraction
-                      ? 'Wo endet der Rest auf dem Lineal?'
-                      : 'Wo endet das zweite Stück, wenn es direkt angelegt wird?',
-                  textAlign: TextAlign.center,
-                ),
+
               ],
             ),
           ),

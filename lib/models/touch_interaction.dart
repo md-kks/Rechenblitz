@@ -969,8 +969,8 @@ class TouchInteractionPlan {
               taskKey: taskKey,
               kind: TouchInteractionKind.lengthRulerOperation,
               instruction: subtraction
-                  ? 'Stelle auf dem Zentimeter-Lineal ein, wo das Seil nach dem Abschneiden endet.'
-                  : 'Lege die beiden Längen gedanklich aneinander und stelle den gemeinsamen Endpunkt auf dem Zentimeter-Lineal ein.',
+                  ? 'Markiere, wo der Rest des Seils endet.'
+                  : 'Lege beide Stücke aneinander. Markiere den Endpunkt.',
               minValue: 0,
               // A real ruler has its own fixed scale, not a scale ending
               // at the correct answer (which would reveal the solution).
