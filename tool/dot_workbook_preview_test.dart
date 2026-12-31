@@ -15,6 +15,7 @@ import 'package:rechenblitz/screens/structured_training_screen.dart';
 import 'package:rechenblitz/services/adaptive_engine.dart';
 import 'package:rechenblitz/services/app_controller.dart';
 import 'package:rechenblitz/subjects/german/german_task_catalog.dart';
+import 'package:rechenblitz/subjects/german/german_reading_evidence_task_catalog.dart';
 import 'package:rechenblitz/subjects/german/german_vocabulary_touch_task_catalog.dart';
 import 'package:rechenblitz/subjects/german/screens/german_training_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -318,6 +319,79 @@ void main() {
     await expectLater(
       find.byKey(screenshotKey),
       matchesGoldenFile('goldens/dot-wortfamilie.png'),
+    );
+  });
+  testWidgets('full number wall screen preview', (tester) async {
+    screen(tester);
+    final controller = AppController();
+    await controller.load();
+    controller.gradeLevel = GradeLevel.second;
+    controller.numberRange = NumberRangeLevel.twenty;
+    const exercise = StructuredExercise(
+      mode: TrainingMode.numberWall,
+      key: 'wall:2-3-4-5-7-12:0',
+      prompt: 'Welche Zahl fehlt in der Zahlenmauer?',
+      answer: 2,
+      hint: 'Rechne mit den Nachbarsteinen.',
+      wallValues: [2, 3, 4, 5, 7, 12],
+      hiddenWallIndex: 0,
+    );
+    await tester.pumpWidget(
+      RepaintBoundary(
+        key: screenshotKey,
+        child: MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: theme(LearningSubject.mathematics),
+          home: StructuredTrainingScreen(
+            controller: controller,
+            mode: TrainingMode.numberWall,
+            targetTasks: 1,
+            exerciseGenerator: _FixedExercise(exercise),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('touch-drop-target')), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await expectLater(
+      find.byKey(screenshotKey),
+      matchesGoldenFile('goldens/dot-zahlenmauer.png'),
+    );
+  });
+  testWidgets('full inline reading screen preview', (tester) async {
+    screen(tester);
+    final task = GermanReadingEvidenceTaskCatalog.tasks.firstWhere(
+      (task) => task.id == 'g1-evidence-dog-basket',
+    );
+    await tester.pumpWidget(
+      RepaintBoundary(
+        key: screenshotKey,
+        child: MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: theme(LearningSubject.german),
+          home: GermanTrainingScreen(
+            gradeLevel: task.recommendedFromGrade,
+            tasks: [task],
+            speak: (_) async {},
+            now: () => DateTime(2026, 12, 31),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tapVisible(tester, find.widgetWithText(FilterChip, 'Der Hund'));
+    await tapVisible(tester, find.byKey(const ValueKey('german-token-submit')));
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, 600));
+    await tester.pumpAndSettle();
+    expect(
+      find.byKey(const ValueKey('german-inline-sentence-marking')),
+      findsOneWidget,
+    );
+    expect(tester.takeException(), isNull);
+    await expectLater(
+      find.byKey(screenshotKey),
+      matchesGoldenFile('goldens/dot-lesemarkierung.png'),
     );
   });
 }
