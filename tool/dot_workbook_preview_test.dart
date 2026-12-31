@@ -561,6 +561,87 @@ void main() {
       matchesGoldenFile('goldens/dot-lineal.png'),
     );
   });
+  testWidgets('full compound word workbook screen preview', (tester) async {
+    screen(tester);
+    final task = GermanTaskCatalog.tasks.firstWhere(
+      (task) => task.id == 'g4-compound-build-garden-tap',
+    );
+    await tester.pumpWidget(
+      RepaintBoundary(
+        key: screenshotKey,
+        child: MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: theme(LearningSubject.german),
+          home: GermanTrainingScreen(
+            gradeLevel: task.recommendedFromGrade,
+            tasks: [task],
+            speak: (_) async {},
+            now: () => DateTime(2026, 12, 31),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tapVisible(tester, find.widgetWithText(FilledButton, 'Schul'));
+    await tapVisible(tester, find.widgetWithText(FilledButton, 'garten'));
+    await tapVisible(
+      tester,
+      find.byKey(const ValueKey('german-word-builder-submit')),
+    );
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, 600));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    await expectLater(
+      find.byKey(screenshotKey),
+      matchesGoldenFile('goldens/dot-wortbausteine.png'),
+    );
+  });
+  testWidgets('full data bar chart screen preview', (tester) async {
+    screen(tester);
+    final controller = AppController();
+    await controller.load();
+    controller.gradeLevel = GradeLevel.third;
+    controller.numberRange = NumberRangeLevel.hundred;
+    const exercise = CurriculumExercise(
+      mode: TrainingMode.dataCharts,
+      prompt: 'Um wie viele Stimmen unterscheiden sich Rot und Blau?',
+      answer: 4,
+      hint: 'Vergleiche Rot und Blau.',
+      key: 'data:diff:7-3-5-2',
+      maxAnswerValue: 100,
+      bars: [
+        CurriculumBar('Rot', 7),
+        CurriculumBar('Blau', 3),
+        CurriculumBar('Grün', 5),
+        CurriculumBar('Gelb', 2),
+      ],
+    );
+    await tester.pumpWidget(
+      RepaintBoundary(
+        key: screenshotKey,
+        child: MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: theme(LearningSubject.mathematics),
+          home: CurriculumTrainingScreen(
+            controller: controller,
+            mode: TrainingMode.dataCharts,
+            targetTasks: 1,
+            exerciseGenerator: _FixedCurriculumExercise(exercise),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tapVisible(tester, find.byKey(const ValueKey('touch-data-bar-0')));
+    await tapVisible(tester, find.byKey(const ValueKey('touch-data-bar-1')));
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, 600));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    await expectLater(
+      find.byKey(screenshotKey),
+      matchesGoldenFile('goldens/dot-balkendiagramm.png'),
+    );
+  });
 }
 
 class _FixedCurriculumExercise extends CurriculumExerciseGenerator {
