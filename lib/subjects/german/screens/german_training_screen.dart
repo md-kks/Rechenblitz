@@ -438,6 +438,9 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
   // Keep the prompt intact (including whitespace and accessibility labels),
   // and do not mark a correct word or syllable before the child answers.
   Widget _buildWorkbookPrompt(BuildContext context) {
+    if (_task.usesInlineSentenceMarking) {
+      return _buildInlineSentenceMarking(context);
+    }
     final theme = Theme.of(context);
     final continuous = _task.prompt.length > 38 || _task.prompt.contains('\n');
     final textStyle = continuous
@@ -465,6 +468,76 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
         ),
       ),
     );
+  }
+
+  Widget _buildInlineSentenceMarking(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    return Card(
+      key: const ValueKey('german-inline-sentence-marking'),
+      margin: EdgeInsets.zero,
+      color: scheme.surface,
+      elevation: 0,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(8),
+        side: BorderSide(color: scheme.outlineVariant),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Wrap(
+          spacing: 5,
+          runSpacing: 6,
+          children: _task.choices.asMap().entries.map((entry) {
+            final selected = _orderedWords.contains(entry.value);
+            // The sentence is shown only once and keeps its original order.
+            // Every phrase is selectable and styled solely by the child's choice.
+            return FilterChip(
+              key: ValueKey('german-token-${_task.id}-${entry.key}'),
+              label: entry.key == _task.choices.length - 1
+                  ? Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: <Widget>[
+                        Flexible(child: Text(entry.value)),
+                        const Text('.'),
+                      ],
+                    )
+                  : Text(entry.value),
+              selected: selected,
+              backgroundColor: scheme.surface,
+              selectedColor: scheme.primaryContainer,
+              labelStyle: theme.textTheme.titleLarge?.copyWith(
+                color: selected ? scheme.onPrimaryContainer : scheme.onSurface,
+                fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+              ),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(4),
+              ),
+              side: BorderSide(
+                color: selected ? scheme.onPrimaryContainer : scheme.outline,
+                width: selected ? 2 : 1,
+              ),
+              // A thick border and weight distinguish selection even
+              // without color; no check mark is mistaken for correctness.
+              showCheckmark: false,
+              materialTapTargetSize: MaterialTapTargetSize.padded,
+              onSelected: (value) => _selectToken(entry.value, value),
+            );
+          }).toList(),
+        ),
+      ),
+    );
+  }
+
+  void _selectToken(String token, bool selected) {
+    setState(() {
+      if (selected) {
+        _orderedWords.add(token);
+      } else {
+        _orderedWords.remove(token);
+      }
+      _feedback = null;
+    });
+    _emitDraft();
   }
 
   ButtonStyle _workbookChoiceStyle(BuildContext context) {
@@ -630,24 +703,14 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
           checkmarkColor: isWordFamily ? scheme.onPrimaryContainer : null,
           showCheckmark: isWordFamily ? true : null,
           materialTapTargetSize: isWordFamily ? MaterialTapTargetSize.padded : null,
-          onSelected: (value) {
-            setState(() {
-              if (value) {
-                _orderedWords.add(entry.value);
-              } else {
-                _orderedWords.remove(entry.value);
-              }
-              _feedback = null;
-            });
-            _emitDraft();
-          },
+          onSelected: (value) => _selectToken(entry.value, value),
         );
       }).toList(),
     );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        if (isWordFamily)
+        if (!_task.usesInlineSentenceMarking && isWordFamily)
           Card(
             key: const ValueKey('german-word-family-sheet'),
             margin: EdgeInsets.zero,
@@ -662,7 +725,7 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
               child: wordField,
             ),
           )
-        else
+        else if (!_task.usesInlineSentenceMarking)
           wordField,
         const SizedBox(height: 14),
         Row(
