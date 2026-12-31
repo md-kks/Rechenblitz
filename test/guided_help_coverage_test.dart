@@ -11,6 +11,7 @@ import 'package:rechenblitz/models/structured_exercise.dart';
 import 'package:rechenblitz/models/training.dart';
 import 'package:rechenblitz/theme/app_theme.dart';
 import 'package:rechenblitz/widgets/learning_visual_aid.dart';
+import 'package:rechenblitz/widgets/workbook_bar_chart.dart';
 
 void main() {
   const preferences = MethodPreferences();
@@ -632,9 +633,32 @@ void main() {
       ),
     );
     expect(find.byKey(const ValueKey('help-data-chart')), findsOneWidget);
-    expect(find.text('4'), findsNothing);
-    expect(find.text('7'), findsNothing);
+    final chart = tester.widget<WorkbookBarChart>(
+      find.byType(WorkbookBarChart),
+    );
+    expect(chart.values, [4, 7, 3, 6]);
+    expect(chart.selected, isEmpty);
+    expect(chart.onSelect, isNull);
+    expect(find.byKey(const ValueKey('help-data-bar-axis-0')), findsOneWidget);
+    expect(find.byKey(const ValueKey('help-data-bar-axis-12')), findsOneWidget);
+    expect(find.byKey(const ValueKey('help-data-bar-axis-4')), findsOneWidget);
+    // Raw numbers may occur as ordinary, equally spaced axis labels.
+    // They must never be attached to a specific bar as an end-value label.
+    for (final value in chart.values) {
+      final text = find.text('$value');
+      final tick = find.byKey(ValueKey('help-data-bar-axis-$value'));
+      expect(text.evaluate().length,
+          find.descendant(of: tick, matching: text).evaluate().length);
+    }
+    for (var index = 0; index < chart.labels.length; index++) {
+      final row = find.byKey(ValueKey('help-data-bar-$index'));
+      expect(find.descendant(of: row, matching: find.byType(Text)),
+          findsOneWidget);
+      expect(find.descendant(of: row, matching: find.text(chart.labels[index])),
+          findsOneWidget);
+    }
     expect(find.text('20'), findsNothing);
+    expect(find.text('? + ? + ? + ? = ?'), findsOneWidget);
     expect(find.textContaining('Addiert wird erst danach'), findsOneWidget);
   });
 
