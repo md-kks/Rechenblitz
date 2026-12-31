@@ -26,6 +26,13 @@ Future<AppController> _controller() async {
   return controller;
 }
 
+Future<void> _tapVisibleWorkbookControl(WidgetTester tester, Finder target) async {
+  await tester.ensureVisible(target);
+  await tester.pumpAndSettle();
+  expect(target.hitTestable(), findsOneWidget);
+  await tester.tap(target);
+}
+
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
@@ -2341,18 +2348,18 @@ void main() {
       ),
     );
 
-    await tester.tap(find.byKey(const ValueKey('touch-combo-0')));
-    await tester.tap(find.byKey(const ValueKey('touch-combo-1')));
+    await _tapVisibleWorkbookControl(tester, find.byKey(const ValueKey('touch-combo-0')));
+    await _tapVisibleWorkbookControl(tester, find.byKey(const ValueKey('touch-combo-1')));
     await tester.pump();
-    await tester.tap(find.byKey(const ValueKey('touch-combo-submit')));
+    await _tapVisibleWorkbookControl(tester, find.byKey(const ValueKey('touch-combo-submit')));
     expect(answer, isNot(4));
 
     answer = -1;
-    await tester.tap(find.byKey(const ValueKey('touch-combo-2')));
-    await tester.tap(find.byKey(const ValueKey('touch-combo-3')));
+    await _tapVisibleWorkbookControl(tester, find.byKey(const ValueKey('touch-combo-2')));
+    await _tapVisibleWorkbookControl(tester, find.byKey(const ValueKey('touch-combo-3')));
     await tester.pump();
     expect(find.text('4 von 4 Kombinationen markiert'), findsOneWidget);
-    await tester.tap(find.byKey(const ValueKey('touch-combo-submit')));
+    await _tapVisibleWorkbookControl(tester, find.byKey(const ValueKey('touch-combo-submit')));
     expect(answer, 4);
   });
 
@@ -7710,25 +7717,25 @@ void main() {
       ),
     );
 
-    await tester.tap(find.byKey(const ValueKey('touch-reasoning-relation-1')));
+    await _tapVisibleWorkbookControl(tester, find.byKey(const ValueKey('touch-reasoning-relation-1')));
     await tester.pump();
-    await tester.tap(find.byKey(const ValueKey('touch-reasoning-cause-0')));
+    await _tapVisibleWorkbookControl(tester, find.byKey(const ValueKey('touch-reasoning-cause-0')));
     await tester.pump();
-    await tester.tap(find.byKey(const ValueKey('touch-reasoning-submit')));
+    await _tapVisibleWorkbookControl(tester, find.byKey(const ValueKey('touch-reasoning-submit')));
     expect(answer, isNot(2));
 
     answer = -1;
-    await tester.tap(find.byKey(const ValueKey('touch-reasoning-relation-0')));
+    await _tapVisibleWorkbookControl(tester, find.byKey(const ValueKey('touch-reasoning-relation-0')));
     await tester.pump();
-    await tester.tap(find.byKey(const ValueKey('touch-reasoning-cause-1')));
+    await _tapVisibleWorkbookControl(tester, find.byKey(const ValueKey('touch-reasoning-cause-1')));
     await tester.pump();
-    await tester.tap(find.byKey(const ValueKey('touch-reasoning-submit')));
+    await _tapVisibleWorkbookControl(tester, find.byKey(const ValueKey('touch-reasoning-submit')));
     expect(answer, isNot(2));
 
     answer = -1;
-    await tester.tap(find.byKey(const ValueKey('touch-reasoning-cause-0')));
+    await _tapVisibleWorkbookControl(tester, find.byKey(const ValueKey('touch-reasoning-cause-0')));
     await tester.pump();
-    await tester.tap(find.byKey(const ValueKey('touch-reasoning-submit')));
+    await _tapVisibleWorkbookControl(tester, find.byKey(const ValueKey('touch-reasoning-submit')));
     expect(answer, 2);
   });
 
@@ -7756,17 +7763,17 @@ void main() {
     );
 
     expect(find.text('7 × 38 = 7 × 40 − 14'), findsOneWidget);
-    await tester.tap(find.byKey(const ValueKey('touch-reasoning-relation-2')));
+    await _tapVisibleWorkbookControl(tester, find.byKey(const ValueKey('touch-reasoning-relation-2')));
     await tester.pump();
-    await tester.tap(find.byKey(const ValueKey('touch-reasoning-cause-1')));
+    await _tapVisibleWorkbookControl(tester, find.byKey(const ValueKey('touch-reasoning-cause-1')));
     await tester.pump();
-    await tester.tap(find.byKey(const ValueKey('touch-reasoning-submit')));
+    await _tapVisibleWorkbookControl(tester, find.byKey(const ValueKey('touch-reasoning-submit')));
     expect(answer, isNot(3));
 
     answer = -1;
-    await tester.tap(find.byKey(const ValueKey('touch-reasoning-cause-0')));
+    await _tapVisibleWorkbookControl(tester, find.byKey(const ValueKey('touch-reasoning-cause-0')));
     await tester.pump();
-    await tester.tap(find.byKey(const ValueKey('touch-reasoning-submit')));
+    await _tapVisibleWorkbookControl(tester, find.byKey(const ValueKey('touch-reasoning-submit')));
     expect(answer, 3);
   });
 

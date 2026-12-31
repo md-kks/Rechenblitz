@@ -21,6 +21,7 @@ import '../widgets/place_value_workbook_table.dart';
 import '../widgets/round_completion_dialog.dart';
 import '../widgets/touch_answer_interaction.dart';
 import '../widgets/workbook_task_panel.dart';
+import '../widgets/workbook_text_layout.dart';
 import '../widgets/workbook_number_wall.dart';
 import '../widgets/workbook_clock_face.dart';
 import '../widgets/workbook_task_prompt.dart';
@@ -666,7 +667,10 @@ class _StructuredTrainingScreenState extends State<StructuredTrainingScreen>
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(widget.mode.title),
+        toolbarHeight: workbookToolbarHeight(context, widget.mode.title,
+          reservedActions: compactHeight && _helpAvailable && !showHint ? 48 : 0,
+        ),
+        title: Text(widget.mode.title, maxLines: 4, softWrap: true, overflow: TextOverflow.visible),
         actions: [
           if (compactHeight && _helpAvailable && !showHint)
             IconButton(

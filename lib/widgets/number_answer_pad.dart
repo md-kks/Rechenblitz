@@ -1,4 +1,6 @@
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import 'workbook_text_layout.dart';
 
 class NumberAnswerPad extends StatefulWidget {
   const NumberAnswerPad({
@@ -41,7 +43,12 @@ class _NumberAnswerPadState extends State<NumberAnswerPad> {
     final screenHeight = MediaQuery.sizeOf(context).height;
     final compact = screenHeight < 720;
     final maxPadWidth = compact ? 420.0 : 520.0;
-    final keyHeight = compact ? 44.0 : 58.0;
+    final digitStyle = Theme.of(context).textTheme.labelLarge!.copyWith(fontSize: compact ? 23 : 26, fontWeight: FontWeight.w800);
+    final smallDigitStyle = Theme.of(context).textTheme.labelLarge!.copyWith(fontSize: compact ? 24 : 28, fontWeight: FontWeight.w800);
+    final digitSize = workbookGlyphSize(context, '8', digitStyle);
+    final smallDigitSize = workbookGlyphSize(context, '10', smallDigitStyle);
+    final keyHeight = math.max(compact ? 44.0 : 58.0, digitSize.height + 8);
+    final smallKeyHeight = math.max(compact ? 48.0 : 64.0, smallDigitSize.height + 8);
     final gap = compact ? 5.0 : 10.0;
     final inputHeight = compact ? 48.0 : 64.0;
 
@@ -49,14 +56,16 @@ class _NumberAnswerPadState extends State<NumberAnswerPad> {
       return Center(
         child: ConstrainedBox(
           constraints: BoxConstraints(maxWidth: maxPadWidth),
-          child: GridView.builder(
+          child: LayoutBuilder(builder: (context, constraints) {
+            final columns = math.max(2, math.min(4, ((constraints.maxWidth + gap) / (smallDigitSize.width + gap + 4)).floor()));
+            return GridView.builder(
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
             gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: 4,
+              crossAxisCount: columns,
               mainAxisSpacing: gap,
               crossAxisSpacing: gap,
-              mainAxisExtent: compact ? 48 : 64,
+              mainAxisExtent: smallKeyHeight,
             ),
             itemCount: widget.maxValue + 1,
             itemBuilder: (_, i) => FilledButton.tonal(
@@ -68,9 +77,9 @@ class _NumberAnswerPadState extends State<NumberAnswerPad> {
                   fontWeight: FontWeight.w800,
                 ),
               ),
-              child: Text('$i'),
+              child: WorkbookGlyphText('$i', style: smallDigitStyle),
             ),
-          ),
+          );}),
         ),
       );
     }
@@ -122,16 +131,12 @@ class _NumberAnswerPadState extends State<NumberAnswerPad> {
                 for (final digit in [1, 2, 3, 4, 5, 6, 7, 8, 9])
                   FilledButton.tonal(
                     onPressed: () => _addDigit(digit),
-                    child: Text(
-                      '$digit',
-                      style: TextStyle(
-                        fontSize: compact ? 23 : 26,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
+                    style: FilledButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2)),
+                    child: WorkbookGlyphText('$digit', style: digitStyle),
                   ),
                 FilledButton.tonal(
                   onPressed: _backspace,
+                  style: FilledButton.styleFrom(padding: const EdgeInsets.all(4)),
                   child: const _PadActionLabel(
                     icon: Icons.backspace_outlined,
                     label: 'Löschen',
@@ -139,17 +144,13 @@ class _NumberAnswerPadState extends State<NumberAnswerPad> {
                 ),
                 FilledButton.tonal(
                   onPressed: () => _addDigit(0),
-                  child: Text(
-                    '0',
-                    style: TextStyle(
-                      fontSize: compact ? 23 : 26,
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
+                  style: FilledButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2)),
+                  child: WorkbookGlyphText('0', style: digitStyle),
                 ),
                 FilledButton(
                   key: const ValueKey('number-pad-submit'),
                   onPressed: input.isEmpty ? null : _submit,
+                  style: FilledButton.styleFrom(padding: const EdgeInsets.all(4)),
                   child: const _PadActionLabel(
                     icon: Icons.check_rounded,
                     label: 'OK',
@@ -171,15 +172,26 @@ class _PadActionLabel extends StatelessWidget {
   final String label;
 
   @override
-  Widget build(BuildContext context) => FittedBox(
-        fit: BoxFit.scaleDown,
-        child: Row(
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) {
+      final style = DefaultTextStyle.of(context).style;
+      final size = workbookGlyphSize(context, label, style);
+      if (size.width + 30 <= constraints.maxWidth &&
+          size.height <= constraints.maxHeight) {
+        return Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon),
-            const SizedBox(width: 6),
-            Text(label),
+            Icon(icon), const SizedBox(width: 6),
+            WorkbookGlyphText(label, style: style),
           ],
-        ),
-      );
+        );
+      }
+      if (size.width <= constraints.maxWidth && size.height <= constraints.maxHeight) {
+        return WorkbookGlyphText(label, style: style);
+      }
+      // A standard action icon with its full accessible name, rather than
+      // scaling a long action label down into an unreadable keypad cell.
+      return Tooltip(message: label, child: Icon(icon, semanticLabel: label));
+    },
+  );
 }
