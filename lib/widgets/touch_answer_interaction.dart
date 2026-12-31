@@ -1,3 +1,5 @@
+import '../models/probability_bag_given.dart';
+import 'workbook_probability_bag.dart';
 import '../models/relative_frequency_given.dart';
 import 'workbook_frequency.dart';
 import '../models/measure_fraction_given.dart';
@@ -5188,115 +5190,55 @@ class _TouchAnswerInteractionState extends State<TouchAnswerInteraction> {
   }
 
   Widget _buildProbabilityBagComparison(BuildContext context) {
-    final red = widget.plan.dataValues.isNotEmpty ? widget.plan.dataValues[0] : 0;
-    final blue = widget.plan.dataValues.length > 1 ? widget.plan.dataValues[1] : 0;
-    final expected = widget.plan.expectedAnswer ?? 0;
-
-    Widget pile(String label, int count, int answerIndex) => Expanded(
-      child: DragTarget<int>(
-        key: ValueKey('touch-bag-target-$answerIndex'),
-        onWillAcceptWithDetails: (_) => !widget.locked,
-        onAcceptWithDetails: (_) => widget.onAnswer(answerIndex),
-        builder: (context, candidate, rejected) => InkWell(
-          borderRadius: BorderRadius.circular(14),
-          onTap: widget.locked ? null : () => widget.onAnswer(answerIndex),
-          child: Card(
-            margin: EdgeInsets.zero,
-            child: Padding(
-              padding: const EdgeInsets.all(12),
-              child: Column(
-                children: [
-                  Text(label, style: const TextStyle(fontWeight: FontWeight.w800)),
-                  const SizedBox(height: 8),
-                  Wrap(
-                    alignment: WrapAlignment.center,
-                    spacing: 4,
-                    runSpacing: 4,
-                    children: [
-                      for (var i = 0; i < count; i++)
-                        Icon(
-                          Icons.circle,
-                          size: 22,
-                          color: answerIndex == 0
-                              ? Theme.of(context).colorScheme.error
-                              : Theme.of(context).colorScheme.primary,
-                        ),
-                    ],
-                  ),
-                  const SizedBox(height: 6),
-                  Text('$count Stück'),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
+    final given=ProbabilityBagGiven.fromTaskKey(widget.plan.taskKey);
+    if(given==null)return const Text('Der Beutel ist nicht vollständig gespeichert.');
+    final options=widget.plan.answerChoices.isEmpty?ProbabilityBagGiven.choices:widget.plan.answerChoices;
+    Widget marker() => Container(
+      padding:const EdgeInsets.symmetric(horizontal:12,vertical:8),
+      decoration:BoxDecoration(color:Theme.of(context).colorScheme.surfaceContainerHighest,
+        borderRadius:BorderRadius.circular(8),border:Border.all(color:Theme.of(context).colorScheme.outline)),
+      child:const Wrap(spacing:6,alignment:WrapAlignment.center,crossAxisAlignment:WrapCrossAlignment.center,
+        children:[Icon(Icons.balance_rounded),Text('Chance-Marker ziehen')]),
     );
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            pile('Rot', red, 0),
-            const SizedBox(width: 8),
-            Expanded(
-              child: DragTarget<int>(
-                key: const ValueKey('touch-bag-target-2'),
-                onWillAcceptWithDetails: (_) => !widget.locked,
-                onAcceptWithDetails: (_) => widget.onAnswer(2),
-                builder: (context, candidate, rejected) => InkWell(
-                  borderRadius: BorderRadius.circular(14),
-                  onTap: widget.locked ? null : () => widget.onAnswer(2),
-                  child: Card(
-                    margin: EdgeInsets.zero,
-                    child: const Padding(
-                      padding: EdgeInsets.all(12),
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Icon(Icons.drag_handle_rounded, size: 32),
-                          SizedBox(height: 6),
-                          Text('gleich', style: TextStyle(fontWeight: FontWeight.w800)),
-                        ],
-                      ),
-                    ),
+    return Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
+      WorkbookProbabilityBag(given:given),
+      const SizedBox(height:10),
+      Center(child:Draggable<int>(
+        key:const ValueKey('touch-bag-marker'),
+        data:-1, // neutral marker, never the expected choice
+        maxSimultaneousDrags:widget.locked?0:1,
+        feedback:Material(color:Colors.transparent,child:marker()),
+        childWhenDragging:Opacity(opacity:.35,child:marker()),
+        child:marker(),
+      )),
+      const SizedBox(height:8),
+      LayoutBuilder(builder:(context,constraints){
+        final three=(constraints.maxWidth-12)/3;
+        final width=three<78||MediaQuery.textScalerOf(context).scale(14)>22?constraints.maxWidth:three;
+        return Wrap(spacing:6,runSpacing:6,children:[
+          // Preserve the decision index even if options are reordered.
+          for(final label in ['Rot wahrscheinlicher','gleich wahrscheinlich','Blau wahrscheinlicher'])
+            SizedBox(width:width,child:DragTarget<int>(
+              key:ValueKey('touch-bag-target-${options.indexOf(label)}'),
+              onWillAcceptWithDetails:(details)=>!widget.locked&&details.data==-1,
+              onAcceptWithDetails:(_)=>widget.onAnswer(options.indexOf(label)),
+              builder:(context,candidate,rejected)=>Semantics(button:true,label:label,
+                enabled:!widget.locked,
+                child:OutlinedButton(
+                  style:OutlinedButton.styleFrom(
+                    minimumSize:const Size(0,48),
+                    padding:const EdgeInsets.symmetric(horizontal:4,vertical:8),
+                    backgroundColor:candidate.isNotEmpty?Theme.of(context).colorScheme.primaryContainer:null,
                   ),
+                  onPressed:widget.locked?null:()=>widget.onAnswer(options.indexOf(label)),
+                  child:Text(label.startsWith('Rot')?'Rot':label.startsWith('Blau')?'Blau':'gleich',
+                    textAlign:TextAlign.center),
                 ),
               ),
-            ),
-            const SizedBox(width: 8),
-            pile('Blau', blue, 1),
-          ],
-        ),
-        const SizedBox(height: 12),
-        Center(
-          child: Draggable<int>(
-            key: const ValueKey('touch-bag-marker'),
-            data: expected,
-            feedback: const Material(
-              color: Colors.transparent,
-              child: Chip(
-                avatar: Icon(Icons.balance_rounded),
-                label: Text('Chance'),
-              ),
-            ),
-            childWhenDragging: const Opacity(
-              opacity: 0.35,
-              child: Chip(
-                avatar: Icon(Icons.balance_rounded),
-                label: Text('Chance'),
-              ),
-            ),
-            child: const Chip(
-              avatar: Icon(Icons.balance_rounded),
-              label: Text('Chance-Marker ziehen'),
-            ),
-          ),
-        ),
-      ],
-    );
+            )),
+        ]);
+      }),
+    ]);
   }
 
   Widget _buildCombinatoricsGrid(BuildContext context) {

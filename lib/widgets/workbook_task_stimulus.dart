@@ -1,3 +1,5 @@
+import '../models/probability_bag_given.dart';
+import 'workbook_probability_bag.dart';
 import '../models/relative_frequency_given.dart';
 import 'workbook_frequency.dart';
 import '../models/measure_fraction_given.dart';
@@ -52,6 +54,10 @@ class WorkbookTaskStimulus {
       );
     }
     if (retainedFieldsOnly) return null;
+    final bag=ProbabilityBagGiven.fromTaskKey(taskKey);
+    if(bag!=null&&activeTouch!=TouchInteractionKind.probabilityBagComparison){
+      return WorkbookProbabilityBag(key:const ValueKey('workbook-given-probability-bag'),given:bag);
+    }
     final frequency=RelativeFrequencyGiven.fromTaskKey(taskKey);
     if(frequency!=null&&activeTouch!=TouchInteractionKind.probabilityRelativeHundredGrid){
       return WorkbookObservedFrequency(key:const ValueKey('workbook-given-relative-frequency'),given:frequency);

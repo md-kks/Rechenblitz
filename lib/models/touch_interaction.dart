@@ -1,3 +1,4 @@
+import 'probability_bag_given.dart';
 import 'dart:math';
 
 import 'arithmetic_strategy.dart';
@@ -425,20 +426,15 @@ class TouchInteractionPlan {
     }
 
     if (mode == TrainingMode.probability && taskKey.startsWith('prob:bag:')) {
-      final parts = taskKey.split(':');
-      if (parts.length == 5) {
-        final red = int.tryParse(parts[3]);
-        final blue = int.tryParse(parts[4]);
-        if (red != null && blue != null && red > 0 && blue > 0 &&
-            red <= 12 && blue <= 12) {
+      final given=ProbabilityBagGiven.fromTaskKey(taskKey);
+      if(given!=null) {
+        final options=choices??ProbabilityBagGiven.choices;
+        if(options.length==3 && options.toSet().containsAll(ProbabilityBagGiven.choices)) {
           return TouchInteractionPlan(
-            taskKey: taskKey,
-            kind: TouchInteractionKind.probabilityBagComparison,
-            instruction:
-                'Vergleiche die beiden Mengen und ziehe den Chance-Marker zur größeren Menge oder in die Mitte bei Gleichstand.',
-            dataValues: <int>[red, blue],
-            dataLabels: const <String>['Rot', 'Blau'],
-            expectedAnswer: answer,
+            taskKey:taskKey,kind:TouchInteractionKind.probabilityBagComparison,
+            instruction:'Vergleiche die beiden Mengen. Ziehe den Chance-Marker zu deiner Entscheidung oder tippe sie an.',
+            dataValues:[given.red,given.blue],dataLabels:const ['Rot','Blau'],
+            answerChoices:options,expectedAnswer:answer,
           );
         }
       }

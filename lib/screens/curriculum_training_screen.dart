@@ -1,3 +1,5 @@
+import '../models/probability_bag_given.dart';
+import '../widgets/workbook_probability_bag.dart';
 import '../models/relative_frequency_given.dart';
 import '../widgets/workbook_frequency.dart';
 import '../models/measure_fraction_given.dart';
@@ -706,6 +708,7 @@ class _CurriculumTrainingScreenState extends State<CurriculumTrainingScreen>
                     observedMeasureMarkedCount:measureMarkedCount,
                     observedRelativePercent:relativePercent,
                     relativeFrequencyChoices:current.choices,
+                    probabilityBagChoices:current.choices,
                   ) ?? 'Probier es noch einmal.'
                 : 'Probier es noch einmal.';
         if (wrongOnCurrent >= 2 && retryHelp != null) {
@@ -1026,6 +1029,10 @@ class _CurriculumTrainingScreenState extends State<CurriculumTrainingScreen>
                   if (!(_checkpointsComplete&&useTouchInput&&_touchInteraction?.kind==TouchInteractionKind.probabilityRelativeHundredGrid)) ...[
                     SizedBox(height:visualGap),WorkbookObservedFrequency(given:frequency),
                   ],
+                if (ProbabilityBagGiven.fromTaskKey(current.key) case final bag?)
+                  if (!(_checkpointsComplete&&useTouchInput&&_touchInteraction?.kind==TouchInteractionKind.probabilityBagComparison)) ...[
+                    SizedBox(height:visualGap),WorkbookProbabilityBag(given:bag),
+                  ],
                 if (current.hasBars &&
                     !(useTouchInput && _checkpointsComplete &&
                         _touchInteraction?.kind ==
@@ -1083,6 +1090,7 @@ class _CurriculumTrainingScreenState extends State<CurriculumTrainingScreen>
                 maxLevel: _helpPreferences.maxLevel ?? HelpLevel.nudge,
                 taskKey: current.key,
                 expected: current.answer,
+                  bagGivensVisible:ProbabilityBagGiven.fromTaskKey(current.key)!=null,
                 onStepAttempt: (step, correct) {
                   return widget.controller.recordGuidedStepAttempt(
                     mode: _generationMode,

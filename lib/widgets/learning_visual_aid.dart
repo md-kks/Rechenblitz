@@ -1,3 +1,5 @@
+import '../models/probability_bag_given.dart';
+import 'workbook_probability_bag.dart';
 import '../models/relative_frequency_given.dart';
 import 'workbook_frequency.dart';
 import '../models/measure_fraction_given.dart';
@@ -33,6 +35,7 @@ class LearningVisualAid extends StatelessWidget {
     required this.expected,
     this.methodKey,
     this.moneyGivensVisible = false,
+    this.bagGivensVisible = false,
   });
 
   final ErrorPattern pattern;
@@ -41,6 +44,7 @@ class LearningVisualAid extends StatelessWidget {
   final String? methodKey;
   /// The calling task already displays its public money cards.
   final bool moneyGivensVisible;
+  final bool bagGivensVisible;
 
   static String _baseTaskKey(String key) {
     if (!key.startsWith('remediation:')) return key;
@@ -161,6 +165,7 @@ class LearningVisualAid extends StatelessWidget {
         expected: expected,
         methodKey: methodKey,
         moneyGivensVisible: moneyGivensVisible,
+        bagGivensVisible:bagGivensVisible,
       );
     }
     final processChild = methodKey != null && methodKey!.endsWith(':placeValueChunks')
@@ -1673,9 +1678,8 @@ class LearningVisualAid extends StatelessWidget {
       );
     }
     final numbers = _numbers(taskKey);
-    if (taskKey.startsWith('prob:bag:') && numbers.length >= 2) {
-      return _ProbabilityBagAid(red: numbers[numbers.length - 2], blue: numbers.last);
-    }
+    final bag=ProbabilityBagGiven.fromTaskKey(taskKey);
+    if(bag!=null)return _ProbabilityBagAid(given:bag,givensVisible:bagGivensVisible);
     if (taskKey.startsWith('prob:experiment:compare:') && numbers.length >= 3) {
       return _ObservedFrequencyAid(red: numbers[numbers.length - 2], blue: numbers.last);
     }
@@ -2289,27 +2293,20 @@ class _DataChartAid extends StatelessWidget {
 }
 
 class _ProbabilityBagAid extends StatelessWidget {
-  const _ProbabilityBagAid({required this.red, required this.blue});
-  final int red;
-  final int blue;
-
+  const _ProbabilityBagAid({required this.given,required this.givensVisible});
+  final ProbabilityBagGiven given;
+  final bool givensVisible;
   @override
-  Widget build(BuildContext context) => Column(
-        key: const ValueKey('help-probability-bag'),
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const _AidLabel(
-            title: 'Chance über Anzahlen vergleichen',
-            text: 'Jedes Teil ist gleichartig erreichbar. Vergleiche deshalb zuerst nur, von welcher Sorte mehr Teile im Beutel liegen.',
-          ),
-          const SizedBox(height: 12),
-          _TokenGroup(label: 'Rot', count: red, symbol: 'R'),
-          const SizedBox(height: 10),
-          _TokenGroup(label: 'Blau', count: blue, symbol: 'B'),
-          const SizedBox(height: 8),
-          const Text('Erst nach dem Mengenvergleich formulierst du: Rot, Blau oder beide gleich wahrscheinlich.', style: TextStyle(fontWeight: FontWeight.w800)),
-        ],
-      );
+  Widget build(BuildContext context)=>Column(
+    key:const ValueKey('help-probability-bag'),
+    crossAxisAlignment:CrossAxisAlignment.start,children:[
+      const _AidLabel(title:'Stücke paarweise vergleichen',
+        text:'Ordne vom linken Rand aus jedem roten Stück ein blaues zu. Prüfe, ob und auf welcher Seite Stücke ohne Partner bleiben.'),
+      if(!givensVisible) ...[const SizedBox(height:8),WorkbookProbabilityBag(given:given)],
+      const SizedBox(height:8),
+      const Text('Rot: ?     Blau: ?',style:TextStyle(fontWeight:FontWeight.w800)),
+      const Text('Setze selbst >, < oder = zwischen die Anzahlen und entscheide dann über die Chance.'),
+    ]);
 }
 
 class _ObservedFrequencyAid extends StatelessWidget {

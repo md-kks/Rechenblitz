@@ -1,3 +1,5 @@
+import '../models/probability_bag_given.dart';
+import '../widgets/workbook_probability_bag.dart';
 import '../models/measure_fraction_given.dart';
 import '../models/geometry_candidate.dart';
 import '../widgets/workbook_geometry.dart';
@@ -254,6 +256,7 @@ class _RemediationScreenState extends State<RemediationScreen> {
                 observedMeasureMarkedCount:measureMarkedCount,
                 observedRelativePercent:relativePercent,
                 relativeFrequencyChoices:answeredTask.choices,
+                probabilityBagChoices:answeredTask.choices,
               ) ?? widget.pattern.firstResponseHint
             : 'Nutze den Hinweis und probiere es noch einmal.';
         showHint = true;
@@ -432,6 +435,8 @@ class _RemediationScreenState extends State<RemediationScreen> {
                 expected: current.answer,
                 methodKey: _guide.methodKey,
                 moneyGivensVisible: stimulus is WorkbookMoneyGivens,
+                bagGivensVisible: ProbabilityBagGiven.fromTaskKey(current.sourceTaskKey)!=null &&
+                    (stimulus is WorkbookProbabilityBag || (useTouchInput&&_touchInteraction?.kind==TouchInteractionKind.probabilityBagComparison)),
               ),
               const SizedBox(height: 10),
               _HintCard(text: MeasureFractionGiven.fromTaskKey(current.sourceTaskKey)==null ? current.hint : 'Teile die ganze Größe in vier gleich große Viertel. Bestimme den Wert eines Viertels und nimm den gefragten Anteil.'),

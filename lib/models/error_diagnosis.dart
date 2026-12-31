@@ -1,3 +1,4 @@
+import 'probability_bag_given.dart';
 import 'relative_frequency_given.dart';
 import 'measure_fraction_given.dart';
 import 'arithmetic_strategy.dart';
@@ -390,9 +391,27 @@ class ErrorClassifier {
     int? observedMeasureMarkedCount,
     int? observedRelativePercent,
     List<String>? relativeFrequencyChoices,
+    List<String>? probabilityBagChoices,
   }) {
     if (actual == expected) return null;
     final parts = taskKey.split(':');
+
+    final bag=ProbabilityBagGiven.fromTaskKey(taskKey);
+    if(bag!=null){
+      final choices=probabilityBagChoices??ProbabilityBagGiven.choices;
+      if(actual>=0&&actual<choices.length){
+        final selected=choices[actual];
+        if(selected=='gleich wahrscheinlich'&&bag.red!=bag.blue){
+          return 'Du hast Gleichstand gewählt. Ordne jedem roten Stück ein blaues zu. Prüfe, ob Stücke ohne Partner bleiben.';
+        }
+        if(bag.red==bag.blue){
+          return 'Du hast eine Farbe bevorzugt. Ordne die Stücke paarweise zu und prüfe, ob überhaupt ein Stück ohne Partner bleibt.';
+        }
+        if(selected=='Rot wahrscheinlicher'||selected=='Blau wahrscheinlicher'){
+          return 'Vergleiche die Anzahl, nicht die Lage oder Farbe der Stücke. Prüfe, bei welcher Reihe mehr Stücke ohne Partner bleiben.';
+        }
+      }
+    }
 
     final frequency=RelativeFrequencyGiven.fromTaskKey(taskKey);
     if(frequency!=null){
