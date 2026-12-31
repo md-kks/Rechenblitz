@@ -1,7 +1,7 @@
 import 'german_competency.dart';
 import 'german_task.dart';
 
-enum GermanSpellingTransformKind { consonantLink, umlaut, nounEnding, voicedS, longVowel }
+enum GermanSpellingTransformKind { consonantLink, umlaut, nounEnding, voicedS, longVowel, pluralUmlaut, pluralEnding }
 enum GermanSpellingTransformError { incomplete, sequence, wrongChoice }
 
 /// These authored exercises already supply a source word. The projection
@@ -21,8 +21,12 @@ class GermanSpellingTransform {
   final GermanSpellingTransformKind kind;
   final List<String> targetParts;
 
+  bool get isPlural => kind == GermanSpellingTransformKind.pluralUmlaut ||
+      kind == GermanSpellingTransformKind.pluralEnding;
+
   static GermanSpellingTransform? forTask(GermanTask task) {
-    if (task.competencyId != GermanCompetencyId.spellingStrategies ||
+    if ((task.competencyId != GermanCompetencyId.spellingStrategies &&
+            task.competencyId != GermanCompetencyId.singularPlural) ||
         task.interaction != GermanTaskInteraction.wordBuilder ||
         task.spellingBlankBase != null ||
         task.requiresSpeech ||
@@ -44,11 +48,25 @@ class GermanSpellingTransform {
       'g4-spell-lob-build' => ('loben', 'das', 'Nomen', GermanSpellingTransformKind.consonantLink),
       'g4-spell-haus-build' => ('Häuser', 'ein', 'Einzahl', GermanSpellingTransformKind.voicedS),
       'g4-spell-traum-build' => ('Träume', 'ein', 'Einzahl', GermanSpellingTransformKind.longVowel),
+      'g2-plural-balls-build' => ('Ein Ball', 'viele', 'Mehrzahl', GermanSpellingTransformKind.pluralUmlaut),
+      'g2-plural-hands-build' => ('Eine Hand', 'viele', 'Mehrzahl', GermanSpellingTransformKind.pluralUmlaut),
+      'g2-plural-apples-build' => ('Ein Apfel', 'viele', 'Mehrzahl', GermanSpellingTransformKind.pluralUmlaut),
+      'g2-plural-gardens-build' => ('Ein Garten', 'viele', 'Mehrzahl', GermanSpellingTransformKind.pluralUmlaut),
+      'g2-plural-teeth-build' => ('Ein Zahn', 'viele', 'Mehrzahl', GermanSpellingTransformKind.pluralUmlaut),
+      'g2-plural-birds-build' => ('Ein Vogel', 'viele', 'Mehrzahl', GermanSpellingTransformKind.pluralUmlaut),
+      'g2-plural-chairs-build' => ('Ein Stuhl', 'viele', 'Mehrzahl', GermanSpellingTransformKind.pluralUmlaut),
+      'g2-plural-brothers-build' => ('Ein Bruder', 'viele', 'Mehrzahl', GermanSpellingTransformKind.pluralUmlaut),
+      'g2-plural-houses-build' => ('Ein Haus', 'viele', 'Mehrzahl', GermanSpellingTransformKind.pluralUmlaut),
+      'g2-plural-children-build' => ('Ein Kind', 'viele', 'Mehrzahl', GermanSpellingTransformKind.pluralEnding),
+      'g2-plural-books-build' => ('Ein Buch', 'viele', 'Mehrzahl', GermanSpellingTransformKind.pluralUmlaut),
+      'g2-plural-mice-build' => ('Eine Maus', 'viele', 'Mehrzahl', GermanSpellingTransformKind.pluralUmlaut),
       _ => null,
     };
     if (spec == null) return null;
     final (source, prefix, label, kind) = spec;
-    if (task.prompt != '$source → $prefix …' &&
+    if (task.competencyId == GermanCompetencyId.singularPlural) {
+      if (task.prompt != '$source – $prefix …') return null;
+    } else if (task.prompt != '$source → $prefix …' &&
         (task.prompt != '$prefix …' || !task.instruction.contains('„$source“'))) {
       return null;
     }

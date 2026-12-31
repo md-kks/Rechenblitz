@@ -34,7 +34,8 @@ Für 412px/100% die Breite und den Prozentwert ändern; Offsets 0, 208, 416, 624
 | wordBuilder: Sprechsilben | 12 | V2 eigene Silbenbögen, keine Soll-Silbengrenzen vorweg. |
 | wordBuilder: Ableiten/Verlängern | 7 | V11 Ausgangswort und offene Zielform. |
 | wordBuilder: Verbform/Zeitform | 36 | **V12** echte Lücken direkt im vollständigen Satz, ursprüngliche Grundform/Heute-Satz erhalten. 12 Präsens, 4 regelmäßiges und 8 starkes Präteritum, 4 regelmäßiges und 8 starkes Perfekt. |
-| wordBuilder: sicherer generischer Fallback | 30 | Gemeinsame Heftbaustein- und Schreibdarstellung; jetzt umbruchfähige einheitliche große Auswahlflächen. 12 Wortbildung, 12 Ein-/Mehrzahl, 2 Wortfamilien, 4 Rechtschreibstrategie. |
+| wordBuilder: Ein-/Mehrzahl (V13) | 12 | Authentisches Einzahl-/Mehrzahl-Heftfeld mit ursprünglichem Einzahlwort, eigener Mehrzahl auf offener Schreiblinie und unveränderten Bausteinen; gestufte Hinweise bei unvollständiger, vertauschter oder falscher Auswahl. |
+| wordBuilder: sicherer generischer Fallback | 18 | Gemeinsame Heftbaustein- und Schreibdarstellung; umbruchfähige einheitliche große Auswahlflächen. 12 Wortbildung, 2 Wortfamilien, 4 Rechtschreibstrategie. |
 | tokenSelection: direkter kurzer Lesesatz | 12 | V6 Originalreihenfolge/Punkt, bei zu langem skaliertem Label jetzt Mehrzeilen-Button statt abschneidendem Chip. |
 | tokenSelection: direkter Lesetext | 40 | V7 volle Satzkarten mit Mehrzeilenumbruch. |
 | tokenSelection: Satzglieder | 23 | V8 eigene Unterstreichung des Originalsatzes. |
@@ -127,7 +128,11 @@ Entscheidung für den generischen Fallback basiert auf der tatsächlichen verfü
 ## 5. Restpunkte ohne ungesicherte Umdeutung
 
 - Die übrigen 153 Markieraufgaben wurden in beiden Größen ohne initiale Layout-/Glyphenfehler geprüft; nicht alle sind authentische direkte Textmarkierung. Dazu gehören bewusst nicht gegebene Distraktoren, Teilphrasen, Hör-/Gesprächsaufgaben, Satzart/Buchstaben, Satzglieder ohne vollständig rekonstruierbaren Quellsatz. Eine direkte Umdeutung ohne vorherige eindeutige Quellzuordnung könnte den Lerngegenstand oder die Antwort offenlegen.
-- Die 30 übrigen Wortbauaufgaben und 120 Reihenfolgeaufgaben sind durch das gemeinsame Heftlayout abgedeckt, jedoch keine einzeln gestalteten spezialisierten Blätter. Ein-/Mehrzahl und alphabetisches Ordnen wären nächste mögliche fachlich eindeutige Spezialisierungen.
+- Die 18 übrigen Wortbauaufgaben und 120 Reihenfolgeaufgaben sind durch das gemeinsame Heftlayout abgedeckt, jedoch keine einzeln gestalteten spezialisierten Blätter. Alphabetisches Ordnen und allgemeine Wortbildung wären nächste mögliche fachlich eindeutige Spezialisierungen.
 - Die Satzzeichenpaare mit unbetonten Aufforderungen können Punkt oder Ausrufezeichen erlauben; nicht blind als starre Einsetzform auslegen. Fachliche Inhaltsprüfung mit geeigneter eindeutiger Instruktion oder zulässiger Variantenregel steht separat an.
 - Die reflexive Satzglied-Aufgabe mit nicht zusammenhängendem „sich aus“ wird nicht automatisch in einen falschen Originalsatz umgeformt.
 - Katalogweite Layoutprüfung zeigt Anfangszustände; systematische Eingabe-/Fehler-/Transferprüfung aller 832 Aufgaben sowie physische Android- und Screenreader-Abnahme bleiben eigenständige Prüfaufträge. Die bisherigen gestuften Hilfen sind nicht für jede generische Familie gleich granular. Keine empirische Wirksamkeit aus Softwaretests ableiten.
+
+## V13 – Einzahl und Mehrzahl
+
+12 bisher generische Klasse-2-Aufgaben mit exakt vorhandenem Quelltext `Ein/Eine … – viele …` verwenden das bewährte V11-Heftfeld; keine Sollanzahl von Bausteinen, keine vorgegebene Lösung. 11 prüfen eine Umlaut-/Doppellautalternative, eine die Mehrzahlendung (Kind → Kinder). Unterschiedliche beobachtete Fehler erhalten abgestufte, altersgerechte Hinweise; vorhandener Entwurfssubtyp und adaptive Kategorie wordBuilding bleiben unverändert. Drei zusätzliche Tests (alle zwölf Originalquellen, echte Fehler/Korrektur/Resume/Transfer und 320/200-Lerncheck) in `test/german_spelling_transform_test.dart`; der vollständige Katalog-Audit erwartet 12 neue Spezialprojektionen, 18 generische Builder und unverändert 832 IDs. Die oben dokumentierten V12-Sweeps beziehen sich auf die geprüfte V12-Basis; die V13-Ausführung wird separat nach tatsächlicher Mac-Prüfung dokumentiert.
