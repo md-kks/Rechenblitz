@@ -7004,18 +7004,31 @@ void main() {
       find.byKey(const ValueKey('touch-story-interpretation-result')),
       findsOneWidget,
     );
-    await tester.drag(
-      find.byKey(const ValueKey('structured-training-scroll')),
-      const Offset(0, -620),
-    );
-    await tester.pump();
     final fallback = find.byKey(const ValueKey('touch-switch-keypad'));
-    expect(fallback, findsOneWidget);
+    await tester.scrollUntilVisible(fallback, 200);
+    await tester.ensureVisible(fallback);
+    await tester.pumpAndSettle();
+    expect(fallback.hitTestable(), findsOneWidget);
     await tester.tap(fallback);
-    await tester.pump();
-    expect(find.text('Mara hat jetzt 12 Sticker.'), findsOneWidget);
+    await tester.pumpAndSettle();
+    final sentence = find.text('Mara hat jetzt 12 Sticker.');
+    await tester.scrollUntilVisible(sentence, 150);
+    await tester.ensureVisible(sentence);
+    await tester.pumpAndSettle();
+    expect(sentence.hitTestable(), findsOneWidget);
+    final switchBack = find.byKey(const ValueKey('touch-switch-interaction'));
+    await tester.scrollUntilVisible(switchBack, 150);
+    await tester.ensureVisible(switchBack);
+    await tester.pumpAndSettle();
+    expect(switchBack.hitTestable(), findsOneWidget);
+    await tester.tap(switchBack);
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.byKey(const ValueKey('touch-story-interpretation-result')),
+      -150,
+    );
     expect(
-      find.byKey(const ValueKey('touch-switch-interaction')),
+      find.byKey(const ValueKey('touch-story-interpretation-result')),
       findsOneWidget,
     );
   });

@@ -72,7 +72,13 @@ void main() {
         task.acceptedAnswers.first,
       );
       await tester.scrollUntilVisible(answer, 150);
+      await tester.ensureVisible(answer);
+      await tester.pumpAndSettle();
       expect(answer.hitTestable(), findsOneWidget);
+      await tester.tap(answer);
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pumpAndSettle();
+      expect(find.widgetWithText(AppBar, 'Runde geschafft'), findsOneWidget);
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox.shrink());
       await tester.pump();

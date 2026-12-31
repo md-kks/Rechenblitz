@@ -23,8 +23,15 @@ Eigenständige, schulbuch- und übungsheftähnliche Aufgabenflächen für Klasse
 - Beide V2-Branches basieren auf `e98e791d2111cfda032e1a9a27ea49ad25ae481f` (gemeinsame V1); keine überschneidenden Dateipfade. Beide enthalten zusätzliche Widgettests. Git-Diff-Prüfungen bestanden; mathematische Mengenregeln zusätzlich in einem Python-Spiegel für 3.310 Kombinationen geprüft (kein Flutter-Test). Dart/Flutter in neuem Cloud-Checkout nicht verfügbar. Keine erneute SDK-Initialisierung nach Sperre, keine kompilierten Tests oder UI-Sichtung.
 - Didaktischer Rahmen: [PIKAS – Darstellungsmittel](https://pikas.dzlm.de/unterricht/zahlen-und-operationen/darstellungsmittel) und [KMK Deutsch Primarbereich](https://www.kmk.org/fileadmin/Dateien/veroeffentlichungen_beschluesse/2022/2022_06_23-Bista-Primarbereich-Deutsch.pdf); eigene Darstellungen, keine vorweggenommene Lösung.
 
+## V2 – Flutter-Qualifikation 31.12.2026
+- Geprüfter V2-Ausgangscommit: `26135156db7b32116096493febd0e1ee0b187c59`. Separater Testcheckout auf dem Mac mit vorhandener Flutter 3.50.1 stable / Dart 3.14.0, kein SDK-Upgrade, kein GitHub-CI-Lauf.
+- **44 gezielte Widgettests bestanden** (Heftaufgaben, Zahlenfreunde, Wortblitz, kleine Displays/Barrierefreiheit).
+- Erster vollständiger Lauf: 1.550 bestanden, 2 fehlgeschlagen (positionsabhängige Widgettests bei Scrollen langer Texte und Umschalten einer Sachaufgabe). Beide Tests korrigiert: echte sichtbare, antippbare Ziele nach Scrollen und Settling verifiziert; Deutschantwort jetzt tatsächlich abgegeben und Rundenerfolg geprüft; Rechenaufgabe schaltet beide Eingabemodi hin und zurück. Keine Lernlogik oder produktiven Widgets geändert.
+- **Wiederholung gesamte Testsuite: 1.552/1.552 bestanden**, Exit 0. Die zwei korrigierten Testdateien wurden unverändert aus dem geprüften Checkout übernommen.
+- Aktuelle Mac-SDK-Version erforderte lokal drei Änderungen der aufgelösten Abhängigkeiten (listen, test_api, vector_math) und generierte Analysekonfiguration; diese lokalen Anpassungen wurden nicht ins Repo übernommen. Original-Lockfile bleibt unverändert. Kein Claim über einen mit dem ursprünglichen Lockfile identischen Build. Physische Geräte-/Screenshotprüfung bleibt offen.
+
 ## Nächste Schritte
-1. Autorisierte, regulär verfügbare Flutter-Umgebung zur Verifikation verwenden, ohne laufende private Projekte zu stören; neue und bestehende Widgettests ausführen und echte UI auf kleinen und großen Displays prüfen.
+1. Physische Geräte-/Screenshotprüfung und Build der integrierten Fassung durchführen, sobald eine passende autorisierte Umgebung verfügbar ist; vor weiteren größeren UI-Änderungen Screenshots und ggf. Layoutkorrekturen prüfen. Keine Wiederholung der unveränderten erfolgreichen Gesamtsuite ohne neuen Entwicklungsanlass.
 2. Layoutfehler beheben und weitere Heft-Aufgabentypen gezielt entwickeln (Zahlenstrahl/Stellenwerttafel; Wortstämme oder Verlängern/Ableiten, Schreiblinien für relevante Aufgaben). Relevante Darstellungen an bestehende Aufgabenlogik anbinden; bereits umgesetzte Zehnerfelder/Silbenbögen nicht duplizieren.
 3. Bestehende adaptive Funktionalität prüfen: Fehlerhypothesen, gezielte Kontrollaufgaben, gestufte Hilfen, selbstständiger Transfer, Spacing. Neue Mechanismen mit synthetischen Fällen testen, nicht als validierte Lernwirkung ausgeben.
 
