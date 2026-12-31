@@ -19,8 +19,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 const yesKey='body:cube-net:fold:yes:local:opposite:1,0;0,1;1,1;2,1;3,1;1,2';
 const noKey='body:cube-net:fold:no:local:adjacent:0,0;1,0;2,0;0,1;1,1;2,1';
-const yesLabels={GridCell(0,1):'A',GridCell(1,1):'B',GridCell(2,1):'C'};
-const noLabels={GridCell(0,1):'A',GridCell(0,0):'B',GridCell(1,0):'C'};
+final yesLabels={GridCell(0,1):'A',GridCell(1,1):'B',GridCell(2,1):'C'};
+final noLabels={GridCell(0,1):'A',GridCell(0,0):'B',GridCell(1,0):'C'};
 const choices=['Ja, es lässt sich falten','Nein, es lässt sich nicht falten'];
 const prompt='Kann dieses Netz aus sechs Quadraten ohne Überlappung zu einem Würfel gefaltet werden?';
 CubeNetGiven given(bool yes)=>CubeNetGiven.fromTaskKey(yes?yesKey:noKey,labels:yes?yesLabels:noLabels)!;
