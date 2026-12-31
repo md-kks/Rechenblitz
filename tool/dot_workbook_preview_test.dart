@@ -1652,6 +1652,116 @@ void main() {
       matchesGoldenFile('goldens/dot-selbstlautbuchstaben.png'),
     );
   });
+
+  testWidgets('full mass conversion workbook help preview', (tester) async {
+    screen(tester);
+    final controller = AppController();
+    await controller.load();
+    controller.gradeLevel = GradeLevel.fourth;
+    controller.numberRange = NumberRangeLevel.thousand;
+    const exercise = CurriculumExercise(
+      mode: TrainingMode.advancedMeasures,
+      prompt: '3 kg sind wie viele g?',
+      answer: 3000,
+      hint: '1 kg = 1000 g.',
+      key: 'mass:kg:3',
+      answerSuffix: 'g',
+      maxAnswerValue: 20000,
+    );
+    await tester.pumpWidget(
+      RepaintBoundary(
+        key: screenshotKey,
+        child: MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: theme(LearningSubject.mathematics),
+          home: CurriculumTrainingScreen(
+            controller: controller,
+            mode: exercise.mode,
+            targetTasks: 1,
+            exerciseGenerator: _FixedCurriculumExercise(exercise),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    for (var attempt = 0; attempt < 2; attempt++) {
+      await tapVisible(
+        tester,
+        find.byKey(const ValueKey('touch-conversion-choice-0')),
+      );
+      final grid = find.byKey(const ValueKey('number-pad-grid'));
+      for (final digit in ['3', '0', '0']) {
+        await tapVisible(
+          tester,
+          find.descendant(of: grid, matching: find.text(digit)),
+        );
+      }
+      await tapVisible(tester, find.byKey(const ValueKey('number-pad-submit')));
+      if (attempt == 0) {
+        expect(find.textContaining('Rechenrichtung stimmt'), findsOneWidget);
+      }
+    }
+    await tapVisible(tester, find.byKey(const ValueKey('help-show-visual')));
+    final aid = find.byKey(const ValueKey('help-unit-conversion'));
+    await tester.ensureVisible(aid);
+    await tester.pumpAndSettle();
+    expect(
+      find.byKey(const ValueKey('workbook-thousand-reference')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: aid, matching: find.text('3000 g')),
+      findsNothing,
+    );
+    expect(tester.takeException(), isNull);
+    await expectLater(
+      find.byKey(screenshotKey),
+      matchesGoldenFile('goldens/dot-masse-umrechnung.png'),
+    );
+  });
+  testWidgets('full sentence pair workbook screen preview', (tester) async {
+    screen(tester);
+    final task = GermanTaskCatalog.tasks.firstWhere(
+      (task) => task.id == 'g2-punctuation-pair-heft',
+    );
+    await tester.pumpWidget(
+      RepaintBoundary(
+        key: screenshotKey,
+        child: MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: theme(LearningSubject.german),
+          home: GermanTrainingScreen(
+            gradeLevel: task.recommendedFromGrade,
+            tasks: [task],
+            speak: (_) async {},
+            now: () => DateTime(2026, 12, 31),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    for (final choice in ['Aussagesatz', '?']) {
+      await tapVisible(
+        tester,
+        find.byKey(
+          ValueKey('german-token-${task.id}-${task.choices.indexOf(choice)}'),
+        ),
+      );
+    }
+    await tapVisible(tester, find.byKey(const ValueKey('german-token-submit')));
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, 900));
+    await tester.pumpAndSettle();
+    expect(find.text('Wo ist dein Heft?'), findsOneWidget);
+    expect(
+      find.text('Das Satzzeichen passt. Prüfe noch die Satzart.'),
+      findsOneWidget,
+    );
+    expect(tester.takeException(), isNull);
+    await expectLater(
+      find.byKey(screenshotKey),
+      matchesGoldenFile('goldens/dot-satzart-satzzeichen.png'),
+    );
+  });
 }
 
 class _FixedCurriculumExercise extends CurriculumExerciseGenerator {
