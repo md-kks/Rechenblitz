@@ -585,32 +585,74 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
 
   Widget _buildTokenSelection(BuildContext context) {
     final choices = _presentedChoices();
+    final isWordFamily = _task.competencyId == GermanCompetencyId.wordFamilies;
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final wordField = Wrap(
+      spacing: isWordFamily ? 12 : 10,
+      runSpacing: 10,
+      children: choices.asMap().entries.map((entry) {
+        final selected = _orderedWords.contains(entry.value);
+        return FilterChip(
+          key: ValueKey('german-token-${_task.id}-${entry.key}'),
+          label: Text(entry.value),
+          selected: selected,
+          // A mark on the paper means only "I chose this word".
+          // The correct set never influences the visual state.
+          backgroundColor: isWordFamily ? scheme.surface : null,
+          selectedColor: isWordFamily ? scheme.primaryContainer : null,
+          labelStyle: isWordFamily
+              ? theme.textTheme.titleLarge?.copyWith(
+                  color: selected ? scheme.onPrimaryContainer : scheme.onSurface,
+                  fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                )
+              : null,
+          shape: isWordFamily
+              ? RoundedRectangleBorder(borderRadius: BorderRadius.circular(4))
+              : null,
+          side: isWordFamily
+              ? BorderSide(
+                  color: selected ? scheme.onPrimaryContainer : scheme.outline,
+                  width: selected ? 2 : 1,
+                )
+              : null,
+          checkmarkColor: isWordFamily ? scheme.onPrimaryContainer : null,
+          showCheckmark: isWordFamily ? true : null,
+          materialTapTargetSize: isWordFamily ? MaterialTapTargetSize.padded : null,
+          onSelected: (value) {
+            setState(() {
+              if (value) {
+                _orderedWords.add(entry.value);
+              } else {
+                _orderedWords.remove(entry.value);
+              }
+              _feedback = null;
+            });
+            _emitDraft();
+          },
+        );
+      }).toList(),
+    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        Wrap(
-          spacing: 10,
-          runSpacing: 10,
-          children: choices.asMap().entries.map((entry) {
-            final selected = _orderedWords.contains(entry.value);
-            return FilterChip(
-              key: ValueKey('german-token-${_task.id}-${entry.key}'),
-              label: Text(entry.value),
-              selected: selected,
-              onSelected: (value) {
-                setState(() {
-                  if (value) {
-                    _orderedWords.add(entry.value);
-                  } else {
-                    _orderedWords.remove(entry.value);
-                  }
-                  _feedback = null;
-                });
-                _emitDraft();
-              },
-            );
-          }).toList(),
-        ),
+        if (isWordFamily)
+          Card(
+            key: const ValueKey('german-word-family-sheet'),
+            margin: EdgeInsets.zero,
+            color: scheme.surface,
+            elevation: 0,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(8),
+              side: BorderSide(color: scheme.outlineVariant),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.all(12),
+              child: wordField,
+            ),
+          )
+        else
+          wordField,
         const SizedBox(height: 14),
         Row(
           children: <Widget>[
