@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 
 import '../models/touch_interaction.dart';
 import 'number_answer_pad.dart';
+import 'number_bond_frame.dart';
 
 class TouchAnswerInteraction extends StatefulWidget {
   const TouchAnswerInteraction({
@@ -219,6 +220,7 @@ class _TouchAnswerInteractionState extends State<TouchAnswerInteraction> {
     romanReadFeedback = '';
     romanBuiltSymbols.clear();
     selectedInverseOperation = null;
+    numberBondMissing = 0;
     if (widget.plan.kind == TouchInteractionKind.largeNumberDecompose &&
         widget.plan.dataValues.isNotEmpty) {
       largePlaceDigits.addAll(
@@ -1187,27 +1189,53 @@ class _TouchAnswerInteractionState extends State<TouchAnswerInteraction> {
               ),
         ),
         const SizedBox(height: 10),
-        Wrap(
+        Column(
           key: const ValueKey('touch-number-bond-groups'),
-          alignment: WrapAlignment.center,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          spacing: 10,
-          runSpacing: 10,
           children: [
-            _StaticCounterGroup(label: 'Bekannter Teil', count: known),
-            const Icon(Icons.add_rounded),
-            _CounterGroupCard(
+            NumberBondFrame(
+              target: target,
+              known: known,
+              placed: numberBondMissing,
+            ),
+            const SizedBox(height: 8),
+            Wrap(
+              alignment: WrapAlignment.center,
+              spacing: 16,
+              runSpacing: 4,
+              children: [
+                Text('● Vorgegeben: $known'),
+                const Text('○ Selbst gelegt'),
+              ],
+            ),
+            const SizedBox(height: 4),
+            Wrap(
               key: const ValueKey('touch-number-bond-missing'),
-              label: 'Fehlender Teil',
-              count: numberBondMissing,
-              onAdd: widget.locked || numberBondMissing >= target
-                  ? null
-                  : () => setState(() => numberBondMissing += 1),
-              onRemove: widget.locked || numberBondMissing == 0
-                  ? null
-                  : () => setState(() => numberBondMissing -= 1),
-              addKey: const ValueKey('touch-number-bond-add'),
-              removeKey: const ValueKey('touch-number-bond-remove'),
+              alignment: WrapAlignment.center,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 8,
+              children: [
+                IconButton(
+                  key: const ValueKey('touch-number-bond-remove'),
+                  tooltip: 'Einen Punkt entfernen',
+                  onPressed: widget.locked || numberBondMissing == 0
+                      ? null
+                      : () => setState(() => numberBondMissing -= 1),
+                  icon: const Icon(Icons.remove_circle_outline_rounded),
+                ),
+                Text(
+                  '$numberBondMissing',
+                  key: const ValueKey('touch-number-bond-count'),
+                  style: Theme.of(context).textTheme.titleLarge,
+                ),
+                IconButton(
+                  key: const ValueKey('touch-number-bond-add'),
+                  tooltip: 'Einen Punkt hinzufügen',
+                  onPressed: widget.locked || numberBondMissing >= target
+                      ? null
+                      : () => setState(() => numberBondMissing += 1),
+                  icon: const Icon(Icons.add_circle_outline_rounded),
+                ),
+              ],
             ),
           ],
         ),
