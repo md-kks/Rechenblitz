@@ -2586,6 +2586,98 @@ void main() {
       matchesGoldenFile('goldens/dot-satzglied-wann-markierung.png'),
     );
   });
+  testWidgets('full rounding midpoint workbook screen preview', (tester) async {
+    screen(tester);
+    final controller = AppController();
+    await controller.load();
+    controller.gradeLevel = GradeLevel.third;
+    controller.numberRange = NumberRangeLevel.thousand;
+    const exercise = CurriculumExercise(
+      mode: TrainingMode.rounding,
+      prompt: 'Runde 350 auf Hunderter.',
+      answer: 400,
+      hint: 'Vergleiche die Rundungsstelle.',
+      key: 'round:350:100',
+      maxAnswerValue: 1000,
+    );
+    await tester.pumpWidget(
+      RepaintBoundary(
+        key: screenshotKey,
+        child: MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: theme(LearningSubject.mathematics),
+          home: CurriculumTrainingScreen(
+            controller: controller,
+            mode: exercise.mode,
+            targetTasks: 1,
+            exerciseGenerator: _FixedCurriculumExercise(exercise),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final list = find
+        .descendant(
+          of: find.byKey(const ValueKey('curriculum-training-scroll')),
+          matching: find.byType(Scrollable),
+        )
+        .first;
+    await tapVisible(
+      tester,
+      find.byKey(const ValueKey('touch-rounding-lower')),
+    );
+    tester.state<ScrollableState>(list).position.jumpTo(0);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('genau auf der Mitte'), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('touch-rounding-position')),
+      findsOneWidget,
+    );
+    expect(tester.takeException(), isNull);
+    await expectLater(
+      find.byKey(screenshotKey),
+      matchesGoldenFile('goldens/dot-runden-mittelpunkt.png'),
+    );
+  });
+  testWidgets('full verb inflection choice workbook screen preview', (
+    tester,
+  ) async {
+    screen(tester);
+    final task = GermanTaskCatalog.tasks.firstWhere(
+      (task) => task.id == 'g2-verb-inflect-go',
+    );
+    await tester.pumpWidget(
+      RepaintBoundary(
+        key: screenshotKey,
+        child: MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: theme(LearningSubject.german),
+          home: GermanTrainingScreen(
+            gradeLevel: task.recommendedFromGrade,
+            tasks: [task],
+            speak: (_) async {},
+            now: () => DateTime(2026, 12, 31),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tapVisible(tester, find.widgetWithText(FilledButton, 'gehe'));
+    await tester.drag(find.byType(ListView), const Offset(0, -900));
+    await tester.pumpAndSettle();
+    expect(find.text('Du gehe nach Hause.'), findsOneWidget);
+    expect(
+      find.text('Noch nicht. Diese Verbform passt zur Person „ich“.'),
+      findsOneWidget,
+    );
+    expect(find.text('Du gehst nach Hause.'), findsNothing);
+    expect(find.text('Grundform: gehen'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await expectLater(
+      find.byKey(screenshotKey),
+      matchesGoldenFile('goldens/dot-verb-person-luecke.png'),
+    );
+  });
 }
 
 class _FixedCurriculumExercise extends CurriculumExerciseGenerator {
