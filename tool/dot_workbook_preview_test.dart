@@ -15,6 +15,7 @@ import 'package:rechenblitz/screens/structured_training_screen.dart';
 import 'package:rechenblitz/services/adaptive_engine.dart';
 import 'package:rechenblitz/services/app_controller.dart';
 import 'package:rechenblitz/subjects/german/german_task_catalog.dart';
+import 'package:rechenblitz/subjects/german/german_vocabulary_touch_task_catalog.dart';
 import 'package:rechenblitz/subjects/german/screens/german_training_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -239,6 +240,84 @@ void main() {
     await expectLater(
       find.byKey(screenshotKey),
       matchesGoldenFile('goldens/dot-auslaut.png'),
+    );
+  });
+  testWidgets('full number line screen preview', (tester) async {
+    screen(tester);
+    final controller = AppController();
+    await controller.load();
+    controller.gradeLevel = GradeLevel.second;
+    controller.numberRange = NumberRangeLevel.twenty;
+    const exercise = StructuredExercise(
+      mode: TrainingMode.sequences,
+      key: 'sequence:+:2:5',
+      prompt: '2, 7, 12, ?',
+      answer: 17,
+      hint: 'Vergleiche zwei Nachbarzahlen.',
+    );
+    await tester.pumpWidget(
+      RepaintBoundary(
+        key: screenshotKey,
+        child: MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: theme(LearningSubject.mathematics),
+          home: StructuredTrainingScreen(
+            controller: controller,
+            mode: TrainingMode.sequences,
+            targetTasks: 1,
+            exerciseGenerator: _FixedExercise(exercise),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(
+      find.byKey(const ValueKey('workbook-number-line-ticks')),
+      findsOneWidget,
+    );
+    final slider = find.byKey(const ValueKey('touch-number-line-slider'));
+    tester.widget<Slider>(slider).onChanged!(15);
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    await expectLater(
+      find.byKey(screenshotKey),
+      matchesGoldenFile('goldens/dot-zahlenstrahl.png'),
+    );
+  });
+
+  testWidgets('full word family screen preview', (tester) async {
+    screen(tester);
+    final task = GermanVocabularyTouchTaskCatalog.tasks.firstWhere(
+      (task) => task.id == 'g3-family-mark-play',
+    );
+    await tester.pumpWidget(
+      RepaintBoundary(
+        key: screenshotKey,
+        child: MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: theme(LearningSubject.german),
+          home: GermanTrainingScreen(
+            gradeLevel: task.recommendedFromGrade,
+            tasks: [task],
+            speak: (_) async {},
+            now: () => DateTime(2026, 12, 31),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tapVisible(tester, find.widgetWithText(FilterChip, 'Spiegel'));
+    await tapVisible(tester, find.widgetWithText(FilterChip, 'Spieler'));
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, 600));
+    await tester.pumpAndSettle();
+    expect(
+      find.byKey(const ValueKey('german-word-family-sheet')),
+      findsOneWidget,
+    );
+    expect(tester.takeException(), isNull);
+    await expectLater(
+      find.byKey(screenshotKey),
+      matchesGoldenFile('goldens/dot-wortfamilie.png'),
     );
   });
 }

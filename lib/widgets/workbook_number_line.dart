@@ -56,7 +56,9 @@ class WorkbookNumberLine extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    final textStyle = Theme.of(context).textTheme.bodySmall!;
+    final textStyle = DefaultTextStyle.of(context).style.merge(
+      Theme.of(context).textTheme.bodySmall,
+    );
     final scaler = MediaQuery.textScalerOf(context);
     final direction = Directionality.of(context);
     double labelWidth(int value) {
@@ -73,10 +75,9 @@ class WorkbookNumberLine extends StatelessWidget {
     return LayoutBuilder(builder: (context, constraints) {
       final width = constraints.maxWidth;
       final widest = math.max(labelWidth(minValue), labelWidth(maxValue));
-      final inset = math.min(width * .32, math.max(20.0, widest / 2 + 5));
+      final inset = math.min(width * .40, math.max(20.0, widest / 2 + 5));
       final trackWidth = math.max(0.0, width - 2 * inset);
       final span = maxValue - minValue;
-      final labels = axisLabels(minValue, maxValue, trackWidth, widest + 10);
       final pixelsPerUnit = span > 0 ? trackWidth / span : 0.0;
       final tickStep = _stepForSpacing(pixelsPerUnit, 4);
       final labelPainter = TextPainter(
@@ -87,6 +88,18 @@ class WorkbookNumberLine extends StatelessWidget {
       final labelHeight = labelPainter.height + 5;
       labelPainter.dispose();
       double x(int value) => inset + (value - minValue) * pixelsPerUnit;
+      double labelLeft(int value) => (x(value) - labelWidth(value) / 2)
+          .clamp(0.0, math.max(0.0, width - labelWidth(value)))
+          .toDouble();
+      // At large accessibility text sizes two long endpoint numbers may
+      // physically exceed the available width. Preserve their font size,
+      // use separate rows instead of overlapping, and omit interior labels.
+      final staggerEndpoints = span > 0 &&
+          labelLeft(minValue) + labelWidth(minValue) + 10 >
+              labelLeft(maxValue);
+      final labels = staggerEndpoints
+          ? [minValue, maxValue]
+          : axisLabels(minValue, maxValue, trackWidth, widest + 10);
 
       // German mathematics uses increasing values from left to right.
       return Directionality(
@@ -141,15 +154,17 @@ class WorkbookNumberLine extends StatelessWidget {
               ),
             ),
             SizedBox(
-              height: labelHeight,
+              height: labelHeight * (staggerEndpoints ? 2 : 1),
               child: Stack(
                 fit: StackFit.expand,
                 children: [
                   for (final value in labels)
                     Positioned(
                       key: ValueKey('workbook-number-line-label-$value'),
-                      left: x(value) - labelWidth(value) / 2,
-                      top: 0,
+                      left: labelLeft(value),
+                      top: staggerEndpoints && value == maxValue
+                          ? labelHeight
+                          : 0,
                       child: Text('$value', style: textStyle),
                     ),
                 ],

@@ -98,7 +98,15 @@ void main() {
     final maxRect = tester.getRect(label(1000000));
     expect(minRect.left, greaterThanOrEqualTo(0));
     expect(maxRect.right, lessThanOrEqualTo(320));
-    expect(minRect.right, lessThan(maxRect.left));
+    expect(minRect.right, lessThanOrEqualTo(320));
+    expect(maxRect.left, greaterThanOrEqualTo(0));
+    // Both endpoints must remain fully visible with no real overlap. When
+    // their x extents cannot fit on one row, the full-size labels are staggered.
+    expect(minRect.overlaps(maxRect), isFalse);
+    if (minRect.right >= maxRect.left) {
+      expect(minRect.bottom, lessThanOrEqualTo(maxRect.top));
+      expect(maxRect.top, greaterThan(minRect.top));
+    }
     final slider = find.byKey(const ValueKey('touch-number-line-slider'));
     expect(tester.widget<Slider>(slider).value, 999997);
     expect(answers, isEmpty);
