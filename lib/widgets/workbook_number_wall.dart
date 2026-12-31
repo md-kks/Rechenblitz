@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'workbook_text_layout.dart';
 
 /// An original workbook-style number wall. Only visible values are rendered;
 /// the hidden value is never used for sizing, text, or accessibility.
@@ -31,24 +32,14 @@ class WorkbookNumberWall extends StatelessWidget {
       fontSize: 20,
       fontWeight: FontWeight.w700,
     );
-    final scaler = MediaQuery.textScalerOf(context);
     var minWidth = 56.0;
     var height = 50.0;
     for (var index = 0; index < 6; index++) {
-      final painter = TextPainter(
-        text: TextSpan(
-          text: index == hiddenIndex ? '?' : '${values[index]}',
-          style: style,
-        ),
-        textDirection: Directionality.of(context),
-        textScaler: scaler,
-        maxLines: 1,
-      )..layout();
-      // Four logical pixels of horizontal breathing room per side suffice
-      // for centered digits. Keep the larger vertical padding/touch target.
-      minWidth = math.max(minWidth, painter.width + 8);
-      height = math.max(height, painter.height + 16);
-      painter.dispose();
+      final measured = workbookGlyphSize(
+        context, index == hiddenIndex ? '?' : '${values[index]}', style,
+      );
+      minWidth = math.max(minWidth, measured.width + 8);
+      height = math.max(height, measured.height + 16);
     }
     const gap = 4.0;
     return LayoutBuilder(builder: (context, constraints) {
@@ -76,7 +67,7 @@ class WorkbookNumberWall extends StatelessWidget {
               width: missing || highlighted.contains(index) || candidate ? 2 : 1,
             ),
           ),
-          child: Text(label, style: style),
+          child: WorkbookGlyphText(label, style: style),
         );
         final child = missing && onAccept != null
             ? DragTarget<int>(

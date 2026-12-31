@@ -24,6 +24,7 @@ import '../widgets/number_answer_pad.dart';
 import '../widgets/round_completion_dialog.dart';
 import '../widgets/touch_answer_interaction.dart';
 import '../widgets/workbook_task_panel.dart';
+import '../widgets/workbook_text_layout.dart';
 import '../widgets/workbook_rectangle.dart';
 import '../widgets/workbook_bar_chart.dart';
 import '../widgets/workbook_fraction_strip.dart';
@@ -880,7 +881,13 @@ class _CurriculumTrainingScreenState extends State<CurriculumTrainingScreen>
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(widget.mode.title),
+        toolbarHeight: workbookToolbarHeight(context, widget.mode.title,
+          reservedActions: (widget.timeLimit != null ? workbookGlyphSize(context,
+                  '${remainingSeconds! ~/ 60}:${(remainingSeconds % 60).toString().padLeft(2, '0')}',
+                  const TextStyle(fontSize: 18,fontWeight: FontWeight.w800)).width + 18 : 0) +
+              (compactHeight && _manualHelpAvailable && !showHint ? 48 : 0),
+        ),
+        title: Text(widget.mode.title, maxLines: 4, softWrap: true, overflow: TextOverflow.visible),
         actions: [
           if (widget.timeLimit != null)
             Padding(

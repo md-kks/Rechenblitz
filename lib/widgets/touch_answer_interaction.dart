@@ -15,6 +15,7 @@ import 'workbook_bar_chart.dart';
 import 'workbook_fraction_strip.dart';
 import 'workbook_clock_face.dart';
 import 'workbook_time_line.dart';
+import 'workbook_text_layout.dart';
 
 class TouchAnswerInteraction extends StatefulWidget {
   const TouchAnswerInteraction({
@@ -1485,13 +1486,14 @@ class _TouchAnswerInteractionState extends State<TouchAnswerInteraction> {
             borderRadius: BorderRadius.circular(16),
             color: Theme.of(context).colorScheme.surfaceContainerHighest,
           ),
-          child: Text(
-            built.isEmpty ? '…' : built,
-            style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                  fontWeight: FontWeight.w900,
-                  letterSpacing: 3,
-                ),
-          ),
+          child: built.isEmpty
+              ? WorkbookGlyphText('…', style: Theme.of(context).textTheme.headlineMedium!.copyWith(
+                  fontWeight: FontWeight.w900, letterSpacing: 3,
+                ))
+              : Text(built, textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                    fontWeight: FontWeight.w900, letterSpacing: 3,
+                  )),
         ),
         const SizedBox(height: 10),
         Wrap(
@@ -2011,7 +2013,8 @@ class _TouchAnswerInteractionState extends State<TouchAnswerInteraction> {
               spacing: 6,
               runSpacing: 6,
               children: [
-                Chip(label: Text(structureTitle())),
+                Text(structureTitle(), textAlign: TextAlign.center,
+                    style: Theme.of(context).textTheme.labelLarge),
                 if (verifiedChunks.isNotEmpty)
                   Chip(
                     avatar: const Icon(Icons.check_rounded, size: 18),
@@ -2465,10 +2468,13 @@ class _TouchAnswerInteractionState extends State<TouchAnswerInteraction> {
         structureCard(),
         const SizedBox(height: 12),
         if (skipRelation)
-          Chip(
+          Row(
             key: const ValueKey('touch-reasoning-relation-checked'),
-            avatar: const Icon(Icons.check_rounded, size: 18),
-            label: Text(relationLabels[relationIndex]),
+            children: [
+              const Icon(Icons.check_rounded, size: 18),
+              const SizedBox(width: 8),
+              Expanded(child: Text(relationLabels[relationIndex])),
+            ],
           )
         else ...[
           const Text(
@@ -2477,24 +2483,21 @@ class _TouchAnswerInteractionState extends State<TouchAnswerInteraction> {
             style: TextStyle(fontWeight: FontWeight.w800),
           ),
           const SizedBox(height: 8),
-          Wrap(
+          Column(
             key: const ValueKey('touch-reasoning-relations'),
-            alignment: WrapAlignment.center,
-            spacing: 8,
-            runSpacing: 8,
             children: [
-              for (var index = 0; index < relationLabels.length; index++)
-                ChoiceChip(
+              for (var index = 0; index < relationLabels.length; index++) ...[
+                WorkbookChoiceTile(
                   key: ValueKey('touch-reasoning-relation-$index'),
                   selected: selectedReasoningRelation == index,
-                  label: Text(relationLabels[index]),
-                  onSelected: widget.locked
-                      ? null
-                      : (_) => setState(() {
-                            selectedReasoningRelation = index;
-                            selectedReasoningCause = null;
-                          }),
+                  label: relationLabels[index],
+                  onPressed: widget.locked ? null : () => setState(() {
+                    selectedReasoningRelation = index;
+                    selectedReasoningCause = null;
+                  }),
                 ),
+                const SizedBox(height: 8),
+              ],
             ],
           ),
         ],
@@ -2510,13 +2513,13 @@ class _TouchAnswerInteractionState extends State<TouchAnswerInteraction> {
             causeLabels.length,
             (index) => Padding(
               padding: const EdgeInsets.only(bottom: 8),
-              child: ChoiceChip(
+              child: WorkbookChoiceTile(
                 key: ValueKey('touch-reasoning-cause-$index'),
                 selected: selectedReasoningCause == index,
-                label: Text(causeLabels[index]),
-                onSelected: widget.locked
+                label: causeLabels[index],
+                onPressed: widget.locked
                     ? null
-                    : (_) => setState(() => selectedReasoningCause = index),
+                    : () => setState(() => selectedReasoningCause = index),
               ),
             ),
           ),
@@ -5402,28 +5405,30 @@ class _TouchAnswerInteractionState extends State<TouchAnswerInteraction> {
           style: Theme.of(context).textTheme.titleMedium,
         ),
         const SizedBox(height: 10),
-        Wrap(
-          key: const ValueKey('touch-combo-grid'),
-          spacing: 6,
-          runSpacing: 6,
-          children: [
-            for (var index = 0; index < total; index++)
-              FilterChip(
-                key: ValueKey('touch-combo-$index'),
-                selected: selectedCombinations.contains(index),
-                label: Text(combinationLabel(index)),
-                onSelected: widget.locked
-                    ? null
-                    : (selected) => setState(() {
-                          if (selected) {
-                            selectedCombinations.add(index);
-                          } else {
-                            selectedCombinations.remove(index);
-                          }
-                        }),
-              ),
-          ],
-        ),
+        LayoutBuilder(builder: (context, constraints) {
+          final wide = constraints.maxWidth >= 300 &&
+              MediaQuery.textScalerOf(context).scale(14) <= 19;
+          final width = wide ? (constraints.maxWidth - 6) / 2 : constraints.maxWidth;
+          return Wrap(
+            key: const ValueKey('touch-combo-grid'),
+            spacing: 6,
+            runSpacing: 6,
+            children: [
+              for (var index = 0; index < total; index++)
+                SizedBox(
+                  width: width,
+                  child: WorkbookChoiceTile(
+                    key: ValueKey('touch-combo-$index'),
+                    selected: selectedCombinations.contains(index),
+                    label: combinationLabel(index),
+                    onPressed: widget.locked ? null : () => setState(() {
+                      if (!selectedCombinations.add(index)) selectedCombinations.remove(index);
+                    }),
+                  ),
+                ),
+            ],
+          );
+        }),
         const SizedBox(height: 10),
         FilledButton.tonalIcon(
           key: const ValueKey('touch-combo-submit'),
@@ -5796,31 +5801,28 @@ class _TouchAnswerInteractionState extends State<TouchAnswerInteraction> {
           style: Theme.of(context).textTheme.bodyLarge,
         ),
         const SizedBox(height: 8),
-        Wrap(
-          alignment: WrapAlignment.center,
-          spacing: 8,
-          runSpacing: 8,
-          children: [
-            ChoiceChip(
-              key: const ValueKey('touch-clock-hour-hand'),
-              label: Text(wrapHandLabels ? 'Kurzer\nZeiger' : 'Kurzer Zeiger', textAlign: TextAlign.center),
-              avatar: const Icon(Icons.schedule_rounded),
-              selected: !clockMinuteHandActive,
-              onSelected: widget.locked
-                  ? null
-                  : (_) => setState(() => clockMinuteHandActive = false),
-            ),
-            ChoiceChip(
-              key: const ValueKey('touch-clock-minute-hand'),
-              label: Text(wrapHandLabels ? 'Langer\nZeiger' : 'Langer Zeiger', textAlign: TextAlign.center),
-              avatar: const Icon(Icons.more_time_rounded),
-              selected: clockMinuteHandActive,
-              onSelected: widget.locked
-                  ? null
-                  : (_) => setState(() => clockMinuteHandActive = true),
-            ),
-          ],
-        ),
+        LayoutBuilder(builder: (context, constraints) {
+          final wide = !wrapHandLabels && constraints.maxWidth >= 260;
+          final width = wide ? (constraints.maxWidth - 8) / 2 : constraints.maxWidth;
+          return Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              SizedBox(width: width, child: WorkbookChoiceTile(
+                key: const ValueKey('touch-clock-hour-hand'),
+                label: 'Kurzer Zeiger',
+                selected: !clockMinuteHandActive,
+                onPressed: widget.locked ? null : () => setState(() => clockMinuteHandActive = false),
+              )),
+              SizedBox(width: width, child: WorkbookChoiceTile(
+                key: const ValueKey('touch-clock-minute-hand'),
+                label: 'Langer Zeiger',
+                selected: clockMinuteHandActive,
+                onPressed: widget.locked ? null : () => setState(() => clockMinuteHandActive = true),
+              )),
+            ],
+          );
+        }),
         const SizedBox(height: 10),
         WorkbookClockFace(
           hour: selectedHour,

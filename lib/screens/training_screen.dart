@@ -20,6 +20,7 @@ import '../widgets/number_answer_pad.dart';
 import '../widgets/round_completion_dialog.dart';
 import '../widgets/touch_answer_interaction.dart';
 import '../widgets/workbook_task_panel.dart';
+import '../widgets/workbook_text_layout.dart';
 
 class TrainingScreen extends StatefulWidget {
   const TrainingScreen({
@@ -975,7 +976,12 @@ class _TrainingScreenState extends State<TrainingScreen>
             .toInt();
     return Scaffold(
       appBar: AppBar(
-        title: Text(widget.mode.title),
+        toolbarHeight: workbookToolbarHeight(context, widget.mode.title,
+          reservedActions: visibleTimer ? workbookGlyphSize(context,
+                  '${remainingSeconds! ~/ 60}:${(remainingSeconds % 60).toString().padLeft(2, '0')}',
+                  const TextStyle(fontSize: 18,fontWeight: FontWeight.w800)).width + 18 : 0,
+        ),
+        title: Text(widget.mode.title, maxLines: 4, softWrap: true, overflow: TextOverflow.visible),
         actions: [
           if (visibleTimer)
             Padding(
