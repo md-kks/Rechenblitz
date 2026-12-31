@@ -158,8 +158,17 @@ void main(){
        for(final digit in '$n'.split(''))await tap(find.descendant(of:grid,matching:find.text(digit)));
        await tap(find.byKey(const ValueKey('number-pad-submit')));
      }
-     await build(layers);await answer(number);expect(find.textContaining(message),findsOneWidget);
-     await answer(number);await tap(find.byKey(const ValueKey('help-show-visual')));
+     await build(layers);await answer(number);
+     // Feedback sits above the touch card in a lazy list. Read the actual
+     // visible message, not an offscreen widget or a private controller field.
+     tester.state<ScrollableState>(list).position.jumpTo(0);await tester.pumpAndSettle();
+     final feedback=find.textContaining(message);
+     if(feedback.evaluate().isEmpty)await tester.scrollUntilVisible(feedback,200,scrollable:list);
+     await tester.ensureVisible(feedback);await tester.pumpAndSettle();
+     expect(feedback.hitTestable(),findsOneWidget);
+     await answer(number);
+     tester.state<ScrollableState>(list).position.jumpTo(0);await tester.pumpAndSettle();
+     await tap(find.byKey(const ValueKey('help-show-visual')));
      final aid=find.byKey(const ValueKey('help-volume-layers'));expect(aid,findsOneWidget);
      final model=tester.widget<WorkbookVolumeCuboid>(find.descendant(of:aid,matching:find.byType(WorkbookVolumeCuboid)));
      expect(model.builtLayers,1);

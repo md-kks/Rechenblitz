@@ -1,5 +1,8 @@
 import '../models/length_conversion_given.dart';
 import '../models/volume_cuboid_given.dart';
+import '../widgets/workbook_volume_cuboid.dart';
+import '../models/dice_event_given.dart';
+import '../widgets/workbook_dice_outcomes.dart';
 import '../widgets/workbook_length_conversion.dart';
 import '../models/probability_bag_given.dart';
 import '../widgets/workbook_probability_bag.dart';
@@ -1038,6 +1041,14 @@ class _CurriculumTrainingScreenState extends State<CurriculumTrainingScreen>
                 if (ProbabilityBagGiven.fromTaskKey(current.key) case final bag?)
                   if (!(_checkpointsComplete&&useTouchInput&&_touchInteraction?.kind==TouchInteractionKind.probabilityBagComparison)) ...[
                     SizedBox(height:visualGap),WorkbookProbabilityBag(given:bag),
+                  ],
+                if (VolumeCuboidGiven.fromTaskKey(current.key) case final cuboid?)
+                  if (!(_checkpointsComplete&&useTouchInput&&_touchInteraction?.kind==TouchInteractionKind.volumeLayerBuilder)) ...[
+                    SizedBox(height:visualGap),WorkbookVolumeCuboid(given:cuboid),
+                  ],
+                if (DiceEventGiven.fromTaskKey(current.key)!=null)
+                  if (!(_checkpointsComplete&&useTouchInput&&_touchInteraction?.kind==TouchInteractionKind.probabilityOutcomes)) ...[
+                    SizedBox(height:visualGap),const WorkbookDiceOutcomes(),
                   ],
                 if (UnitConversionGiven.fromTaskKey(current.key) case final length?)
                   if (!(_checkpointsComplete&&useTouchInput&&_touchInteraction?.kind==TouchInteractionKind.unitConversionMachine)) ...[
