@@ -959,11 +959,17 @@ class _TrainingScreenState extends State<TrainingScreen>
   Widget build(BuildContext context) {
     final screenHeight = MediaQuery.sizeOf(context).height;
     final compactHeight = screenHeight < 720;
+    // On the shortest standard-size phone, reclaim decorative whitespace
+    // rather than reducing the digit glyphs or their touch targets. Enlarged
+    // accessibility text retains its measured layout and can scroll.
+    final shortStandardViewport = screenHeight < 600 &&
+        MediaQuery.textScalerOf(context).scale(1) <= 1;
     final pagePadding = EdgeInsets.symmetric(
       horizontal: compactHeight ? 16 : 20,
-      vertical: compactHeight ? 10 : 20,
+      vertical: shortStandardViewport ? 6 : (compactHeight ? 10 : 20),
     );
-    final largeGap = compactHeight ? 10.0 : 20.0;
+    final largeGap =
+        shortStandardViewport ? 8.0 : (compactHeight ? 10.0 : 20.0);
     final answerGap = compactHeight ? 10.0 : 24.0;
     final taskFontSize = compactHeight ? 42.0 : 52.0;
     final numberFriendFontSize = compactHeight ? 40.0 : 48.0;
