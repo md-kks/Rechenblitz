@@ -815,6 +815,98 @@ void main() {
       matchesGoldenFile('goldens/dot-uhrzeit.png'),
     );
   });
+  testWidgets('full verb gap workbook screen preview', (tester) async {
+    screen(tester);
+    final task = GermanTaskCatalog.tasks.firstWhere(
+      (task) => task.id == 'g4-tense-go-perfect-build',
+    );
+    await tester.pumpWidget(
+      RepaintBoundary(
+        key: screenshotKey,
+        child: MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: theme(LearningSubject.german),
+          home: GermanTrainingScreen(
+            gradeLevel: task.recommendedFromGrade,
+            tasks: [task],
+            speak: (_) async {},
+            now: () => DateTime(2026, 12, 31),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tapVisible(tester, find.widgetWithText(FilledButton, 'ge'));
+    await tapVisible(
+      tester,
+      find.byKey(const ValueKey('german-word-builder-submit')),
+    );
+    await tapVisible(tester, find.widgetWithText(FilledButton, 'gang'));
+    await tapVisible(tester, find.widgetWithText(FilledButton, 't'));
+    await tapVisible(
+      tester,
+      find.byKey(const ValueKey('german-word-builder-submit')),
+    );
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, 600));
+    await tester.pumpAndSettle();
+    expect(find.text('Mia ist nach Hause gegangt.'), findsOneWidget);
+    expect(find.text('Mia ist nach Hause gegangen.'), findsNothing);
+    expect(tester.takeException(), isNull);
+    await expectLater(
+      find.byKey(screenshotKey),
+      matchesGoldenFile('goldens/dot-verbformen.png'),
+    );
+  });
+  testWidgets('full duration workbook screen preview', (tester) async {
+    screen(tester);
+    final controller = AppController();
+    await controller.load();
+    controller.gradeLevel = GradeLevel.fourth;
+    controller.numberRange = NumberRangeLevel.hundred;
+    const exercise = CurriculumExercise(
+      mode: TrainingMode.timeDurations,
+      prompt:
+          'Beginn: 07:45 Uhr\nEnde: 09:15 Uhr\nWie viele Minuten dauert es?',
+      answer: 90,
+      hint: 'Teile die Zeit in Etappen.',
+      key: 'duration:465:90',
+      answerSuffix: 'min',
+      maxAnswerValue: 240,
+    );
+    await tester.pumpWidget(
+      RepaintBoundary(
+        key: screenshotKey,
+        child: MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: theme(LearningSubject.mathematics),
+          home: CurriculumTrainingScreen(
+            controller: controller,
+            mode: TrainingMode.timeDurations,
+            targetTasks: 1,
+            exerciseGenerator: _FixedCurriculumExercise(exercise),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tapVisible(
+      tester,
+      find.byKey(const ValueKey('touch-duration-step-15')),
+    );
+    expect(find.text('Gezählte Dauer: 15 min'), findsOneWidget);
+    await tapVisible(
+      tester,
+      find.byKey(const ValueKey('touch-duration-submit')),
+    );
+    expect(find.textContaining('nächsten vollen Stunde'), findsOneWidget);
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, 900));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    await expectLater(
+      find.byKey(screenshotKey),
+      matchesGoldenFile('goldens/dot-zeitspanne.png'),
+    );
+  });
 }
 
 class _FixedCurriculumExercise extends CurriculumExerciseGenerator {
