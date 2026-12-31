@@ -605,6 +605,65 @@ class GermanSupportCatalog {
         : 'Höre noch einmal auf das Wortende und prüfe deinen Baustein.';
   }
 
+  static String? wordClassHint(
+    GermanTask task,
+    GermanMistakeKind? mistakeKind, {
+    required bool second,
+  }) {
+    if (!task.usesInlineWordClassMarking) return null;
+    final missing = mistakeKind == GermanMistakeKind.selectionMissing;
+    final extra = mistakeKind == GermanMistakeKind.selectionExtra;
+    final mixed = mistakeKind == GermanMistakeKind.selectionSwap ||
+        mistakeKind == GermanMistakeKind.selectionMixed;
+    if (!missing && !extra && !mixed) return null;
+    switch (task.competencyId) {
+      case GermanCompetencyId.nounArticle:
+        if (missing) {
+          return second
+              ? 'Lies den Satz bis zum Ende. Suche Menschen, Tiere, Pflanzen oder Dinge und prüfe, ob ihr Artikel dabei steht.'
+              : 'Suche noch nach einem Nomen mit Artikel im Satz.';
+        }
+        if (extra) {
+          return second
+              ? 'Prüfe jede Markierung mit der Artikelprobe: Kann das Nomen einen Artikel haben? Der Großbuchstabe am Satzanfang allein reicht nicht.'
+              : 'Prüfe, ob jede markierte Stelle ein Nomen mit Artikel ist.';
+        }
+        return second
+            ? 'Gehe erst deine Markierungen mit der Artikelprobe durch. Suche danach bei den noch unmarkierten Stellen nach Nomen mit Artikel.'
+            : 'Vergleiche markierte und noch unmarkierte Stellen mit der Artikelprobe.';
+      case GermanCompetencyId.adjectiveRecognition:
+        if (missing) {
+          return second
+              ? 'Frage bei den noch unmarkierten Wörtern: Wie ist etwas? Eine Eigenschaft kann auch nach einem Verb wie „ist“ stehen.'
+              : 'Suche noch ein Wort, das eine Eigenschaft beschreibt.';
+        }
+        if (extra) {
+          return second
+              ? 'Prüfe jedes markierte Wort: Beschreibt es eine Eigenschaft, benennt es etwas oder sagt es, was geschieht?'
+              : 'Prüfe, ob jede Markierung wirklich eine Eigenschaft beschreibt.';
+        }
+        return second
+            ? 'Prüfe mit „Wie ist etwas?“ deine Markierungen und danach die übrigen Wörter. Denke auch an Eigenschaften nach dem Verb.'
+            : 'Überlege bei den markierten und unmarkierten Wörtern, welche eine Eigenschaft ausdrücken.';
+      case GermanCompetencyId.verbRecognition:
+        if (missing) {
+          return second
+              ? 'Frage bei den noch unmarkierten Wörtern: Was tut jemand oder was geschieht? Probiere das Wort mit ich oder du.'
+              : 'Suche noch ein Verb. Was geschieht außerdem im Satz?';
+        }
+        if (extra) {
+          return second
+              ? 'Probiere bei jedem markierten Wort die Form mit ich und du. Passt es als Verb oder beschreibt es zum Beispiel nur Ort, Art oder Zeit?'
+              : 'Prüfe, ob jede Markierung wirklich ein Verb ist.';
+        }
+        return second
+            ? 'Prüfe erst deine Markierungen mit ich und du. Suche danach bei den noch unmarkierten Wörtern nach weiteren Verben.'
+            : 'Prüfe markierte und unmarkierte Wörter mit der Verbprobe.';
+      default:
+        return null;
+    }
+  }
+
   static String firstHintForTask(
     GermanTask task, {
     GermanMistakeKind? mistakeKind,
@@ -616,6 +675,8 @@ class GermanSupportCatalog {
     GermanSentenceOrderError? sentenceOrderError,
     GermanSequenceError? sequenceError,
   }) {
+    final wordClass = wordClassHint(task, mistakeKind, second: false);
+    if (wordClass != null) return wordClass;
     final sequence = sequenceWorkbookHint(task, sequenceError, second: false);
     if (sequence != null) return sequence;
     final sentenceOrder = sentenceOrderWorkbookHint(task, sentenceOrderError, second: false);
@@ -748,6 +809,8 @@ class GermanSupportCatalog {
     GermanSentenceOrderError? sentenceOrderError,
     GermanSequenceError? sequenceError,
   }) {
+    final wordClass = wordClassHint(task, mistakeKind, second: true);
+    if (wordClass != null) return wordClass;
     final sequence = sequenceWorkbookHint(task, sequenceError, second: true);
     if (sequence != null) return sequence;
     final sentenceOrder = sentenceOrderWorkbookHint(task, sentenceOrderError, second: true);

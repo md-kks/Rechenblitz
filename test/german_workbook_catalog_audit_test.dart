@@ -19,6 +19,7 @@ String layoutFamily(GermanTask task) {
       if (task.usesInlineSentenceMarking) return 'inlineSentence';
       if (task.usesInlinePassageMarking) return 'inlinePassage';
       if (task.usesInlineGrammarMarking) return 'inlineGrammar';
+      if (task.usesInlineWordClassMarking) return 'inlineWordClass';
       if (task.competencyId == GermanCompetencyId.wordFamilies) return 'wordFamilies';
       return 'tokenFallback';
     case GermanTaskInteraction.wordBuilder:
@@ -57,7 +58,7 @@ void main() {
         final presented = GermanChoicePresentation.present(task: task, seedMaterial: 'catalog-audit-${task.id}');
         expect(presented, unorderedEquals(task.choices), reason: task.id);
       }
-      if (task.usesInlineSentenceMarking || task.usesInlineGrammarMarking) {
+      if (task.usesInlineSentenceMarking || task.usesInlineGrammarMarking || task.usesInlineWordClassMarking) {
         expect('${task.choices.join(' ')}.', task.prompt, reason: task.id);
       }
       if (task.usesInlinePassageMarking) {
@@ -79,7 +80,7 @@ void main() {
       'verbGap': 36, 'pluralTransform': 12, 'basicWord': 14, 'compound': 24,
       'inlineGrammar': 23, 'inlinePassage': 40, 'syllable': 12,
       'directSpeech': 12, 'inlineSentence': 12, 'wordFamilies': 36,
-      'tokenFallback': 153,
+      'inlineWordClass': 36, 'tokenFallback': 117,
     });
   });
 }
