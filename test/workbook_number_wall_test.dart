@@ -91,17 +91,55 @@ void main() {
     ));
     for (var i = 0; i < 6; i++) {
       final rect = tester.getRect(brick(i));
-      expect(rect.left, greaterThanOrEqualTo(0));
-      expect(rect.right, lessThanOrEqualTo(320));
+      expect(rect.left, greaterThanOrEqualTo(16));
+      expect(rect.right, lessThanOrEqualTo(304.001));
+      expect(rect.width, greaterThanOrEqualTo(48));
+      expect(rect.height, greaterThanOrEqualTo(48));
       expect(find.descendant(of: brick(i),
           matching: find.text(i == 0 ? '?' : '${[17,13,19,30,32,62][i]}')),
           findsOneWidget);
     }
     expect(find.text('17'), findsNothing);
+    expect(tester.state<ScrollableState>(find.byType(Scrollable))
+        .position.maxScrollExtent, 0);
+    final label = tester.widget<Text>(find.text('62'));
+    expect(MediaQuery.textScalerOf(tester.element(find.text('62')))
+        .scale(label.style!.fontSize!), 40);
     expect(tester.getCenter(brick(3)).dx,
         closeTo((tester.getCenter(brick(0)).dx + tester.getCenter(brick(1)).dx) / 2, 0.1));
     expect(tester.getCenter(brick(5)).dx,
         closeTo(tester.getCenter(brick(1)).dx, 0.1));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Große Zahlen dürfen scrollen, aber bleiben voll skaliert',
+      (tester) async {
+    tester.view.physicalSize = const Size(320, 640);
+    tester.view.devicePixelRatio = 1;
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await tester.pumpWidget(const MaterialApp(
+      home: Scaffold(body: Padding(
+        padding: EdgeInsets.all(16),
+        child: WorkbookNumberWall(
+          values: [12345, 23456, 34567, 35801, 58023, 93824],
+          hiddenIndex: 0,
+        ),
+      )),
+    ));
+    final scroll = tester.state<ScrollableState>(find.byType(Scrollable));
+    expect(scroll.position.maxScrollExtent, greaterThan(0));
+    await tester.ensureVisible(brick(2));
+    await tester.pumpAndSettle();
+    final rect = tester.getRect(brick(2));
+    expect(rect.left, greaterThanOrEqualTo(16));
+    expect(rect.right, lessThanOrEqualTo(304.001));
+    final label = tester.widget<Text>(find.text('34567'));
+    expect(MediaQuery.textScalerOf(tester.element(find.text('34567')))
+        .scale(label.style!.fontSize!), 40);
+    expect(find.text('12345'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 

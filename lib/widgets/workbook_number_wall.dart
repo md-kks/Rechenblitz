@@ -26,6 +26,9 @@ class WorkbookNumberWall extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     final style = Theme.of(context).textTheme.titleLarge!.copyWith(
+      // A consistent 20 logical pixel workbook face, honoring the full
+      // system text scaler on every stone (including at 200%).
+      fontSize: 20,
       fontWeight: FontWeight.w700,
     );
     final scaler = MediaQuery.textScalerOf(context);
@@ -41,7 +44,9 @@ class WorkbookNumberWall extends StatelessWidget {
         textScaler: scaler,
         maxLines: 1,
       )..layout();
-      minWidth = math.max(minWidth, painter.width + 16);
+      // Four logical pixels of horizontal breathing room per side suffice
+      // for centered digits. Keep the larger vertical padding/touch target.
+      minWidth = math.max(minWidth, painter.width + 8);
       height = math.max(height, painter.height + 16);
       painter.dispose();
     }
