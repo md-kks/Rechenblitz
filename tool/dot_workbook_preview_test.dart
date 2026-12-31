@@ -1557,6 +1557,101 @@ void main() {
       matchesGoldenFile('goldens/dot-wortarten.png'),
     );
   });
+
+  testWidgets('full length conversion workbook screen preview', (tester) async {
+    screen(tester);
+    final controller = AppController();
+    await controller.load();
+    controller.gradeLevel = GradeLevel.second;
+    controller.numberRange = NumberRangeLevel.twenty;
+    const exercise = StructuredExercise(
+      mode: TrainingMode.measures,
+      prompt: '3 m sind wie viele cm?',
+      answer: 300,
+      hint: '1 m = 100 cm.',
+      key: 'measure:convert:m-cm:3',
+      answerSuffix: 'cm',
+      maxAnswerValue: 300,
+    );
+    await tester.pumpWidget(
+      RepaintBoundary(
+        key: screenshotKey,
+        child: MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: theme(LearningSubject.mathematics),
+          home: StructuredTrainingScreen(
+            controller: controller,
+            mode: exercise.mode,
+            targetTasks: 1,
+            exerciseGenerator: _FixedExercise(exercise),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tapVisible(
+      tester,
+      find.byKey(const ValueKey('touch-conversion-choice-0')),
+    );
+    final grid = find.byKey(const ValueKey('number-pad-grid'));
+    for (final digit in ['3', '0', '0']) {
+      await tapVisible(
+        tester,
+        find.descendant(of: grid, matching: find.text(digit)),
+      );
+    }
+    await tapVisible(tester, find.byKey(const ValueKey('number-pad-submit')));
+    expect(
+      find.textContaining('Rechenrichtung passt noch nicht'),
+      findsOneWidget,
+    );
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, 1000));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    await expectLater(
+      find.byKey(screenshotKey),
+      matchesGoldenFile('goldens/dot-laengenumrechnung.png'),
+    );
+  });
+  testWidgets('full letter workbook screen preview', (tester) async {
+    screen(tester);
+    final task = GermanTaskCatalog.tasks.firstWhere(
+      (task) => task.id == 'g1-mark-vowels-maus',
+    );
+    await tester.pumpWidget(
+      RepaintBoundary(
+        key: screenshotKey,
+        child: MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: theme(LearningSubject.german),
+          home: GermanTrainingScreen(
+            gradeLevel: task.recommendedFromGrade,
+            tasks: [task],
+            speak: (_) async {},
+            now: () => DateTime(2026, 12, 31),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tapVisible(
+      tester,
+      find.byKey(const ValueKey('german-token-g1-mark-vowels-maus-1')),
+    );
+    await tapVisible(tester, find.byKey(const ValueKey('german-token-submit')));
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, 900));
+    await tester.pumpAndSettle();
+    expect(
+      find.byKey(const ValueKey('german-inline-letter-marking')),
+      findsOneWidget,
+    );
+    expect(find.text('Maus'), findsNothing);
+    expect(tester.takeException(), isNull);
+    await expectLater(
+      find.byKey(screenshotKey),
+      matchesGoldenFile('goldens/dot-selbstlautbuchstaben.png'),
+    );
+  });
 }
 
 class _FixedCurriculumExercise extends CurriculumExerciseGenerator {
