@@ -1203,8 +1203,36 @@ class _TouchAnswerInteractionState extends State<TouchAnswerInteraction> {
               spacing: 16,
               runSpacing: 4,
               children: [
-                Text('● Vorgegeben: $known'),
-                const Text('○ Selbst gelegt'),
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    ExcludeSemantics(
+                      child: Icon(
+                        Icons.circle,
+                        key: const ValueKey('number-bond-legend-known'),
+                        size: 14,
+                        color: Theme.of(context).colorScheme.onSurface,
+                      ),
+                    ),
+                    const SizedBox(width: 4),
+                    Flexible(child: Text('Vorgegeben: $known')),
+                  ],
+                ),
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    ExcludeSemantics(
+                      child: Icon(
+                        Icons.circle_outlined,
+                        key: const ValueKey('number-bond-legend-placed'),
+                        size: 14,
+                        color: Theme.of(context).colorScheme.primary,
+                      ),
+                    ),
+                    const SizedBox(width: 4),
+                    const Flexible(child: Text('Selbst gelegt')),
+                  ],
+                ),
               ],
             ),
             const SizedBox(height: 4),

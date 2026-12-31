@@ -1,0 +1,167 @@
+import 'dart:io';
+import 'dart:typed_data';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:rechenblitz/core/accessibility_preferences.dart';
+import 'package:rechenblitz/core/learning_app_theme.dart';
+import 'package:rechenblitz/core/learning_subject.dart';
+import 'package:rechenblitz/models/math_fact.dart';
+import 'package:rechenblitz/models/micro_competency.dart';
+import 'package:rechenblitz/models/training.dart';
+import 'package:rechenblitz/screens/training_screen.dart';
+import 'package:rechenblitz/services/app_controller.dart';
+import 'package:rechenblitz/subjects/german/german_task_catalog.dart';
+import 'package:rechenblitz/subjects/german/screens/german_training_screen.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+const screenshotKey = ValueKey('dot-workbook-preview');
+final fonts =
+    '${Platform.environment['FLUTTER_ROOT'] ?? (throw StateError('Set FLUTTER_ROOT to the installed Flutter SDK.'))}/bin/cache/artifacts/material_fonts';
+
+Future<void> loadFont(String family, List<String> names) async {
+  final loader = FontLoader(family);
+  for (final name in names) {
+    loader.addFont(
+      Future.value(
+        ByteData.sublistView(File('$fonts/$name').readAsBytesSync()),
+      ),
+    );
+  }
+  await loader.load();
+}
+
+ThemeData theme(LearningSubject subject) {
+  final base = LearningAppTheme.build(
+    subject: subject,
+    accessibility: const AccessibilityPreferences(),
+  );
+  ButtonStyle? fontStyle(ButtonStyle? style) => style?.copyWith(
+    textStyle: WidgetStatePropertyAll(
+      (style.textStyle?.resolve({}) ?? const TextStyle()).copyWith(
+        fontFamily: 'Roboto',
+      ),
+    ),
+  );
+  return base.copyWith(
+    textTheme: base.textTheme.apply(fontFamily: 'Roboto'),
+    primaryTextTheme: base.primaryTextTheme.apply(fontFamily: 'Roboto'),
+    filledButtonTheme: FilledButtonThemeData(
+      style: fontStyle(base.filledButtonTheme.style),
+    ),
+    elevatedButtonTheme: ElevatedButtonThemeData(
+      style: fontStyle(base.elevatedButtonTheme.style),
+    ),
+  );
+}
+
+void screen(WidgetTester tester) {
+  tester.view.physicalSize = const Size(412, 915);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.resetPhysicalSize);
+  addTearDown(tester.view.resetDevicePixelRatio);
+}
+
+Future<void> tapVisible(WidgetTester tester, Finder target) async {
+  await tester.scrollUntilVisible(
+    target,
+    150,
+    scrollable: find.byType(Scrollable).first,
+  );
+  await tester.ensureVisible(target);
+  await tester.pumpAndSettle();
+  await tester.tap(target);
+  await tester.pumpAndSettle();
+}
+
+void main() {
+  setUpAll(() async {
+    await loadFont('Roboto', [
+      'Roboto-Regular.ttf',
+      'Roboto-Medium.ttf',
+      'Roboto-Bold.ttf',
+    ]);
+    await loadFont('Ahem', [
+      'Roboto-Regular.ttf',
+      'Roboto-Medium.ttf',
+      'Roboto-Bold.ttf',
+    ]);
+    await loadFont('MaterialIcons', ['MaterialIcons-Regular.otf']);
+  });
+  setUp(() => SharedPreferences.setMockInitialValues({}));
+
+  testWidgets('full math screen preview', (tester) async {
+    screen(tester);
+    final controller = AppController();
+    await controller.load();
+    controller.gradeLevel = GradeLevel.second;
+    controller.numberRange = NumberRangeLevel.twenty;
+    controller.facts = <MathFact>[
+      MathFact(a: 6, b: 4, operation: MathOperation.plus),
+    ];
+    await tester.pumpWidget(
+      RepaintBoundary(
+        key: screenshotKey,
+        child: MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: theme(LearningSubject.mathematics),
+          home: TrainingScreen(
+            controller: controller,
+            mode: TrainingMode.numberFriends,
+            targetTasks: 1,
+            targetCompetency: MicroCompetencyId.numberDecomposition,
+            reviewEmphasis: true,
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('10 = 6 + ?'), findsOneWidget);
+    for (var i = 0; i < 2; i++) {
+      await tapVisible(
+        tester,
+        find.byKey(const ValueKey('touch-number-bond-add')),
+      );
+    }
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, 600));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    await expectLater(
+      find.byKey(screenshotKey),
+      matchesGoldenFile('goldens/dot-rechenblitz.png'),
+    );
+  });
+
+  testWidgets('full word screen preview', (tester) async {
+    screen(tester);
+    final task = GermanTaskCatalog.tasks.firstWhere(
+      (task) => task.id == 'g1-syllable-build-ananas-depth',
+    );
+    await tester.pumpWidget(
+      RepaintBoundary(
+        key: screenshotKey,
+        child: MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: theme(LearningSubject.german),
+          home: GermanTrainingScreen(
+            gradeLevel: task.recommendedFromGrade,
+            tasks: [task],
+            speak: (_) async {},
+            now: () => DateTime(2026, 12, 31),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tapVisible(tester, find.widgetWithText(FilledButton, 'A'));
+    await tapVisible(tester, find.widgetWithText(FilledButton, 'na'));
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, 600));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('german-syllable-bows')), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await expectLater(
+      find.byKey(screenshotKey),
+      matchesGoldenFile('goldens/dot-wortblitz.png'),
+    );
+  });
+}

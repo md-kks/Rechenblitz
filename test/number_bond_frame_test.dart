@@ -71,6 +71,14 @@ void main() {
 
     final first = plan('plus:6:4', 6, 4);
     await show(first);
+    expect(tester.widget<Icon>(find.byKey(
+      const ValueKey('number-bond-legend-known'),
+    )).icon, Icons.circle);
+    expect(tester.widget<Icon>(find.byKey(
+      const ValueKey('number-bond-legend-placed'),
+    )).icon, Icons.circle_outlined);
+    expect(find.text('Vorgegeben: 6'), findsOneWidget);
+    expect(find.text('Selbst gelegt'), findsOneWidget);
     for (var i = 0; i < 5; i++) {
       await tap('touch-number-bond-add');
     }
