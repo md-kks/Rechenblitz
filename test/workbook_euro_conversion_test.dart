@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rechenblitz/models/assessment.dart';
 import 'package:rechenblitz/models/curriculum_exercise.dart';
@@ -69,14 +70,49 @@ void main(){
    expect(find.text('× 100'),findsOneWidget);expect(find.text('400 ct'),findsNothing);
    expect(find.byType(WorkbookThousandReference),findsNothing);
    final sizes=<Size>[];
+   final centers=<Offset>[];
    for(var i=0;i<10;i++){
      final coin=find.byKey(ValueKey('workbook-euro-ten-cent-$i'));
-     final rect=tester.getRect(coin);sizes.add(rect.size);
+     final rect=tester.getRect(coin);sizes.add(rect.size);centers.add(rect.center);
      expect(rect.right,lessThanOrEqualTo(320.001));expect(rect.width,closeTo(rect.height,.001));
-     expect(find.descendant(of:coin,matching:find.text('10\nct')),findsOneWidget);
+     final label=find.descendant(of:coin,matching:find.text('10\nct'));
+     expect(label,findsOneWidget);
+     final paragraph=tester.renderObject<RenderParagraph>(label);
+     final boxes=paragraph.getBoxesForSelection(const TextSelection(baseOffset:0,extentOffset:5));
+     expect(boxes,isNotEmpty);
+     for(final box in boxes){
+       expect(box.left,greaterThanOrEqualTo(-.001));
+       expect(box.top,greaterThanOrEqualTo(-.001));
+       expect(box.right,lessThanOrEqualTo(paragraph.size.width+.001));
+       expect(box.bottom,lessThanOrEqualTo(paragraph.size.height+.001));
+     }
    }
    for(final size in sizes){expect(size.width,closeTo(sizes.first.width,.001));}
+   for(var row=0;row<5;row++){
+     expect(centers[2*row].dy,closeTo(centers[2*row+1].dy,.001));
+     expect(centers[2*row].dx,closeTo(centers.first.dx,.001));
+     expect(centers[2*row+1].dx,closeTo(centers[1].dx,.001));
+     if(row>0)expect(centers[2*row].dy,greaterThan(centers[2*(row-1)].dy));
+   }
    expect(find.byKey(const ValueKey('workbook-euro-ten-cent-10')),findsNothing);
+   expect(tester.takeException(),isNull);
+ });
+ testWidgets('Zehnerstruktur bei 412/100: genau zwei Fünferreihen',(tester)async{
+   tester.view.physicalSize=const Size(412,915);tester.view.devicePixelRatio=1;
+   addTearDown(tester.view.resetPhysicalSize);addTearDown(tester.view.resetDevicePixelRatio);
+   await tester.pumpWidget(const MaterialApp(home:Scaffold(body:SingleChildScrollView(child:
+     LearningVisualAid(pattern:ErrorPattern.unitConversion,taskKey:'money:euro:4',expected:400)))));
+   final rects=[for(var i=0;i<10;i++)tester.getRect(find.byKey(ValueKey('workbook-euro-ten-cent-$i')))];
+   for(var i=0;i<10;i++){
+     expect(rects[i].width,closeTo(rects.first.width,.001));
+     expect(rects[i].height,closeTo(rects.first.height,.001));
+     expect(rects[i].center.dy,closeTo(rects[i<5?0:5].center.dy,.001));
+     expect(rects[i].center.dx,closeTo(rects[i%5].center.dx,.001));
+     if(i%5>0)expect(rects[i].left,greaterThan(rects[i-1].right));
+   }
+   expect(rects[5].top,greaterThan(rects.first.bottom));
+   expect(rects.last.right,lessThanOrEqualTo(412.001));
+   expect(find.text('400 ct'),findsNothing);
    expect(tester.takeException(),isNull);
  });
  testWidgets('Lerncheck klassische Wahl bewahrt offene Geldbeziehung und Antwortgrenze',(tester)async{
