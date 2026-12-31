@@ -125,9 +125,17 @@ void main() {
         if(find.byType(NumberAnswerPad).evaluate().isEmpty) {
           await tap(find.byKey(const ValueKey('touch-switch-keypad')));
         }
-        final pad=find.byType(NumberAnswerPad);
-        for(final digit in '$value'.split('')) {
-          await tap(find.descendant(of:pad,matching:find.text(digit)));
+        final grid = find.byKey(const ValueKey('number-pad-grid'));
+        final input = find.byKey(const ValueKey('number-pad-input'));
+        var entered = '';
+        for (final digit in '$value'.split('')) {
+          // A repeated digit may also match the already entered answer above
+          // the keypad. Only the native digit button inside the grid is input.
+          final key = find.descendant(of: grid, matching: find.text(digit));
+          expect(key, findsOneWidget);
+          await tap(key);
+          entered += digit;
+          expect(find.descendant(of: input, matching: find.text(entered)), findsOneWidget);
         }
         await tap(find.byKey(const ValueKey('number-pad-submit')));
       }
