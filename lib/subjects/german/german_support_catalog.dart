@@ -664,6 +664,33 @@ class GermanSupportCatalog {
     }
   }
 
+  static String? letterMarkingHint(
+    GermanTask task,
+    GermanMistakeKind? mistakeKind, {
+    required bool second,
+  }) {
+    if (!task.usesInlineLetterMarking) return null;
+    final word = task.prompt.toLowerCase();
+    final diphthong = word.contains('au') || word.contains('ei') || word.contains('eu') || word.contains('äu');
+    return switch (mistakeKind) {
+      GermanMistakeKind.selectionMissing => second
+          ? (diphthong
+              ? 'Ein Doppellaut kann mit zwei Selbstlautbuchstaben geschrieben werden. Prüfe jeden Buchstaben einzeln, auch wenn zwei zusammen klingen.'
+              : 'Geh das Wort von links nach rechts durch. Suche die noch unmarkierten Selbstlautbuchstaben, auch am Anfang oder am Ende.')
+          : 'Es fehlt noch ein Selbstlautbuchstabe. Schau das Wort Buchstabe für Buchstabe an.',
+      GermanMistakeKind.selectionExtra => second
+          ? 'Prüfe die Buchstaben selbst, nicht ihren Namen. Manche Mitlautbuchstaben haben einen Selbstlaut in ihrem Namen, bleiben aber Mitlaute.'
+          : 'Prüfe deine Markierungen: Gehört jeder markierte Buchstabe wirklich zu den Selbstlautbuchstaben?',
+      GermanMistakeKind.selectionSwap ||
+      GermanMistakeKind.selectionMixed => second
+          ? (diphthong
+              ? 'Prüfe zuerst deine markierten Buchstaben. Denk daran: Ein Doppellaut kann zwei Selbstlautbuchstaben enthalten. Gehe alle übrigen Buchstaben durch.'
+              : 'Vergleiche erst deine Markierungen mit den gelernten Selbstlautbuchstaben. Suche dann unter den übrigen Buchstaben weiter.')
+          : 'Prüfe die markierten und noch unmarkierten Buchstaben einzeln.',
+      _ => null,
+    };
+  }
+
   static String firstHintForTask(
     GermanTask task, {
     GermanMistakeKind? mistakeKind,
@@ -675,6 +702,8 @@ class GermanSupportCatalog {
     GermanSentenceOrderError? sentenceOrderError,
     GermanSequenceError? sequenceError,
   }) {
+    final letter = letterMarkingHint(task, mistakeKind, second: false);
+    if (letter != null) return letter;
     final wordClass = wordClassHint(task, mistakeKind, second: false);
     if (wordClass != null) return wordClass;
     final sequence = sequenceWorkbookHint(task, sequenceError, second: false);
@@ -809,6 +838,8 @@ class GermanSupportCatalog {
     GermanSentenceOrderError? sentenceOrderError,
     GermanSequenceError? sequenceError,
   }) {
+    final letter = letterMarkingHint(task, mistakeKind, second: true);
+    if (letter != null) return letter;
     final wordClass = wordClassHint(task, mistakeKind, second: true);
     if (wordClass != null) return wordClass;
     final sequence = sequenceWorkbookHint(task, sequenceError, second: true);
