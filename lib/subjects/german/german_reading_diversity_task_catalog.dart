@@ -89,7 +89,7 @@ class GermanReadingDiversityTaskCatalog {
       id: 'g2-read-info-trip-meeting',
       competencyId: GermanCompetencyId.textInformation,
       recommendedFromGrade: GradeLevel.second,
-      instruction: 'Markiere Treffpunkt und Treffzeit.',
+      instruction: 'Markiere den Treffpunkt und die genaue Uhrzeit des Treffens.',
       prompt:
           'Die Klasse trifft sich am Freitag um halb acht vor der Schule. Der Bus fährt um acht Uhr los.',
       interaction: GermanTaskInteraction.tokenSelection,

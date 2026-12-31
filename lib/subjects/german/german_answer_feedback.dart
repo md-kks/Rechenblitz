@@ -26,6 +26,25 @@ class GermanAnswerFeedback {
         return 'Noch nicht. Hör die Aufgabe noch einmal an und achte nur auf '
             'die gesuchte Information.';
       case GermanTaskInteraction.tokenSelection:
+        if (task.usesSourceMarkingWorkbook || task.usesSeparateEvidenceWorkbook ||
+            task.usesSeparateGrammarWorkbook) {
+          final kind = kindForIncorrect(task, answer);
+          final missing = kind == GermanMistakeKind.selectionMissing;
+          final extra = kind == GermanMistakeKind.selectionExtra;
+          if (task.competencyId == GermanCompetencyId.sentenceConstituents) {
+            return missing ? 'Eine Antwort auf die Satzgliedfragen fehlt noch.'
+                : extra ? 'Nicht jede markierte Wortgruppe beantwortet eine der Fragen.'
+                : 'Eine Antwort fehlt noch, und nicht jede Markierung beantwortet die Fragen.';
+          }
+          if (task.usesSeparateGrammarWorkbook) {
+            return missing ? 'Ein Teil von Subjekt oder Prädikat fehlt noch.'
+                : extra ? 'Nicht jede Auswahl gehört zu Subjekt oder Prädikat.'
+                : 'Prüfe Subjekt und Prädikat. Ein Teil fehlt und andere Auswahlen passen nicht.';
+          }
+          return missing ? 'Eine gesuchte Textinformation fehlt noch.'
+              : extra ? 'Nicht jede ausgewählte Angabe beantwortet die Frage.'
+              : 'Eine Textinformation fehlt noch, und nicht jede Auswahl beantwortet die Frage.';
+        }
         if (task.usesListeningMarkingWorkbook) {
           final kind = kindForIncorrect(task, answer);
           final missing = kind == GermanMistakeKind.selectionMissing;

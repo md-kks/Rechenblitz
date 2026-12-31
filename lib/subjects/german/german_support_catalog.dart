@@ -768,6 +768,46 @@ class GermanSupportCatalog {
     }
   }
 
+  static String? sourceMarkingHint(
+    GermanTask task, GermanMistakeKind? kind, {required bool second}
+  ) {
+    if ((!task.usesSourceMarkingWorkbook && !task.usesSeparateEvidenceWorkbook &&
+        !task.usesSeparateGrammarWorkbook) || kind == null) return null;
+    final missing = kind == GermanMistakeKind.selectionMissing;
+    final extra = kind == GermanMistakeKind.selectionExtra;
+    if (task.competencyId == GermanCompetencyId.sentenceConstituents) {
+      if (missing) return second
+          ? 'Stelle beide Fragen aus dem Arbeitsauftrag an den vollständigen Satz. Welche Frage hat noch keine markierte Antwort? Markiere den ganzen Satzteil.'
+          : 'Eine Antwort auf die beiden Satzgliedfragen fehlt noch. Prüfe jede Frage einzeln.';
+      if (extra) return second
+          ? 'Lies jede markierte Wortgruppe mit der Frageprobe. Passt sie zu keiner der beiden Fragen, gehört sie nicht zur Auswahl. Prüfe auch, ob die Wortgruppe beim Verschieben zusammenbleibt.'
+          : 'Prüfe, ob jede markierte Wortgruppe wirklich auf eine der beiden Fragen antwortet.';
+      return second
+          ? 'Stelle jede geforderte Frage an den Satz, ohne dich von den bisherigen Markierungen leiten zu lassen. Vergleiche die vollständigen Antworten mit deiner Auswahl.'
+          : 'Nutze die Frageprobe am ganzen Satz. Entferne unpassende Markierungen und suche die fehlende Antwort.';
+    }
+    if (task.usesSeparateGrammarWorkbook) {
+      if (missing) return second
+          ? 'Frage „Wer oder was?“ und prüfe alle Teile des Verbs. Beim reflexiven trennbaren Verb können sich die zusammengehörenden Teile an verschiedenen Stellen befinden.'
+          : 'Suche noch einen Teil von Subjekt oder Prädikat. Prüfe das vollständige Verb.';
+      if (extra) return second
+          ? 'Prüfe jede Auswahl: Beantwortet sie „Wer oder was?“ oder gehört sie zum vollständigen Verb? Andere Satzglieder bleiben unmarkiert.'
+          : 'Prüfe, ob jede Auswahl wirklich Subjekt oder Teil des Prädikats ist.';
+      return second
+          ? 'Unterscheide zuerst das Subjekt vom Verb. Lies dann das vollständige Verb mit seinen getrennten Teilen und vergleiche es mit den Optionen.'
+          : 'Prüfe Subjekt und vollständiges Prädikat getrennt.';
+    }
+    if (missing) return second
+        ? 'Lies den Arbeitsauftrag in zwei Teilen. Suche zu jedem Teil die genaue Textstelle; achte darauf, wer, wann, wo oder was tatsächlich beschrieben wird.'
+        : 'Eine gesuchte Textinformation fehlt. Prüfe, welchen Teil der Frage du noch nicht beantwortet hast.';
+    if (extra) return second
+        ? 'Eine Angabe kann im Text stehen und trotzdem nicht zur Frage passen. Vergleiche jede Auswahl mit dem vollständigen Satz und dem Arbeitsauftrag.'
+        : 'Prüfe jede Auswahl: Steht sie im Text und beantwortet sie wirklich die Frage?';
+    return second
+        ? 'Lies den Text und den Arbeitsauftrag noch einmal getrennt. Ordne jeder Teilfrage eine genaue Textstelle zu; lass nicht passende oder nicht vorkommende Angaben weg.'
+        : 'Prüfe, welche Textstelle wirklich zu welcher Teilfrage passt.';
+  }
+
   static String firstHintForTask(
     GermanTask task, {
     GermanMistakeKind? mistakeKind,
@@ -780,6 +820,8 @@ class GermanSupportCatalog {
     GermanSequenceError? sequenceError,
     GermanSentencePairError? sentencePairError,
   }) {
+    final source = sourceMarkingHint(task, mistakeKind, second: false);
+    if (source != null) return source;
     final listening = listeningMarkingHint(task, mistakeKind, second: false);
     if (listening != null) return listening;
     final pair = sentencePairHint(task, sentencePairError, second: false);
@@ -921,6 +963,8 @@ class GermanSupportCatalog {
     GermanSequenceError? sequenceError,
     GermanSentencePairError? sentencePairError,
   }) {
+    final source = sourceMarkingHint(task, mistakeKind, second: true);
+    if (source != null) return source;
     final listening = listeningMarkingHint(task, mistakeKind, second: true);
     if (listening != null) return listening;
     final pair = sentencePairHint(task, sentencePairError, second: true);
