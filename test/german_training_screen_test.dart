@@ -175,7 +175,9 @@ void main() {
     expect(spoken.single, isNot(contains(task.prompt)));
     expect(spoken.single, isNot(contains(task.acceptedAnswers.single)));
 
-    final visualPrompt = find.text(task.prompt);
+    final visualPrompt = find.byKey(const ValueKey('german-reading-picture'));
+    expect(visualPrompt, findsOneWidget);
+    expect(tester.widget<Text>(visualPrompt).data, task.prompt.substring('Bild:'.length).trim());
     final semanticsFinder = find.ancestor(
       of: visualPrompt,
       matching: find.byType(Semantics),
@@ -218,9 +220,11 @@ void main() {
       expect(draft, isNotNull);
       expect(draft!.currentReadAloudUsed, isTrue);
 
-      await tester.tap(
-        find.widgetWithText(FilledButton, task.acceptedAnswers.single),
-      );
+      final answer = find.widgetWithText(FilledButton, task.acceptedAnswers.single);
+      await tester.ensureVisible(answer);
+      await tester.pumpAndSettle();
+      expect(answer.hitTestable(), findsOneWidget);
+      await tester.tap(answer.hitTestable());
       await tester.pump();
 
       expect(completed, isNotNull);
@@ -267,9 +271,11 @@ void main() {
       expect(spoken, <String>[task.instruction]);
       expect(draft?.currentReadAloudUsed ?? false, isFalse);
 
-      await tester.tap(
-        find.widgetWithText(FilledButton, task.acceptedAnswers.single),
-      );
+      final answer = find.widgetWithText(FilledButton, task.acceptedAnswers.single);
+      await tester.ensureVisible(answer);
+      await tester.pumpAndSettle();
+      expect(answer.hitTestable(), findsOneWidget);
+      await tester.tap(answer.hitTestable());
       await tester.pump();
 
       expect(completed, isNotNull);
@@ -292,9 +298,11 @@ void main() {
 
       await tester.tap(find.byKey(const ValueKey('german-task-read-aloud')));
       await tester.pump();
-      await tester.tap(
-        find.widgetWithText(FilledButton, task.acceptedAnswers.single),
-      );
+      final answer = find.widgetWithText(FilledButton, task.acceptedAnswers.single);
+      await tester.ensureVisible(answer);
+      await tester.pumpAndSettle();
+      expect(answer.hitTestable(), findsOneWidget);
+      await tester.tap(answer.hitTestable());
       await tester.pumpAndSettle();
 
       expect(
@@ -326,9 +334,11 @@ void main() {
 
     await tester.tap(find.byKey(const ValueKey('german-task-read-aloud')));
     await tester.pump();
-    await tester.tap(
-      find.widgetWithText(FilledButton, task.acceptedAnswers.single),
-    );
+    final answer = find.widgetWithText(FilledButton, task.acceptedAnswers.single);
+    await tester.ensureVisible(answer);
+    await tester.pumpAndSettle();
+    expect(answer.hitTestable(), findsOneWidget);
+    await tester.tap(answer.hitTestable());
     await tester.pump();
 
     expect(spoken, hasLength(1));
@@ -356,9 +366,11 @@ void main() {
     );
     await tester.pump();
 
-    await tester.tap(
-      find.widgetWithText(FilledButton, task.acceptedAnswers.single),
-    );
+    final answer = find.widgetWithText(FilledButton, task.acceptedAnswers.single);
+    await tester.ensureVisible(answer);
+    await tester.pumpAndSettle();
+    expect(answer.hitTestable(), findsOneWidget);
+    await tester.tap(answer.hitTestable());
     await tester.pump();
 
     final result = completed!.taskResults.single;
@@ -397,9 +409,11 @@ void main() {
         ),
       );
 
-      await tester.tap(
-        find.widgetWithText(FilledButton, task.acceptedAnswers.single),
-      );
+      final answer = find.widgetWithText(FilledButton, task.acceptedAnswers.single);
+      await tester.ensureVisible(answer);
+      await tester.pumpAndSettle();
+      expect(answer.hitTestable(), findsOneWidget);
+      await tester.tap(answer.hitTestable());
       await tester.pump();
 
       expect(completed, isNotNull);

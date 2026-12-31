@@ -875,6 +875,8 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
     final scheme = theme.colorScheme;
     final punctuation = _task.competencyId == GermanCompetencyId.sentencePunctuation;
     final spelling = _task.competencyId == GermanCompetencyId.spellingStrategies;
+    final picture = _task.competencyId == GermanCompetencyId.wordRecognition && _task.prompt.startsWith('Bild:');
+    final lexical = GermanRuleChoiceWorkbook.isLexical(_task);
     return Card(
       key: const ValueKey('german-rule-choice-source'),
       margin: EdgeInsets.zero,
@@ -887,17 +889,31 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(spelling ? 'Wörter prüfen' : 'Satz', style: theme.textTheme.titleMedium),
+            Text(picture ? 'Bild' : spelling ? 'Wörter prüfen' :
+                lexical ? (_task.competencyId == GermanCompetencyId.wordFamilies ? 'Wortfamilie' : 'Wortbausteine') : 'Satz',
+              style: theme.textTheme.titleMedium),
             const SizedBox(height: 8),
             Container(
               decoration: punctuation
                   ? BoxDecoration(border: Border(bottom: BorderSide(color: scheme.outline)))
                   : null,
               padding: const EdgeInsets.only(bottom: 6),
-              child: Text(punctuation ? '${_task.prompt}${_lastRuleChoiceAnswer ?? " ___"}' : _task.prompt,
-                key: const ValueKey('german-rule-choice-line'),
-                style: theme.textTheme.titleLarge?.copyWith(height: 1.5),
-                softWrap: true, overflow: TextOverflow.visible),
+              child: picture
+                  ? Semantics(
+                      key: const ValueKey('german-reading-picture-semantics'),
+                      container: true,
+                      label: _task.accessiblePrompt,
+                      excludeSemantics: _task.accessiblePrompt != null,
+                      child: Text(_task.prompt.substring('Bild:'.length).trim(),
+                        key: const ValueKey('german-reading-picture'),
+                        textAlign: TextAlign.center,
+                        style: theme.textTheme.displayMedium?.copyWith(height: 1.2),
+                        softWrap: true, overflow: TextOverflow.visible),
+                    )
+                  : Text(punctuation ? '${_task.prompt}${_lastRuleChoiceAnswer ?? " ___"}' : _task.prompt,
+                      key: const ValueKey('german-rule-choice-line'),
+                      style: theme.textTheme.titleLarge?.copyWith(height: 1.5),
+                      softWrap: true, overflow: TextOverflow.visible),
             ),
           ],
         ),
@@ -1509,6 +1525,7 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
       final theme = Theme.of(context);
       final scheme = theme.colorScheme;
       final punctuation = _task.competencyId == GermanCompetencyId.sentencePunctuation;
+      final reading = _task.competencyId == GermanCompetencyId.wordRecognition;
       Widget option(MapEntry<int,String> entry) {
         final selected = _lastRuleChoiceAnswer == entry.value;
         return MergeSemantics(
@@ -1522,7 +1539,7 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
                 side: WidgetStatePropertyAll(BorderSide(
                   color: selected ? scheme.onPrimaryContainer : scheme.outline,
                   width: selected ? 2 : 1)),
-                textStyle: punctuation ? WidgetStatePropertyAll(theme.textTheme.headlineSmall) : null,
+                textStyle: punctuation || reading ? WidgetStatePropertyAll(theme.textTheme.headlineSmall) : null,
               ),
               onPressed: () => _submit(entry.value),
               child: Text(entry.value, softWrap: true, overflow: TextOverflow.visible,

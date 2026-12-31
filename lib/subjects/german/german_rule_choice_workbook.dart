@@ -7,6 +7,9 @@ enum GermanRuleChoiceError {
   chosenPeriod, chosenQuestionMark, chosenExclamation,
   chosenStatement, chosenQuestion, chosenCommand,
   speechIntroducer, speechEndAndIntroducer, speechAfterComma, speechAfterMultiple,
+  readingStart, readingMiddle, readingEnd, readingSeveral,
+  familyTopic, familyEnding, familyMixed, familyUnrelated,
+  compoundFirst, compoundMiddle, compoundLast, compoundHead, compoundRelation, compoundModifier,
 }
 
 class GermanRuleChoiceWorkbook {
@@ -21,11 +24,58 @@ class GermanRuleChoiceWorkbook {
         GermanCompetencyId.sentencePunctuation,
         GermanCompetencyId.sentenceTypes,
         GermanCompetencyId.directSpeechPunctuation,
+        GermanCompetencyId.wordRecognition,
+        GermanCompetencyId.wordFamilies,
+        GermanCompetencyId.compoundWords,
+      ].contains(task.competencyId);
+
+  static bool isLexical(GermanTask task) => appliesTo(task) &&
+      const <GermanCompetencyId>[
+        GermanCompetencyId.wordRecognition, GermanCompetencyId.wordFamilies, GermanCompetencyId.compoundWords,
       ].contains(task.competencyId);
 
   static GermanRuleChoiceError? classify(GermanTask task, String answer) {
     if (!appliesTo(task) || task.accepts(answer) || !task.choices.contains(answer)) return null;
     switch(task.competencyId) {
+      case GermanCompetencyId.wordRecognition:
+        // Identify the portion of the written contrast, not the child's
+        // unseen recognition process. Never include the target letters.
+        final expected=task.acceptedAnswers.single.toLowerCase();
+        final selected=answer.toLowerCase();
+        var prefix=0;
+        while(prefix<expected.length && prefix<selected.length && expected[prefix]==selected[prefix]) { prefix++; }
+        var suffix=0;
+        while(suffix<expected.length-prefix && suffix<selected.length-prefix &&
+            expected[expected.length-1-suffix]==selected[selected.length-1-suffix]) { suffix++; }
+        final changedExpected=expected.length-prefix-suffix;
+        final changedSelected=selected.length-prefix-suffix;
+        if (prefix==0 && suffix>0 && changedExpected<=1 && changedSelected<=1) return GermanRuleChoiceError.readingStart;
+        if (suffix==0 && prefix>0 && changedExpected<=1 && changedSelected<=1) return GermanRuleChoiceError.readingEnd;
+        if (prefix>0 && suffix>0) return GermanRuleChoiceError.readingMiddle;
+        return GermanRuleChoiceError.readingSeveral;
+      case GermanCompetencyId.wordFamilies:
+        if (answer.contains(' · ')) return GermanRuleChoiceError.familyMixed;
+        if (task.id=='g2-word-family-drive') return GermanRuleChoiceError.familyEnding;
+        if ((task.id=='g2-word-family-play' && answer=='Lesebuch') ||
+            (task.id=='g2-word-family-read' && answer=='Spielplatz')) return GermanRuleChoiceError.familyUnrelated;
+        return GermanRuleChoiceError.familyTopic;
+      case GermanCompetencyId.compoundWords:
+        if (answer.contains(' + ')) {
+          final actual=answer.split(' + ');
+          final expected=task.acceptedAnswers.single.split(' + ');
+          if (actual.length==expected.length) {
+            final mismatch=<int>[for(var i=0;i<actual.length;i++) if(actual[i]!=expected[i]) i];
+            if (mismatch.length==1) {
+              if(mismatch.single==0) return GermanRuleChoiceError.compoundFirst;
+              if(mismatch.single==actual.length-1) return GermanRuleChoiceError.compoundLast;
+              return GermanRuleChoiceError.compoundMiddle;
+            }
+          }
+        }
+        if (task.id=='g4-compound-bike-workshop' && answer=='Werkstatt aus Fahrrädern') return GermanRuleChoiceError.compoundRelation;
+        if (task.id=='g4-compound-bike-workshop' || task.id=='g4-compound-children-book-author' ||
+            task.id=='g4-compound-school-library-card') return GermanRuleChoiceError.compoundHead;
+        return GermanRuleChoiceError.compoundModifier;
       case GermanCompetencyId.sentencePunctuation:
         return switch(answer) {
           '.' => GermanRuleChoiceError.chosenPeriod,
@@ -124,6 +174,62 @@ class GermanRuleChoiceWorkbook {
       'Prüfe das Satzende der Rede und den Anschluss des Begleitsatzes.',
       'Der Begleitsatz steht hier nach dem gesprochenen Satz.',
       'Unterscheide eine Aussage von einer Frage oder einem Ausruf in der Rede. Kontrolliere danach das notwendige Zeichen zum Begleitsatz.'),
+    GermanRuleChoiceError.readingStart => (
+      'Das gewählte Wort unterscheidet sich am Anfang.',
+      'Lies von links nach rechts. Achte diesmal besonders auf den Wortanfang.',
+      'Sprich den ersten Laut des gewählten Wortes. Vergleiche die Wortanfänge aller Möglichkeiten und prüfe, welches gelesene Wort zum Bild passt.'),
+    GermanRuleChoiceError.readingMiddle => (
+      'Das gewählte Wort unterscheidet sich in der Mitte.',
+      'Lies das ganze Wort. Bleibe nicht beim Anfang stehen.',
+      'Lies jedes Wort langsam in Sprechsilben. Unterscheide die Buchstaben in der Mitte und vergleiche die Bedeutung mit dem Bild.'),
+    GermanRuleChoiceError.readingEnd => (
+      'Das gewählte Wort unterscheidet sich am Ende.',
+      'Lies von links nach rechts bis zum letzten Buchstaben.',
+      'Vergleiche bei den ähnlich beginnenden Wörtern jedes Wortende. Sprich danach das ganze Wort und prüfe, ob es zum Bild passt.'),
+    GermanRuleChoiceError.readingSeveral => (
+      'Das gewählte Wort unterscheidet sich an mehreren Stellen.',
+      'Lies von links nach rechts und prüfe Anfang, Mitte und Ende.',
+      'Sprich die Wörter langsam in Silben und vergleiche auch ihre Länge. Überlege erst nach dem vollständigen Lesen, welches zum Bild passt.'),
+    GermanRuleChoiceError.familyTopic => (
+      'Ein Wort kann thematisch passen und trotzdem einen anderen Wortstamm haben.',
+      'Achte darauf, welche Wortteile wirklich verwandt sind.',
+      'Vergleiche die Bedeutung und die Wortstämme. Zwei Dinge können zusammenpassen, ohne zur selben Wortfamilie zu gehören.'),
+    GermanRuleChoiceError.familyEnding => (
+      'Gleiche Wortendungen allein machen Wörter nicht verwandt.',
+      'Prüfe den Wortstamm statt nur die Endung.',
+      'Trenne bei den Wörtern Stamm und Endung gedanklich. Welche Wortstämme haben dieselbe Grundbedeutung?'),
+    GermanRuleChoiceError.familyMixed => (
+      'In dieser Gruppe ist ein Wort nicht Teil derselben Wortfamilie.',
+      'Lies alle Wörter einer Gruppe. Ähnlicher Klang allein reicht nicht.',
+      'Prüfe bei jedem Wort den Wortstamm und seine Bedeutung. Suche eine Gruppe, in der alle Wörter wirklich verwandt sind.'),
+    GermanRuleChoiceError.familyUnrelated => (
+      'Das gewählte Wort gehört nicht zur gesuchten Wortfamilie.',
+      'Vergleiche den Wortstamm und die Bedeutung.',
+      'Suche den gemeinsamen Wortstamm. Prüfe, ob das Wort eine verwandte Bedeutung hat und nicht bloß ein anderes Ding bezeichnet.'),
+    GermanRuleChoiceError.compoundFirst => (
+      'Der erste Wortteil deiner Zerlegung passt nicht.',
+      'Lies das zusammengesetzte Wort vom Anfang bis zur nächsten Wortgrenze.',
+      'Vergleiche die ersten Teile der möglichen Zerlegungen. Prüfe, welcher Wortteil in Schreibweise und Bedeutung zum ganzen Wort passt.'),
+    GermanRuleChoiceError.compoundMiddle => (
+      'Der mittlere Wortteil deiner Zerlegung passt nicht.',
+      'Prüfe den Teil zwischen Anfang und Ende des Wortes.',
+      'Sprich das ganze Wort und trenne seine Bedeutungsbausteine. Vergleiche danach besonders den mittleren Teil.'),
+    GermanRuleChoiceError.compoundLast => (
+      'Der letzte Wortteil deiner Zerlegung passt nicht.',
+      'Lies das Ende des zusammengesetzten Wortes genau.',
+      'Überlege, was für ein Gegenstand oder Wesen mit dem ganzen Wort gemeint ist. Der letzte Wortteil benennt meistens diese Grundbedeutung.'),
+    GermanRuleChoiceError.compoundHead => (
+      'Diese Wahl trifft die Grundbedeutung des zusammengesetzten Nomens nicht.',
+      'Achte darauf, was der Gegenstand oder die Person hauptsächlich ist.',
+      'Lies den letzten bedeutungstragenden Teil. Prüfe dann, wie die vorderen Wortteile dessen Bedeutung genauer bestimmen.'),
+    GermanRuleChoiceError.compoundRelation => (
+      'Diese Erklärung beschreibt den Zusammenhang der Wortteile nicht richtig.',
+      'Überlege, wie die beiden Wortteile inhaltlich zusammengehören.',
+      'Prüfe, ob die vorderen Wortteile dem letzten Teil eine Aufgabe, Herkunft, Verwendung oder andere Eigenschaft geben.'),
+    GermanRuleChoiceError.compoundModifier => (
+      'Die Grundbedeutung passt, aber der bestimmende Wortteil stimmt nicht.',
+      'Achte darauf, wofür oder für wen das zusammengesetzte Wort steht.',
+      'Vergleiche die vorderen Teile der Wahlwörter mit der gegebenen Erklärung. Prüfe, welcher die Grundbedeutung genau ergänzt.'),
     null => null,
   };
 }

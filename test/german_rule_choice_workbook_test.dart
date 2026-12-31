@@ -26,7 +26,7 @@ Future<void> tap(WidgetTester tester,Finder finder)async {
 }
 void main(){
   test('26 original language-rule choices, every distractor classified, warning contexts explicit',(){
-    final all=GermanTaskCatalog.tasks.where(GermanRuleChoiceWorkbook.appliesTo).toList();
+    final all=GermanTaskCatalog.tasks.where((t)=>GermanRuleChoiceWorkbook.appliesTo(t) && !GermanRuleChoiceWorkbook.isLexical(t)).toList();
     expect(all,hasLength(26));
     expect(all.where((t)=>t.competencyId==GermanCompetencyId.spellingStrategies),hasLength(8));
     for(final competency in [GermanCompetencyId.directSpeechPunctuation,GermanCompetencyId.sentencePunctuation,GermanCompetencyId.sentenceTypes]){

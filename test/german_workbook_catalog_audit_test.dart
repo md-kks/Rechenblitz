@@ -51,7 +51,8 @@ String layoutFamily(GermanTask task) {
     case GermanTaskInteraction.typedText:
       return GermanWritingWorkbook.appliesTo(task) ? 'writingWorkbook' : 'typedText';
     case GermanTaskInteraction.singleChoice:
-      return GermanRuleChoiceWorkbook.appliesTo(task) ? 'ruleChoiceWorkbook' : 'singleChoice';
+      return GermanRuleChoiceWorkbook.isLexical(task) ? 'lexicalChoiceWorkbook' :
+          GermanRuleChoiceWorkbook.appliesTo(task) ? 'ruleChoiceWorkbook' : 'singleChoice';
     default:
       return task.interaction.name;
   }
@@ -90,7 +91,7 @@ void main() {
       'first': 188, 'second': 194, 'third': 214, 'fourth': 236,
     });
     expect(families, <String, int>{
-      'singleChoice': 182, 'ruleChoiceWorkbook': 26, 'listeningChoiceWorkbook': 58, 'listeningOrderWorkbook': 36, 'sequenceWorkbook': 24, 'sentenceOrderWorkbook': 24, 'alphabeticalWorkbook': 36,
+      'singleChoice': 138, 'ruleChoiceWorkbook': 26, 'lexicalChoiceWorkbook': 44, 'listeningChoiceWorkbook': 58, 'listeningOrderWorkbook': 36, 'sequenceWorkbook': 24, 'sentenceOrderWorkbook': 24, 'alphabeticalWorkbook': 36,
       'writingWorkbook': 48, 'spellingBlank': 13, 'spellingTransform': 11,
       'verbGap': 36, 'pluralTransform': 12, 'basicWord': 14, 'compound': 24,
       'inlineGrammar': 23, 'inlinePassage': 41, 'syllable': 12,
