@@ -595,51 +595,54 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
     final semantics = tester.ensureSemantics();
-    addTearDown(semantics.dispose);
-    final task = GermanReadingDiversityTaskCatalog.tasks.firstWhere(
-      (task) => task.id == 'g4-read-main-breakfast',
-    );
-    await tester.pumpWidget(MaterialApp(
-      home: GermanTrainingScreen(
-        gradeLevel: GradeLevel.fourth,
-        tasks: <GermanTask>[task],
-        speak: (_) async {},
-      ),
-    ));
-    await tester.pumpAndSettle();
-    for (final sentence in task.choices) {
-      final button = find.widgetWithText(OutlinedButton, sentence);
-      await tester.scrollUntilVisible(
-        button,
-        120,
-        scrollable: find.byType(Scrollable).first,
+    try {
+      final task = GermanReadingDiversityTaskCatalog.tasks.firstWhere(
+        (task) => task.id == 'g4-read-main-breakfast',
       );
+      await tester.pumpWidget(MaterialApp(
+        home: GermanTrainingScreen(
+          gradeLevel: GradeLevel.fourth,
+          tasks: <GermanTask>[task],
+          speak: (_) async {},
+        ),
+      ));
       await tester.pumpAndSettle();
-      await tester.ensureVisible(button);
-      await tester.pumpAndSettle();
-      expectFullSentenceLayout(
-        tester,
-        sentence,
-        requireWrap: sentence == task.choices[1],
-      );
-      if (sentence != task.choices[1]) continue;
-      expect(passageSelected(tester, button), isFalse);
-      final semanticsTarget = find.bySemanticsLabel(sentence);
-      expect(semanticsTarget, findsOneWidget);
-      final before = tester.getSemantics(button).getSemanticsData();
-      expect(before.hasFlag(SemanticsFlag.isButton), isTrue);
-      expect(before.hasAction(SemanticsAction.tap), isTrue);
-      expect(before.hasFlag(SemanticsFlag.isSelected), isFalse);
-      await tester.tap(button);
-      await tester.pumpAndSettle();
-      expect(passageSelected(tester, button), isTrue);
-      expectFullSentenceLayout(tester, sentence, requireWrap: true);
-      expect(semanticsTarget, findsOneWidget);
-      final after = tester.getSemantics(button).getSemanticsData();
-      expect(after.hasFlag(SemanticsFlag.isSelected), isTrue);
-      expect(after.hasAction(SemanticsAction.tap), isTrue);
+      for (final sentence in task.choices) {
+        final button = find.widgetWithText(OutlinedButton, sentence);
+        await tester.scrollUntilVisible(
+          button,
+          120,
+          scrollable: find.byType(Scrollable).first,
+        );
+        await tester.pumpAndSettle();
+        await tester.ensureVisible(button);
+        await tester.pumpAndSettle();
+        expectFullSentenceLayout(
+          tester,
+          sentence,
+          requireWrap: sentence == task.choices[1],
+        );
+        if (sentence != task.choices[1]) continue;
+        expect(passageSelected(tester, button), isFalse);
+        final semanticsTarget = find.bySemanticsLabel(sentence);
+        expect(semanticsTarget, findsOneWidget);
+        final before = tester.getSemantics(button).getSemanticsData();
+        expect(before.hasFlag(SemanticsFlag.isButton), isTrue);
+        expect(before.hasAction(SemanticsAction.tap), isTrue);
+        expect(before.hasFlag(SemanticsFlag.isSelected), isFalse);
+        await tester.tap(button);
+        await tester.pumpAndSettle();
+        expect(passageSelected(tester, button), isTrue);
+        expectFullSentenceLayout(tester, sentence, requireWrap: true);
+        expect(semanticsTarget, findsOneWidget);
+        final after = tester.getSemantics(button).getSemanticsData();
+        expect(after.hasFlag(SemanticsFlag.isSelected), isTrue);
+        expect(after.hasAction(SemanticsAction.tap), isTrue);
+      }
+      expect(tester.takeException(), isNull);
+    } finally {
+      semantics.dispose();
     }
-    expect(tester.takeException(), isNull);
   });
 
   testWidgets('read-aloud evidence marking stays assisted reading', (
