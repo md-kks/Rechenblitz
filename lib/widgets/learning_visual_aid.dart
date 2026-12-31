@@ -26,12 +26,15 @@ class LearningVisualAid extends StatelessWidget {
     required this.taskKey,
     required this.expected,
     this.methodKey,
+    this.moneyGivensVisible = false,
   });
 
   final ErrorPattern pattern;
   final String taskKey;
   final int expected;
   final String? methodKey;
+  /// The calling task already displays its public money cards.
+  final bool moneyGivensVisible;
 
   static String _baseTaskKey(String key) {
     if (!key.startsWith('remediation:')) return key;
@@ -151,6 +154,7 @@ class LearningVisualAid extends StatelessWidget {
         taskKey: baseTaskKey,
         expected: expected,
         methodKey: methodKey,
+        moneyGivensVisible: moneyGivensVisible,
       );
     }
     final processChild = methodKey != null && methodKey!.endsWith(':placeValueChunks')
@@ -407,7 +411,7 @@ class LearningVisualAid extends StatelessWidget {
         children: [
           const _AidLabel(title: 'Ein-Euro-Münzen zählen',
             text: 'Jede Münze zählt genau einmal. Zähle sie in Fünfergruppen und anschließend die übrigen.'),
-          if (givens != null) WorkbookMoneyGivens(givens: givens),
+          if (!moneyGivensVisible && givens != null) WorkbookMoneyGivens(givens: givens),
         ],
       );
     }
@@ -420,9 +424,9 @@ class LearningVisualAid extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         _AidLabel(title: title,
-          text: 'Stelle die gegebenen Beträge getrennt dar. Die gesuchte Geldmenge bleibt offen.'),
+          text: 'Nutze die getrennten Geldbeträge. Die gesuchte Geldmenge bleibt offen.'),
         const SizedBox(height:12),
-        if(givens != null) WorkbookMoneyGivens(givens:givens),
+        if(!moneyGivensVisible && givens != null) WorkbookMoneyGivens(givens:givens),
         Center(child:Text(relation,key:const ValueKey('help-money-unknown'),
           style:const TextStyle(fontWeight:FontWeight.w900))),
       ],

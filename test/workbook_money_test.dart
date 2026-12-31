@@ -5,12 +5,16 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:rechenblitz/models/error_diagnosis.dart';
 import 'package:rechenblitz/models/micro_competency.dart';
 import 'package:rechenblitz/models/money_given.dart';
+import 'package:rechenblitz/models/remediation_path.dart';
+import 'package:rechenblitz/models/support_session_progress.dart';
+import 'package:rechenblitz/screens/remediation_screen.dart';
 import 'package:rechenblitz/models/structured_exercise.dart';
 import 'package:rechenblitz/models/touch_interaction.dart';
 import 'package:rechenblitz/models/training.dart';
 import 'package:rechenblitz/screens/structured_training_screen.dart';
 import 'package:rechenblitz/services/app_controller.dart';
 import 'package:rechenblitz/widgets/workbook_money.dart';
+import 'package:rechenblitz/widgets/learning_visual_aid.dart';
 import 'package:rechenblitz/widgets/workbook_task_stimulus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -95,6 +99,45 @@ void main(){
     expect(given.givens.map((g)=>g.euros),[7,5]);
     expect(find.text('12 €'),findsNothing);
   });
+  testWidgets('Standalone Geldhilfe behält Givens und offene Relation',(tester)async{
+    await tester.pumpWidget(const MaterialApp(home:Scaffold(body:SingleChildScrollView(
+      child:LearningVisualAid(pattern:ErrorPattern.moneyCalculation,
+        taskKey:'remediation:moneyCalculation:money:add:school:7:5',expected:12),
+    ))));
+    expect(find.byType(WorkbookMoneyGivens),findsOneWidget);
+    expect(find.text('zusammen: ? €'),findsOneWidget);
+    expect(find.text('12 €'),findsNothing);
+  });
+  testWidgets('Förderroute zeigt einmal Givens und danach kompakte Hilfe',(tester)async{
+    tester.view.physicalSize=const Size(412,915);tester.view.devicePixelRatio=1;
+    addTearDown(tester.view.resetPhysicalSize);addTearDown(tester.view.resetDevicePixelRatio);
+    final controller=AppController();await controller.load();
+    controller.gradeLevel=GradeLevel.second;controller.numberRange=NumberRangeLevel.twenty;
+    controller.remediationSessionProgress=RemediationSessionProgress(
+      pattern:ErrorPattern.moneyCalculation,mode:TrainingMode.money,
+      gradeLevel:GradeLevel.second,numberRange:NumberRangeLevel.twenty,reviewOnly:false,
+      tasks:const [
+        RemediationTask(stage:RemediationStage.guided,mode:TrainingMode.money,
+          taskKey:'remediation:moneyCalculation:money:add:school:7:5',
+          prompt:'Ein Heft kostet 7 € und ein Buch 5 €. Wie viel kosten beide?',
+          answer:12,maxAnswerValue:20,answerSuffix:'€',hint:'Lege beide Beträge zusammen.'),
+      ],index:0,wrongOnCurrent:0,firstAttemptRecorded:false,
+      checkCorrect:0,checkTotal:0,showHint:false,updatedAt:DateTime.now(),
+    );
+    await tester.pumpWidget(MaterialApp(home:RemediationScreen(controller:controller,
+      pattern:ErrorPattern.moneyCalculation,preferredMode:TrainingMode.money)));
+    await tester.pumpAndSettle();
+    expect(find.byType(WorkbookMoneyGivens),findsOneWidget);
+    final list=find.descendant(of:find.byKey(const ValueKey('remediation-scroll')),
+      matching:find.byType(Scrollable)).first;
+    final relation=find.text('zusammen: ? €');
+    await tester.scrollUntilVisible(relation,220,scrollable:list);
+    await tester.pumpAndSettle();
+    expect(relation.hitTestable(),findsOneWidget);
+    expect(find.descendant(of:find.byType(LearningVisualAid),
+      matching:find.byType(WorkbookMoneyGivens)),findsNothing);
+    expect(tester.takeException(),isNull);
+  });
   for(final (wrong,pieces,message) in [
     (7,[5,2],'einzelnen Betrag'),
     (2,[2],'zum Unterschied'),
@@ -125,6 +168,8 @@ void main(){
       await tap(submit);
       await tap(find.byKey(const ValueKey('help-show-visual')));
       expect(find.text('zusammen: ? €'),findsOneWidget);
+      expect(find.byType(WorkbookMoneyGivens), findsOneWidget);
+      expect(find.descendant(of:find.byType(LearningVisualAid),matching:find.byType(WorkbookMoneyGivens)),findsNothing);
       expect(find.text('12 €'),findsNothing);
       await tap(reset);await add([10,2]);expect(tester.widget<Text>(total).data,'12 €');
       await tap(submit);await tester.pump(const Duration(milliseconds:650));await tester.pumpAndSettle();
