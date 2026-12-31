@@ -173,7 +173,7 @@ void main() {
 
   test('choice feedback gives a non-spoiling next action', () {
     final choice = GermanStarterTaskCatalog.tasks.firstWhere(
-      (task) => task.interaction == GermanTaskInteraction.singleChoice,
+      (task) => task.id == 'g1-sentence-understand-dog',
     );
     final wrong = choice.choices.firstWhere(
       (value) => !choice.acceptedAnswers.contains(value),
