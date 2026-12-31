@@ -75,8 +75,9 @@ void main() {
     final next=task('g1-mark-vowels-auto');
     GermanRoundDraft? draft;
     GermanSessionResult? completed;
+    final spoken = <String>[];
     Widget screen({GermanRoundDraft? saved})=>MaterialApp(home:GermanTrainingScreen(
-      gradeLevel:GradeLevel.first,tasks:[first,next],speak:(_) async {},
+      gradeLevel:GradeLevel.first,tasks:[first,next],speak:(text) async {spoken.add(text);},
       draft:saved,onDraftChanged:(v)=>draft=v,onComplete:(v)=>completed=v,
     ));
     final semantics=tester.ensureSemantics();
@@ -84,6 +85,8 @@ void main() {
       await tester.pumpWidget(screen());await tester.pumpAndSettle();
       expect(find.byKey(sheetKey),findsOneWidget);
       expect(find.text('Maus'),findsNothing);
+      await tap(tester,find.byKey(const ValueKey('german-task-read-aloud')));
+      expect(spoken.single,'${first.instruction} Maus');
       final letters=find.descendant(of:find.byKey(sheetKey),matching:find.byType(OutlinedButton));
       expect(letters,findsNWidgets(4));
       for(final letter in first.choices){
@@ -97,11 +100,13 @@ void main() {
       expect(tester.getSemantics(target(first,'a')).getSemanticsData().hasFlag(SemanticsFlag.isSelected),isTrue);
       await tap(tester,find.byKey(submitKey));
       expect(draft?.currentLastMistakeKind,GermanMistakeKind.selectionMissing);
+      expect(find.text('Fast richtig. Du hast noch nicht alle passenden Buchstaben markiert.'),findsOneWidget);
       expect(find.text(GermanSupportCatalog.firstHintForTask(first,mistakeKind:GermanMistakeKind.selectionMissing)),findsOneWidget);
       await tap(tester,target(first,'u'));
       await tap(tester,target(first,'M'));
       await tap(tester,find.byKey(submitKey));
       expect(draft?.currentLastMistakeKind,GermanMistakeKind.selectionExtra);
+      expect(find.text('Fast richtig. Du hast auch Buchstaben markiert, die nicht dazugehören.'),findsOneWidget);
       final hint=GermanSupportCatalog.secondHintForTask(first,mistakeKind:GermanMistakeKind.selectionExtra);
       expect(find.text(hint),findsOneWidget);
       final saved=GermanRoundDraft.fromJson(draft!.toJson());
