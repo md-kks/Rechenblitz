@@ -691,6 +691,32 @@ class GermanSupportCatalog {
     };
   }
 
+  static String? sentencePairHint(
+    GermanTask task,
+    GermanSentencePairError? error, {
+    required bool second,
+  }) {
+    if (!task.usesSentencePairWorkbook) return null;
+    return switch (error) {
+      GermanSentencePairError.incomplete => second
+          ? 'Lies den Satz. Entscheide zuerst, was er ausdrückt. Ergänze danach das Zeichen am Satzende.'
+          : 'Bearbeite beide Felder: die Satzart und das Zeichen am Ende.',
+      GermanSentencePairError.multiple => second
+          ? 'Entscheide dich für genau eine Absicht des Satzes und ein dazu passendes Satzzeichen.'
+          : 'Wähle in jedem Feld nur eine Möglichkeit.',
+      GermanSentencePairError.sentenceType => second
+          ? 'Will jemand eine Antwort wissen, etwas mitteilen oder jemanden zu einer Handlung bewegen? Prüfe die Absicht des Satzes.'
+          : 'Lass das Satzzeichen zunächst stehen. Überlege, was der Satz ausdrückt.',
+      GermanSentencePairError.punctuation => second
+          ? 'Denke daran: Fragen, ruhige Aussagen und Aufforderungen haben unterschiedliche Satzenden. Bei Aufforderungen kommt es auch auf den Nachdruck an.'
+          : 'Lass die Satzart stehen und lies den Satz mit passender Betonung. Welches Zeichen gehört ans Ende?',
+      GermanSentencePairError.both => second
+          ? 'Prüfe zuerst die Absicht des Satzes: mitteilen, fragen oder zu einer Handlung bewegen. Entscheide erst danach über das Satzzeichen.'
+          : 'Lies den Satz noch einmal. Überlege zuerst seine Absicht und dann das passende Satzzeichen.',
+      null => null,
+    };
+  }
+
   static String firstHintForTask(
     GermanTask task, {
     GermanMistakeKind? mistakeKind,
@@ -701,7 +727,10 @@ class GermanSupportCatalog {
     GermanAlphabeticalError? alphabeticalError,
     GermanSentenceOrderError? sentenceOrderError,
     GermanSequenceError? sequenceError,
+    GermanSentencePairError? sentencePairError,
   }) {
+    final pair = sentencePairHint(task, sentencePairError, second: false);
+    if (pair != null) return pair;
     final letter = letterMarkingHint(task, mistakeKind, second: false);
     if (letter != null) return letter;
     final wordClass = wordClassHint(task, mistakeKind, second: false);
@@ -837,7 +866,10 @@ class GermanSupportCatalog {
     GermanAlphabeticalError? alphabeticalError,
     GermanSentenceOrderError? sentenceOrderError,
     GermanSequenceError? sequenceError,
+    GermanSentencePairError? sentencePairError,
   }) {
+    final pair = sentencePairHint(task, sentencePairError, second: true);
+    if (pair != null) return pair;
     final letter = letterMarkingHint(task, mistakeKind, second: true);
     if (letter != null) return letter;
     final wordClass = wordClassHint(task, mistakeKind, second: true);

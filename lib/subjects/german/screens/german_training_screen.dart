@@ -85,6 +85,7 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
   GermanAlphabeticalError? _lastAlphabeticalError;
   GermanSentenceOrderError? _lastSentenceOrderError;
   GermanSequenceError? _lastSequenceError;
+  GermanSentencePairError? _lastSentencePairError;
   bool _listeningOrderPlayed = false;
   bool _listeningOrderPlaybackBusy = false;
   bool _listeningOrderPlaybackError = false;
@@ -157,6 +158,8 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
       _lastSequenceError = (GermanSequenceWorkbook.appliesTo(widget.tasks[_index]) ||
           GermanListeningOrderWorkbook.appliesTo(widget.tasks[_index]))
           ? draft.currentSequenceError : null;
+      _lastSentencePairError = widget.tasks[_index].usesSentencePairWorkbook
+          ? draft.currentSentencePairError : null;
       _listeningOrderPlayed = GermanListeningOrderWorkbook.appliesTo(widget.tasks[_index]) &&
           (draft.currentListeningOrderPlayed || draft.currentOrderedWords.isNotEmpty || draft.incorrectAttempts > 0);
       _usedReadAloudForCurrentTask = draft.currentReadAloudUsed;
@@ -229,6 +232,7 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
         currentAlphabeticalError: _lastAlphabeticalError,
         currentSentenceOrderError: _lastSentenceOrderError,
         currentSequenceError: _lastSequenceError,
+        currentSentencePairError: _lastSentencePairError,
         currentListeningOrderPlayed: _listeningOrderPlayed,
         currentAnswer: _task.interaction == GermanTaskInteraction.typedText
             ? _answerController.text
@@ -361,6 +365,7 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
         _lastAlphabeticalError = alphabeticalError;
         _lastSentenceOrderError = sentenceOrderError;
         _lastSequenceError = sequenceError;
+        _lastSentencePairError = _task.sentencePairError(_orderedWords);
         _feedback = widget.supportEnabled
             ? switch (compoundError) {
                 GermanCompoundError.incomplete =>
@@ -424,6 +429,7 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
       _lastAlphabeticalError = null;
       _lastSentenceOrderError = null;
       _lastSequenceError = null;
+      _lastSentencePairError = null;
       _listeningOrderPlayed = false;
       _listeningOrderPlaybackBusy = false;
       _listeningOrderPlaybackError = false;
@@ -552,6 +558,7 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
   // Keep the prompt intact (including whitespace and accessibility labels),
   // and do not mark a correct word or syllable before the child answers.
   Widget _buildWorkbookPrompt(BuildContext context) {
+    if (_task.usesSentencePairWorkbook) return _buildSentencePairWorkbook(context);
     if (_task.usesInlineLetterMarking) return _buildInlineLetterMarking(context);
     if (GermanSentenceOrderWorkbook.appliesTo(_task)) return _buildSentenceOrderSheet(context);
     if (GermanAlphabeticalWorkbook.appliesTo(_task)) return _buildAlphabeticalSheet(context);
@@ -904,6 +911,72 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
     );
   }
 
+  Widget _buildSentencePairWorkbook(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final marks = GermanTask.sentencePairMarks.where(_orderedWords.contains);
+    final ownEnding = marks.isEmpty ? ' ___' : marks.join(' ');
+    Widget option(String value) {
+      final selected = _orderedWords.contains(value);
+      final isMark = GermanTask.sentencePairMarks.contains(value);
+      return MergeSemantics(
+        child: Semantics(
+          selected: selected,
+          label: isMark ? const {'?': 'Fragezeichen', '.': 'Punkt', '!': 'Ausrufezeichen'}[value] : null,
+          child: OutlinedButton(
+            key: ValueKey('german-token-${_task.id}-${_task.choices.indexOf(value)}'),
+            style: OutlinedButton.styleFrom(
+              minimumSize: const Size(48, 48),
+              backgroundColor: selected ? scheme.primaryContainer : scheme.surface,
+              foregroundColor: selected ? scheme.onPrimaryContainer : scheme.onSurface,
+              side: BorderSide(color: selected ? scheme.onPrimaryContainer : scheme.outline,
+                  width: selected ? 2 : 1),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+              textStyle: theme.textTheme.titleMedium,
+            ),
+            onPressed: () => _selectToken(value, !selected),
+            child: Text(value, softWrap: true, overflow: TextOverflow.visible,
+              style: TextStyle(decoration: selected ? TextDecoration.underline : TextDecoration.none)),
+          ),
+        ),
+      );
+    }
+    return Card(
+      key: const ValueKey('german-sentence-pair-workbook'),
+      margin: EdgeInsets.zero,
+      color: scheme.surface,
+      elevation: 0,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8),
+        side: BorderSide(color: scheme.outlineVariant)),
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text('Mein Satz', style: theme.textTheme.titleMedium),
+            const SizedBox(height: 8),
+            Container(
+              decoration: BoxDecoration(border: Border(bottom: BorderSide(color: scheme.outline))),
+              padding: const EdgeInsets.only(bottom: 6),
+              child: Text('${_task.prompt}$ownEnding', key: const ValueKey('german-sentence-pair-line'),
+                style: theme.textTheme.titleLarge?.copyWith(height: 1.5),
+                softWrap: true, overflow: TextOverflow.visible),
+            ),
+            const SizedBox(height: 12),
+            Text('Satzzeichen', style: theme.textTheme.titleMedium),
+            Wrap(spacing: 8, runSpacing: 6, children: GermanTask.sentencePairMarks.map(option).toList()),
+            const SizedBox(height: 12),
+            Text('Satzart', style: theme.textTheme.titleMedium),
+            const SizedBox(height: 6),
+            for (final value in GermanTask.sentencePairTypes)
+              Padding(padding: const EdgeInsets.only(bottom: 6), child: option(value)),
+          ],
+        ),
+      ),
+    );
+  }
+
   Widget _buildInlineLetterMarking(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
@@ -1198,6 +1271,7 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
             alphabeticalError: _lastAlphabeticalError,
             sentenceOrderError: _lastSentenceOrderError,
             sequenceError: _lastSequenceError,
+            sentencePairError: _lastSentencePairError,
           )
         : GermanSupportCatalog.firstHintForTask(
             _task,
@@ -1209,6 +1283,7 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
             alphabeticalError: _lastAlphabeticalError,
             sentenceOrderError: _lastSentenceOrderError,
             sequenceError: _lastSequenceError,
+            sentencePairError: _lastSentencePairError,
           );
     final foundation = _incorrectAttempts >= 3
         ? GermanSupportCatalog.foundationalHintForTask(
