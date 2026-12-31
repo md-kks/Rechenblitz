@@ -10,6 +10,7 @@ import '../german_choice_presentation.dart';
 import '../german_competency.dart';
 import '../german_compound_error.dart';
 import '../german_direct_speech_template.dart';
+import '../german_spelling_transform.dart';
 import '../german_competency_catalog.dart';
 import '../german_learning_domain.dart';
 import '../german_mistake_kind.dart';
@@ -73,6 +74,7 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
   GermanMistakeKind? _lastMistakeKind;
   GermanCompoundError? _lastCompoundError;
   GermanDirectSpeechError? _lastDirectSpeechError;
+  GermanSpellingTransformError? _lastSpellingTransformError;
   bool _completed = false;
   bool _usedReadAloudForCurrentTask = false;
   GermanSessionResult? _completedResult;
@@ -130,6 +132,8 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
           : null;
       _lastDirectSpeechError = GermanDirectSpeechTemplate.forTask(widget.tasks[_index]) != null
           ? draft.currentDirectSpeechError : null;
+      _lastSpellingTransformError = GermanSpellingTransform.forTask(widget.tasks[_index]) != null
+          ? draft.currentSpellingTransformError : null;
       _usedReadAloudForCurrentTask = draft.currentReadAloudUsed;
       _results.addAll(draft.completedResults);
       final currentTask = widget.tasks[_index];
@@ -195,6 +199,7 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
         currentLastMistakeKind: _lastMistakeKind,
         currentCompoundError: _lastCompoundError,
         currentDirectSpeechError: _lastDirectSpeechError,
+        currentSpellingTransformError: _lastSpellingTransformError,
         currentAnswer: _task.interaction == GermanTaskInteraction.typedText
             ? _answerController.text
             : '',
@@ -278,12 +283,15 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
       final compoundError = GermanCompoundAnalysis.classify(_task, _orderedWords);
       final directSpeechError = GermanDirectSpeechTemplate.forTask(_task)
           ?.classify(_task, _orderedWords);
+      final spellingTransformError = GermanSpellingTransform.forTask(_task)
+          ?.classify(_task, _orderedWords);
       setState(() {
         _incorrectAttempts += 1;
         _firstMistakeKind ??= mistakeKind;
         _lastMistakeKind = mistakeKind;
         _lastCompoundError = compoundError;
         _lastDirectSpeechError = directSpeechError;
+        _lastSpellingTransformError = spellingTransformError;
         _feedback = widget.supportEnabled
             ? switch (compoundError) {
                 GermanCompoundError.incomplete =>
@@ -342,6 +350,7 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
       _lastMistakeKind = null;
       _lastCompoundError = null;
       _lastDirectSpeechError = null;
+      _lastSpellingTransformError = null;
       _usedReadAloudForCurrentTask = false;
       _feedback = null;
       _answerController.clear();
@@ -464,6 +473,8 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
   // Keep the prompt intact (including whitespace and accessibility labels),
   // and do not mark a correct word or syllable before the child answers.
   Widget _buildWorkbookPrompt(BuildContext context) {
+    final transform = GermanSpellingTransform.forTask(_task);
+    if (transform != null) return _buildSpellingTransformField(context, transform);
     if (_task.usesInlineGrammarMarking) {
       return _buildInlineGrammarMarking(context);
     }
@@ -497,6 +508,99 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
             textAlign: continuous ? TextAlign.start : TextAlign.center,
             style: textStyle,
           ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildSpellingTransformField(
+    BuildContext context,
+    GermanSpellingTransform transform,
+  ) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final built = _orderedWords.join();
+    Widget column(String label, Widget value) => Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        Text(label, style: theme.textTheme.titleSmall),
+        const SizedBox(height: 6),
+        value,
+      ],
+    );
+    final source = column(
+      'Ausgangswort',
+      Text(
+        transform.source,
+        key: const ValueKey('german-spelling-transform-source'),
+        style: theme.textTheme.headlineSmall,
+        softWrap: true,
+        overflow: TextOverflow.visible,
+      ),
+    );
+    final target = column(
+      transform.targetLabel,
+      Container(
+        constraints: const BoxConstraints(minHeight: 48),
+        padding: const EdgeInsets.symmetric(vertical: 4),
+        decoration: BoxDecoration(
+          border: Border(bottom: BorderSide(color: scheme.outline, width: 2)),
+        ),
+        child: Wrap(
+          spacing: 6,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: <Widget>[
+            Text(transform.targetPrefix, style: theme.textTheme.titleLarge),
+            Text(
+              built.isEmpty ? '___' : built,
+              key: const ValueKey('german-word-builder-result'),
+              style: theme.textTheme.headlineSmall,
+              softWrap: true,
+              overflow: TextOverflow.visible,
+            ),
+          ],
+        ),
+      ),
+    );
+    return Card(
+      key: const ValueKey('german-spelling-transform-sheet'),
+      margin: EdgeInsets.zero,
+      color: scheme.surface,
+      elevation: 0,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(8),
+        side: BorderSide(color: scheme.outlineVariant),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final horizontal = constraints.maxWidth >= 306 &&
+                MediaQuery.textScalerOf(context).scale(16) <= 24;
+            if (horizontal) {
+              return Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: <Widget>[
+                  Expanded(child: source),
+                  Icon(Icons.arrow_forward_rounded, color: scheme.onSurfaceVariant),
+                  const SizedBox(width: 8),
+                  Expanded(child: target),
+                ],
+              );
+            }
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                source,
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: Icon(Icons.arrow_downward_rounded, color: scheme.onSurfaceVariant),
+                ),
+                target,
+              ],
+            );
+          },
         ),
       ),
     );
@@ -741,12 +845,14 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
             mistakeKind: _lastMistakeKind,
             compoundError: _lastCompoundError,
             directSpeechError: _lastDirectSpeechError,
+            spellingTransformError: _lastSpellingTransformError,
           )
         : GermanSupportCatalog.firstHintForTask(
             _task,
             mistakeKind: _lastMistakeKind,
             compoundError: _lastCompoundError,
             directSpeechError: _lastDirectSpeechError,
+            spellingTransformError: _lastSpellingTransformError,
           );
     final foundation = _incorrectAttempts >= 3
         ? GermanSupportCatalog.foundationalHintForTask(
@@ -1094,12 +1200,13 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
     final isSyllableTask =
         _task.competencyId == GermanCompetencyId.syllableSegmentation;
     final isCompound = GermanCompoundAnalysis.appliesTo(_task);
+    final isTransform = GermanSpellingTransform.forTask(_task) != null;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
         if (isCompound)
           _buildCompoundField(context, builtWord)
-        else
+        else if (!isTransform)
         Container(
           constraints: const BoxConstraints(minHeight: 72),
           padding: const EdgeInsets.all(16),
@@ -1141,7 +1248,7 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
                   key: ValueKey(
                     'german-word-builder-choice-${_task.id}-${entry.key}',
                   ),
-                  style: isCompound ? _workbookChoiceStyle(context) : null,
+                  style: isCompound || isTransform ? _workbookChoiceStyle(context) : null,
                   onPressed: () {
                     setState(() {
                       _orderedWords.add(entry.value);
@@ -1152,7 +1259,7 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
                   child: Text(
                     entry.value,
                     softWrap: true,
-                    overflow: isCompound ? TextOverflow.visible : null,
+                    overflow: isCompound || isTransform ? TextOverflow.visible : null,
                   ),
                 ),
               )
