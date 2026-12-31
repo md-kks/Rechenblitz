@@ -16,6 +16,8 @@ class GermanWritingProductionTaskCatalog {
       acceptedAnswers: <String>[
         'Am Nachmittag baut Leo einen hohen Turm.',
         'Leo baut am Nachmittag einen hohen Turm.',
+        'Einen hohen Turm baut Leo am Nachmittag.',
+        'Leo baut einen hohen Turm am Nachmittag.',
       ],
     ),
     GermanTask(
@@ -28,6 +30,8 @@ class GermanWritingProductionTaskCatalog {
       acceptedAnswers: <String>[
         'Im Sachunterricht untersucht die Klasse eine Feder.',
         'Die Klasse untersucht im Sachunterricht eine Feder.',
+        'Eine Feder untersucht die Klasse im Sachunterricht.',
+        'Die Klasse untersucht eine Feder im Sachunterricht.',
       ],
     ),
     GermanTask(
@@ -40,6 +44,8 @@ class GermanWritingProductionTaskCatalog {
       acceptedAnswers: <String>[
         'Morgen bringt Sara ihr Lieblingsbuch mit.',
         'Sara bringt morgen ihr Lieblingsbuch mit.',
+        'Ihr Lieblingsbuch bringt Sara morgen mit.',
+        'Sara bringt ihr Lieblingsbuch morgen mit.',
       ],
     ),
     GermanTask(
@@ -77,6 +83,9 @@ class GermanWritingProductionTaskCatalog {
       acceptedAnswers: <String>[
         'Ben bleibt heute zu Hause, weil er krank ist.',
         'Weil Ben krank ist, bleibt er heute zu Hause.',
+        'Ben bleibt heute zu Hause, weil Ben krank ist.',
+        'Weil Ben krank ist, bleibt Ben heute zu Hause.',
+        'Weil er krank ist, bleibt Ben heute zu Hause.',
       ],
     ),
     GermanTask(
@@ -126,6 +135,7 @@ class GermanWritingProductionTaskCatalog {
       interaction: GermanTaskInteraction.typedText,
       acceptedAnswers: <String>[
         'Zuerst zog ich die Schuhe an. Dann band ich die Schnürsenkel. Danach ging ich los.',
+        'Ich zog zuerst die Schuhe an. Ich band dann die Schnürsenkel. Ich ging danach los.',
       ],
     ),
   ];

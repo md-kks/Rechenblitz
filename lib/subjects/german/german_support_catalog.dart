@@ -12,6 +12,7 @@ import 'german_competency_catalog.dart';
 import 'german_foundation_diagnostics.dart';
 import 'german_mistake_kind.dart';
 import 'german_task.dart';
+import 'german_writing_workbook.dart';
 import 'german_listening_choice_workbook.dart';
 
 class GermanSupportCatalog {
@@ -821,9 +822,12 @@ class GermanSupportCatalog {
     GermanSequenceError? sequenceError,
     GermanSentencePairError? sentencePairError,
     GermanListeningChoiceError? listeningChoiceError,
+    GermanWritingWorkbookError? writingWorkbookError,
   }) {
     final choiceGuidance = GermanListeningChoiceWorkbook.guidance(listeningChoiceError);
     if (GermanListeningChoiceWorkbook.appliesTo(task) && choiceGuidance != null) return choiceGuidance.$2;
+    final writing = GermanWritingWorkbook.hint(task, mistakeKind, writingWorkbookError, second: false);
+    if (writing != null) return writing;
     final source = sourceMarkingHint(task, mistakeKind, second: false);
     if (source != null) return source;
     final listening = listeningMarkingHint(task, mistakeKind, second: false);
@@ -967,9 +971,12 @@ class GermanSupportCatalog {
     GermanSequenceError? sequenceError,
     GermanSentencePairError? sentencePairError,
     GermanListeningChoiceError? listeningChoiceError,
+    GermanWritingWorkbookError? writingWorkbookError,
   }) {
     final choiceGuidance = GermanListeningChoiceWorkbook.guidance(listeningChoiceError);
     if (GermanListeningChoiceWorkbook.appliesTo(task) && choiceGuidance != null) return choiceGuidance.$3;
+    final writing = GermanWritingWorkbook.hint(task, mistakeKind, writingWorkbookError, second: true);
+    if (writing != null) return writing;
     final source = sourceMarkingHint(task, mistakeKind, second: true);
     if (source != null) return source;
     final listening = listeningMarkingHint(task, mistakeKind, second: true);

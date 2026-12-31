@@ -15,6 +15,7 @@ import '../german_sentence_order_workbook.dart';
 import '../german_sequence_workbook.dart';
 import '../german_listening_order_workbook.dart';
 import '../german_listening_choice_workbook.dart';
+import '../german_writing_workbook.dart';
 import '../german_direct_speech_template.dart';
 import '../german_spelling_transform.dart';
 import '../german_verb_gap.dart';
@@ -88,6 +89,7 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
   GermanSequenceError? _lastSequenceError;
   GermanSentencePairError? _lastSentencePairError;
   GermanListeningChoiceError? _lastListeningChoiceError;
+  GermanWritingWorkbookError? _lastWritingWorkbookError;
   bool _listeningOrderPlayed = false;
   bool _listeningOrderPlaybackBusy = false;
   bool _listeningOrderPlaybackError = false;
@@ -164,6 +166,8 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
           ? draft.currentSentencePairError : null;
       _lastListeningChoiceError = GermanListeningChoiceWorkbook.appliesTo(widget.tasks[_index])
           ? draft.currentListeningChoiceError : null;
+      _lastWritingWorkbookError = GermanWritingWorkbook.appliesTo(widget.tasks[_index])
+          ? draft.currentWritingWorkbookError : null;
       _listeningOrderPlayed = GermanListeningOrderWorkbook.requiresPlayback(widget.tasks[_index]) &&
           (draft.currentListeningOrderPlayed || draft.currentOrderedWords.isNotEmpty || draft.incorrectAttempts > 0);
       _usedReadAloudForCurrentTask = draft.currentReadAloudUsed;
@@ -238,6 +242,7 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
         currentSequenceError: _lastSequenceError,
         currentSentencePairError: _lastSentencePairError,
         currentListeningChoiceError: _lastListeningChoiceError,
+        currentWritingWorkbookError: _lastWritingWorkbookError,
         currentListeningOrderPlayed: _listeningOrderPlayed,
         currentAnswer: _task.interaction == GermanTaskInteraction.typedText
             ? _answerController.text
@@ -372,6 +377,7 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
         _lastSequenceError = sequenceError;
         _lastSentencePairError = _task.sentencePairError(_orderedWords);
         _lastListeningChoiceError = GermanListeningChoiceWorkbook.classify(_task, answer);
+        _lastWritingWorkbookError = GermanWritingWorkbook.classify(_task, answer);
         _feedback = widget.supportEnabled
             ? switch (compoundError) {
                 GermanCompoundError.incomplete =>
@@ -437,6 +443,7 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
       _lastSequenceError = null;
       _lastSentencePairError = null;
       _lastListeningChoiceError = null;
+      _lastWritingWorkbookError = null;
       _listeningOrderPlayed = false;
       _listeningOrderPlaybackBusy = false;
       _listeningOrderPlaybackError = false;
@@ -565,6 +572,7 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
   // Keep the prompt intact (including whitespace and accessibility labels),
   // and do not mark a correct word or syllable before the child answers.
   Widget _buildWorkbookPrompt(BuildContext context) {
+    if (_task.interaction == GermanTaskInteraction.typedText) return _buildWritingSourceWorkbook(context);
     if (_task.usesSourceMarkingWorkbook) return _buildSourceMarkingWorkbook(context);
     if (_task.usesSentencePairWorkbook) return _buildSentencePairWorkbook(context);
     if (_task.usesInlineLetterMarking) return _buildInlineLetterMarking(context);
@@ -847,6 +855,50 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
               ],
             );
           },
+        ),
+      ),
+    );
+  }
+
+  Widget _buildWritingSourceWorkbook(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final production = _task.competencyId == GermanCompetencyId.sentenceWriting;
+    final connection = _task.competencyId == GermanCompetencyId.sentenceConnections;
+    final parts = _task.prompt.split(' · ');
+    final style = theme.textTheme.titleLarge?.copyWith(height: 1.5);
+    return Card(
+      key: const ValueKey('german-writing-source-workbook'),
+      margin: EdgeInsets.zero,
+      color: scheme.surface,
+      elevation: 0,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8),
+        side: BorderSide(color: scheme.outlineVariant)),
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(production ? 'Satzbausteine' : connection ? 'Ausgangssätze' : 'Ausgangstext',
+              style: theme.textTheme.titleMedium),
+            const SizedBox(height: 8),
+            if (production)
+              Wrap(spacing: 8, runSpacing: 8, children: [
+                for (final part in parts)
+                  DecoratedBox(
+                    decoration: BoxDecoration(border: Border.all(color: scheme.outlineVariant),
+                        borderRadius: BorderRadius.circular(4)),
+                    child: Padding(padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+                      child: Text(part, style: style, softWrap: true, overflow: TextOverflow.visible)),
+                  ),
+              ])
+            else if (connection)
+              for (final part in parts)
+                Padding(padding: const EdgeInsets.only(bottom: 6),
+                  child: Text(part, style: style, softWrap: true, overflow: TextOverflow.visible))
+            else
+              Text(_task.prompt, style: style, softWrap: true, overflow: TextOverflow.visible),
+          ],
         ),
       ),
     );
@@ -1323,6 +1375,7 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
             sequenceError: _lastSequenceError,
             sentencePairError: _lastSentencePairError,
             listeningChoiceError: _lastListeningChoiceError,
+            writingWorkbookError: _lastWritingWorkbookError,
           )
         : GermanSupportCatalog.firstHintForTask(
             _task,
@@ -1336,6 +1389,7 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
             sequenceError: _lastSequenceError,
             sentencePairError: _lastSentencePairError,
             listeningChoiceError: _lastListeningChoiceError,
+            writingWorkbookError: _lastWritingWorkbookError,
           );
     final foundation = _incorrectAttempts >= 3
         ? GermanSupportCatalog.foundationalHintForTask(
@@ -2250,8 +2304,9 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
         label: 'Deine Antwort',
         child: TextField(
           controller: _answerController,
-          minLines: 1,
-          maxLines: 3,
+          // The child's complete writing stays visible and expands the page.
+          minLines: 2,
+          maxLines: null,
           textCapitalization: TextCapitalization.sentences,
           key: const ValueKey('german-workbook-writing-line'),
           style: Theme.of(context).textTheme.titleLarge?.copyWith(height: 1.5),

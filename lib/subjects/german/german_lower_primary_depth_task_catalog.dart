@@ -327,6 +327,7 @@ class GermanLowerPrimaryDepthTaskCatalog {
       acceptedAnswers: <String>[
         'Am Morgen fährt Lea zur Schule.',
         'Lea fährt am Morgen zur Schule.',
+        'Zur Schule fährt Lea am Morgen.',
       ],
     ),
     GermanTask(
@@ -336,7 +337,10 @@ class GermanLowerPrimaryDepthTaskCatalog {
       instruction: 'Schreibe aus den Wörtern einen vollständigen Satz.',
       prompt: 'Tom · liest · ein Buch',
       interaction: GermanTaskInteraction.typedText,
-      acceptedAnswers: <String>['Tom liest ein Buch.'],
+      acceptedAnswers: <String>[
+        'Tom liest ein Buch.',
+        'Ein Buch liest Tom.',
+      ],
     ),
     GermanTask(
       id: 'g2-write-garden-tulips-depth',
@@ -357,7 +361,10 @@ class GermanLowerPrimaryDepthTaskCatalog {
       instruction: 'Schreibe aus den Wörtern einen vollständigen Satz.',
       prompt: 'wir · bauen · einen Turm',
       interaction: GermanTaskInteraction.typedText,
-      acceptedAnswers: <String>['Wir bauen einen Turm.'],
+      acceptedAnswers: <String>[
+        'Wir bauen einen Turm.',
+        'Einen Turm bauen wir.',
+      ],
     ),
     GermanTask(
       id: 'g2-write-afternoon-football-depth',
@@ -369,6 +376,7 @@ class GermanLowerPrimaryDepthTaskCatalog {
       acceptedAnswers: <String>[
         'Nachmittags spielt Ben Fußball.',
         'Ben spielt nachmittags Fußball.',
+        'Fußball spielt Ben nachmittags.',
       ],
     ),
   ];

@@ -28,6 +28,9 @@ class GermanWritingRevisionExpansionTaskCatalog {
       acceptedAnswers: <String>[
         'Obwohl Mia müde ist, liest sie noch ein Kapitel.',
         'Mia liest noch ein Kapitel, obwohl sie müde ist.',
+        'Obwohl sie müde ist, liest Mia noch ein Kapitel.',
+        'Mia liest noch ein Kapitel, obwohl Mia müde ist.',
+        'Obwohl Mia müde ist, liest Mia noch ein Kapitel.',
       ],
     ),
     GermanTask(
@@ -53,6 +56,9 @@ class GermanWritingRevisionExpansionTaskCatalog {
       acceptedAnswers: <String>[
         'Bevor Ben nach draußen geht, zieht er die Jacke an.',
         'Ben zieht die Jacke an, bevor er nach draußen geht.',
+        'Ben zieht die Jacke an, bevor Ben nach draußen geht.',
+        'Bevor er nach draußen geht, zieht Ben die Jacke an.',
+        'Bevor Ben nach draußen geht, zieht Ben die Jacke an.',
       ],
     ),
     GermanTask(
@@ -145,7 +151,10 @@ class GermanWritingRevisionExpansionTaskCatalog {
       instruction: 'Ersetze „sagte sehr leise“ durch „flüsterte“.',
       prompt: 'Nora sagte sehr leise die Antwort.',
       interaction: GermanTaskInteraction.typedText,
-      acceptedAnswers: <String>['Nora flüsterte die Antwort.'],
+      acceptedAnswers: <String>[
+        'Nora flüsterte die Antwort.',
+        'Die Antwort flüsterte Nora.',
+      ],
     ),
     GermanTask(
       id: 'g4-revision-bird-pronoun',
@@ -170,6 +179,7 @@ class GermanWritingRevisionExpansionTaskCatalog {
       interaction: GermanTaskInteraction.typedText,
       acceptedAnswers: <String>[
         'Zuerst öffnete ich den Ranzen. Dann legte ich das Heft hinein. Zum Schluss schloss ich ihn.',
+        'Ich öffnete zuerst den Ranzen. Ich legte dann das Heft hinein. Ich schloss ihn zum Schluss.',
       ],
     ),
     GermanTask(
@@ -207,6 +217,7 @@ class GermanWritingRevisionExpansionTaskCatalog {
       interaction: GermanTaskInteraction.typedText,
       acceptedAnswers: <String>[
         'Zuerst wusch Lea den Apfel. Danach schnitt sie ihn. Zum Schluss aß sie ihn.',
+        'Lea wusch zuerst den Apfel. Sie schnitt ihn danach. Sie aß ihn zum Schluss.',
       ],
     ),
     GermanTask(
@@ -220,6 +231,7 @@ class GermanWritingRevisionExpansionTaskCatalog {
       interaction: GermanTaskInteraction.typedText,
       acceptedAnswers: <String>[
         'Der Wind wird stärker und die Wolken werden dunkel. Es beginnt zu regnen.',
+        'Der Wind wird stärker, und die Wolken werden dunkel. Es beginnt zu regnen.',
       ],
     ),
   ];
