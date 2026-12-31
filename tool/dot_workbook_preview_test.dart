@@ -7,15 +7,18 @@ import 'package:rechenblitz/core/accessibility_preferences.dart';
 import 'package:rechenblitz/core/learning_app_theme.dart';
 import 'package:rechenblitz/core/learning_subject.dart';
 import 'package:rechenblitz/models/math_fact.dart';
+import 'package:rechenblitz/models/curriculum_exercise.dart';
 import 'package:rechenblitz/models/micro_competency.dart';
 import 'package:rechenblitz/models/training.dart';
 import 'package:rechenblitz/screens/training_screen.dart';
+import 'package:rechenblitz/screens/curriculum_training_screen.dart';
 import 'package:rechenblitz/models/structured_exercise.dart';
 import 'package:rechenblitz/screens/structured_training_screen.dart';
 import 'package:rechenblitz/services/adaptive_engine.dart';
 import 'package:rechenblitz/services/app_controller.dart';
 import 'package:rechenblitz/subjects/german/german_task_catalog.dart';
 import 'package:rechenblitz/subjects/german/german_reading_evidence_task_catalog.dart';
+import 'package:rechenblitz/subjects/german/german_reading_diversity_task_catalog.dart';
 import 'package:rechenblitz/subjects/german/german_vocabulary_touch_task_catalog.dart';
 import 'package:rechenblitz/subjects/german/screens/german_training_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -394,6 +397,104 @@ void main() {
       matchesGoldenFile('goldens/dot-lesemarkierung.png'),
     );
   });
+  testWidgets('full reading passage screen preview', (tester) async {
+    screen(tester);
+    final task = GermanReadingDiversityTaskCatalog.tasks.firstWhere(
+      (task) => task.id == 'g4-read-main-breakfast',
+    );
+    await tester.pumpWidget(
+      RepaintBoundary(
+        key: screenshotKey,
+        child: MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: theme(LearningSubject.german),
+          home: GermanTrainingScreen(
+            gradeLevel: task.recommendedFromGrade,
+            tasks: [task],
+            speak: (_) async {},
+            now: () => DateTime(2026, 12, 31),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tapVisible(
+      tester,
+      find.widgetWithText(
+        OutlinedButton,
+        'Ein ausgewogenes Frühstück liefert dem Körper Energie.',
+      ),
+    );
+    await tapVisible(tester, find.byKey(const ValueKey('german-token-submit')));
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, 600));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    await expectLater(
+      find.byKey(screenshotKey),
+      matchesGoldenFile('goldens/dot-lesetext.png'),
+    );
+  });
+  testWidgets('full perimeter screen preview', (tester) async {
+    screen(tester);
+    final controller = AppController();
+    await controller.load();
+    controller.gradeLevel = GradeLevel.third;
+    controller.numberRange = NumberRangeLevel.hundred;
+    const exercise = CurriculumExercise(
+      mode: TrainingMode.perimeterArea,
+      prompt: 'Rechteck: 7 cm lang und 3 cm breit. Wie groß ist der Umfang?',
+      answer: 20,
+      answerSuffix: 'cm',
+      key: 'rect:perimeter:rechteck:7:3',
+      hint: 'Addiere die Randseiten.',
+      maxAnswerValue: 2000,
+    );
+    await tester.pumpWidget(
+      RepaintBoundary(
+        key: screenshotKey,
+        child: MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: theme(LearningSubject.mathematics),
+          home: CurriculumTrainingScreen(
+            controller: controller,
+            mode: TrainingMode.perimeterArea,
+            targetTasks: 1,
+            exerciseGenerator: _FixedCurriculumExercise(exercise),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tapVisible(
+      tester,
+      find.byKey(const ValueKey('touch-perimeter-edge-0')),
+    );
+    await tapVisible(
+      tester,
+      find.byKey(const ValueKey('touch-perimeter-edge-1')),
+    );
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, 600));
+    await tester.pumpAndSettle();
+    expect(find.text('Markierte Kanten zusammen: 10 cm'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await expectLater(
+      find.byKey(screenshotKey),
+      matchesGoldenFile('goldens/dot-umfang.png'),
+    );
+  });
+}
+
+class _FixedCurriculumExercise extends CurriculumExerciseGenerator {
+  _FixedCurriculumExercise(this.exercise);
+  final CurriculumExercise exercise;
+  @override
+  CurriculumExercise generate({
+    required TrainingMode mode,
+    required GradeLevel gradeLevel,
+    required int maxValue,
+    Iterable<String> recentKeys = const <String>[],
+    MicroCompetencyId? targetCompetency,
+  }) => exercise;
 }
 
 class _FixedExercise extends StructuredExerciseGenerator {
