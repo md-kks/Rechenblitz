@@ -13,6 +13,7 @@ import 'package:rechenblitz/screens/structured_training_screen.dart';
 import 'package:rechenblitz/screens/training_screen.dart';
 import 'package:rechenblitz/widgets/guided_method_panel.dart';
 import 'package:rechenblitz/widgets/learning_visual_aid.dart';
+import 'package:rechenblitz/widgets/workbook_fraction_strip.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
@@ -3475,7 +3476,7 @@ void main() {
     expect(independent, isEmpty);
   });
 
-  testWidgets('Bruchbild zeigt 3 von 4 gleich großen Teilen', (tester) async {
+  testWidgets('Bruchbild zeigt vier gleiche, offene Teile ohne vorausgewählte Lösung', (tester) async {
     await tester.pumpWidget(
       const MaterialApp(
         home: Scaffold(
@@ -3489,11 +3490,28 @@ void main() {
     );
     await tester.pump();
 
-    expect(find.text('Bruchbild'), findsOneWidget);
-    expect(
-      find.text('3 von 4 gleich großen Teilen sind markiert.'),
-      findsOneWidget,
+    expect(find.text('Gleiche Teile, dann den Bruchteil bestimmen'), findsOneWidget);
+    final strip = tester.widget<WorkbookFractionStrip>(
+      find.byType(WorkbookFractionStrip),
     );
+    expect(strip.denominator, 4);
+    expect(strip.selected, isEmpty);
+    expect(strip.onSelect, isNull);
+    expect(find.text('Jeder Abschnitt: 1/4 des Balkens'), findsOneWidget);
+    final cells = [
+      for (var index = 0; index < 4; index++)
+        tester.getRect(find.byKey(ValueKey('help-fraction-piece-cell-$index'))),
+    ];
+    for (var index = 0; index < cells.length; index++) {
+      expect(cells[index].width, closeTo(cells.first.width, 0.01));
+      if (index > 0) {
+        expect(cells[index].left, closeTo(cells[index - 1].right, 0.01));
+      }
+    }
+    expect(find.text('20 ÷ 4 = ?'), findsOneWidget);
+    expect(find.text('3 × ? = ?'), findsOneWidget);
+    expect(find.text('3 × 5 = 15'), findsNothing);
+    expect(find.text('3 von 4 gleich großen Teilen sind markiert.'), findsNothing);
   });
 
   testWidgets(
