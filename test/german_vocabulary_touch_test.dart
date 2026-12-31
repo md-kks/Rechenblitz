@@ -7,6 +7,7 @@ import 'package:rechenblitz/subjects/german/german_competency_catalog.dart';
 import 'package:rechenblitz/subjects/german/german_learning_domain.dart';
 import 'package:rechenblitz/subjects/german/german_practice_planner.dart';
 import 'package:rechenblitz/subjects/german/german_session.dart';
+import 'package:rechenblitz/subjects/german/german_round_draft.dart';
 import 'package:rechenblitz/subjects/german/german_support_catalog.dart';
 import 'package:rechenblitz/subjects/german/german_task.dart';
 import 'package:rechenblitz/subjects/german/german_vocabulary_touch_task_catalog.dart';
@@ -133,6 +134,104 @@ void main() {
       GermanAnswerFeedback.forIncorrect(family, 'schreien'),
       contains('ähnlich'),
     );
+  });
+
+  testWidgets('word-family sheet only marks chosen words, including distractors', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(800, 1200);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final task = GermanVocabularyTouchTaskCatalog.tasks.firstWhere(
+      (task) => task.id == 'g3-family-mark-play',
+    );
+    GermanRoundDraft? draft;
+    Widget screen({GermanRoundDraft? saved}) => MaterialApp(
+      home: GermanTrainingScreen(
+        gradeLevel: GradeLevel.third,
+        tasks: <GermanTask>[task],
+        speak: (_) async {},
+        draft: saved,
+        onDraftChanged: (value) => draft = value,
+      ),
+    );
+    await tester.pumpWidget(screen());
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('german-word-family-sheet')), findsOneWidget);
+    FilterChip chip(String word) =>
+        tester.widget<FilterChip>(find.widgetWithText(FilterChip, word));
+
+    for (final word in task.choices) {
+      expect(chip(word).selected, isFalse, reason: word);
+      expect(chip(word).shape, isA<RoundedRectangleBorder>());
+      expect(chip(word).side?.width, 1, reason: word);
+    }
+    await tester.tap(find.widgetWithText(FilterChip, 'Spiegel'));
+    await tester.pumpAndSettle();
+    expect(chip('Spiegel').selected, isTrue);
+    expect(chip('Spiegel').side?.width, 2);
+    expect(chip('Spieler').selected, isFalse);
+    expect(chip('Spieler').side?.width, 1);
+    await tester.tap(find.widgetWithText(FilterChip, 'Spieler'));
+    await tester.pumpAndSettle();
+    expect(chip('Spieler').selected, isTrue);
+    expect(chip('Spieler').side, chip('Spiegel').side);
+    expect(chip('Spieler').selectedColor, chip('Spiegel').selectedColor);
+    expect(chip('Spieler').labelStyle, chip('Spiegel').labelStyle);
+    await tester.tap(find.widgetWithText(FilterChip, 'Spieler'));
+    await tester.pumpAndSettle();
+    expect(draft?.currentOrderedWords, <String>['Spiegel']);
+    expect(find.text('Denkhinweis'), findsNothing);
+
+    final saved = draft!;
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump();
+    await tester.pumpWidget(screen(saved: saved));
+    await tester.pumpAndSettle();
+    expect(chip('Spiegel').selected, isTrue);
+    expect(chip('spielen').selected, isFalse);
+    await tester.tap(find.widgetWithText(FilterChip, 'Spiegel'));
+    await tester.pumpAndSettle();
+    expect(chip('Spiegel').selected, isFalse);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('word-family sheet supports large text on a narrow phone', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(320, 640);
+    tester.view.devicePixelRatio = 1;
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    final task = GermanVocabularyTouchTaskCatalog.tasks.firstWhere(
+      (task) => task.id == 'g3-family-mark-write',
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        home: GermanTrainingScreen(
+          gradeLevel: GradeLevel.third,
+          tasks: <GermanTask>[task],
+          speak: (_) async {},
+        ),
+      ),
+    );
+    final target = find.widgetWithText(FilterChip, 'Schreibheft');
+    await tester.scrollUntilVisible(
+      target,
+      100,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(target);
+    await tester.pumpAndSettle();
+    expect(target.hitTestable(), findsOneWidget);
+    await tester.tap(target);
+    await tester.pumpAndSettle();
+    expect(tester.widget<FilterChip>(target).selected, isTrue);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('word-family task can be corrected entirely by touch', (
