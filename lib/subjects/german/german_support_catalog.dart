@@ -2,6 +2,7 @@ import 'german_competency.dart';
 import 'german_compound_error.dart';
 import 'german_direct_speech_template.dart';
 import 'german_spelling_transform.dart';
+import 'german_verb_gap.dart';
 import 'german_competency_catalog.dart';
 import 'german_foundation_diagnostics.dart';
 import 'german_mistake_kind.dart';
@@ -408,13 +409,60 @@ class GermanSupportCatalog {
     };
   }
 
+  static String? verbGapHint(
+    GermanTask task,
+    GermanVerbGapError? error, {
+    required bool second,
+  }) {
+    final gap = GermanVerbGap.forTask(task);
+    if (gap == null || error == null) return null;
+    if (error == GermanVerbGapError.incomplete) {
+      return second
+          ? 'Lies den ganzen Lückensatz. Prüfe, ob die Verbform '
+              'mit Anfang, Stamm und Endung vollständig ist.'
+          : 'Ein passender Wortteil ist schon da. Prüfe, ob die Verbform vollständig ist.';
+    }
+    if (error == GermanVerbGapError.sequence) {
+      return second
+          ? 'Ordne die Bausteine so, wie du die Verbform sprichst. '
+              'Die Endung gehört hinter den Wortstamm.'
+          : 'Prüfe die Reihenfolge deiner gewählten Verbbausteine.';
+    }
+    return switch (gap.kind) {
+      GermanVerbGapKind.present => second
+          ? 'Frage „Wer oder was?“. Sprich diese Person mit dem Verb '
+              'und höre auf die Endung. Vergleiche sie mit deinen Bausteinen.'
+          : 'Prüfe, welche Verbform zur Person im Satz passt.',
+      GermanVerbGapKind.pastRegular => second
+          ? 'Vergleiche den Stamm in Heute und Gestern. Bei regelmäßigen '
+              'Verben verändert die Vergangenheitsendung die Zeitform.'
+          : 'Achte auf die Endung der Verbform für Gestern.',
+      GermanVerbGapKind.pastStrong => second
+          ? 'Sprich den Heute-Satz und dann den Gestern-Satz. Bei starken '
+              'Verben kann sich der Wortstamm verändern. Prüfe die ganze Form.'
+          : 'Vergleiche die ganze Verbform im Gestern-Satz, nicht nur ihre Endung.',
+      GermanVerbGapKind.perfectRegular => second
+          ? 'Prüfe den Stamm der Grundform, den Anfang des Partizips '
+              'und seine Endung einzeln. Das Hilfsverb steht schon im Satz.'
+          : 'Lies die Grundform und prüfe die Endung des Partizips.',
+      GermanVerbGapKind.perfectStrong => second
+          ? 'Sprich die Grundform und die Form nach dem Hilfsverb. '
+              'Bei starken Verben kann sich ihr Stamm ändern; prüfe '
+              'auch die Partizipendung.'
+          : 'Prüfe die besondere Partizipform dieses Verbs und ihre Endung.',
+    };
+  }
+
   static String firstHintForTask(
     GermanTask task, {
     GermanMistakeKind? mistakeKind,
     GermanCompoundError? compoundError,
     GermanDirectSpeechError? directSpeechError,
     GermanSpellingTransformError? spellingTransformError,
+    GermanVerbGapError? verbGapError,
   }) {
+    final verb = verbGapHint(task, verbGapError, second: false);
+    if (verb != null) return verb;
     final transform = spellingTransformHint(task, spellingTransformError, second: false);
     if (transform != null) return transform;
     final speech = directSpeechHint(task, directSpeechError, second: false);
@@ -532,7 +580,10 @@ class GermanSupportCatalog {
     GermanCompoundError? compoundError,
     GermanDirectSpeechError? directSpeechError,
     GermanSpellingTransformError? spellingTransformError,
+    GermanVerbGapError? verbGapError,
   }) {
+    final verb = verbGapHint(task, verbGapError, second: true);
+    if (verb != null) return verb;
     final transform = spellingTransformHint(task, spellingTransformError, second: true);
     if (transform != null) return transform;
     final speech = directSpeechHint(task, directSpeechError, second: true);

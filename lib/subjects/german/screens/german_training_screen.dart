@@ -11,6 +11,7 @@ import '../german_competency.dart';
 import '../german_compound_error.dart';
 import '../german_direct_speech_template.dart';
 import '../german_spelling_transform.dart';
+import '../german_verb_gap.dart';
 import '../german_competency_catalog.dart';
 import '../german_learning_domain.dart';
 import '../german_mistake_kind.dart';
@@ -75,6 +76,7 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
   GermanCompoundError? _lastCompoundError;
   GermanDirectSpeechError? _lastDirectSpeechError;
   GermanSpellingTransformError? _lastSpellingTransformError;
+  GermanVerbGapError? _lastVerbGapError;
   bool _completed = false;
   bool _usedReadAloudForCurrentTask = false;
   GermanSessionResult? _completedResult;
@@ -134,6 +136,8 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
           ? draft.currentDirectSpeechError : null;
       _lastSpellingTransformError = GermanSpellingTransform.forTask(widget.tasks[_index]) != null
           ? draft.currentSpellingTransformError : null;
+      _lastVerbGapError = GermanVerbGap.forTask(widget.tasks[_index]) != null
+          ? draft.currentVerbGapError : null;
       _usedReadAloudForCurrentTask = draft.currentReadAloudUsed;
       _results.addAll(draft.completedResults);
       final currentTask = widget.tasks[_index];
@@ -200,6 +204,7 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
         currentCompoundError: _lastCompoundError,
         currentDirectSpeechError: _lastDirectSpeechError,
         currentSpellingTransformError: _lastSpellingTransformError,
+        currentVerbGapError: _lastVerbGapError,
         currentAnswer: _task.interaction == GermanTaskInteraction.typedText
             ? _answerController.text
             : '',
@@ -285,6 +290,7 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
           ?.classify(_task, _orderedWords);
       final spellingTransformError = GermanSpellingTransform.forTask(_task)
           ?.classify(_task, _orderedWords);
+      final verbGapError = GermanVerbGap.forTask(_task)?.classify(_task, _orderedWords);
       setState(() {
         _incorrectAttempts += 1;
         _firstMistakeKind ??= mistakeKind;
@@ -292,6 +298,7 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
         _lastCompoundError = compoundError;
         _lastDirectSpeechError = directSpeechError;
         _lastSpellingTransformError = spellingTransformError;
+        _lastVerbGapError = verbGapError;
         _feedback = widget.supportEnabled
             ? switch (compoundError) {
                 GermanCompoundError.incomplete =>
@@ -351,6 +358,7 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
       _lastCompoundError = null;
       _lastDirectSpeechError = null;
       _lastSpellingTransformError = null;
+      _lastVerbGapError = null;
       _usedReadAloudForCurrentTask = false;
       _feedback = null;
       _answerController.clear();
@@ -473,6 +481,8 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
   // Keep the prompt intact (including whitespace and accessibility labels),
   // and do not mark a correct word or syllable before the child answers.
   Widget _buildWorkbookPrompt(BuildContext context) {
+    final gap = GermanVerbGap.forTask(_task);
+    if (gap != null) return _buildVerbGapField(context, gap);
     final transform = GermanSpellingTransform.forTask(_task);
     if (transform != null) return _buildSpellingTransformField(context, transform);
     if (_task.usesInlineGrammarMarking) {
@@ -508,6 +518,57 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
             textAlign: continuous ? TextAlign.start : TextAlign.center,
             style: textStyle,
           ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildVerbGapField(BuildContext context, GermanVerbGap gap) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final built = _orderedWords.join();
+    return Card(
+      key: const ValueKey('german-verb-gap-sheet'),
+      margin: EdgeInsets.zero,
+      color: scheme.surface,
+      elevation: 0,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(8),
+        side: BorderSide(color: scheme.outlineVariant),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            Text(
+              gap.reference,
+              key: const ValueKey('german-verb-gap-reference'),
+              style: theme.textTheme.titleMedium,
+              softWrap: true,
+              overflow: TextOverflow.visible,
+            ),
+            const SizedBox(height: 8),
+            Text.rich(
+              TextSpan(
+                children: <InlineSpan>[
+                  TextSpan(text: gap.prefix),
+                  TextSpan(
+                    text: built.isEmpty ? '___' : built,
+                    style: const TextStyle(
+                      decoration: TextDecoration.underline,
+                      decorationThickness: 2,
+                    ),
+                  ),
+                  TextSpan(text: gap.suffix),
+                ],
+              ),
+              key: const ValueKey('german-word-builder-result'),
+              style: theme.textTheme.titleLarge?.copyWith(height: 1.5),
+              softWrap: true,
+              overflow: TextOverflow.visible,
+            ),
+          ],
         ),
       ),
     );
@@ -620,11 +681,19 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
       ),
       child: Padding(
         padding: const EdgeInsets.all(12),
-        child: Wrap(
+        child: LayoutBuilder(
+          builder: (context, constraints) => Wrap(
           spacing: 5,
           runSpacing: 6,
           children: _task.choices.asMap().entries.map((entry) {
             final selected = _orderedWords.contains(entry.value);
+            final display = entry.key == _task.choices.length - 1
+                ? '${entry.value}.'
+                : entry.value;
+            final labelStyle = theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700);
+            if (!_fitsMarkingChip(context, display, labelStyle, constraints.maxWidth)) {
+              return _multilineMarkingButton(context, entry.key, entry.value, display, selected, labelStyle);
+            }
             // The sentence is shown only once and keeps its original order.
             // Every phrase is selectable and styled solely by the child's choice.
             return FilterChip(
@@ -659,6 +728,7 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
               onSelected: (value) => _selectToken(entry.value, value),
             );
           }).toList(),
+          ),
         ),
       ),
     );
@@ -812,6 +882,57 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
     );
   }
 
+  // A Material chip lays out its label on a single line. Measure the
+  // effective scaled text before choosing that representation; use a
+  // native multiline touch target when the label would otherwise fade.
+  bool _fitsMarkingChip(
+    BuildContext context,
+    String label,
+    TextStyle? style,
+    double width,
+  ) {
+    final painter = TextPainter(
+      text: TextSpan(text: label, style: style),
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+      maxLines: 1,
+    )..layout();
+    final fits = painter.width + 64 <= width;
+    painter.dispose();
+    return fits;
+  }
+
+  Widget _multilineMarkingButton(
+    BuildContext context,
+    int index,
+    String token,
+    String display,
+    bool selected,
+    TextStyle? style,
+  ) {
+    final scheme = Theme.of(context).colorScheme;
+    return MergeSemantics(
+      child: Semantics(
+        selected: selected,
+        child: OutlinedButton(
+          key: ValueKey('german-token-${_task.id}-$index'),
+          style: OutlinedButton.styleFrom(
+            backgroundColor: selected ? scheme.primaryContainer : scheme.surface,
+            foregroundColor: selected ? scheme.onPrimaryContainer : scheme.onSurface,
+            side: BorderSide(color: scheme.outline, width: selected ? 2 : 1),
+            minimumSize: const Size(48, 48),
+            alignment: AlignmentDirectional.centerStart,
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            textStyle: style,
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
+          ),
+          onPressed: () => _selectToken(token, !selected),
+          child: Text(display, softWrap: true, overflow: TextOverflow.visible),
+        ),
+      ),
+    );
+  }
+
   void _selectToken(String token, bool selected) {
     setState(() {
       if (selected) {
@@ -846,6 +967,7 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
             compoundError: _lastCompoundError,
             directSpeechError: _lastDirectSpeechError,
             spellingTransformError: _lastSpellingTransformError,
+            verbGapError: _lastVerbGapError,
           )
         : GermanSupportCatalog.firstHintForTask(
             _task,
@@ -853,6 +975,7 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
             compoundError: _lastCompoundError,
             directSpeechError: _lastDirectSpeechError,
             spellingTransformError: _lastSpellingTransformError,
+            verbGapError: _lastVerbGapError,
           );
     final foundation = _incorrectAttempts >= 3
         ? GermanSupportCatalog.foundationalHintForTask(
@@ -962,11 +1085,18 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
     final isWordFamily = _task.competencyId == GermanCompetencyId.wordFamilies;
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final wordField = Wrap(
+    final wordField = LayoutBuilder(
+      builder: (context, constraints) => Wrap(
       spacing: isWordFamily ? 12 : 10,
       runSpacing: 10,
       children: choices.asMap().entries.map((entry) {
         final selected = _orderedWords.contains(entry.value);
+        final labelStyle = isWordFamily
+            ? theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700)
+            : theme.chipTheme.labelStyle ?? theme.textTheme.labelLarge;
+        if (!_fitsMarkingChip(context, entry.value, labelStyle, constraints.maxWidth)) {
+          return _multilineMarkingButton(context, entry.key, entry.value, entry.value, selected, labelStyle);
+        }
         return FilterChip(
           key: ValueKey('german-token-${_task.id}-${entry.key}'),
           label: Text(entry.value),
@@ -996,6 +1126,7 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
           onSelected: (value) => _selectToken(entry.value, value),
         );
       }).toList(),
+      ),
     );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1092,6 +1223,8 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
           child: Text(
             _orderedWords.isEmpty ? emptyPrompt : _orderedWords.join(' '),
             style: Theme.of(context).textTheme.titleLarge,
+            softWrap: true,
+            overflow: TextOverflow.visible,
           ),
         ),
         const SizedBox(height: 16),
@@ -1104,6 +1237,7 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
               .map(
                 (entry) => FilledButton.tonal(
                   key: ValueKey('german-word-choice-${_task.id}-${entry.key}'),
+                  style: _workbookChoiceStyle(context),
                   onPressed: () {
                     setState(() {
                       _orderedWords.add(entry.value);
@@ -1111,7 +1245,7 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
                     });
                     _emitDraft();
                   },
-                  child: Text(entry.value),
+                  child: Text(entry.value, softWrap: true, overflow: TextOverflow.visible),
                 ),
               )
               .toList(),
@@ -1201,12 +1335,13 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
         _task.competencyId == GermanCompetencyId.syllableSegmentation;
     final isCompound = GermanCompoundAnalysis.appliesTo(_task);
     final isTransform = GermanSpellingTransform.forTask(_task) != null;
+    final isVerbGap = GermanVerbGap.forTask(_task) != null;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
         if (isCompound)
           _buildCompoundField(context, builtWord)
-        else if (!isTransform)
+        else if (!isTransform && !isVerbGap)
         Container(
           constraints: const BoxConstraints(minHeight: 72),
           padding: const EdgeInsets.all(16),
@@ -1219,6 +1354,8 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
               builtWord.isEmpty ? emptyPrompt : builtWord,
               key: const ValueKey('german-word-builder-result'),
               textAlign: TextAlign.center,
+              softWrap: true,
+              overflow: TextOverflow.visible,
               style: isDirectSpeech
                   ? Theme.of(context).textTheme.titleLarge
                   : Theme.of(context).textTheme.headlineMedium,
@@ -1248,7 +1385,7 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
                   key: ValueKey(
                     'german-word-builder-choice-${_task.id}-${entry.key}',
                   ),
-                  style: isCompound || isTransform ? _workbookChoiceStyle(context) : null,
+                  style: _workbookChoiceStyle(context),
                   onPressed: () {
                     setState(() {
                       _orderedWords.add(entry.value);
@@ -1259,7 +1396,7 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
                   child: Text(
                     entry.value,
                     softWrap: true,
-                    overflow: isCompound || isTransform ? TextOverflow.visible : null,
+                    overflow: TextOverflow.visible,
                   ),
                 ),
               )
@@ -1637,33 +1774,48 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
   Widget _buildTypedAnswer() => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: <Widget>[
-      TextField(
-        controller: _answerController,
-        minLines: 1,
-        maxLines: 3,
-        textCapitalization: TextCapitalization.sentences,
-        key: const ValueKey('german-workbook-writing-line'),
-        style: Theme.of(context).textTheme.titleLarge?.copyWith(height: 1.5),
-        decoration: InputDecoration(
-          filled: false,
-          border: const UnderlineInputBorder(),
-          enabledBorder: UnderlineInputBorder(
-            borderSide: BorderSide(
-              color: Theme.of(context).colorScheme.outline,
-            ),
-          ),
-          focusedBorder: UnderlineInputBorder(
-            borderSide: BorderSide(
-              color: Theme.of(context).colorScheme.primary,
-              width: 2,
-            ),
-          ),
-          labelText: 'Deine Antwort',
+      // InputDecorator's floating label has a single-line height even
+      // at a large accessibility text size. Keep the visual label outside
+      // that constrained region; the editable field still has a spoken label.
+      ExcludeSemantics(
+        child: Text(
+          'Deine Antwort',
+          key: const ValueKey('german-workbook-writing-label'),
+          style: Theme.of(context).textTheme.titleMedium,
+          softWrap: true,
+          overflow: TextOverflow.visible,
         ),
-        onChanged: (_) => _scheduleDraftSave(),
-        onSubmitted: (value) {
-          if (value.trim().isNotEmpty) _submit(value);
-        },
+      ),
+      const SizedBox(height: 4),
+      Semantics(
+        label: 'Deine Antwort',
+        child: TextField(
+          controller: _answerController,
+          minLines: 1,
+          maxLines: 3,
+          textCapitalization: TextCapitalization.sentences,
+          key: const ValueKey('german-workbook-writing-line'),
+          style: Theme.of(context).textTheme.titleLarge?.copyWith(height: 1.5),
+          decoration: InputDecoration(
+            filled: false,
+            border: const UnderlineInputBorder(),
+            enabledBorder: UnderlineInputBorder(
+              borderSide: BorderSide(
+                color: Theme.of(context).colorScheme.outline,
+              ),
+            ),
+            focusedBorder: UnderlineInputBorder(
+              borderSide: BorderSide(
+                color: Theme.of(context).colorScheme.primary,
+                width: 2,
+              ),
+            ),
+          ),
+          onChanged: (_) => _scheduleDraftSave(),
+          onSubmitted: (value) {
+            if (value.trim().isNotEmpty) _submit(value);
+          },
+        ),
       ),
       const SizedBox(height: 12),
       FilledButton(
