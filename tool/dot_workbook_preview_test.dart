@@ -1987,6 +1987,104 @@ void main() {
       matchesGoldenFile('goldens/dot-satzglieder-quelltext.png'),
     );
   });
+
+  testWidgets('full dice outcomes workbook screen preview', (tester) async {
+    screen(tester);
+    final controller = AppController();
+    await controller.load();
+    controller.gradeLevel = GradeLevel.fourth;
+    controller.numberRange = NumberRangeLevel.thousand;
+    const exercise = CurriculumExercise(
+      mode: TrainingMode.probability,
+      prompt: 'Normaler Würfel: Es fällt eine 4.',
+      answer: 1,
+      hint: 'Prüfe alle sechs Würfelseiten.',
+      key: 'prob:possible:face:4',
+      choices: ['sicher', 'möglich', 'unmöglich'],
+    );
+    await tester.pumpWidget(
+      RepaintBoundary(
+        key: screenshotKey,
+        child: MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: theme(LearningSubject.mathematics),
+          home: CurriculumTrainingScreen(
+            controller: controller,
+            mode: exercise.mode,
+            targetTasks: 1,
+            exerciseGenerator: _FixedCurriculumExercise(exercise),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tapVisible(
+      tester,
+      find.byKey(const ValueKey('touch-probability-face-2')),
+    );
+    await tapVisible(
+      tester,
+      find.byKey(const ValueKey('touch-probability-submit')),
+    );
+    expect(
+      find.textContaining('Einige passende Seiten fehlen'),
+      findsOneWidget,
+    );
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, 900));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    await expectLater(
+      find.byKey(screenshotKey),
+      matchesGoldenFile('goldens/dot-wuerfel-ergebnisse.png'),
+    );
+  });
+  testWidgets('full phonics listening choice workbook screen preview', (
+    tester,
+  ) async {
+    screen(tester);
+    final task = GermanTaskCatalog.tasks.firstWhere(
+      (task) => task.id == 'g1-phonics-listen-ball',
+    );
+    await tester.pumpWidget(
+      RepaintBoundary(
+        key: screenshotKey,
+        child: MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: theme(LearningSubject.german),
+          home: GermanTrainingScreen(
+            gradeLevel: task.recommendedFromGrade,
+            tasks: [task],
+            speak: (_) async {},
+            now: () => DateTime(2026, 12, 31),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tapVisible(
+      tester,
+      find.byKey(const ValueKey('german-listening-replay')),
+    );
+    await tapVisible(tester, find.widgetWithText(FilledButton, 'P'));
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, 900));
+    await tester.pumpAndSettle();
+    expect(
+      find.byKey(const ValueKey('german-listening-choice-workbook')),
+      findsOneWidget,
+    );
+    expect(find.text(task.spokenText!), findsNothing);
+    expect(
+      find.text(
+        'Noch nicht. Diese beiden Laute klingen ähnlich. Achte auf den Luftstoß.',
+      ),
+      findsOneWidget,
+    );
+    expect(tester.takeException(), isNull);
+    await expectLater(
+      find.byKey(screenshotKey),
+      matchesGoldenFile('goldens/dot-hoerwahl-anlaut.png'),
+    );
+  });
 }
 
 class _FixedCurriculumExercise extends CurriculumExerciseGenerator {
