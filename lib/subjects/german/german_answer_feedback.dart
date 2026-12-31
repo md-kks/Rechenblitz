@@ -26,6 +26,17 @@ class GermanAnswerFeedback {
         return 'Noch nicht. Hör die Aufgabe noch einmal an und achte nur auf '
             'die gesuchte Information.';
       case GermanTaskInteraction.tokenSelection:
+        if (task.usesInlineLetterMarking) {
+          return switch (kindForIncorrect(task, answer)) {
+            GermanMistakeKind.selectionMissing =>
+              'Fast richtig. Du hast noch nicht alle passenden Buchstaben markiert.',
+            GermanMistakeKind.selectionExtra =>
+              'Fast richtig. Du hast auch Buchstaben markiert, die nicht dazugehören.',
+            GermanMistakeKind.selectionSwap || GermanMistakeKind.selectionMixed =>
+              'Noch nicht. Passende Buchstaben fehlen und andere Markierungen passen nicht.',
+            _ => 'Prüfe die Buchstaben deiner Markierung noch einmal.',
+          };
+        }
         final diagnostic = _tokenSelectionDiagnostic(task, answer);
         final guidance = _tokenSelectionGuidance(task);
         return diagnostic == null ? guidance : '$diagnostic $guidance';
