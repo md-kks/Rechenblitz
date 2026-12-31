@@ -42,19 +42,26 @@ void main() {
     expect(tasks.where((t) => t.recommendedFromGrade == GradeLevel.first), hasLength(12));
     expect(tasks.where((t) => t.recommendedFromGrade == GradeLevel.third), hasLength(12));
     for (final exercise in tasks) {
-      expect(exercise.choices.join(' '), exercise.acceptedAnswers.first);
+      final canonical = GermanSentenceOrderWorkbook.canonicalParts(exercise)!;
+      expect(canonical, unorderedEquals(exercise.choices));
+      expect(canonical.join(' '), exercise.acceptedAnswers.first);
       final source = GermanSentenceOrderWorkbook.sourceWords(exercise);
       expect(source, unorderedEquals(exercise.choices));
       expect(exercise.accepts(source.join(' ')), isFalse);
-      expect(GermanSentenceOrderWorkbook.display(exercise.choices, exercise.choices.length),
+      expect(GermanSentenceOrderWorkbook.display(canonical, exercise.choices.length),
           '${exercise.acceptedAnswers.first}.');
-      expect(GermanSentenceOrderWorkbook.classify(exercise, exercise.choices), isNull);
+      expect(GermanSentenceOrderWorkbook.classify(exercise, canonical), isNull);
     }
     expect(task('g3-order-library-return').accepts('Am Freitag gibt Nora in der Bücherei das Buch zurück'), isTrue);
     expect(task('g3-order-reading-separable').accepts('Nach dem Essen liest Lea eine Geschichte ihrem Bruder vor'), isTrue);
     expect(task('g3-order-story-read').accepts('Nach der Arbeit liest Opa eine Geschichte den Kindern vor'), isTrue);
     expect(task('g3-order-light-switch').accepts('Nach dem Film schaltet Papa wieder das Licht ein'), isTrue);
     expect(GermanSentenceOrderWorkbook.display(['laut'], 3), 'Laut');
+    final scrambled = task('g1-order-cat-sleeps-depth');
+    expect(scrambled.choices, ['ruhig', 'Die Katze', 'schläft']);
+    expect(GermanSentenceOrderWorkbook.canonicalParts(scrambled), ['Die Katze', 'schläft', 'ruhig']);
+    expect(GermanSentenceOrderWorkbook.classify(scrambled, ['ruhig', 'schläft', 'Die Katze']), GermanSentenceOrderError.beginning);
+    expect(GermanSentenceOrderWorkbook.classify(scrambled, ['Die Katze', 'ruhig', 'schläft']), GermanSentenceOrderError.verbPosition);
   });
   testWidgets('own sentence shows distinct verb position and separated part hints and restores', (tester) async {
     tester.view.physicalSize = const Size(800, 1400);

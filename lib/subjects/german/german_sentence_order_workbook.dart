@@ -13,21 +13,47 @@ class GermanSentenceOrderWorkbook {
         task.requiresSpeech || task.accessiblePrompt != null ||
         task.choices.toSet().length != task.choices.length ||
         task.choices.length < 3 || task.acceptedAnswers.isEmpty ||
-        task.choices.join(' ') != task.acceptedAnswers.first ||
+        task.choices.length > 8 ||
         task.choices.any((word) => RegExp(r'[.!?]$').hasMatch(word))) return false;
     final source = task.prompt.split(' · ');
     if (source.length != task.choices.length ||
         source.toSet().length != source.length ||
         !source.every(task.choices.contains)) return false;
+    final canonical = canonicalParts(task);
+    if (canonical == null) return false;
     if (task.recommendedFromGrade == GradeLevel.first) {
       return task.choices.length == 3 &&
           task.instruction.contains('Beginne mit der Person oder Sache');
     }
     return task.recommendedFromGrade == GradeLevel.third &&
         task.choices.length >= 5 &&
-        task.instruction.contains('„${task.choices.first}“ beginnt') &&
+        task.instruction.contains('„${canonical.first}“ beginnt') &&
         task.instruction.contains('direkt nach dem Verb') &&
         task.instruction.contains('trennbare Verb');
+  }
+
+  /// Resolve the explicitly authored original answer against the available
+  /// chunks, regardless of their storage order. Some lower-primary tasks
+  /// store choices in the scrambled source order, not in answer order.
+  static List<String>? canonicalParts(GermanTask task) {
+    if (task.acceptedAnswers.isEmpty || task.choices.length > 8) return null;
+    final results = <List<String>>[];
+    void search(String rest, List<String> remaining, List<String> selected) {
+      if (results.length > 1) return;
+      if (remaining.isEmpty) {
+        if (rest.isEmpty) results.add(selected);
+        return;
+      }
+      for (var index = 0; index < remaining.length; index++) {
+        final part = remaining[index];
+        final prefix = remaining.length == 1 ? part : '$part ';
+        if (!rest.startsWith(prefix)) continue;
+        search(rest.substring(prefix.length),
+            <String>[...remaining]..removeAt(index), [...selected, part]);
+      }
+    }
+    search(task.acceptedAnswers.first, task.choices, const <String>[]);
+    return results.length == 1 ? results.single : null;
   }
 
   static List<String> sourceWords(GermanTask task) {
@@ -49,10 +75,11 @@ class GermanSentenceOrderWorkbook {
         words.toSet().length != words.length ||
         words.any((word) => !task.choices.contains(word)) ||
         task.accepts(words.join(' '))) return null;
-    if (words.first != task.choices.first) return GermanSentenceOrderError.beginning;
-    if (words[1] != task.choices[1]) return GermanSentenceOrderError.verbPosition;
+    final canonical = canonicalParts(task)!;
+    if (words.first != canonical.first) return GermanSentenceOrderError.beginning;
+    if (words[1] != canonical[1]) return GermanSentenceOrderError.verbPosition;
     if (task.recommendedFromGrade == GradeLevel.third &&
-        words.last != task.choices.last) return GermanSentenceOrderError.separatedPart;
+        words.last != canonical.last) return GermanSentenceOrderError.separatedPart;
     return GermanSentenceOrderError.otherOrder;
   }
 }
