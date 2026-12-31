@@ -6,14 +6,14 @@ Stand: 31.12.2026, Ausgangsbasis `62f6c89c947d4e3abd1a895fab1fda3acc808693`. Erf
 
 - Quellinventar: 832 Aufgaben aus 32 Katalogdateien, 188/194/214/236 Aufgaben pro Klasse 1/2/3/4. Die sechs tatsächlichen `GermanTaskInteraction`-Pfade sind vollständig erfasst.
 - Automatisierter semantischer Audit: `test/german_workbook_catalog_audit_test.dart` prüft jede der 832 IDs auf Eindeutigkeit, vorhandene fachliche Modellvalidierung, unveränderte Auswahlmenge und tatsächliche spezialisierte Projektionsbedingungen. Er deckt die gemischten Runden und Lernchecks auf **Daten-/Routingebene** ab, da diese denselben Screen und die gespeicherten Tasks verwenden. Er behauptet keine individuelle visuelle Abnahme jedes Zustands.
-- Opt-in Layout-Sweep: `tool/dot_german_catalog_layout_audit_test.dart` besucht pro ausgewählter ID den echten `GermanTrainingScreen` und scrollt durch dessen komplette **initiale** Aufgaben-/Eingabeansicht. Er prüft geometrische Textglyphen aller gebauten Textabsätze, Framework-Ausnahmen, Scrollbarkeit und gibt betroffene IDs aus. Keine Screenshots aller Aufgaben, keine vollständige Prüfung aller möglichen Antwortkombinationen oder tatsächlichen Endgeräte. TextField-Caret, TTS-Audio, Auswertung aller Antwortpfade und reale Screenreader-Ausgabe sind nicht durch diesen geometrischen Test abgedeckt.
+- Opt-in Layout-Sweep: `tool/dot_german_catalog_layout_audit_test.dart` besucht pro ausgewählter ID den echten `GermanTrainingScreen` mit originalem `LearningAppTheme`, Roboto und MaterialIcons aus dem installierten Flutter-SDK und scrollt durch dessen komplette **initiale** Aufgaben-/Eingabeansicht. Er prüft geometrische Textglyphen aller gebauten Textabsätze, Framework-Ausnahmen, Scrollbarkeit und gibt betroffene IDs aus. Keine Screenshots aller Aufgaben, keine vollständige Prüfung aller möglichen Antwortkombinationen oder tatsächlichen Endgeräte. TextField-Caret, TTS-Audio, Auswertung aller Antwortpfade und reale Screenreader-Ausgabe sind nicht durch diesen geometrischen Test abgedeckt.
 - Die neue gezielte Widgettestdatei `test/german_verb_gap_test.dart` übt echte Fehler, Fortsetzung, Korrektur, unabhängige Folgeübung, neutrale Lerncheck-Darstellung, 320px/200%-Glyphen und langes generisches Markieren. Die bestehenden V1–V11 fachlichen und Widgettests bleiben erhalten; ein V6-Narrow-Test prüft jetzt die neue tatsächliche Mehrzeilen-Native-Markierung.
 - **Verifikationsgrenze dieses isolierten Commits:** Quellinventar und Code-/Katalogprüfung sind erfolgt. Flutter-Sweep, Widgettests, Vollsuite und visuelle Screenshots müssen auf dem vorhandenen autorisierten Mac ausgeführt und mit den tatsächlichen Ergebnissen in STATUS dokumentiert werden. Hier keine vorweggenommene Behauptung einer erfolgreichen Ausführung.
 
 Aufruf (Batches beliebig, keine CI/Veröffentlichung):
 ```sh
 flutter test test/german_workbook_catalog_audit_test.dart test/german_verb_gap_test.dart
-flutter test tool/dot_german_catalog_layout_audit_test.dart --timeout 30m \
+FLUTTER_ROOT=/pfad/zum/flutter-sdk flutter test tool/dot_german_catalog_layout_audit_test.dart --timeout 30m \
   --dart-define=DOT_GERMAN_WIDTH=320 --dart-define=DOT_GERMAN_TEXT_PERCENT=200 \
   --dart-define=DOT_GERMAN_OFFSET=0 --dart-define=DOT_GERMAN_LIMIT=208
 ```
