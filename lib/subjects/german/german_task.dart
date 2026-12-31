@@ -1,6 +1,8 @@
 import '../../core/grade_level.dart';
 import 'german_competency.dart';
 
+enum GermanSentencePairError { incomplete, multiple, sentenceType, punctuation, both }
+
 enum GermanTaskInteraction {
   singleChoice,
   tokenSelection,
@@ -128,14 +130,68 @@ class GermanTask {
       prompt == choices.join() &&
       acceptsSelection(choices.where((letter) => RegExp(r'^[AEIOUaeiouÄÖÜäöü]$').hasMatch(letter)));
 
+  static const sentencePairTypes = <String>[
+    'Fragesatz', 'Aussagesatz', 'Aufforderungssatz',
+  ];
+  static const sentencePairMarks = <String>['?', '.', '!'];
+
+  bool get usesSentencePairWorkbook =>
+      (competencyId == GermanCompetencyId.sentencePunctuation ||
+          competencyId == GermanCompetencyId.sentenceTypes) &&
+      interaction == GermanTaskInteraction.tokenSelection &&
+      !requiresSpeech && accessiblePrompt == null &&
+      prompt.isNotEmpty && !RegExp(r'[.!?]$').hasMatch(prompt) &&
+      choices.length == 6 &&
+      choices.toSet().containsAll([...sentencePairTypes, ...sentencePairMarks]) &&
+      acceptedAnswers.length == 2 &&
+      const <String, String>{
+        'Fragesatz': '?', 'Aussagesatz': '.', 'Aufforderungssatz': '!',
+      }[acceptedAnswers.first] == acceptedAnswers.last;
+
+  /// A neutral imperative may end in a period, not only an exclamation.
+  /// Preserve the original canonical pair, and accept this additional pair.
+  List<Set<String>> get normalizedSelectionAlternatives {
+    final canonical = acceptedAnswers.map(_normalize).toSet();
+    return [
+      canonical,
+      if (usesSentencePairWorkbook && canonical.contains('aufforderungssatz'))
+        {'aufforderungssatz', '.'},
+    ];
+  }
+
+  Set<String> closestNormalizedSelection(Set<String> selected) {
+    final alternatives = normalizedSelectionAlternatives;
+    int distance(Set<String> target) =>
+        target.difference(selected).length + selected.difference(target).length;
+    return alternatives.reduce((a, b) => distance(a) <= distance(b) ? a : b);
+  }
+
+  GermanSentencePairError? sentencePairError(Iterable<String> marks) {
+    if (!usesSentencePairWorkbook || acceptsSelection(marks)) return null;
+    final selected = marks.map(_normalize).toSet();
+    final types = selected.intersection(sentencePairTypes.map(_normalize).toSet());
+    final punctuation = selected.intersection(sentencePairMarks.toSet());
+    if (types.length > 1 || punctuation.length > 1) return GermanSentencePairError.multiple;
+    if (types.isEmpty || punctuation.isEmpty) return GermanSentencePairError.incomplete;
+    final expected = closestNormalizedSelection(selected);
+    final typeCorrect = expected.contains(types.single);
+    final markCorrect = expected.contains(punctuation.single);
+    if (typeCorrect) return GermanSentencePairError.punctuation;
+    if (markCorrect) return GermanSentencePairError.sentenceType;
+    return GermanSentencePairError.both;
+  }
+
   bool get usesInlineTokenMarking =>
-      usesInlineReadingMarking || usesInlineGrammarMarking || usesInlineWordClassMarking || usesInlineLetterMarking;
+      usesInlineReadingMarking || usesInlineGrammarMarking ||
+      usesInlineWordClassMarking || usesInlineLetterMarking ||
+      usesSentencePairWorkbook;
 
   bool acceptsSelection(Iterable<String> selection) {
     if (interaction != GermanTaskInteraction.tokenSelection) return false;
     final selected = selection.map(_normalize).toSet();
-    final expected = acceptedAnswers.map(_normalize).toSet();
-    return selected.length == expected.length && selected.containsAll(expected);
+    return normalizedSelectionAlternatives.any(
+      (expected) => selected.length == expected.length && selected.containsAll(expected),
+    );
   }
 
   bool accepts(String answer) {

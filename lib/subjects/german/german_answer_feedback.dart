@@ -26,6 +26,21 @@ class GermanAnswerFeedback {
         return 'Noch nicht. Hör die Aufgabe noch einmal an und achte nur auf '
             'die gesuchte Information.';
       case GermanTaskInteraction.tokenSelection:
+        if (task.usesSentencePairWorkbook) {
+          return switch (task.sentencePairError(answer.split('·'))) {
+            GermanSentencePairError.incomplete =>
+              'Deine Lösung ist noch nicht vollständig. Wähle Satzart und Satzzeichen.',
+            GermanSentencePairError.multiple =>
+              'Du hast zu viel ausgewählt. Wähle jeweils nur eine Satzart und ein Satzzeichen.',
+            GermanSentencePairError.sentenceType =>
+              'Das Satzzeichen passt. Prüfe noch die Satzart.',
+            GermanSentencePairError.punctuation =>
+              'Die Satzart passt. Prüfe noch das Satzzeichen.',
+            GermanSentencePairError.both =>
+              'Noch nicht. Prüfe Satzart und Satzzeichen erneut.',
+            null => retry,
+          };
+        }
         if (task.usesInlineLetterMarking) {
           return switch (kindForIncorrect(task, answer)) {
             GermanMistakeKind.selectionMissing =>
@@ -140,10 +155,7 @@ class GermanAnswerFeedback {
             .where((value) => value.isNotEmpty)
             .map((value) => value.toLowerCase())
             .toSet();
-        final expected = task.acceptedAnswers
-            .map(_spaces)
-            .map((value) => value.toLowerCase())
-            .toSet();
+        final expected = task.closestNormalizedSelection(selected);
         if (selected.isEmpty || selected == expected) return null;
         final missing = expected.difference(selected).length;
         final extra = selected.difference(expected).length;

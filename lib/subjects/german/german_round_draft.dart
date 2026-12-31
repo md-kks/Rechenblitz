@@ -29,6 +29,7 @@ class GermanRoundDraft {
     this.currentAlphabeticalError,
     this.currentSentenceOrderError,
     this.currentSequenceError,
+    this.currentSentencePairError,
     this.currentListeningOrderPlayed = false,
     this.currentAnswer = '',
     this.currentOrderedWords = const <String>[],
@@ -55,6 +56,7 @@ class GermanRoundDraft {
   final GermanAlphabeticalError? currentAlphabeticalError;
   final GermanSentenceOrderError? currentSentenceOrderError;
   final GermanSequenceError? currentSequenceError;
+  final GermanSentencePairError? currentSentencePairError;
   final bool currentListeningOrderPlayed;
   final String currentAnswer;
   final List<String> currentOrderedWords;
@@ -116,6 +118,8 @@ class GermanRoundDraft {
       'currentSentenceOrderError': currentSentenceOrderError!.name,
     if (currentSequenceError != null)
       'currentSequenceError': currentSequenceError!.name,
+    if (currentSentencePairError != null)
+      'currentSentencePairError': currentSentencePairError!.name,
     if (currentListeningOrderPlayed) 'currentListeningOrderPlayed': true,
     'currentAnswer': currentAnswer,
     'currentOrderedWords': currentOrderedWords,
@@ -157,6 +161,7 @@ class GermanRoundDraft {
       currentAlphabeticalError: _parseAlphabeticalError(json['currentAlphabeticalError']),
       currentSentenceOrderError: _parseSentenceOrderError(json['currentSentenceOrderError']),
       currentSequenceError: _parseSequenceError(json['currentSequenceError']),
+      currentSentencePairError: _parseSentencePairError(json['currentSentencePairError']),
       currentListeningOrderPlayed: json['currentListeningOrderPlayed'] == true,
       currentAnswer: json['currentAnswer'] as String? ?? '',
       currentOrderedWords: rawOrderedWords is List<dynamic>
@@ -166,6 +171,13 @@ class GermanRoundDraft {
       assignmentPayload: json['assignmentPayload'] as String?,
       sessionKind: _parseSessionKind(json['sessionKind']),
     );
+  }
+
+  static GermanSentencePairError? _parseSentencePairError(Object? raw) {
+    for (final value in GermanSentencePairError.values) {
+      if (value.name == raw) return value;
+    }
+    return null;
   }
 
   static GermanSequenceError? _parseSequenceError(Object? raw) {
