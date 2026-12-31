@@ -783,6 +783,8 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
       }
     }
     final builtWord = _orderedWords.join();
+    final isSyllableTask =
+        _task.competencyId == GermanCompetencyId.syllableSegmentation;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
@@ -806,11 +808,14 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
         ),
         if (_orderedWords.isNotEmpty) ...<Widget>[
           const SizedBox(height: 8),
-          Text(
-            '$partsLabel: ${_orderedWords.join(' + ')}',
-            textAlign: TextAlign.center,
-            style: Theme.of(context).textTheme.bodyMedium,
-          ),
+          if (isSyllableTask)
+            _SyllableBowStrip(parts: _orderedWords)
+          else
+            Text(
+              '$partsLabel: ${_orderedWords.join(' + ')}',
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.bodyMedium,
+            ),
         ],
         const SizedBox(height: 16),
         Wrap(
@@ -1009,4 +1014,81 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
       ),
     );
   }
+}
+
+/// Shows the child's chosen chunks, not the target syllable count or solution.
+/// A bow is purely a segmentation aid; incorrect choices look exactly the same.
+class _SyllableBowStrip extends StatelessWidget {
+  const _SyllableBowStrip({required this.parts});
+
+  final List<String> parts;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Semantics(
+      label: 'Deine gewählten Sprechsilben: ${parts.join(', ')}',
+      excludeSemantics: true,
+      child: Wrap(
+        key: const ValueKey('german-syllable-bows'),
+        alignment: WrapAlignment.center,
+        spacing: 6,
+        runSpacing: 8,
+        children: <Widget>[
+          for (var index = 0; index < parts.length; index++)
+            IntrinsicWidth(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minWidth: 32),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: <Widget>[
+                    Text(
+                      parts[index],
+                      textAlign: TextAlign.center,
+                      style: theme.textTheme.titleLarge,
+                    ),
+                    const SizedBox(height: 3),
+                    SizedBox(
+                      height: 15,
+                      child: CustomPaint(
+                        key: ValueKey('german-syllable-bow-$index'),
+                        painter: _SyllableBowPainter(
+                          color: theme.colorScheme.onSurface,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _SyllableBowPainter extends CustomPainter {
+  const _SyllableBowPainter({required this.color});
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final bow = Path()
+      ..moveTo(2, 2)
+      ..quadraticBezierTo(size.width / 2, size.height - 2, size.width - 2, 2);
+    canvas.drawPath(
+      bow,
+      Paint()
+        ..color = color
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2.4
+        ..strokeCap = StrokeCap.round,
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant _SyllableBowPainter oldDelegate) =>
+      oldDelegate.color != color;
 }

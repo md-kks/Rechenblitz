@@ -752,6 +752,55 @@ void main() {
     expect(find.text(task.acceptedAnswers.first), findsNothing);
   });
 
+  testWidgets('syllable bows follow chosen parts without revealing the answer', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(800, 1200);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final task = GermanTaskCatalog.tasks.firstWhere(
+      (task) => task.id == 'g1-syllable-build-ananas-depth',
+    );
+    GermanSessionResult? completed;
+    await tester.pumpWidget(
+      _app(
+        task: task,
+        speak: (_) async {},
+        onComplete: (result) => completed = result,
+      ),
+    );
+    const strip = ValueKey('german-syllable-bows');
+    expect(find.byKey(strip), findsNothing);
+
+    Future<void> tapVisible(Finder finder) async {
+      await tester.scrollUntilVisible(
+        finder,
+        120,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.tap(finder);
+      await tester.pump();
+    }
+
+    await tapVisible(find.widgetWithText(FilledButton, 'nis'));
+    expect(find.byKey(strip), findsOneWidget);
+    expect(find.byKey(const ValueKey('german-syllable-bow-0')), findsOneWidget);
+    expect(find.byKey(const ValueKey('german-syllable-bow-1')), findsNothing);
+    expect(find.text('Denkhinweis'), findsNothing);
+
+    await tapVisible(find.byKey(const ValueKey('german-word-builder-undo')));
+    expect(find.byKey(strip), findsNothing);
+    await tapVisible(find.widgetWithText(FilledButton, 'A'));
+    await tapVisible(find.widgetWithText(FilledButton, 'na'));
+    await tapVisible(find.widgetWithText(FilledButton, 'nas'));
+    expect(find.byKey(const ValueKey('german-syllable-bow-2')), findsOneWidget);
+    expect(find.byKey(const ValueKey('german-syllable-bow-3')), findsNothing);
+    await tapVisible(find.byKey(const ValueKey('german-word-builder-submit')));
+    expect(completed?.taskResults.single.correctFirstTry, isTrue);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('word builder is fully solvable by touch with distractors', (
     tester,
   ) async {
