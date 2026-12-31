@@ -109,10 +109,15 @@ void main() {
       expect(answer.hitTestable(), findsOneWidget);
       await tester.tap(answer.hitTestable());
       await tester.pumpAndSettle();
-      expect(find.text('2 von 6'), findsOneWidget);
       final draft = await storage.loadRoundDraft();
+      expect(draft?.currentIndex, 1);
       expect(draft?.completedResults.single.taskId, expectedFirst.id);
       expect(draft?.completedResults.single.independentCorrectFirstTry, isTrue);
+      // The larger picture can leave the retained scrolling position below
+      // the progress heading. Return to the top of the actual training list.
+      tester.state<ScrollableState>(find.byType(Scrollable).first).position.jumpTo(0);
+      await tester.pumpAndSettle();
+      expect(find.text('2 von 6'), findsOneWidget);
     },
   );
 
