@@ -7,6 +7,7 @@ import 'package:rechenblitz/core/learning_app_theme.dart';
 import 'package:rechenblitz/core/learning_subject.dart';
 import 'package:rechenblitz/subjects/german/german_round_draft.dart';
 import 'package:rechenblitz/subjects/german/german_session.dart';
+import 'package:rechenblitz/subjects/german/german_task_catalog.dart';
 import 'package:rechenblitz/subjects/german/german_starter_task_catalog.dart';
 import 'package:rechenblitz/subjects/german/german_support_catalog.dart';
 import 'package:rechenblitz/subjects/german/german_task.dart';
@@ -45,6 +46,53 @@ Widget _app({
 );
 
 void main() {
+  testWidgets('workbook presentation preserves short and long task text', (
+    tester,
+  ) async {
+    final short = GermanStarterTaskCatalog.tasks.firstWhere(
+      (task) => task.id == 'g2-noun-article-tree',
+    );
+    final passage = GermanTaskCatalog.tasks.firstWhere(
+      (task) => task.id == 'g4-inference-wet-dog',
+    );
+    for (final (task, alignment) in <(GermanTask, TextAlign)>[
+      (short, TextAlign.center),
+      (passage, TextAlign.start),
+    ]) {
+      await tester.pumpWidget(_app(task: task, speak: (_) async {}));
+      final prompt = find.descendant(
+        of: find.byKey(const ValueKey('german-workbook-prompt')),
+        matching: find.text(task.prompt),
+      );
+      expect(prompt, findsOneWidget);
+      expect(tester.widget<Text>(prompt).textAlign, alignment);
+      expect(find.text(task.instruction), findsOneWidget);
+      final answer = find.widgetWithText(
+        FilledButton,
+        task.acceptedAnswers.first,
+      );
+      await tester.scrollUntilVisible(answer, 150);
+      expect(answer.hitTestable(), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump();
+    }
+  });
+
+  testWidgets('typed answers use a workbook writing line', (tester) async {
+    final task = GermanTaskCatalog.tasks.firstWhere(
+      (task) => task.interaction == GermanTaskInteraction.typedText,
+    );
+    await tester.pumpWidget(_app(task: task, speak: (_) async {}));
+    final field = find.byKey(const ValueKey('german-workbook-writing-line'));
+    expect(field, findsOneWidget);
+    expect(
+      tester.widget<TextField>(field).decoration?.border,
+      isA<UnderlineInputBorder>(),
+    );
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('choice task records retry and completes the German round', (
     tester,
   ) async {

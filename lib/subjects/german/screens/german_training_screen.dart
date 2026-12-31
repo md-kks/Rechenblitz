@@ -354,20 +354,7 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
               style: Theme.of(context).textTheme.headlineSmall,
             ),
             const SizedBox(height: 16),
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.all(20),
-                child: Semantics(
-                  label: _task.accessiblePrompt,
-                  excludeSemantics: _task.accessiblePrompt != null,
-                  child: Text(
-                    _task.prompt,
-                    textAlign: TextAlign.center,
-                    style: Theme.of(context).textTheme.headlineMedium,
-                  ),
-                ),
-              ),
-            ),
+            _buildWorkbookPrompt(context),
             if (!_task.requiresSpeech) ...<Widget>[
               if (_currentTaskMeasuresReading) ...<Widget>[
                 Wrap(
@@ -438,6 +425,54 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
           ],
         ),
       ),
+    );
+  }
+
+  // A quiet worksheet surface: continuous text has a predictable left edge,
+  // while isolated letters, words and other short stimuli stay prominent.
+  // Keep the prompt intact (including whitespace and accessibility labels),
+  // and do not mark a correct word or syllable before the child answers.
+  Widget _buildWorkbookPrompt(BuildContext context) {
+    final theme = Theme.of(context);
+    final continuous = _task.prompt.length > 38 || _task.prompt.contains('\n');
+    final textStyle = continuous
+        ? theme.textTheme.titleLarge?.copyWith(height: 1.55)
+        : theme.textTheme.headlineMedium?.copyWith(height: 1.3);
+    return Card(
+      key: const ValueKey('german-workbook-prompt'),
+      margin: EdgeInsets.zero,
+      color: theme.colorScheme.surface,
+      elevation: 0,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(8),
+        side: BorderSide(color: theme.colorScheme.outlineVariant),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Semantics(
+          label: _task.accessiblePrompt,
+          excludeSemantics: _task.accessiblePrompt != null,
+          child: Text(
+            _task.prompt,
+            textAlign: continuous ? TextAlign.start : TextAlign.center,
+            style: textStyle,
+          ),
+        ),
+      ),
+    );
+  }
+
+  ButtonStyle _workbookChoiceStyle(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return FilledButton.styleFrom(
+      backgroundColor: scheme.surface,
+      foregroundColor: scheme.onSurface,
+      side: BorderSide(color: scheme.outline),
+      minimumSize: const Size(48, 48),
+      alignment: AlignmentDirectional.centerStart,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+      textStyle: Theme.of(context).textTheme.titleMedium,
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
     );
   }
 
@@ -521,6 +556,7 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
               padding: const EdgeInsets.only(bottom: 10),
               child: FilledButton.tonal(
                 key: ValueKey('german-choice-${_task.id}-${entry.key}'),
+                style: _workbookChoiceStyle(context),
                 onPressed: () => _submit(entry.value),
                 child: Text(entry.value),
               ),
@@ -857,8 +893,22 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
         minLines: 1,
         maxLines: 3,
         textCapitalization: TextCapitalization.sentences,
-        decoration: const InputDecoration(
-          border: OutlineInputBorder(),
+        key: const ValueKey('german-workbook-writing-line'),
+        style: Theme.of(context).textTheme.titleLarge?.copyWith(height: 1.5),
+        decoration: InputDecoration(
+          filled: false,
+          border: const UnderlineInputBorder(),
+          enabledBorder: UnderlineInputBorder(
+            borderSide: BorderSide(
+              color: Theme.of(context).colorScheme.outline,
+            ),
+          ),
+          focusedBorder: UnderlineInputBorder(
+            borderSide: BorderSide(
+              color: Theme.of(context).colorScheme.primary,
+              width: 2,
+            ),
+          ),
           labelText: 'Deine Antwort',
         ),
         onChanged: (_) => _scheduleDraftSave(),
