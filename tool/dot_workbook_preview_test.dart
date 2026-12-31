@@ -8,6 +8,7 @@ import 'package:rechenblitz/core/learning_app_theme.dart';
 import 'package:rechenblitz/core/learning_subject.dart';
 import 'package:rechenblitz/models/math_fact.dart';
 import 'package:rechenblitz/models/curriculum_exercise.dart';
+import 'package:rechenblitz/models/cube_net.dart';
 import 'package:rechenblitz/models/micro_competency.dart';
 import 'package:rechenblitz/models/training.dart';
 import 'package:rechenblitz/screens/training_screen.dart';
@@ -1091,6 +1092,103 @@ void main() {
     await expectLater(
       find.byKey(screenshotKey),
       matchesGoldenFile('goldens/dot-alphabet.png'),
+    );
+  });
+  testWidgets('full cube net workbook screen preview', (tester) async {
+    screen(tester);
+    final controller = AppController();
+    await controller.load();
+    controller.gradeLevel = GradeLevel.fourth;
+    controller.numberRange = NumberRangeLevel.thousand;
+    const key = 'body:cube-net:fold:no:local:adjacent:0,0;1,0;2,0;0,1;1,1;2,1';
+    final given = CubeNetGiven.fromTaskKey(
+      key,
+      labels: {
+        const GridCell(0, 1): 'A',
+        const GridCell(0, 0): 'B',
+        const GridCell(1, 0): 'C',
+      },
+    )!;
+    final exercise = CurriculumExercise(
+      mode: TrainingMode.geometryBodies,
+      prompt:
+          'Kann dieses Netz aus sechs Quadraten ohne Überlappung zu einem Würfel gefaltet werden?',
+      answer: 1,
+      hint: 'Prüfe alle Flächen.',
+      key: key,
+      choices: const [
+        'Ja, es lässt sich falten',
+        'Nein, es lässt sich nicht falten',
+      ],
+      cubeNetCells: given.cells,
+      cubeNetLabels: given.labels,
+    );
+    await tester.pumpWidget(
+      RepaintBoundary(
+        key: screenshotKey,
+        child: MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: theme(LearningSubject.mathematics),
+          home: CurriculumTrainingScreen(
+            controller: controller,
+            mode: TrainingMode.geometryBodies,
+            targetTasks: 1,
+            exerciseGenerator: _FixedCurriculumExercise(exercise),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tapVisible(tester, find.byKey(const ValueKey('touch-cube-net-yes')));
+    await tapVisible(
+      tester,
+      find.byKey(const ValueKey('touch-cube-net-submit')),
+    );
+    expect(find.textContaining('Sechs Quadrate allein'), findsOneWidget);
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, 700));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    await expectLater(
+      find.byKey(screenshotKey),
+      matchesGoldenFile('goldens/dot-wuerfelnetz.png'),
+    );
+  });
+  testWidgets('full sentence order workbook screen preview', (tester) async {
+    screen(tester);
+    final task = GermanTaskCatalog.tasks.firstWhere(
+      (task) => task.id == 'g3-order-room-separable',
+    );
+    await tester.pumpWidget(
+      RepaintBoundary(
+        key: screenshotKey,
+        child: MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: theme(LearningSubject.german),
+          home: GermanTrainingScreen(
+            gradeLevel: task.recommendedFromGrade,
+            tasks: [task],
+            speak: (_) async {},
+            now: () => DateTime(2026, 12, 31),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    for (final word in ['Morgen', 'räumt', 'Ben', 'auf', 'sein Zimmer']) {
+      await tapVisible(tester, find.widgetWithText(FilledButton, word));
+    }
+    await tapVisible(
+      tester,
+      find.byKey(const ValueKey('german-word-order-submit')),
+    );
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, 700));
+    await tester.pumpAndSettle();
+    expect(find.text('Morgen räumt Ben auf sein Zimmer.'), findsOneWidget);
+    expect(find.text('Morgen räumt Ben sein Zimmer auf.'), findsNothing);
+    expect(tester.takeException(), isNull);
+    await expectLater(
+      find.byKey(screenshotKey),
+      matchesGoldenFile('goldens/dot-satzbau.png'),
     );
   });
 }
