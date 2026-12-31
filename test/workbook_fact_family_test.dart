@@ -130,6 +130,19 @@ void main(){
    final input=find.byKey(const ValueKey('touch-family-operation-0'));
    await tester.scrollUntilVisible(input,200,scrollable:list);await tester.pumpAndSettle();
    expect(input.hitTestable(),findsOneWidget);
+   expect(find.byKey(const ValueKey('touch-family-operation-checked')),findsNothing);
+   await tester.tap(input);await tester.pumpAndSettle();
+   final digit=find.descendant(of:find.byKey(const ValueKey('number-pad-grid')),matching:find.text('7'));
+   if(digit.evaluate().isEmpty)await tester.scrollUntilVisible(digit,200,scrollable:list);
+   await tester.ensureVisible(digit);await tester.pumpAndSettle();expect(digit.hitTestable(),findsOneWidget);
+   await tester.tap(digit);await tester.pumpAndSettle();
+   final submit=find.byKey(const ValueKey('number-pad-submit'));
+   await tester.ensureVisible(submit);await tester.pumpAndSettle();expect(submit.hitTestable(),findsOneWidget);
+   await tester.tap(submit);await tester.pumpAndSettle();
+   tester.state<ScrollableState>(list).position.jumpTo(0);await tester.pumpAndSettle();
+   final feedback=find.textContaining('in die Vorwärtsrichtung');
+   if(feedback.evaluate().isEmpty)await tester.scrollUntilVisible(feedback,200,scrollable:list);
+   await tester.ensureVisible(feedback);await tester.pumpAndSettle();expect(feedback.hitTestable(),findsOneWidget);
  });
  for(final (relation,number,message) in [(0,7,'in die Vorwärtsrichtung'),(1,17,'passt zur Vorwärtsrechnung')]){
    testWidgets('Umkehraufgabe $relation / $number: echte Fehlerhilfe, Korrektur und Folgeaufgabe',(tester)async{

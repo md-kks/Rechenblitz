@@ -76,7 +76,10 @@ class _RemediationScreenState extends State<RemediationScreen> {
     clockMinute: current.clockMinute,
     answerSuffix: current.answerSuffix,
         cubeNetGiven:current.cubeNetGiven,
-    targetCompetency: current.effectiveTargetCompetency,
+    // This screen has no independent inverse-operation checkpoint for a
+    // numerical family task. Never pretend that the operation was checked.
+    targetCompetency: FactFamilyGiven.fromTaskKey(current.sourceTaskKey)!=null
+      ? null : current.effectiveTargetCompetency,
   );
 
   GuidedMethodGuide get _guide => GuidedMethodFactory.forTask(
