@@ -10,7 +10,7 @@ class WorkbookExperimentTally extends StatelessWidget{
   @override
   Widget build(BuildContext context){
     final dark=Theme.of(context).brightness==Brightness.dark;
-    return Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
+    return Column(mainAxisSize:MainAxisSize.min,crossAxisAlignment:CrossAxisAlignment.stretch,children:[
       Text('Strichliste: ${given.trials} Versuche',textAlign:TextAlign.center,
         style:const TextStyle(fontWeight:FontWeight.w800)),
       const SizedBox(height:6),
@@ -18,7 +18,7 @@ class WorkbookExperimentTally extends StatelessWidget{
         final side=math.min(30.0,constraints.maxWidth/((given.trials+4)~/5));
         Widget row(String name,int count,Color color){
           final groups=ExperimentComparisonGiven.tallyGroups(count);
-          return Semantics(label:'$name: $count beobachtete Ergebnisse',child:Column(
+          return Semantics(label:'$name: $count beobachtete Ergebnisse',child:Column(mainAxisSize:MainAxisSize.min,
             crossAxisAlignment:CrossAxisAlignment.start,children:[
             Text('$name: $count',style:const TextStyle(fontWeight:FontWeight.w700)),
             Row(children:[
@@ -29,14 +29,14 @@ class WorkbookExperimentTally extends StatelessWidget{
             ]),
           ]));
         }
-        return Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
+        return Column(mainAxisSize:MainAxisSize.min,crossAxisAlignment:CrossAxisAlignment.stretch,children:[
           row('Rot',given.red,dark?const Color(0xffff9a9f):const Color(0xff9d2130)),
           const Divider(height:10),
           row('Blau',given.blue,dark?const Color(0xff9bc5ff):const Color(0xff22569b)),
         ]);
       }),
       const SizedBox(height:4),
-      const Text('Je fünf Striche bilden eine Gruppe. Nur diese Versuchsreihe ist dargestellt.',
+      const Text('5 Striche = 1 Gruppe. Nur diese Versuche.',
         textAlign:TextAlign.center),
     ]);
   }

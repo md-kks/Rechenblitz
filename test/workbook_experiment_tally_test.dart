@@ -54,8 +54,8 @@ void main(){
      tester.platformDispatcher.textScaleFactorTestValue=2;
      addTearDown(tester.view.resetPhysicalSize);addTearDown(tester.view.resetDevicePixelRatio);
      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
-     await tester.pumpWidget(MaterialApp(home:Scaffold(body:Padding(padding:const EdgeInsets.all(24),
-       child:WorkbookExperimentTally(given:given)))));
+     await tester.pumpWidget(MaterialApp(home:Scaffold(body:SingleChildScrollView(child:Padding(padding:const EdgeInsets.all(24),
+       child:WorkbookExperimentTally(given:given))))));
      final ref=tester.getRect(find.byKey(const ValueKey('workbook-experiment-rot-group-0')));
      for(final (name,count) in [('rot',given.red),('blau',given.blue)]){
        final groups=ExperimentComparisonGiven.tallyGroups(count);
@@ -72,6 +72,19 @@ void main(){
        expect(find.byKey(ValueKey('workbook-experiment-$name-group-${groups.length}')),findsNothing);
      }
      expect(find.text('Rot kam häufiger vor'),findsNothing);
+     // Same scroll parent as the production task, and every group must be
+     // physically reachable even with the very large test-font metrics.
+     for(final (name,count) in [('rot',given.red),('blau',given.blue)]){
+       for(var i=0;i<ExperimentComparisonGiven.tallyGroups(count).length;i++){
+         final f=find.byKey(ValueKey('workbook-experiment-$name-group-$i'));
+         await tester.ensureVisible(f);await tester.pumpAndSettle();
+         final rect=tester.getRect(f);
+         expect(rect.top,greaterThanOrEqualTo(-.001));expect(rect.bottom,lessThanOrEqualTo(640.001));
+       }
+     }
+     final note=find.text('5 Striche = 1 Gruppe. Nur diese Versuche.');
+     await tester.ensureVisible(note);await tester.pumpAndSettle();
+     expect(tester.getRect(note).bottom,lessThanOrEqualTo(640.001));
      expect(tester.takeException(),isNull);
    });
  }
