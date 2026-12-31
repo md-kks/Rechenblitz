@@ -558,6 +558,9 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
     if (gap != null) return _buildVerbGapField(context, gap);
     final transform = GermanSpellingTransform.forTask(_task);
     if (transform != null) return _buildSpellingTransformField(context, transform);
+    if (_task.usesInlineWordClassMarking) {
+      return _buildInlineGrammarMarking(context, wordClass: true);
+    }
     if (_task.usesInlineGrammarMarking) {
       return _buildInlineGrammarMarking(context);
     }
@@ -900,11 +903,11 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
     );
   }
 
-  Widget _buildInlineGrammarMarking(BuildContext context) {
+  Widget _buildInlineGrammarMarking(BuildContext context, {bool wordClass = false}) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     return Card(
-      key: const ValueKey('german-inline-grammar-marking'),
+      key: ValueKey(wordClass ? 'german-inline-word-class-marking' : 'german-inline-grammar-marking'),
       margin: EdgeInsets.zero,
       color: scheme.surface,
       elevation: 0,

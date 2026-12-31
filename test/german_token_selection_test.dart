@@ -66,17 +66,29 @@ void main() {
       ),
     );
 
-    await tester.tap(find.widgetWithText(FilterChip, 'malt'));
-    await tester.tap(find.widgetWithText(FilterChip, 'heute'));
+    await tester.ensureVisible(find.widgetWithText(OutlinedButton, 'malt'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(OutlinedButton, 'malt'));
+    await tester.ensureVisible(find.widgetWithText(OutlinedButton, 'heute.'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(OutlinedButton, 'heute.'));
     await tester.pump();
     final submit = find.byKey(const ValueKey('german-token-submit'));
+    await tester.ensureVisible(submit);
+    await tester.pumpAndSettle();
     await tester.tap(submit);
     await tester.pump();
 
     expect(find.textContaining('Markierung zu viel'), findsOneWidget);
-    await tester.tap(find.widgetWithText(FilterChip, 'heute'));
-    await tester.tap(find.widgetWithText(FilterChip, 'singt'));
+    await tester.ensureVisible(find.widgetWithText(OutlinedButton, 'heute.'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(OutlinedButton, 'heute.'));
+    await tester.ensureVisible(find.widgetWithText(OutlinedButton, 'singt'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(OutlinedButton, 'singt'));
     await tester.pump();
+    await tester.ensureVisible(submit);
+    await tester.pumpAndSettle();
     await tester.tap(submit);
     await tester.pump();
 
@@ -113,12 +125,18 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    final malt = tester.widget<FilterChip>(
-      find.widgetWithText(FilterChip, 'malt'),
-    );
-    expect(malt.selected, isTrue);
+    final malt = find.widgetWithText(OutlinedButton, 'malt');
+    final mark = find.ancestor(
+      of: malt,
+      matching: find.byWidgetPredicate(
+        (widget) => widget is Semantics && widget.properties.selected != null,
+      ),
+    ).first;
+    expect(tester.widget<Semantics>(mark).properties.selected, isTrue);
 
-    await tester.tap(find.widgetWithText(FilterChip, 'singt'));
+    await tester.ensureVisible(find.widgetWithText(OutlinedButton, 'singt'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(OutlinedButton, 'singt'));
     await tester.pump();
 
     expect(saved, isNotNull);

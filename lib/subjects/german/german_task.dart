@@ -102,8 +102,22 @@ class GermanTask {
       choices.every((part) => part.isNotEmpty && part.trim() == part) &&
       prompt == '${choices.join(' ')}.';
 
+  /// Word-class tasks preserve the entire authored sentence exactly.
+  /// Grouped noun/article phrases remain the original marking units.
+  bool get usesInlineWordClassMarking =>
+      (competencyId == GermanCompetencyId.nounArticle ||
+          competencyId == GermanCompetencyId.adjectiveRecognition ||
+          competencyId == GermanCompetencyId.verbRecognition) &&
+      interaction == GermanTaskInteraction.tokenSelection &&
+      !requiresSpeech &&
+      accessiblePrompt == null &&
+      choices.length >= 2 &&
+      choices.toSet().length == choices.length &&
+      choices.every((part) => part.isNotEmpty && part.trim() == part) &&
+      prompt == '${choices.join(' ')}.';
+
   bool get usesInlineTokenMarking =>
-      usesInlineReadingMarking || usesInlineGrammarMarking;
+      usesInlineReadingMarking || usesInlineGrammarMarking || usesInlineWordClassMarking;
 
   bool acceptsSelection(Iterable<String> selection) {
     if (interaction != GermanTaskInteraction.tokenSelection) return false;
