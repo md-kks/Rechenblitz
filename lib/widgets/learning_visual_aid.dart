@@ -14,6 +14,7 @@ import 'workbook_bar_chart.dart';
 import 'workbook_fraction_strip.dart';
 import 'workbook_clock_face.dart';
 import 'workbook_time_line.dart';
+import 'workbook_written_procedure.dart';
 import '../models/fraction_quantity.dart';
 
 class LearningVisualAid extends StatelessWidget {
@@ -90,6 +91,7 @@ class LearningVisualAid extends StatelessWidget {
         taskKey.startsWith('body:cube-net:') ||
         (taskKey.startsWith('body:') && !taskKey.startsWith('body:cube-net:')) ||
         taskKey.startsWith('process:strategy:') ||
+        taskKey.startsWith('written:') ||
         taskKey.startsWith('process:error:') ||
         taskKey.startsWith('process:plausibility:') ||
         taskKey.startsWith('process:representation:') ||
@@ -199,7 +201,7 @@ class LearningVisualAid extends StatelessWidget {
                 ? _largeNumberCompareAid(context)
                 : taskKey.startsWith('process:strategy:')
                     ? _strategyProcessAid()
-                    : taskKey.startsWith('process:error:')
+                    : (taskKey.startsWith('process:error:') || taskKey.startsWith('written:'))
                         ? _writtenColumnAid()
                         : taskKey.startsWith('process:plausibility:')
                             ? _plausibilityAid()
@@ -1447,78 +1449,29 @@ class LearningVisualAid extends StatelessWidget {
   }
 
   Widget _writtenColumnAid() {
+    final parts = taskKey.split(':');
     final numbers = _numbers(taskKey);
-    if (numbers.length < 2) {
-      return const _AidLabel(
-        title: 'Stellenweise rechnen',
-        text: 'Einer unter Einer, Zehner unter Zehner und Hunderter unter Hunderter.',
-      );
-    }
-
     final processError = taskKey.startsWith('process:error:add:') &&
         numbers.length >= 3;
-    final a = processError
-        ? numbers[numbers.length - 3]
-        : numbers[numbers.length - 2];
-    final b = processError
-        ? numbers[numbers.length - 2]
-        : numbers.last;
-    final shownResult = processError ? numbers.last : expected;
-    final minus = taskKey.contains('written:-:');
-    final symbol = minus ? '−' : '+';
-    final width = math.max(
-      math.max(a.toString().length, b.toString().length),
-      shownResult.toString().length,
-    );
-    String padded(int value) => value.toString().padLeft(width);
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        _AidLabel(
-          title: processError
-              ? 'Vorgegebene Rechnung prüfen'
-              : 'Schriftlich untereinander',
-          text: processError
-              ? 'Prüfe die Stellen nacheinander. Du musst nicht sofort alles neu rechnen.'
-              : 'Die gleichen Stellenwerte stehen genau untereinander.',
-        ),
-        const SizedBox(height: 12),
-        Center(
-          child: IntrinsicWidth(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                Text(
-                  '  ${padded(a)}',
-                  style: const TextStyle(
-                    fontFamily: 'monospace',
-                    fontSize: 24,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-                Text(
-                  '$symbol ${padded(b)}',
-                  style: const TextStyle(
-                    fontFamily: 'monospace',
-                    fontSize: 24,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-                const Divider(thickness: 2),
-                Text(
-                  '  ${padded(shownResult)}',
-                  style: const TextStyle(
-                    fontFamily: 'monospace',
-                    fontSize: 24,
-                    fontWeight: FontWeight.w900,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ],
+    if (processError) {
+      return WorkbookWrittenProcedure(
+        operation: '+',
+        a: numbers[numbers.length - 3],
+        b: numbers[numbers.length - 2],
+        givenResult: numbers.last,
+      );
+    }
+    if (parts.length == 4 && parts.first == 'written') {
+      final a = int.tryParse(parts[2]);
+      final b = int.tryParse(parts[3]);
+      if (a != null && b != null && a >= 0 && b > 0 &&
+          ['+', '-', 'x', 'divide', 'divide-rest'].contains(parts[1])) {
+        return WorkbookWrittenProcedure(operation: parts[1], a: a, b: b);
+      }
+    }
+    return const _AidLabel(
+      title: 'Stellenweise rechnen',
+      text: 'Einer unter Einer, Zehner unter Zehner und Hunderter unter Hunderter.',
     );
   }
 

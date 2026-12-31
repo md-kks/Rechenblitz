@@ -385,6 +385,55 @@ class ErrorClassifier {
     if (actual == expected) return null;
     final parts = taskKey.split(':');
 
+    final written = parts.indexOf('written');
+    if (written >= 0 && parts.length == written + 4) {
+      final op = parts[written + 1];
+      final a = int.tryParse(parts[written + 2]);
+      final b = int.tryParse(parts[written + 3]);
+      if (a != null && b != null && a >= 0 && b > 0) {
+        if (op == '+' && expected == a + b) {
+          final carries = ArithmeticStrategy.additionCarryPlaces(
+              MathFact(a: a, b: b, operation: MathOperation.plus));
+          if (carries.contains(expected - actual)) {
+            return 'Deine Zahl passt zu einem fehlenden Übertrag. Prüfe die Spalte, in der du ein neues Bündel bildest.';
+          }
+          if (a >= b && actual == a - b) {
+            return 'Deine Zahl passt zum Abziehen. Achte auf das Pluszeichen und addiere die Spalten.';
+          }
+          if (actual == a || actual == b) {
+            return 'Diese Zahl steht schon in der Rechnung. Berücksichtige beide Summanden in jeder Spalte.';
+          }
+          return 'Prüfe die Stellen untereinander und beginne bei den Einern. Notiere jeden Übertrag.';
+        }
+        if (op == '-' && expected == a - b) {
+          final fact = MathFact(a: a, b: b, operation: MathOperation.minus);
+          if (ArithmeticStrategy.subtractionBorrowPlaces(fact).isNotEmpty &&
+              actual == ArithmeticStrategy.digitwiseAbsoluteSubtraction(fact)) {
+            return 'Deine Zahl passt zum Vertauschen der Ziffern in einer Spalte. Prüfe dort das Entbündeln oder Ergänzen.';
+          }
+          if (actual == a + b) return 'Deine Zahl passt zum Addieren. Prüfe das Minuszeichen.';
+          return 'Prüfe jede Stelle: Was wird abgezogen, und wo brauchst du einen Übertrag?';
+        }
+        if (op == 'x' && expected == a * b) {
+          if (actual == a + b) return 'Deine Zahl passt zum Addieren. Multipliziere stattdessen jede Stelle.';
+          if (b >= 10 && actual == a * (b % 10)) {
+            return 'Deine Zahl passt zum Teilprodukt der Einer. Berücksichtige auch die Zehner des zweiten Faktors.';
+          }
+          if (b >= 10 && actual == a * ((b % 10) + (b ~/ 10))) {
+            return 'Prüfe die Stellenlage des zweiten Teilprodukts: Die Zehner stehen eine Spalte weiter links.';
+          }
+          return 'Prüfe die Teilprodukte und Überträge einzeln, bevor du sie zusammenfasst.';
+        }
+        if (op == 'divide' && a % b == 0 && expected == a ~/ b) {
+          if (actual == a - b) return 'Deine Zahl passt zu einmaligem Abziehen. Prüfe, wie oft der Divisor insgesamt hineinpasst.';
+          if (actual * b < a) return 'Deine Probe ergibt zu wenig. Prüfe von links nach rechts jede Quotientenziffer.';
+          return 'Deine Probe ergibt zu viel. Prüfe die Quotientenziffern und die dabei entstehenden Reste.';
+        }
+        // For divide-rest, actual and expected are option indexes, not quantities.
+        if (op == 'divide-rest') return 'Prüfe beide Angaben: Multipliziere den Quotienten mit dem Divisor und addiere den Rest. Der Rest muss kleiner als der Divisor sein.';
+      }
+    }
+
     if (mode == TrainingMode.numberFriends && fact != null) {
       final whole = fact.result;
       if (actual == whole) {

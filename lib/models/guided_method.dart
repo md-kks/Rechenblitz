@@ -3204,7 +3204,7 @@ class GuidedMethodFactory {
           GuidedMethodStep(
             title: 'Probe',
             instruction:
-                'Prüfe $expected mit einem Überschlag oder durch Zerlegen des Faktors.',
+                'Prüfe dein eigenes Ergebnis mit einem Überschlag oder durch Zerlegen des Faktors.',
           ),
         ],
       );
@@ -3255,7 +3255,7 @@ class GuidedMethodFactory {
         GuidedMethodStep(
           title: 'Teilprodukte addieren',
           instruction:
-              'Richte die Teilprodukte stellenrichtig aus und addiere sie zu $expected.',
+              'Richte die Teilprodukte stellenrichtig aus und addiere sie. Prüfe danach deine Summe.',
         ),
       ],
     );
@@ -3360,7 +3360,7 @@ class GuidedMethodFactory {
         GuidedMethodStep(
           title: 'Probe',
           instruction:
-              'Prüfe dein Ergebnis $expected mit einer Überschlagsrechnung.',
+              'Prüfe dein eigenes Ergebnis mit einer Überschlagsrechnung.',
         ),
       ],
     );
@@ -3419,7 +3419,7 @@ class GuidedMethodFactory {
         ),
         GuidedMethodStep(
           title: 'Probe',
-          instruction: 'Prüfe dein Ergebnis $expected mit der passenden Umkehraufgabe.',
+          instruction: 'Prüfe dein eigenes Ergebnis mit der passenden Umkehraufgabe.',
         ),
       ],
     );
