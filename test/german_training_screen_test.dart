@@ -807,6 +807,118 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  test('authored spelling gaps have one valid full-word answer', () {
+    final tasks = GermanTaskCatalog.tasks
+        .where((task) => task.spellingBlankBase != null)
+        .toList();
+    expect(tasks, hasLength(13));
+    for (final task in tasks) {
+      expect(task.isWellFormed, isTrue, reason: task.id);
+      expect(task.spellingBlankLetters, hasLength(2), reason: task.id);
+      final words = task.spellingBlankLetters
+          .map((letter) => '${task.spellingBlankBase}$letter')
+          .toList();
+      expect(words.where(task.accepts), hasLength(1), reason: task.id);
+    }
+  });
+
+  testWidgets('final-letter gap preserves word-builder scoring and draft', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(800, 1200);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final task = GermanTaskCatalog.tasks.firstWhere(
+      (task) => task.id == 'g3-spell-hand-build',
+    );
+    GermanSessionResult? completed;
+    GermanRoundDraft? draft;
+    await tester.pumpWidget(
+      _app(
+        task: task,
+        speak: (_) async {},
+        onComplete: (result) => completed = result,
+        onDraftChanged: (value) => draft = value,
+      ),
+    );
+    final blank = find.byKey(const ValueKey('german-spelling-blank'));
+    final submit = find.byKey(const ValueKey('german-word-builder-submit'));
+    expect(tester.widget<Text>(blank).data, ' ');
+    expect(tester.widget<FilledButton>(submit).onPressed, isNull);
+    expect(find.text('Han'), findsOneWidget);
+    expect(find.text('Hand'), findsNothing);
+
+    await tester.tap(find.byKey(const ValueKey('german-spelling-choice-t')));
+    await tester.pump();
+    expect(tester.widget<Text>(blank).data, 't');
+    expect(draft?.currentOrderedWords, <String>['Han', 't']);
+    expect(find.text('Denkhinweis'), findsNothing);
+
+    // Recreate the screen from the same existing word-builder draft.
+    final saved = draft!;
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump();
+    await tester.pumpWidget(
+      _app(
+        task: task,
+        speak: (_) async {},
+        draft: saved,
+        onComplete: (result) => completed = result,
+        onDraftChanged: (value) => draft = value,
+      ),
+    );
+    expect(tester.widget<Text>(blank).data, 't');
+
+    await tester.tap(find.byKey(const ValueKey('german-spelling-clear')));
+    await tester.pump();
+    expect(tester.widget<Text>(blank).data, ' ');
+    expect(tester.widget<FilledButton>(submit).onPressed, isNull);
+
+    await tester.tap(find.byKey(const ValueKey('german-spelling-choice-t')));
+    await tester.pump();
+    await tester.tap(submit);
+    await tester.pump();
+    expect(find.text('Denkhinweis'), findsOneWidget);
+    expect(find.textContaining('In der Mehrzahl'), findsOneWidget);
+    expect(completed, isNull);
+
+    await tester.tap(find.byKey(const ValueKey('german-spelling-choice-d')));
+    await tester.pump();
+    expect(draft?.currentOrderedWords, <String>['Han', 'd']);
+    await tester.tap(submit);
+    await tester.pump();
+    expect(completed?.taskResults.single.correctFirstTry, isFalse);
+    expect(completed?.incorrectAttempts, 1);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('final-letter gap remains reachable at 320px and 200% text', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(320, 640);
+    tester.view.devicePixelRatio = 1;
+    tester.platformDispatcher.textScaleFactorTestValue = 2.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    final task = GermanTaskCatalog.tasks.firstWhere(
+      (task) => task.id == 'g4-spell-zwerg-build',
+    );
+    await tester.pumpWidget(_app(task: task, speak: (_) async {}));
+    final choice = find.byKey(const ValueKey('german-spelling-choice-g'));
+    await tester.scrollUntilVisible(
+      choice,
+      140,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(choice.hitTestable(), findsOneWidget);
+    await tester.tap(choice);
+    await tester.pump();
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('word builder is fully solvable by touch with distractors', (
     tester,
   ) async {
