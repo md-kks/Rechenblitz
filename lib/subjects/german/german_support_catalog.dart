@@ -1,4 +1,5 @@
 import 'german_competency.dart';
+import 'german_compound_error.dart';
 import 'german_competency_catalog.dart';
 import 'german_foundation_diagnostics.dart';
 import 'german_mistake_kind.dart';
@@ -279,10 +280,41 @@ class GermanSupportCatalog {
     };
   }
 
+  static String? compoundHint(
+    GermanTask task,
+    GermanCompoundError? error, {
+    required bool second,
+  }) {
+    if (!GermanCompoundAnalysis.appliesTo(task)) return null;
+    return switch (error) {
+      GermanCompoundError.incomplete => second
+          ? 'Lies die Beschreibung noch einmal. Das letzte Grundwort '
+              'benennt die Sache, die vorderen Teile beschreiben sie genauer. '
+              'Welcher Teil deiner Beschreibung fehlt noch?'
+          : 'Deine gewählten Teile sind in passender Reihenfolge. '
+              'Prüfe, welcher Wortbaustein noch fehlt.',
+      GermanCompoundError.order => second
+          ? 'Bestimme zuerst die Sache, um die es geht. Ihr Grundwort '
+              'steht am Ende. Setze die näher beschreibenden Teile davor.'
+          : 'Die gewählten Bausteine passen zur Aufgabe. '
+              'Prüfe ihre Reihenfolge und besonders das Grundwort.',
+      GermanCompoundError.otherParts => second
+          ? 'Vergleiche jeden Baustein mit der Beschreibung. '
+              'Erkläre, was er zur Bedeutung beiträgt. Entferne unpassende '
+              'Teile und suche danach die noch fehlenden.'
+          : 'Nicht jeder gewählte Baustein gehört zu diesem Wort. '
+              'Prüfe, welche Teile die beschriebene Sache benennen.',
+      null => null,
+    };
+  }
+
   static String firstHintForTask(
     GermanTask task, {
     GermanMistakeKind? mistakeKind,
+    GermanCompoundError? compoundError,
   }) {
+    final compound = compoundHint(task, compoundError, second: false);
+    if (compound != null) return compound;
     final grammarHint = _inlineGrammarHint(task, mistakeKind, second: false);
     if (grammarHint != null) return grammarHint;
     final passageHint = _inlinePassageHint(task, mistakeKind, second: false);
@@ -391,7 +423,10 @@ class GermanSupportCatalog {
   static String secondHintForTask(
     GermanTask task, {
     GermanMistakeKind? mistakeKind,
+    GermanCompoundError? compoundError,
   }) {
+    final compound = compoundHint(task, compoundError, second: true);
+    if (compound != null) return compound;
     final grammarHint = _inlineGrammarHint(task, mistakeKind, second: true);
     if (grammarHint != null) return grammarHint;
     final passageHint = _inlinePassageHint(task, mistakeKind, second: true);

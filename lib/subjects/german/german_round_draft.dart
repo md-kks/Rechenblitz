@@ -1,4 +1,5 @@
 import '../../core/grade_level.dart';
+import 'german_compound_error.dart';
 import 'german_mistake_kind.dart';
 import 'german_session.dart';
 import 'german_task.dart';
@@ -15,6 +16,7 @@ class GermanRoundDraft {
     this.incorrectAttempts = 0,
     this.currentFirstMistakeKind,
     this.currentLastMistakeKind,
+    this.currentCompoundError,
     this.currentAnswer = '',
     this.currentOrderedWords = const <String>[],
     this.currentReadAloudUsed = false,
@@ -33,6 +35,7 @@ class GermanRoundDraft {
   final int incorrectAttempts;
   final GermanMistakeKind? currentFirstMistakeKind;
   final GermanMistakeKind? currentLastMistakeKind;
+  final GermanCompoundError? currentCompoundError;
   final String currentAnswer;
   final List<String> currentOrderedWords;
   final bool currentReadAloudUsed;
@@ -79,6 +82,8 @@ class GermanRoundDraft {
       'currentFirstMistakeKind': currentFirstMistakeKind!.name,
     if (currentLastMistakeKind != null)
       'currentLastMistakeKind': currentLastMistakeKind!.name,
+    if (currentCompoundError != null)
+      'currentCompoundError': currentCompoundError!.name,
     'currentAnswer': currentAnswer,
     'currentOrderedWords': currentOrderedWords,
     'currentReadAloudUsed': currentReadAloudUsed,
@@ -112,6 +117,7 @@ class GermanRoundDraft {
       currentLastMistakeKind: _parseMistakeKind(
         json['currentLastMistakeKind'],
       ),
+      currentCompoundError: _parseCompoundError(json['currentCompoundError']),
       currentAnswer: json['currentAnswer'] as String? ?? '',
       currentOrderedWords: rawOrderedWords is List<dynamic>
           ? rawOrderedWords.whereType<String>().toList(growable: false)
@@ -120,6 +126,13 @@ class GermanRoundDraft {
       assignmentPayload: json['assignmentPayload'] as String?,
       sessionKind: _parseSessionKind(json['sessionKind']),
     );
+  }
+
+  static GermanCompoundError? _parseCompoundError(Object? raw) {
+    for (final value in GermanCompoundError.values) {
+      if (value.name == raw) return value;
+    }
+    return null;
   }
 
   static GermanMistakeKind? _parseMistakeKind(Object? raw) {

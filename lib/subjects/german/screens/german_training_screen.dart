@@ -8,6 +8,7 @@ import '../../../models/active_response_timer.dart';
 import '../german_answer_feedback.dart';
 import '../german_choice_presentation.dart';
 import '../german_competency.dart';
+import '../german_compound_error.dart';
 import '../german_competency_catalog.dart';
 import '../german_learning_domain.dart';
 import '../german_mistake_kind.dart';
@@ -69,6 +70,7 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
   int _incorrectAttempts = 0;
   GermanMistakeKind? _firstMistakeKind;
   GermanMistakeKind? _lastMistakeKind;
+  GermanCompoundError? _lastCompoundError;
   bool _completed = false;
   bool _usedReadAloudForCurrentTask = false;
   GermanSessionResult? _completedResult;
@@ -121,6 +123,9 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
       _incorrectAttempts = draft.incorrectAttempts;
       _firstMistakeKind = draft.currentFirstMistakeKind;
       _lastMistakeKind = draft.currentLastMistakeKind ?? _firstMistakeKind;
+      _lastCompoundError = GermanCompoundAnalysis.appliesTo(widget.tasks[_index])
+          ? draft.currentCompoundError
+          : null;
       _usedReadAloudForCurrentTask = draft.currentReadAloudUsed;
       _results.addAll(draft.completedResults);
       final currentTask = widget.tasks[_index];
@@ -184,6 +189,7 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
         incorrectAttempts: _incorrectAttempts,
         currentFirstMistakeKind: _firstMistakeKind,
         currentLastMistakeKind: _lastMistakeKind,
+        currentCompoundError: _lastCompoundError,
         currentAnswer: _task.interaction == GermanTaskInteraction.typedText
             ? _answerController.text
             : '',
@@ -264,12 +270,22 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
     _draftDebounce?.cancel();
     if (!correct) {
       final mistakeKind = GermanAnswerFeedback.kindForIncorrect(_task, answer);
+      final compoundError = GermanCompoundAnalysis.classify(_task, _orderedWords);
       setState(() {
         _incorrectAttempts += 1;
         _firstMistakeKind ??= mistakeKind;
         _lastMistakeKind = mistakeKind;
+        _lastCompoundError = compoundError;
         _feedback = widget.supportEnabled
-            ? GermanAnswerFeedback.forIncorrect(_task, answer)
+            ? switch (compoundError) {
+                GermanCompoundError.incomplete =>
+                  'Fast richtig. Dein Wort ist noch nicht vollständig.',
+                GermanCompoundError.order =>
+                  'Noch nicht. Prüfe die Reihenfolge der Bausteine.',
+                GermanCompoundError.otherParts =>
+                  'Noch nicht. Prüfe, welche Bausteine dazugehören.',
+                null => GermanAnswerFeedback.forIncorrect(_task, answer),
+              }
             : GermanAnswerFeedback.retry;
       });
       _emitDraft();
@@ -316,6 +332,7 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
       _incorrectAttempts = 0;
       _firstMistakeKind = null;
       _lastMistakeKind = null;
+      _lastCompoundError = null;
       _usedReadAloudForCurrentTask = false;
       _feedback = null;
       _answerController.clear();
@@ -713,10 +730,12 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
         ? GermanSupportCatalog.secondHintForTask(
             _task,
             mistakeKind: _lastMistakeKind,
+            compoundError: _lastCompoundError,
           )
         : GermanSupportCatalog.firstHintForTask(
             _task,
             mistakeKind: _lastMistakeKind,
+            compoundError: _lastCompoundError,
           );
     final foundation = _incorrectAttempts >= 3
         ? GermanSupportCatalog.foundationalHintForTask(
@@ -1058,9 +1077,13 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
     final builtWord = _orderedWords.join();
     final isSyllableTask =
         _task.competencyId == GermanCompetencyId.syllableSegmentation;
+    final isCompound = GermanCompoundAnalysis.appliesTo(_task);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
+        if (isCompound)
+          _buildCompoundField(context, builtWord)
+        else
         Container(
           constraints: const BoxConstraints(minHeight: 72),
           padding: const EdgeInsets.all(16),
@@ -1079,7 +1102,7 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
             ),
           ),
         ),
-        if (_orderedWords.isNotEmpty) ...<Widget>[
+        if (!isCompound && _orderedWords.isNotEmpty) ...<Widget>[
           const SizedBox(height: 8),
           if (isSyllableTask)
             _SyllableBowStrip(parts: _orderedWords)
@@ -1102,6 +1125,7 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
                   key: ValueKey(
                     'german-word-builder-choice-${_task.id}-${entry.key}',
                   ),
+                  style: isCompound ? _workbookChoiceStyle(context) : null,
                   onPressed: () {
                     setState(() {
                       _orderedWords.add(entry.value);
@@ -1109,7 +1133,11 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
                     });
                     _emitDraft();
                   },
-                  child: Text(entry.value),
+                  child: Text(
+                    entry.value,
+                    softWrap: true,
+                    overflow: isCompound ? TextOverflow.visible : null,
+                  ),
                 ),
               )
               .toList(),
@@ -1160,6 +1188,76 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
           ],
         ),
       ],
+    );
+  }
+
+  Widget _buildCompoundField(BuildContext context, String builtWord) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    return Card(
+      key: const ValueKey('german-compound-workbook'),
+      margin: EdgeInsets.zero,
+      color: scheme.surface,
+      elevation: 0,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(8),
+        side: BorderSide(color: scheme.outlineVariant),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            Text('Meine Wortbausteine', style: theme.textTheme.titleMedium),
+            const SizedBox(height: 8),
+            if (_orderedWords.isEmpty)
+              Text('Wähle die passenden Bausteine.',
+                  style: theme.textTheme.bodyMedium)
+            else
+              Wrap(
+                key: const ValueKey('german-compound-parts'),
+                spacing: 6,
+                runSpacing: 6,
+                children: <Widget>[
+                  for (var index = 0; index < _orderedWords.length; index++)
+                    Container(
+                      key: ValueKey('german-compound-part-$index'),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 10, vertical: 8),
+                      decoration: BoxDecoration(
+                        color: scheme.surface,
+                        border: Border.all(color: scheme.outline),
+                        borderRadius: BorderRadius.circular(4),
+                      ),
+                      child: Text(
+                        _orderedWords[index],
+                        style: theme.textTheme.titleLarge,
+                        softWrap: true,
+                        overflow: TextOverflow.visible,
+                      ),
+                    ),
+                ],
+              ),
+            const SizedBox(height: 14),
+            Text('Zusammengesetztes Wort', style: theme.textTheme.titleSmall),
+            Container(
+              constraints: const BoxConstraints(minHeight: 48),
+              alignment: AlignmentDirectional.centerStart,
+              padding: const EdgeInsets.symmetric(vertical: 6),
+              decoration: BoxDecoration(
+                border: Border(bottom: BorderSide(color: scheme.outline, width: 2)),
+              ),
+              child: Text(
+                builtWord.isEmpty ? ' ' : builtWord,
+                key: const ValueKey('german-word-builder-result'),
+                style: theme.textTheme.headlineSmall,
+                softWrap: true,
+                overflow: TextOverflow.visible,
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 
