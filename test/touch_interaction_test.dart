@@ -16,6 +16,7 @@ import 'package:rechenblitz/services/app_controller.dart';
 import 'package:rechenblitz/services/adaptive_engine.dart';
 import 'package:rechenblitz/widgets/number_answer_pad.dart';
 import 'package:rechenblitz/widgets/touch_answer_interaction.dart';
+import 'package:rechenblitz/widgets/workbook_experiment_tally.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 Future<AppController> _controller() async {
@@ -2106,9 +2107,21 @@ void main() {
       ),
     );
 
-    expect(find.text('18 von 30'), findsOneWidget);
-    expect(find.text('12 von 30'), findsOneWidget);
+    expect(find.text('Strichliste: 30 Versuche'), findsOneWidget);
+    expect(find.text('Rot: 18'), findsOneWidget);
+    expect(find.text('Blau: 12'), findsOneWidget);
+    for(final (name,groups) in [('rot',[5,5,5,3]),('blau',[5,5,2])]){
+      for(var i=0;i<groups.length;i++){
+        final group=find.byKey(ValueKey('workbook-experiment-$name-group-$i'));
+        final painter=tester.widget<CustomPaint>(group).painter as WorkbookTallyGroupPainter;
+        expect(painter.count,groups[i]);
+        expect(painter.crossingStroke,groups[i]==5);
+      }
+      expect(find.byKey(ValueKey('workbook-experiment-$name-group-${groups.length}')),findsNothing);
+    }
+    expect(find.textContaining('keine sichere Vorhersage'),findsOneWidget);
     final source = find.byKey(const ValueKey('touch-experiment-marker'));
+    expect(tester.widget<Draggable<int>>(source).data,-1);
     final target = find.byKey(const ValueKey('touch-experiment-target-0'));
     await tester.drag(source, tester.getCenter(target) - tester.getCenter(source));
     await tester.pumpAndSettle();
