@@ -1762,6 +1762,113 @@ void main() {
       matchesGoldenFile('goldens/dot-satzart-satzzeichen.png'),
     );
   });
+
+  testWidgets('full time conversion workbook help preview', (tester) async {
+    screen(tester);
+    final controller = AppController();
+    await controller.load();
+    controller.gradeLevel = GradeLevel.fourth;
+    controller.numberRange = NumberRangeLevel.thousand;
+    const exercise = CurriculumExercise(
+      mode: TrainingMode.advancedMeasures,
+      prompt: '4 min sind wie viele Sekunden?',
+      answer: 240,
+      hint: '1 Minute = 60 Sekunden.',
+      key: 'time:seconds:min-to-sec:4',
+      answerSuffix: 's',
+      maxAnswerValue: 900,
+    );
+    await tester.pumpWidget(
+      RepaintBoundary(
+        key: screenshotKey,
+        child: MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: theme(LearningSubject.mathematics),
+          home: CurriculumTrainingScreen(
+            controller: controller,
+            mode: exercise.mode,
+            targetTasks: 1,
+            exerciseGenerator: _FixedCurriculumExercise(exercise),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    for (var attempt = 0; attempt < 2; attempt++) {
+      await tapVisible(
+        tester,
+        find.byKey(const ValueKey('touch-conversion-choice-0')),
+      );
+      final grid = find.byKey(const ValueKey('number-pad-grid'));
+      for (final digit in ['4', '0']) {
+        await tapVisible(
+          tester,
+          find.descendant(of: grid, matching: find.text(digit)),
+        );
+      }
+      await tapVisible(tester, find.byKey(const ValueKey('number-pad-submit')));
+      if (attempt == 0)
+        expect(find.textContaining('Rechenrichtung stimmt'), findsOneWidget);
+    }
+    await tapVisible(tester, find.byKey(const ValueKey('help-show-visual')));
+    final aid = find.byKey(const ValueKey('help-unit-conversion'));
+    await tester.ensureVisible(aid);
+    await tester.pumpAndSettle();
+    expect(
+      find.byKey(const ValueKey('workbook-time-sixty-ticks')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: aid, matching: find.text('240 s')),
+      findsNothing,
+    );
+    expect(tester.takeException(), isNull);
+    await expectLater(
+      find.byKey(screenshotKey),
+      matchesGoldenFile('goldens/dot-zeitumrechnung.png'),
+    );
+  });
+  testWidgets('full hearing evidence workbook screen preview', (tester) async {
+    screen(tester);
+    final task = GermanTaskCatalog.tasks.firstWhere(
+      (task) => task.id == 'g1-listen-mark-park',
+    );
+    await tester.pumpWidget(
+      RepaintBoundary(
+        key: screenshotKey,
+        child: MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: theme(LearningSubject.german),
+          home: GermanTrainingScreen(
+            gradeLevel: task.recommendedFromGrade,
+            tasks: [task],
+            speak: (_) async {},
+            now: () => DateTime(2026, 12, 31),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tapVisible(
+      tester,
+      find.byKey(const ValueKey('german-listening-replay')),
+    );
+    await tapVisible(tester, find.widgetWithText(OutlinedButton, 'roter Ball'));
+    await tapVisible(tester, find.byKey(const ValueKey('german-token-submit')));
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, 900));
+    await tester.pumpAndSettle();
+    expect(
+      find.byKey(const ValueKey('german-listening-marking-sheet')),
+      findsOneWidget,
+    );
+    expect(find.text(task.spokenText!), findsNothing);
+    expect(find.text('Eine gesuchte Information fehlt noch.'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await expectLater(
+      find.byKey(screenshotKey),
+      matchesGoldenFile('goldens/dot-hoermarkierung.png'),
+    );
+  });
 }
 
 class _FixedCurriculumExercise extends CurriculumExerciseGenerator {
