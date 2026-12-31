@@ -29,6 +29,7 @@ class UnitConversionGiven {
       'mass:kg'=>UnitConversionGiven(value,const ['kg','g'],const [1000],100000,dimension:'Masse'),
       'mass:t-kg'=>UnitConversionGiven(value,const ['t','kg'],const [1000],100000,dimension:'Masse'),
       'volume:l'=>UnitConversionGiven(value,const ['l','ml'],const [1000],100000,dimension:'Fassungsvermögen'),
+      'money:euro'=>UnitConversionGiven(value,const ['€','ct'],const [100],10000,dimension:'Geld'),
       'time:min'=>UnitConversionGiven(value,const ['min','h'],const [60],100,dimension:'Zeit',reverse:true),
       'time:seconds:min-to-sec'=>UnitConversionGiven(value,const ['min','s'],const [60],2000,dimension:'Zeit'),
       'time:seconds:sec-to-min'=>UnitConversionGiven(value,const ['s','min'],const [60],120,dimension:'Zeit',reverse:true),

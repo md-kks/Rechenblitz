@@ -51,15 +51,45 @@ class WorkbookUnitConversion extends StatelessWidget{
           :Row(crossAxisAlignment:CrossAxisAlignment.center,children:children);
       if(given is LengthConversionGiven)return ladder;
       return Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
-        Text(switch(given.dimension){'Masse'=>'Dieselbe Masse','Zeit'=>'Dieselbe Zeitdauer',_=>'Dasselbe Fassungsvermögen'},textAlign:TextAlign.center),
+        Text(switch(given.dimension){'Masse'=>'Dieselbe Masse','Zeit'=>'Dieselbe Zeitdauer','Geld'=>'Derselbe Geldwert',_=>'Dasselbe Fassungsvermögen'},textAlign:TextAlign.center),
         const SizedBox(height:6),ladder,
         if(reference)...[
           const SizedBox(height:8),
           if(given.dimension=='Zeit')WorkbookTimeUnitReference(given:given)
+          else if(given.dimension=='Geld')const WorkbookEuroReference()
           else WorkbookThousandReference(given:given),
         ],
       ]);
     });
+  }
+}
+
+/// A single reference euro exchanged for ten actual 10-cent coins,
+/// not a representation of the current task's full result.
+class WorkbookEuroReference extends StatelessWidget {
+  const WorkbookEuroReference({super.key});
+  @override
+  Widget build(BuildContext context) {
+    final colors=Theme.of(context).colorScheme;
+    return Column(key:const ValueKey('workbook-euro-reference'),
+      crossAxisAlignment:CrossAxisAlignment.start,children:[
+      const Text('Eine Referenzmünze: 1 €',style:TextStyle(fontWeight:FontWeight.w800)),
+      const SizedBox(height:6),
+      LayoutBuilder(builder:(context,constraints){
+        final columns=constraints.maxWidth<210?2:constraints.maxWidth<400||MediaQuery.textScalerOf(context).scale(14)>22?3:5;
+        final width=constraints.maxWidth/columns;
+        return Wrap(children:[for(var i=0;i<10;i++)SizedBox(width:width,child:Padding(
+          padding:const EdgeInsets.all(3),child:Center(child:Container(
+          key:ValueKey('workbook-euro-ten-cent-$i'),
+          width:math.min(width-6,90.0),height:math.min(width-6,90.0),alignment:Alignment.center,padding:const EdgeInsets.all(4),
+          decoration:BoxDecoration(shape:BoxShape.circle,color:colors.tertiaryContainer,
+            border:Border.all(color:colors.outline)),
+          child:const Text('10\nct',textAlign:TextAlign.center,style:TextStyle(fontWeight:FontWeight.w700)),
+        )))) ]);
+      }),
+      const Text('Zehn 10-Cent-Münzen haben denselben Wert wie eine 1-Euro-Münze.'),
+      const Text('Nutze diese Beziehung für den gegebenen Geldbetrag. Berechne die gesuchte Zahl selbst.'),
+    ]);
   }
 }
 

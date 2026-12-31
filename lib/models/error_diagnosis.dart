@@ -411,7 +411,9 @@ class ErrorClassifier {
         if(int.tryParse(relationship.last)!=length.factor){
           return length.dimension=='Zeit'
               ? 'Deine Rechenrichtung stimmt. Zeiteinheiten folgen nicht dem Zehnersystem. Prüfe die feste Beziehung zwischen Start und Ziel.'
-              : 'Deine Rechenrichtung stimmt. Prüfe den Umrechnungsfaktor für alle Etappen zwischen Start und Ziel.';
+              : length.dimension=='Geld'
+                ? 'Deine Rechenrichtung stimmt. Prüfe, wie viele Cent zu einem ganzen Euro gehören, statt nur ein Zehnerbündel zu verwenden.'
+                : 'Deine Rechenrichtung stimmt. Prüfe den Umrechnungsfaktor für alle Etappen zwischen Start und Ziel.';
         }
       }
       final number=observedLengthNumber??actual;

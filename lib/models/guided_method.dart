@@ -4269,7 +4269,7 @@ class GuidedMethodFactory {
       );
     }
     final conversion=UnitConversionGiven.fromTaskKey(key);
-    if(conversion!=null&&conversion is! LengthConversionGiven&&conversion.dimension!='Zeit'){
+    if(conversion!=null&&conversion is! LengthConversionGiven&&conversion.dimension!='Zeit'&&conversion.dimension!='Geld'){
       return (
         startUnit:conversion.from,targetUnit:conversion.to,
         correctRelation:'1 ${conversion.from} = ${conversion.factor} ${conversion.to}',
