@@ -3268,19 +3268,32 @@ void main() {
         ),
       ),
     );
+    await tester.pumpAndSettle();
+    final listScroll = find.descendant(
+      of: find.byKey(const ValueKey('remediation-scroll')),
+      matching: find.byType(Scrollable),
+    ).first;
+    final interactionFinder = find.byType(TouchAnswerInteraction);
+    await tester.scrollUntilVisible(interactionFinder, 250, scrollable: listScroll);
+    expect(interactionFinder, findsOneWidget);
+    final classic = find.byKey(const ValueKey('remediation-touch-switch-classic'));
+    await tester.scrollUntilVisible(classic, 250, scrollable: listScroll);
+    await tester.pumpAndSettle();
+    expect(classic.hitTestable(), findsOneWidget);
+    await tester.tap(classic);
+    await tester.pumpAndSettle();
+    expect(interactionFinder, findsNothing);
+    final back = find.byKey(const ValueKey('remediation-touch-switch-interaction'));
+    await tester.scrollUntilVisible(back, 200, scrollable: listScroll);
+    await tester.pumpAndSettle();
+    expect(back.hitTestable(), findsOneWidget);
+    await tester.tap(back);
+    await tester.pumpAndSettle();
+    final list = tester.state<ScrollableState>(listScroll);
+    list.position.jumpTo(list.position.minScrollExtent);
     await tester.pump();
-    await tester.drag(
-      find.byKey(const ValueKey('remediation-scroll')),
-      const Offset(0, -900),
-    );
-    await tester.pump();
-
-    expect(find.byType(TouchAnswerInteraction), findsOneWidget);
-    expect(find.byKey(const ValueKey('remediation-touch-switch-classic')), findsOneWidget);
-    await tester.tap(find.byKey(const ValueKey('remediation-touch-switch-classic')));
-    await tester.pump();
-    expect(find.byType(TouchAnswerInteraction), findsNothing);
-    expect(find.byKey(const ValueKey('remediation-touch-switch-interaction')), findsOneWidget);
+    await tester.scrollUntilVisible(interactionFinder, 200, scrollable: listScroll);
+    expect(interactionFinder, findsOneWidget);
   });
 
 
@@ -3301,34 +3314,37 @@ void main() {
         ),
       ),
     );
-    await tester.pump();
+    await tester.pumpAndSettle();
 
     final scrollFinder = find.descendant(
       of: find.byKey(const ValueKey('remediation-scroll')),
       matching: find.byType(Scrollable),
     ).first;
     final scrollable = tester.state<ScrollableState>(scrollFinder);
-    scrollable.position.jumpTo(scrollable.position.maxScrollExtent);
-    await tester.pump();
-    expect(scrollable.position.pixels, greaterThan(0));
-
-    final interaction = tester.widget<TouchAnswerInteraction>(
-      find.byType(TouchAnswerInteraction),
-    );
+    final interactionFinder = find.byType(TouchAnswerInteraction);
+    await tester.scrollUntilVisible(interactionFinder, 250, scrollable: scrollFinder);
+    final interaction = tester.widget<TouchAnswerInteraction>(interactionFinder);
+    expect(interaction.plan.correctSelectionIndexes, isNotEmpty);
     for (final axis in interaction.plan.correctSelectionIndexes) {
       final chip = find.byKey(ValueKey('touch-symmetry-axis-$axis'));
       await tester.ensureVisible(chip);
+      await tester.pumpAndSettle();
+      expect(chip.hitTestable(), findsOneWidget);
       await tester.tap(chip);
-      await tester.pump();
+      await tester.pumpAndSettle();
+      expect(tester.widget<FilterChip>(chip).selected, isTrue);
     }
 
     final submit = find.byKey(const ValueKey('touch-symmetry-submit'));
     await tester.ensureVisible(submit);
+    await tester.pumpAndSettle();
+    expect(submit.hitTestable(), findsOneWidget);
+    expect(scrollable.position.pixels, greaterThan(0));
     await tester.tap(submit);
     await tester.tap(submit);
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 600));
-    await tester.pump();
+    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 650));
+    await tester.pumpAndSettle();
 
     expect(find.text('Aufgabe 2 von 8'), findsOneWidget);
     expect(find.text('Aufgabe 3 von 8'), findsNothing);
