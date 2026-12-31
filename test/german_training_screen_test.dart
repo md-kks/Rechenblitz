@@ -760,6 +760,14 @@ void main() {
     await tester.pump();
 
     expect(find.textContaining('Groß- und Kleinschreibung'), findsOneWidget);
+    final hint = find.text('Prüfe, welches Wort am Satzanfang steht und welche Wörter Nomen sind.');
+    if (hint.evaluate().isEmpty) {
+      await tester.scrollUntilVisible(hint, 100,
+          scrollable: find.byType(Scrollable).first);
+    }
+    await tester.ensureVisible(hint);
+    await tester.pumpAndSettle();
+    expect(hint.hitTestable(), findsOneWidget);
     expect(find.text('Denkhinweis'), findsOneWidget);
     expect(find.text(task.acceptedAnswers.first), findsNothing);
   });

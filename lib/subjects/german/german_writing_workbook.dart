@@ -100,7 +100,7 @@ class GermanWritingWorkbook {
       case GermanMistakeKind.capitalization:
         return second
             ? 'Prüfe jeden Satzanfang und jedes Nomen getrennt. Achte auch auf klein geschriebene Wörter im Satz.'
-            : 'Vergleiche die Groß- und Kleinschreibung. Prüfe besonders Satzanfang und Nomen.';
+            : 'Prüfe, welches Wort am Satzanfang steht und welche Wörter Nomen sind.';
       case GermanMistakeKind.endingPunctuation:
         return second
             ? 'Lies die Aussage vollständig. Prüfe, ob am Ende ein Zeichen steht, das zur Satzart passt.'
@@ -112,7 +112,7 @@ class GermanWritingWorkbook {
       case GermanMistakeKind.capitalizationAndPunctuation:
         return second
             ? 'Kontrolliere zuerst Satzanfänge und Nomen, danach Satzenden und Kommas. Ändere nicht die Wörter.'
-            : 'Prüfe zwei Dinge getrennt: Groß- und Kleinschreibung und Satzzeichen.';
+            : 'Prüfe zuerst Satzanfänge und Nomen, danach die Satzzeichen.';
       case GermanMistakeKind.spelling:
         return second
             ? 'Vergleiche jedes Wort Buchstabe für Buchstabe mit den vorgegebenen Wörtern. Suche die Stelle, die sich unterscheidet.'
