@@ -2478,6 +2478,114 @@ void main() {
       matchesGoldenFile('goldens/dot-lesebilder-uebersicht.png'),
     );
   });
+  testWidgets('full inverse fact family workbook screen preview', (
+    tester,
+  ) async {
+    screen(tester);
+    final controller = AppController();
+    await controller.load();
+    controller.gradeLevel = GradeLevel.second;
+    controller.numberRange = NumberRangeLevel.twenty;
+    const exercise = StructuredExercise(
+      mode: TrainingMode.factFamilies,
+      prompt:
+          'Wenn 7 + 5 = 12: Mit der passenden Umkehroperation kommst du zurück zu welcher Zahl?',
+      answer: 7,
+      hint: 'Suche die Gegenrechenart.',
+      key: 'family:+:7:5',
+    );
+    await tester.pumpWidget(
+      RepaintBoundary(
+        key: screenshotKey,
+        child: MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: theme(LearningSubject.mathematics),
+          home: StructuredTrainingScreen(
+            controller: controller,
+            mode: exercise.mode,
+            targetTasks: 1,
+            exerciseGenerator: _FixedExercise(exercise),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final list = find
+        .descendant(
+          of: find.byKey(const ValueKey('structured-training-scroll')),
+          matching: find.byType(Scrollable),
+        )
+        .first;
+    await tapVisible(
+      tester,
+      find.byKey(const ValueKey('touch-family-operation-0')),
+    );
+    await tapVisible(
+      tester,
+      find.descendant(
+        of: find.byKey(const ValueKey('number-pad-grid')),
+        matching: find.text('7'),
+      ),
+    );
+    await tapVisible(tester, find.byKey(const ValueKey('number-pad-submit')));
+    tester.state<ScrollableState>(list).position.jumpTo(0);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('in die Vorwärtsrichtung'), findsOneWidget);
+    expect(find.text(exercise.prompt), findsNothing);
+    expect(
+      find.byKey(const ValueKey('workbook-family-missing')),
+      findsOneWidget,
+    );
+    expect(tester.takeException(), isNull);
+    await expectLater(
+      find.byKey(screenshotKey),
+      matchesGoldenFile('goldens/dot-rechenfamilie-umkehrung.png'),
+    );
+  });
+  testWidgets('full direct grammar choice workbook screen preview', (
+    tester,
+  ) async {
+    screen(tester);
+    final task = GermanTaskCatalog.tasks.firstWhere(
+      (task) => task.id == 'g3-constituent-when',
+    );
+    await tester.pumpWidget(
+      RepaintBoundary(
+        key: screenshotKey,
+        child: MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: theme(LearningSubject.german),
+          home: GermanTrainingScreen(
+            gradeLevel: task.recommendedFromGrade,
+            tasks: [task],
+            speak: (_) async {},
+            now: () => DateTime(2026, 12, 31),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tapVisible(tester, find.widgetWithText(FilledButton, 'Lea'));
+    await tester.drag(find.byType(ListView), const Offset(0, -900));
+    await tester.pumpAndSettle();
+    expect(
+      find.text(
+        'Noch nicht. Deine Wahl bezeichnet, wer oder was im Satz handelt.',
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('Denkhinweis'), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('german-single-grammar-workbook')),
+      findsOneWidget,
+    );
+    expect(find.text('fährt'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await expectLater(
+      find.byKey(screenshotKey),
+      matchesGoldenFile('goldens/dot-satzglied-wann-markierung.png'),
+    );
+  });
 }
 
 class _FixedCurriculumExercise extends CurriculumExerciseGenerator {
