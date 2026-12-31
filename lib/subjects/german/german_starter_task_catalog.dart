@@ -84,7 +84,7 @@ class GermanStarterTaskCatalog {
       id: 'g1-order-bird-flies',
       competencyId: GermanCompetencyId.sentenceWordOrder,
       recommendedFromGrade: GradeLevel.first,
-      instruction: 'Bringe die Wörter in die richtige Reihenfolge.',
+      instruction: 'Bringe die Wörter in die richtige Reihenfolge. Beginne mit der Person oder Sache, die etwas tut.',
       prompt: 'fliegt · Der Vogel · hoch',
       interaction: GermanTaskInteraction.wordOrder,
       acceptedAnswers: <String>['Der Vogel fliegt hoch'],

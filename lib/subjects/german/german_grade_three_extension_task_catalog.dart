@@ -74,7 +74,7 @@ class GermanGradeThreeExtensionTaskCatalog {
       id: 'g3-order-room-separable',
       competencyId: GermanCompetencyId.sentenceWordOrder,
       recommendedFromGrade: GradeLevel.third,
-      instruction: 'Baue den Satz so, dass er mit „Morgen“ beginnt.',
+      instruction: 'Baue den Satz so, dass er mit „Morgen“ beginnt. Nenne direkt nach dem Verb, wer oder was handelt. Verwende das trennbare Verb.',
       prompt: 'Morgen · räumt · Ben · sein Zimmer · auf',
       interaction: GermanTaskInteraction.wordOrder,
       acceptedAnswers: <String>['Morgen räumt Ben sein Zimmer auf'],
@@ -84,12 +84,13 @@ class GermanGradeThreeExtensionTaskCatalog {
       id: 'g3-order-reading-separable',
       competencyId: GermanCompetencyId.sentenceWordOrder,
       recommendedFromGrade: GradeLevel.third,
-      instruction: 'Baue den Satz so, dass er mit „Nach dem Essen“ beginnt.',
+      instruction: 'Baue den Satz so, dass er mit „Nach dem Essen“ beginnt. Nenne direkt nach dem Verb, wer oder was handelt. Verwende das trennbare Verb.',
       prompt:
           'Nach dem Essen · liest · Lea · ihrem Bruder · eine Geschichte · vor',
       interaction: GermanTaskInteraction.wordOrder,
       acceptedAnswers: <String>[
         'Nach dem Essen liest Lea ihrem Bruder eine Geschichte vor',
+        'Nach dem Essen liest Lea eine Geschichte ihrem Bruder vor',
       ],
       choices: <String>[
         'Nach dem Essen',

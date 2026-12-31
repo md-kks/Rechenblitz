@@ -1,6 +1,7 @@
 import 'german_competency.dart';
 import 'german_compound_error.dart';
 import 'german_alphabetical_workbook.dart';
+import 'german_sentence_order_workbook.dart';
 import 'german_direct_speech_template.dart';
 import 'german_spelling_transform.dart';
 import 'german_verb_gap.dart';
@@ -494,6 +495,33 @@ class GermanSupportCatalog {
     };
   }
 
+  static String? sentenceOrderWorkbookHint(
+    GermanTask task,
+    GermanSentenceOrderError? error, {
+    required bool second,
+  }) {
+    if (!GermanSentenceOrderWorkbook.appliesTo(task)) return null;
+    return switch (error) {
+      GermanSentenceOrderError.beginning => second
+          ? 'Lies den Arbeitsauftrag noch einmal. Suche den Satzteil, mit dem '
+              'du beginnen sollst, und prüfe deinen Anfang.'
+          : 'Prüfe, ob dein Satz wie im Auftrag beschrieben beginnt.',
+      GermanSentenceOrderError.verbPosition => second
+          ? 'Frage: Was geschieht? Suche das gebeugte Verb. In einem '
+              'Aussagesatz steht es an zweiter Satzgliedstelle.'
+          : 'Prüfe die Stellung des Verbs nach dem ersten Satzteil.',
+      GermanSentenceOrderError.separatedPart => second
+          ? 'Sprich das trennbare Verb in der Grundform. Im Hauptsatz '
+              'steht der abgetrennte Verbteil am Satzende.'
+          : 'Prüfe, wo der getrennte Verbteil in deinem Satz steht.',
+      GermanSentenceOrderError.otherOrder => second
+          ? 'Lies den ganzen Satz und prüfe, ob die Satzteile zu den '
+              'Vorgaben im Arbeitsauftrag passen.'
+          : 'Prüfe die Reihenfolge der restlichen Satzteile im Arbeitsauftrag.',
+      null => null,
+    };
+  }
+
   static String firstHintForTask(
     GermanTask task, {
     GermanMistakeKind? mistakeKind,
@@ -502,7 +530,10 @@ class GermanSupportCatalog {
     GermanSpellingTransformError? spellingTransformError,
     GermanVerbGapError? verbGapError,
     GermanAlphabeticalError? alphabeticalError,
+    GermanSentenceOrderError? sentenceOrderError,
   }) {
+    final sentenceOrder = sentenceOrderWorkbookHint(task, sentenceOrderError, second: false);
+    if (sentenceOrder != null) return sentenceOrder;
     final alpha = alphabeticalWorkbookHint(task, alphabeticalError, second: false);
     if (alpha != null) return alpha;
     final verb = verbGapHint(task, verbGapError, second: false);
@@ -626,7 +657,10 @@ class GermanSupportCatalog {
     GermanSpellingTransformError? spellingTransformError,
     GermanVerbGapError? verbGapError,
     GermanAlphabeticalError? alphabeticalError,
+    GermanSentenceOrderError? sentenceOrderError,
   }) {
+    final sentenceOrder = sentenceOrderWorkbookHint(task, sentenceOrderError, second: true);
+    if (sentenceOrder != null) return sentenceOrder;
     final alpha = alphabeticalWorkbookHint(task, alphabeticalError, second: true);
     if (alpha != null) return alpha;
     final verb = verbGapHint(task, verbGapError, second: true);

@@ -102,7 +102,7 @@ class GermanExtraTaskCatalog {
       id: 'g1-order-child-laughs',
       competencyId: GermanCompetencyId.sentenceWordOrder,
       recommendedFromGrade: GradeLevel.first,
-      instruction: 'Bringe die Wörter in die richtige Reihenfolge.',
+      instruction: 'Bringe die Wörter in die richtige Reihenfolge. Beginne mit der Person oder Sache, die etwas tut.',
       prompt: 'laut · Das Kind · lacht',
       interaction: GermanTaskInteraction.wordOrder,
       acceptedAnswers: <String>['Das Kind lacht laut'],
