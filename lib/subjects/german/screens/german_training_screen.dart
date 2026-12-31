@@ -591,7 +591,7 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
       ],
     );
     final source = column(
-      'Ausgangswort',
+      transform.isPlural ? 'Einzahl' : 'Ausgangswort',
       Text(
         transform.source,
         key: const ValueKey('german-spelling-transform-source'),

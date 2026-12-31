@@ -360,6 +360,16 @@ class GermanSupportCatalog {
   }) {
     final transform = GermanSpellingTransform.forTask(task);
     if (transform == null || error == null) return null;
+    if (transform.isPlural && error == GermanSpellingTransformError.incomplete) {
+      return second
+          ? 'Sag „viele“ und das ganze Wort. Klatsche die Silben und prüfe, ob du das Wort vollständig gebaut hast.'
+          : 'Dein Wort ist noch nicht fertig. Sprich die Mehrzahl langsam.';
+    }
+    if (transform.isPlural && error == GermanSpellingTransformError.sequence) {
+      return second
+          ? 'Sprich die Mehrzahl langsam. Welchen Baustein hörst du zuerst? Beginne mit dem großen Anfangsbuchstaben.'
+          : 'Die Bausteine passen. Lies sie in der richtigen Reihenfolge.';
+    }
     if (error == GermanSpellingTransformError.incomplete) {
       return second
           ? 'Sprich das gesuchte Wort vollständig mit dem Wort davor. '
@@ -374,6 +384,12 @@ class GermanSupportCatalog {
           : 'Die Bausteine passen, aber prüfe ihre Reihenfolge.';
     }
     return switch (transform.kind) {
+      GermanSpellingTransformKind.pluralUmlaut => second
+          ? 'Sprich Einzahl und Mehrzahl im Wechsel. Achte auf den veränderten Selbstlaut oder Doppellaut und vergleiche die Wortanfänge.'
+          : 'Sag das Wort mit „viele“. Klingt der Wortanfang anders als in der Einzahl?',
+      GermanSpellingTransformKind.pluralEnding => second
+          ? 'Sprich Einzahl und Mehrzahl langsam. Höre auf die letzte Silbe der Mehrzahl und vergleiche die angebotenen Endungen.'
+          : 'Lies dein Wort mit „viele“. Prüfe, wie die Mehrzahl endet.',
       GermanSpellingTransformKind.consonantLink => transform.targetLabel == 'Mehrzahl'
           ? (second
               ? 'Sprich Grundwort und Mehrzahl im Wechsel. Welchen Laut hörst '

@@ -66,7 +66,7 @@ void expectGlyphs(WidgetTester tester, Finder target, String text) {
 void main() {
   test('seven exact transformations preserve existing source, chunks and spelling', () {
     final tasks = GermanTaskCatalog.tasks
-        .where((task) => GermanSpellingTransform.forTask(task) != null)
+        .where((task) => GermanSpellingTransform.forTask(task)?.isPlural == false)
         .toList();
     expect(tasks, hasLength(7));
     expect(
@@ -341,4 +341,132 @@ void main() {
     expect(completed?.taskResults.single.independentCorrectFirstTry, isTrue);
     expect(tester.takeException(), isNull);
   });
+  test('all twelve singular-plural sources and unchanged accepted forms', () {
+    final tasks = GermanTaskCatalog.tasks.where(
+      (task) => GermanSpellingTransform.forTask(task)?.isPlural == true,
+    ).toList();
+    expect(tasks, hasLength(12));
+    for (final exercise in tasks) {
+      final transform = GermanSpellingTransform.forTask(exercise)!;
+      expect(exercise.prompt, '${transform.source} – viele …');
+      expect(transform.targetParts.join(), exercise.acceptedAnswers.single);
+      expect(transform.classify(exercise, transform.targetParts), isNull);
+      expect(transform.classify(exercise, transform.targetParts.take(1).toList()),
+          GermanSpellingTransformError.incomplete);
+      expect(transform.classify(exercise, transform.targetParts.reversed.toList()),
+          GermanSpellingTransformError.sequence);
+      final wrong = exercise.choices.singleWhere((p) => !transform.targetParts.contains(p));
+      expect(transform.classify(exercise, [wrong]), GermanSpellingTransformError.wrongChoice);
+    }
+    final umlaut = task('g2-plural-balls-build');
+    final ending = task('g2-plural-children-build');
+    for (final exercise in [umlaut, ending]) {
+      final first = GermanSupportCatalog.firstHintForTask(exercise,
+          spellingTransformError: GermanSpellingTransformError.wrongChoice);
+      final second = GermanSupportCatalog.secondHintForTask(exercise,
+          spellingTransformError: GermanSpellingTransformError.wrongChoice);
+      expect(first, isNot(second));
+      expect(second, isNot(contains(exercise.acceptedAnswers.single)));
+    }
+    expect(GermanSupportCatalog.secondHintForTask(umlaut,
+        spellingTransformError: GermanSpellingTransformError.wrongChoice),
+        isNot(GermanSupportCatalog.secondHintForTask(ending,
+        spellingTransformError: GermanSpellingTransformError.wrongChoice)));
+  });
+
+  testWidgets('plural worksheet distinguishes incomplete and wrong umlaut, resumes then transfers', (tester) async {
+    tester.view.physicalSize = const Size(800, 1400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final first = task('g2-plural-balls-build');
+    final next = task('g2-plural-children-build');
+    GermanRoundDraft? draft;
+    GermanSessionResult? completed;
+    Widget screen({GermanRoundDraft? saved}) => MaterialApp(home: GermanTrainingScreen(
+      gradeLevel: GradeLevel.second, tasks: [first, next], speak: (_) async {},
+      draft: saved, onDraftChanged: (value) => draft = value, onComplete: (value) => completed = value,
+    ));
+    await tester.pumpWidget(screen());
+    await tester.pumpAndSettle();
+    expect(find.text('Einzahl'), findsOneWidget);
+    expect(find.text('Ein Ball'), findsOneWidget);
+    expect(builtWord(tester), '___');
+    expect(find.text('Bälle'), findsNothing);
+    expect(find.text('Denkhinweis'), findsNothing);
+    await choose(tester, 'Bäl');
+    await tap(tester, find.byKey(submitKey));
+    expect(draft?.currentSpellingTransformError, GermanSpellingTransformError.incomplete);
+    expect(find.text(GermanSupportCatalog.firstHintForTask(first,
+      spellingTransformError: GermanSpellingTransformError.incomplete)), findsOneWidget);
+    await tap(tester, find.byKey(const ValueKey('german-word-builder-undo')));
+    await choose(tester, 'Bal');
+    await choose(tester, 'le');
+    await tap(tester, find.byKey(submitKey));
+    final hint = GermanSupportCatalog.secondHintForTask(first,
+      spellingTransformError: GermanSpellingTransformError.wrongChoice);
+    expect(draft?.currentSpellingTransformError, GermanSpellingTransformError.wrongChoice);
+    expect(builtWord(tester), 'Balle');
+    expect(find.text(hint), findsOneWidget);
+    final saved = GermanRoundDraft.fromJson(draft!.toJson());
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump();
+    await tester.pumpWidget(screen(saved: saved));
+    await tester.pumpAndSettle();
+    expect(builtWord(tester), 'Balle');
+    expect(find.text(hint), findsOneWidget);
+    await tap(tester, find.byKey(const ValueKey('german-word-builder-undo')));
+    await tap(tester, find.byKey(const ValueKey('german-word-builder-undo')));
+    await choose(tester, 'Bäl');
+    await choose(tester, 'le');
+    await tap(tester, find.byKey(submitKey));
+    expect(draft?.currentSpellingTransformError, isNull);
+    expect(builtWord(tester), '___');
+    await choose(tester, 'Kin');
+    await choose(tester, 'der');
+    expect(builtWord(tester), 'Kinder');
+    await tap(tester, find.byKey(submitKey));
+    expect(completed?.taskResults.first.incorrectAttempts, 2);
+    expect(completed?.taskResults.first.firstMistakeKind, GermanMistakeKind.wordBuilding);
+    expect(completed?.taskResults.last.independentCorrectFirstTry, isTrue);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('plural worksheet remains neutral in assessment at 320px 200%', (tester) async {
+    tester.view.physicalSize = const Size(320, 640);
+    tester.view.devicePixelRatio = 1;
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    final exercise = task('g2-plural-chairs-build');
+    GermanSessionResult? completed;
+    await tester.pumpWidget(MaterialApp(home: GermanTrainingScreen(
+      gradeLevel: GradeLevel.second, tasks: [exercise], speak: (_) async {},
+      supportEnabled: false, sessionKind: GermanSessionKind.assessment,
+      onComplete: (value) => completed = value,
+    )));
+    await tester.pumpAndSettle();
+    final source = find.byKey(sourceKey);
+    await reveal(tester, source);
+    expectGlyphs(tester, source, 'Ein Stuhl');
+    expect(find.text('Stühle'), findsNothing);
+    await choose(tester, 'Stu');
+    await choose(tester, 'le');
+    await tap(tester, find.byKey(submitKey));
+    expect(find.text('Denkhinweis'), findsNothing);
+    await tap(tester, find.byKey(const ValueKey('german-word-builder-undo')));
+    await tap(tester, find.byKey(const ValueKey('german-word-builder-undo')));
+    await choose(tester, 'Stüh');
+    await choose(tester, 'le');
+    final result = find.byKey(resultKey);
+    await reveal(tester, result, delta: -100);
+    expect(builtWord(tester), 'Stühle');
+    expectGlyphs(tester, result, 'Stühle');
+    await tap(tester, find.byKey(submitKey));
+    expect(completed?.taskResults.single.incorrectAttempts, 1);
+    expect(completed?.taskResults.single.independentCorrectFirstTry, isFalse);
+    expect(tester.takeException(), isNull);
+  });
+
 }

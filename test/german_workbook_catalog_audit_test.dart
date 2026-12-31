@@ -20,7 +20,8 @@ String layoutFamily(GermanTask task) {
       if (task.spellingBlankBase != null) return 'spellingBlank';
       if (GermanDirectSpeechTemplate.forTask(task) != null) return 'directSpeech';
       if (GermanCompoundAnalysis.appliesTo(task)) return 'compound';
-      if (GermanSpellingTransform.forTask(task) != null) return 'spellingTransform';
+      final transform = GermanSpellingTransform.forTask(task);
+      if (transform != null) return transform.isPlural ? 'pluralTransform' : 'spellingTransform';
       if (GermanVerbGap.forTask(task) != null) return 'verbGap';
       if (task.competencyId == GermanCompetencyId.syllableSegmentation) return 'syllable';
       return 'builderFallback';
@@ -64,7 +65,7 @@ void main() {
     expect(families, <String, int>{
       'singleChoice': 208, 'listeningChoice': 58, 'wordOrder': 120,
       'typedText': 48, 'spellingBlank': 13, 'spellingTransform': 7,
-      'verbGap': 36, 'builderFallback': 30, 'compound': 24,
+      'verbGap': 36, 'pluralTransform': 12, 'builderFallback': 18, 'compound': 24,
       'inlineGrammar': 23, 'inlinePassage': 40, 'syllable': 12,
       'directSpeech': 12, 'inlineSentence': 12, 'wordFamilies': 36,
       'tokenFallback': 153,
