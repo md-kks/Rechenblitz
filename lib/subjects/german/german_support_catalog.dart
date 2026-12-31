@@ -226,10 +226,65 @@ class GermanSupportCatalog {
     };
   }
 
+  static String? _inlineGrammarHint(
+    GermanTask task,
+    GermanMistakeKind? mistakeKind, {
+    required bool second,
+  }) {
+    if (!task.usesInlineGrammarMarking) return null;
+    final completePredicate = task.instruction.contains('alle Teile') ||
+        task.instruction.contains('vollständige');
+    if (completePredicate) {
+      return switch (mistakeKind) {
+        GermanMistakeKind.selectionMissing => second
+            ? 'Frage „Wer oder was?“. Suche dann die gebeugte Verbform. '
+                'Lies bis zum Satzende: Gehört noch ein Verbteil dazu?'
+            : 'Prüfe, ob du das Subjekt und wirklich alle Teile des '
+                'Prädikats markiert hast. Verbteile können getrennt stehen.',
+        GermanMistakeKind.selectionExtra => second
+            ? 'Stelle zu jeder Markierung eine Frage: Wer oder was handelt? '
+                'Welcher Teil gehört zum Verb? Zeit-, Orts- oder Objektangaben '
+                'gehören nicht allein deshalb zum Prädikat.'
+            : 'Prüfe jede markierte Stelle: Ist sie das Subjekt oder '
+                'wirklich ein Teil des Verbs?',
+        GermanMistakeKind.selectionSwap ||
+        GermanMistakeKind.selectionMixed => second
+            ? 'Suche erst mit der Frageprobe das Subjekt. Prüfe danach '
+                'die gebeugte Verbform und alle dazugehörigen Verbteile. '
+                'Entferne Markierungen, die zu keinem von beiden gehören.'
+            : 'Prüfe deine Markierungen und suche zusätzlich, ob ein '
+                'Teil des Prädikats an anderer Stelle im Satz fehlt.',
+        _ => null,
+      };
+    }
+    return switch (mistakeKind) {
+      GermanMistakeKind.selectionMissing => second
+          ? 'Frage zuerst „Wer oder was?“. Prüfe dann, was diese Person '
+              'oder Sache tut oder was mit ihr geschieht. Markiere beides.'
+          : 'Hast du sowohl das Subjekt als auch das Prädikat markiert?',
+      GermanMistakeKind.selectionExtra => second
+          ? 'Prüfe die markierten Satzteile einzeln. Antworten sie auf '
+              '„Wer oder was?“ oder bilden sie das Prädikat? '
+              'Andere Angaben kannst du unmarkiert lassen.'
+          : 'Nicht jeder Satzteil gehört zu Subjekt oder Prädikat. '
+              'Prüfe deine Markierungen mit der Frageprobe.',
+      GermanMistakeKind.selectionSwap ||
+      GermanMistakeKind.selectionMixed => second
+          ? 'Suche zuerst mit „Wer oder was?“ den Satzgegenstand. '
+              'Prüfe dann die Verbform. Entferne Markierungen, '
+              'die weder zum Subjekt noch zum Prädikat gehören.'
+          : 'Prüfe, welche deiner Markierungen wirklich Subjekt oder '
+              'Prädikat sind und ob noch eines fehlt.',
+      _ => null,
+    };
+  }
+
   static String firstHintForTask(
     GermanTask task, {
     GermanMistakeKind? mistakeKind,
   }) {
+    final grammarHint = _inlineGrammarHint(task, mistakeKind, second: false);
+    if (grammarHint != null) return grammarHint;
     final passageHint = _inlinePassageHint(task, mistakeKind, second: false);
     if (passageHint != null) return passageHint;
     final inlineHint = _inlineReadingHint(task, mistakeKind, second: false);
@@ -337,6 +392,8 @@ class GermanSupportCatalog {
     GermanTask task, {
     GermanMistakeKind? mistakeKind,
   }) {
+    final grammarHint = _inlineGrammarHint(task, mistakeKind, second: true);
+    if (grammarHint != null) return grammarHint;
     final passageHint = _inlinePassageHint(task, mistakeKind, second: true);
     if (passageHint != null) return passageHint;
     final inlineHint = _inlineReadingHint(task, mistakeKind, second: true);

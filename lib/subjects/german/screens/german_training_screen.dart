@@ -438,6 +438,9 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
   // Keep the prompt intact (including whitespace and accessibility labels),
   // and do not mark a correct word or syllable before the child answers.
   Widget _buildWorkbookPrompt(BuildContext context) {
+    if (_task.usesInlineGrammarMarking) {
+      return _buildInlineGrammarMarking(context);
+    }
     if (_task.usesInlinePassageMarking) {
       return _buildInlinePassageMarking(context);
     }
@@ -524,6 +527,84 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
               showCheckmark: false,
               materialTapTargetSize: MaterialTapTargetSize.padded,
               onSelected: (value) => _selectToken(entry.value, value),
+            );
+          }).toList(),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildInlineGrammarMarking(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    return Card(
+      key: const ValueKey('german-inline-grammar-marking'),
+      margin: EdgeInsets.zero,
+      color: scheme.surface,
+      elevation: 0,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(8),
+        side: BorderSide(color: scheme.outlineVariant),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Wrap(
+          spacing: 6,
+          runSpacing: 6,
+          children: _task.choices.asMap().entries.map((entry) {
+            final selected = _orderedWords.contains(entry.value);
+            // The final period belongs to the source, not to the answer.
+            final isLast = entry.key == _task.choices.length - 1;
+            return MergeSemantics(
+              child: Semantics(
+                selected: selected,
+                child: OutlinedButton(
+                  key: ValueKey('german-token-${_task.id}-${entry.key}'),
+                  style: OutlinedButton.styleFrom(
+                    backgroundColor:
+                        selected ? scheme.primaryContainer : scheme.surface,
+                    foregroundColor:
+                        selected ? scheme.onPrimaryContainer : scheme.onSurface,
+                    textStyle: theme.textTheme.titleLarge?.copyWith(
+                      height: 1.4,
+                      fontWeight: FontWeight.w500,
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(4),
+                    ),
+                    side: BorderSide(
+                      color: selected ? scheme.onPrimaryContainer : scheme.outline,
+                      width: selected ? 2 : 1,
+                    ),
+                    minimumSize: const Size(48, 48),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 8,
+                    ),
+                    tapTargetSize: MaterialTapTargetSize.padded,
+                  ),
+                  onPressed: () => _selectToken(entry.value, !selected),
+                  child: Text.rich(
+                    TextSpan(
+                      children: <InlineSpan>[
+                        TextSpan(
+                          text: entry.value,
+                          style: TextStyle(
+                            decoration: selected
+                                ? TextDecoration.underline
+                                : TextDecoration.none,
+                            decorationThickness: 2,
+                          ),
+                        ),
+                        if (isLast) const TextSpan(text: '.'),
+                      ],
+                    ),
+                    textAlign: TextAlign.start,
+                    softWrap: true,
+                    overflow: TextOverflow.visible,
+                  ),
+                ),
+              ),
             );
           }).toList(),
         ),
@@ -783,7 +864,7 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        if (!_task.usesInlineReadingMarking && isWordFamily)
+        if (!_task.usesInlineTokenMarking && isWordFamily)
           Card(
             key: const ValueKey('german-word-family-sheet'),
             margin: EdgeInsets.zero,
@@ -798,7 +879,7 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
               child: wordField,
             ),
           )
-        else if (!_task.usesInlineReadingMarking)
+        else if (!_task.usesInlineTokenMarking)
           wordField,
         const SizedBox(height: 14),
         Row(
