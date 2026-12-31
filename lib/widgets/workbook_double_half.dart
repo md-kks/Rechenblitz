@@ -40,7 +40,7 @@ class WorkbookDoubleHalf extends StatelessWidget{
   Widget build(BuildContext context){
     final colors=Theme.of(context).colorScheme;
     final own=counts;
-    final available=given.doubling||own==null?given.source:given.source-own.fold(0,(a,b)=>a+b);
+    final int available=given.doubling||own==null?given.source:given.source-own.fold<int>(0,(a,b)=>a+b);
     final prefix=given.doubling?'touch-equal-group':'touch-sharing-group';
     Widget field(int index){
       final count=own?[index];
