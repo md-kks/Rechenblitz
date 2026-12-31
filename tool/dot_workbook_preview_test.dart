@@ -642,6 +642,92 @@ void main() {
       matchesGoldenFile('goldens/dot-balkendiagramm.png'),
     );
   });
+  testWidgets('full direct speech workbook screen preview', (tester) async {
+    screen(tester);
+    final task = GermanTaskCatalog.tasks.firstWhere(
+      (task) => task.id == 'g4-direct-build-mia-after-question',
+    );
+    await tester.pumpWidget(
+      RepaintBoundary(
+        key: screenshotKey,
+        child: MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: theme(LearningSubject.german),
+          home: GermanTrainingScreen(
+            gradeLevel: task.recommendedFromGrade,
+            tasks: [task],
+            speak: (_) async {},
+            now: () => DateTime(2026, 12, 31),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tapVisible(
+      tester,
+      find.widgetWithText(OutlinedButton, '?“ fragt Mia.'),
+    );
+    await tapVisible(
+      tester,
+      find.byKey(const ValueKey('german-word-builder-submit')),
+    );
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, 600));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    await expectLater(
+      find.byKey(screenshotKey),
+      matchesGoldenFile('goldens/dot-woertliche-rede.png'),
+    );
+  });
+  testWidgets('full fraction strip screen preview', (tester) async {
+    screen(tester);
+    final controller = AppController();
+    await controller.load();
+    controller.gradeLevel = GradeLevel.fourth;
+    controller.numberRange = NumberRangeLevel.hundred;
+    const exercise = CurriculumExercise(
+      mode: TrainingMode.fractions,
+      prompt: 'Wie viel sind 3/4 von 20?',
+      key: 'fraction:parts:3:4:20',
+      answer: 15,
+      maxAnswerValue: 20,
+      hint: 'Teile zuerst das Ganze.',
+    );
+    await tester.pumpWidget(
+      RepaintBoundary(
+        key: screenshotKey,
+        child: MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: theme(LearningSubject.mathematics),
+          home: CurriculumTrainingScreen(
+            controller: controller,
+            mode: TrainingMode.fractions,
+            targetTasks: 1,
+            exerciseGenerator: _FixedCurriculumExercise(exercise),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final slider = find.byKey(const ValueKey('touch-fraction-part-slider'));
+    tester.widget<Slider>(slider).onChanged!(5);
+    await tester.pumpAndSettle();
+    await tapVisible(
+      tester,
+      find.byKey(const ValueKey('touch-fraction-piece-0')),
+    );
+    await tapVisible(
+      tester,
+      find.byKey(const ValueKey('touch-fraction-piece-1')),
+    );
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, 600));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    await expectLater(
+      find.byKey(screenshotKey),
+      matchesGoldenFile('goldens/dot-bruchstreifen.png'),
+    );
+  });
 }
 
 class _FixedCurriculumExercise extends CurriculumExerciseGenerator {
