@@ -180,6 +180,10 @@ class GermanSentenceStructureExpansionTaskCatalog {
       acceptedAnswers: <String>[
         'Am Morgen fährt Nora mit dem Bus zur Schule.',
         'Nora fährt am Morgen mit dem Bus zur Schule.',
+        'Mit dem Bus fährt Nora am Morgen zur Schule.',
+        'Zur Schule fährt Nora am Morgen mit dem Bus.',
+        'Nora fährt mit dem Bus am Morgen zur Schule.',
+        'Nora fährt am Morgen zur Schule mit dem Bus.',
       ],
     ),
     GermanTask(
@@ -192,6 +196,8 @@ class GermanSentenceStructureExpansionTaskCatalog {
       acceptedAnswers: <String>[
         'In der Bücherei leiht Ben ein Sachbuch aus.',
         'Ben leiht in der Bücherei ein Sachbuch aus.',
+        'Ein Sachbuch leiht Ben in der Bücherei aus.',
+        'Ben leiht ein Sachbuch in der Bücherei aus.',
       ],
     ),
     GermanTask(
@@ -204,6 +210,8 @@ class GermanSentenceStructureExpansionTaskCatalog {
       acceptedAnswers: <String>[
         'Nach der Schule besucht Mia ihre Oma.',
         'Mia besucht nach der Schule ihre Oma.',
+        'Ihre Oma besucht Mia nach der Schule.',
+        'Mia besucht ihre Oma nach der Schule.',
       ],
     ),
     GermanTask(
@@ -216,6 +224,8 @@ class GermanSentenceStructureExpansionTaskCatalog {
       acceptedAnswers: <String>[
         'Im Garten beobachtet Tom einen kleinen Vogel.',
         'Tom beobachtet im Garten einen kleinen Vogel.',
+        'Einen kleinen Vogel beobachtet Tom im Garten.',
+        'Tom beobachtet einen kleinen Vogel im Garten.',
       ],
     ),
     GermanTask(
@@ -228,6 +238,9 @@ class GermanSentenceStructureExpansionTaskCatalog {
       acceptedAnswers: <String>[
         'Für das Projekt baut die Gruppe ein Modell aus Karton.',
         'Die Gruppe baut für das Projekt ein Modell aus Karton.',
+        'Ein Modell aus Karton baut die Gruppe für das Projekt.',
+        'Die Gruppe baut ein Modell aus Karton für das Projekt.',
+        'Aus Karton baut die Gruppe für das Projekt ein Modell.',
       ],
     ),
     GermanTask(
@@ -240,6 +253,8 @@ class GermanSentenceStructureExpansionTaskCatalog {
       acceptedAnswers: <String>[
         'Am Abend ruft Lea ihren Bruder an.',
         'Lea ruft am Abend ihren Bruder an.',
+        'Ihren Bruder ruft Lea am Abend an.',
+        'Lea ruft ihren Bruder am Abend an.',
       ],
     ),
     GermanTask(
@@ -252,6 +267,8 @@ class GermanSentenceStructureExpansionTaskCatalog {
       acceptedAnswers: <String>[
         'Wegen des Regens zieht Paul seine Jacke an.',
         'Paul zieht wegen des Regens seine Jacke an.',
+        'Seine Jacke zieht Paul wegen des Regens an.',
+        'Paul zieht seine Jacke wegen des Regens an.',
       ],
     ),
     GermanTask(
@@ -264,6 +281,10 @@ class GermanSentenceStructureExpansionTaskCatalog {
       acceptedAnswers: <String>[
         'Vor der Pause öffnet Sara vorsichtig das Fenster.',
         'Sara öffnet vor der Pause vorsichtig das Fenster.',
+        'Vorsichtig öffnet Sara vor der Pause das Fenster.',
+        'Das Fenster öffnet Sara vor der Pause vorsichtig.',
+        'Sara öffnet vorsichtig vor der Pause das Fenster.',
+        'Sara öffnet vor der Pause das Fenster vorsichtig.',
       ],
     ),
     GermanTask(

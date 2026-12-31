@@ -1,6 +1,7 @@
 import 'german_competency.dart';
 import 'german_mistake_kind.dart';
 import 'german_task.dart';
+import 'german_writing_workbook.dart';
 import 'german_listening_choice_workbook.dart';
 
 class GermanAnswerFeedback {
@@ -144,7 +145,9 @@ class GermanAnswerFeedback {
           _withoutEnding(given).toLowerCase() ==
           _withoutEnding(value).toLowerCase(),
     )) {
-      return 'Fast richtig. Prüfe das Satzzeichen am Ende.';
+      final sameCase = expected.any((value) => _withoutEnding(given) == _withoutEnding(value));
+      return sameCase ? 'Fast richtig. Prüfe das Satzzeichen am Ende.'
+          : 'Fast richtig. Prüfe die Groß- und Kleinschreibung sowie das Satzzeichen am Ende.';
     }
 
     final punctuationMatch = expected.where(
@@ -170,6 +173,9 @@ class GermanAnswerFeedback {
       final diagnostic = _sentenceWritingDiagnostic(given, expected);
       if (diagnostic != null) return diagnostic;
     }
+
+    final writing = GermanWritingWorkbook.guidance(GermanWritingWorkbook.classify(task, answer));
+    if (writing != null) return 'Noch nicht. ${writing.$1}';
 
     if (task.competencyId == GermanCompetencyId.sentenceConnections) {
       return 'Noch nicht. Prüfe das verlangte Verbindungswort, die Satzstellung '
@@ -247,7 +253,8 @@ class GermanAnswerFeedback {
           _withoutEnding(given).toLowerCase() ==
           _withoutEnding(value).toLowerCase(),
     )) {
-      return GermanMistakeKind.endingPunctuation;
+      final sameCase = expected.any((value) => _withoutEnding(given) == _withoutEnding(value));
+      return sameCase ? GermanMistakeKind.endingPunctuation : GermanMistakeKind.capitalizationAndPunctuation;
     }
     final punctuationMatch = expected.where(
       (value) =>
