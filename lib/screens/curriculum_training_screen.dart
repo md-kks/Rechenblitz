@@ -1,4 +1,5 @@
 import '../models/length_conversion_given.dart';
+import '../models/volume_cuboid_given.dart';
 import '../widgets/workbook_length_conversion.dart';
 import '../models/probability_bag_given.dart';
 import '../widgets/workbook_probability_bag.dart';
@@ -102,7 +103,7 @@ class _CurriculumTrainingScreenState extends State<CurriculumTrainingScreen>
       mode: _generationMode,
       taskKey: current.key,
       answer: current.answer,
-      maxValue: UnitConversionGiven.fromTaskKey(current.key)?.publicMax??current.maxAnswerValue ?? _sessionNumberRange.maxValue,
+      maxValue: (VolumeCuboidGiven.fromTaskKey(current.key)!=null?VolumeCuboidGiven.publicMax:null)??UnitConversionGiven.fromTaskKey(current.key)?.publicMax??current.maxAnswerValue ?? _sessionNumberRange.maxValue,
       choices: current.choices,
       answerSuffix: current.answerSuffix,
       targetCompetency: widget.targetCompetency,
@@ -656,7 +657,7 @@ class _CurriculumTrainingScreenState extends State<CurriculumTrainingScreen>
     await _persistSession();
   }
 
-  Future<void> _answer(int answer, {int? fractionPartSize, int? fractionMarkedCount,int? measureChoice,int? measureMarkedCount,int? relativePercent,Set<int>? diceIndexes,bool? diceNone,String? lengthRelation,int? lengthNumber}) async {
+  Future<void> _answer(int answer, {int? fractionPartSize, int? fractionMarkedCount,int? measureChoice,int? measureMarkedCount,int? relativePercent,Set<int>? diceIndexes,bool? diceNone,int? volumeLayers,int? volumeNumber,String? lengthRelation,int? lengthNumber}) async {
     if (locked || finishing || !_checkpointsComplete) return;
     final response = responseTimer.elapsed();
     final diagnosedPattern = answer == current.answer
@@ -710,6 +711,7 @@ class _CurriculumTrainingScreenState extends State<CurriculumTrainingScreen>
                     observedMeasureMarkedCount:measureMarkedCount,
                     observedRelativePercent:relativePercent,
                     observedDiceIndexes:diceIndexes,observedDiceNone:diceNone,
+                    observedVolumeLayers:volumeLayers,observedVolumeNumber:volumeNumber,
                     relativeFrequencyChoices:current.choices,
                     probabilityBagChoices:current.choices,
                     observedLengthRelation:lengthRelation,observedLengthNumber:lengthNumber,
@@ -1154,6 +1156,7 @@ class _CurriculumTrainingScreenState extends State<CurriculumTrainingScreen>
                     measureMarkedCount:count,measureChoice:choice),
                   onRelativeFrequencyAnswer:(answer,percent)=>_answer(answer,relativePercent:percent),
                   onDiceOutcomeAnswer:(answer,indexes,none)=>_answer(answer,diceIndexes:indexes,diceNone:none),
+                  onVolumeAnswer:(answer,layers,number)=>_answer(answer,volumeLayers:layers,volumeNumber:number),
                   onLengthConversionAnswer:(answer,relation,number)=>_answer(answer,lengthRelation:relation,lengthNumber:number),
                 ),
                 const SizedBox(height: 6),
@@ -1215,6 +1218,7 @@ class _CurriculumTrainingScreenState extends State<CurriculumTrainingScreen>
                     measureMarkedCount:count,measureChoice:choice),
                   onRelativeFrequencyAnswer:(answer,percent)=>_answer(answer,relativePercent:percent),
                   onDiceOutcomeAnswer:(answer,indexes,none)=>_answer(answer,diceIndexes:indexes,diceNone:none),
+                  onVolumeAnswer:(answer,layers,number)=>_answer(answer,volumeLayers:layers,volumeNumber:number),
                   onLengthConversionAnswer:(answer,relation,number)=>_answer(answer,lengthRelation:relation,lengthNumber:number),
                   ),
                   const SizedBox(height: 6),
@@ -1232,7 +1236,7 @@ class _CurriculumTrainingScreenState extends State<CurriculumTrainingScreen>
                 ] else ...[
                   NumberAnswerPad(
                     key: ValueKey('${current.key}:$completed'),
-                    maxValue: UnitConversionGiven.fromTaskKey(current.key)?.publicMax??current.maxAnswerValue ??
+                    maxValue: (VolumeCuboidGiven.fromTaskKey(current.key)!=null?VolumeCuboidGiven.publicMax:null)??UnitConversionGiven.fromTaskKey(current.key)?.publicMax??current.maxAnswerValue ??
                         widget.controller.effectiveMaxValue,
                     onAnswer: _answer,
                   ),

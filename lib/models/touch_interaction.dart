@@ -1,4 +1,5 @@
 import 'length_conversion_given.dart';
+import 'volume_cuboid_given.dart';
 import 'dice_event_given.dart';
 import 'probability_bag_given.dart';
 import 'dart:math';
@@ -298,31 +299,14 @@ class TouchInteractionPlan {
       }
     }
 
-    if (mode == TrainingMode.volumeCubes && taskKey.startsWith('volume:')) {
-      final parts = taskKey.split(':');
-      if (parts.length == 4) {
-        final length = int.tryParse(parts[1]);
-        final width = int.tryParse(parts[2]);
-        final height = int.tryParse(parts[3]);
-        if (length != null &&
-            width != null &&
-            height != null &&
-            length > 0 &&
-            width > 0 &&
-            height > 0 &&
-            length * width <= 48 &&
-            height <= 6) {
-          return TouchInteractionPlan(
-            taskKey: taskKey,
-            kind: TouchInteractionKind.volumeLayerBuilder,
-            instruction:
-                'Baue die richtige Zahl gleich großer Würfelschichten. Berechne danach selbst die Gesamtzahl der Würfel.',
-            dataValues: <int>[length, width, height],
-            expectedAnswer: answer,
-            maxValue: max(300, answer),
-          );
-        }
-      }
+    if(mode==TrainingMode.volumeCubes){
+      final given=VolumeCuboidGiven.fromTaskKey(taskKey);
+      if(given!=null)return TouchInteractionPlan(
+        taskKey:taskKey,kind:TouchInteractionKind.volumeLayerBuilder,
+        instruction:'Baue die richtige Zahl gleich großer Würfelschichten. Berechne danach selbst die Gesamtzahl der Würfel.',
+        dataValues:[given.length,given.width,given.height],
+        expectedAnswer:answer,maxValue:VolumeCuboidGiven.publicMax,
+      );
     }
 
     if (mode == TrainingMode.dataCharts &&

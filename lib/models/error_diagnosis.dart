@@ -1,4 +1,5 @@
 import 'length_conversion_given.dart';
+import 'volume_cuboid_given.dart';
 import 'dice_event_given.dart';
 import 'probability_bag_given.dart';
 import 'relative_frequency_given.dart';
@@ -394,6 +395,8 @@ class ErrorClassifier {
     int? observedRelativePercent,
     Set<int>? observedDiceIndexes,
     bool? observedDiceNone,
+    int? observedVolumeLayers,
+    int? observedVolumeNumber,
     List<String>? relativeFrequencyChoices,
     List<String>? probabilityBagChoices,
     String? observedLengthRelation,
@@ -431,6 +434,21 @@ class ErrorClassifier {
         return 'Deine Zahl passt zur ersten Etappe. Prüfe auch den nächsten Schritt bis zur gesuchten Einheit.';
       }
       return 'Prüfe die gewählte Beziehung und rechne den Zahlenwert noch einmal. Die Größe selbst bleibt unverändert.';
+    }
+
+    final cuboid=VolumeCuboidGiven.fromTaskKey(taskKey);
+    if(cuboid!=null){
+      if(observedVolumeLayers!=null&&observedVolumeLayers!=cuboid.height){
+        return 'Dein Bau hat noch nicht die vorgegebene Höhe. Vergleiche die Zahl deiner Schichten mit dem gestrichelten Quaderrahmen.';
+      }
+      final entered=observedVolumeNumber??actual;
+      if(cuboid.height>1&&entered==cuboid.length*cuboid.width){
+        return 'Deine Zahl passt zu einer einzelnen Schicht. Berücksichtige auch die übrigen gleich großen Schichten.';
+      }
+      if(entered==cuboid.length+cuboid.width+cuboid.height){
+        return 'Die Kantenlängen werden nicht einfach addiert. Zähle erst die Würfel einer Schicht und vervielfache sie.';
+      }
+      return 'Prüfe zuerst die Würfel in einer Schicht und danach die Anzahl der Schichten.';
     }
 
     final dice=DiceEventGiven.fromTaskKey(taskKey);

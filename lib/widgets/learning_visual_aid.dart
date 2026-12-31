@@ -1,4 +1,6 @@
 import '../models/length_conversion_given.dart';
+import '../models/volume_cuboid_given.dart';
+import 'workbook_volume_cuboid.dart';
 import 'workbook_dice_outcomes.dart';
 import 'workbook_length_conversion.dart';
 import '../models/probability_bag_given.dart';
@@ -2152,23 +2154,18 @@ class LearningVisualAid extends StatelessWidget {
   }
 
   Widget _volumeAid(BuildContext context) {
-    final parts = taskKey.split(':');
-    if (parts.length != 4) return const SizedBox.shrink();
-    final length = int.tryParse(parts[1]);
-    final width = int.tryParse(parts[2]);
-    final height = int.tryParse(parts[3]);
-    if (length == null || width == null || height == null) return const SizedBox.shrink();
+    final given=VolumeCuboidGiven.fromTaskKey(taskKey);
+    if(given==null)return const SizedBox.shrink();
     return Column(
-      key: const ValueKey('help-volume-layers'),
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const _AidLabel(title: 'Erst eine Schicht, dann alle Schichten', text: 'Bestimme zuerst, wie viele Einheitswürfel in genau einer waagerechten Schicht liegen. Wiederhole diese Schicht anschließend so oft wie die Höhe angibt.'),
-        const SizedBox(height: 10),
-        Text('eine Schicht: $length × $width Würfel', style: const TextStyle(fontWeight: FontWeight.w900)),
-        const SizedBox(height: 6),
-        Wrap(spacing: 5, runSpacing: 5, children: [for (var i=0;i<height;i++) Chip(label: Text('Schicht ${i+1}'))]),
-        const SizedBox(height: 8),
-        const Text('alle Würfel zusammen: ?', style: TextStyle(fontWeight: FontWeight.w900)),
+      key:const ValueKey('help-volume-layers'),
+      crossAxisAlignment:CrossAxisAlignment.start,children:[
+        const _AidLabel(title:'Erst eine Schicht, dann alle Schichten',
+          text:'Betrachte zuerst nur eine waagerechte Schicht. Ermittle ihre Würfelzahl selbst und wiederhole sie so oft, wie die Höhe angibt.'),
+        const SizedBox(height:8),
+        WorkbookVolumeCuboid(given:given,builtLayers:1),
+        Text('eine Schicht: ${given.length} × ${given.width} = ?'),
+        Text('alle Schichten: ? × ${given.height} = ?'),
+        const Text('alle Würfel zusammen: ?',style:TextStyle(fontWeight:FontWeight.w900)),
       ],
     );
   }

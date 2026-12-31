@@ -1,4 +1,6 @@
 import '../models/length_conversion_given.dart';
+import '../models/volume_cuboid_given.dart';
+import 'workbook_volume_cuboid.dart';
 import 'workbook_dice_outcomes.dart';
 import 'workbook_length_conversion.dart';
 import '../models/probability_bag_given.dart';
@@ -41,6 +43,7 @@ class TouchAnswerInteraction extends StatefulWidget {
     this.onFractionMeasureAnswer,
     this.onRelativeFrequencyAnswer,
     this.onDiceOutcomeAnswer,
+    this.onVolumeAnswer,
     this.onLengthConversionAnswer,
     this.onClockAnswer,
     this.locked = false,
@@ -55,6 +58,7 @@ class TouchAnswerInteraction extends StatefulWidget {
   final void Function(int answer,int markedCount,int selectedChoice)? onFractionMeasureAnswer;
   final void Function(int answer,int observedPercent)? onRelativeFrequencyAnswer;
   final void Function(int answer,Set<int> markedIndexes,bool noOutcome)? onDiceOutcomeAnswer;
+  final void Function(int answer,int builtLayers,int enteredNumber)? onVolumeAnswer;
   final void Function(int answer,String? observedRelation,int observedNumber)? onLengthConversionAnswer;
   final void Function(int answer, int hour, int minute)? onClockAnswer;
   final bool locked;
@@ -4794,39 +4798,10 @@ class _TouchAnswerInteractionState extends State<TouchAnswerInteraction> {
     final length = widget.plan.dataValues[0];
     final width = widget.plan.dataValues[1];
     final targetLayers = widget.plan.dataValues[2];
-    final baseCount = length * width;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(
-          'Eine Schicht: $length lang × $width breit',
-          textAlign: TextAlign.center,
-          style: const TextStyle(fontWeight: FontWeight.w800),
-        ),
-        const SizedBox(height: 8),
-        Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 300),
-            child: GridView.builder(
-              key: const ValueKey('touch-volume-base-grid'),
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: length,
-                mainAxisSpacing: 2,
-                crossAxisSpacing: 2,
-              ),
-              itemCount: baseCount,
-              itemBuilder: (context, index) => DecoratedBox(
-                decoration: BoxDecoration(
-                  color: Theme.of(context).colorScheme.primaryContainer,
-                  border: Border.all(color: Theme.of(context).colorScheme.primary),
-                  borderRadius: BorderRadius.circular(3),
-                ),
-              ),
-            ),
-          ),
-        ),
+        WorkbookVolumeCuboid(given:VolumeCuboidGiven(length,width,targetLayers),builtLayers:volumeLayers),
         const SizedBox(height: 10),
         Wrap(
           alignment: WrapAlignment.center,
@@ -4849,7 +4824,7 @@ class _TouchAnswerInteractionState extends State<TouchAnswerInteraction> {
             ),
             IconButton.filledTonal(
               key: const ValueKey('touch-volume-layer-plus'),
-              onPressed: widget.locked || volumeLayers >= 6
+              onPressed: widget.locked || volumeLayers >= VolumeCuboidGiven.maxLayers
                   ? null
                   : () => setState(() => volumeLayers++),
               icon: const Icon(Icons.add_rounded),
@@ -4874,7 +4849,10 @@ class _TouchAnswerInteractionState extends State<TouchAnswerInteraction> {
     final targetLayers = widget.plan.dataValues[2];
     final expected = widget.plan.expectedAnswer ?? 0;
     final correct = volumeLayers == targetLayers && candidate == expected;
-    widget.onAnswer(correct ? expected : _wrongAnswer(candidate, expected));
+    final answer=correct?expected:_wrongAnswer(candidate,expected);
+    final callback=widget.onVolumeAnswer;
+    if(callback!=null)callback(answer,volumeLayers,candidate);
+    else widget.onAnswer(answer);
   }
 
   Widget _buildRepresentationSorter(BuildContext context) {

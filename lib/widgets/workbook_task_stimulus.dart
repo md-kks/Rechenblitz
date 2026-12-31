@@ -1,4 +1,6 @@
 import '../models/length_conversion_given.dart';
+import '../models/volume_cuboid_given.dart';
+import 'workbook_volume_cuboid.dart';
 import '../models/dice_event_given.dart';
 import 'workbook_dice_outcomes.dart';
 import 'workbook_length_conversion.dart';
@@ -58,6 +60,10 @@ class WorkbookTaskStimulus {
       );
     }
     if (retainedFieldsOnly) return null;
+    final cuboid=VolumeCuboidGiven.fromTaskKey(taskKey);
+    if(cuboid!=null&&activeTouch!=TouchInteractionKind.volumeLayerBuilder){
+      return WorkbookVolumeCuboid(key:const ValueKey('workbook-given-volume-cuboid'),given:cuboid);
+    }
     final length=UnitConversionGiven.fromTaskKey(taskKey);
     if(length!=null&&activeTouch!=TouchInteractionKind.unitConversionMachine){
       return WorkbookUnitConversion.forGiven(key:ValueKey(length is LengthConversionGiven?'workbook-given-length-conversion':'workbook-given-unit-conversion'),given:length);
