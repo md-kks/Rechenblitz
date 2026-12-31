@@ -1,13 +1,16 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rechenblitz/models/error_diagnosis.dart';
 import 'package:rechenblitz/models/micro_competency.dart';
 import 'package:rechenblitz/models/number_wall_relation.dart';
 import 'package:rechenblitz/models/structured_exercise.dart';
 import 'package:rechenblitz/models/training.dart';
+import 'package:rechenblitz/models/touch_interaction.dart';
 import 'package:rechenblitz/screens/structured_training_screen.dart';
 import 'package:rechenblitz/services/app_controller.dart';
 import 'package:rechenblitz/widgets/workbook_number_wall.dart';
+import 'package:rechenblitz/widgets/touch_answer_interaction.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 const first = StructuredExercise(
@@ -109,6 +112,60 @@ void main() {
         closeTo((tester.getCenter(brick(0)).dx + tester.getCenter(brick(1)).dx) / 2, 0.1));
     expect(tester.getCenter(brick(5)).dx,
         closeTo(tester.getCenter(brick(1)).dx, 0.1));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Zahlenmauer: Ziehkarte bleibt bei 320/200 lesbar und bedienbar',
+      (tester) async {
+    tester.view.physicalSize = const Size(320, 640);
+    tester.view.devicePixelRatio = 1;
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    final answers = <int>[];
+    final plan = TouchInteractionPlan.forTask(
+      mode: first.mode,
+      taskKey: first.key,
+      answer: first.answer,
+      maxValue: 20,
+      wallValues: first.wallValues,
+      hiddenWallIndex: first.hiddenWallIndex,
+    )!;
+    await tester.pumpWidget(MaterialApp(
+      home: Scaffold(body: SingleChildScrollView(child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: TouchAnswerInteraction(plan: plan, onAnswer: answers.add),
+      ))),
+    ));
+    final slider = find.byKey(const ValueKey('touch-drag-number-slider'));
+    for (final value in [0, 20, 2]) {
+      tester.widget<Slider>(slider).onChanged!(value.toDouble());
+      await tester.pump();
+      final card = find.byKey(ValueKey('touch-number-card-$value'));
+      await tester.ensureVisible(card);
+      await tester.pumpAndSettle();
+      final label = find.descendant(of: card, matching: find.text('$value'));
+      final paragraph = tester.renderObject<RenderParagraph>(label);
+      final boxes = paragraph.getBoxesForSelection(
+          TextSelection(baseOffset: 0, extentOffset: '$value'.length));
+      expect(boxes, isNotEmpty);
+      for (final box in boxes) {
+        expect(box.left, greaterThanOrEqualTo(-.001));
+        expect(box.right, lessThanOrEqualTo(paragraph.size.width + .001));
+        expect(box.top, greaterThanOrEqualTo(-.001));
+        expect(box.bottom, lessThanOrEqualTo(paragraph.size.height + .001));
+      }
+      final style = tester.widget<Text>(label).style!;
+      expect(MediaQuery.textScalerOf(tester.element(label)).scale(style.fontSize!), 44);
+      expect(find.descendant(of: card, matching: find.byType(Draggable<int>)),
+          findsOneWidget);
+      expect(card.hitTestable(), findsOneWidget);
+      expect(tester.getSize(card).width, greaterThanOrEqualTo(68));
+      expect(tester.getSize(card).height, greaterThanOrEqualTo(56));
+    }
+    await tester.tap(find.byKey(const ValueKey('touch-number-card-2')));
+    expect(answers, [2]);
     expect(tester.takeException(), isNull);
   });
 

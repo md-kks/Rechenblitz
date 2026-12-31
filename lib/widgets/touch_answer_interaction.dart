@@ -8723,20 +8723,23 @@ class _DraggableNumberCard extends StatelessWidget {
   final bool locked;
   final VoidCallback onTap;
 
-  Widget _card(BuildContext context) => Container(
-    width: 68,
-    height: 56,
-    alignment: Alignment.center,
-    decoration: BoxDecoration(
-      color: Theme.of(context).colorScheme.secondaryContainer,
-      borderRadius: BorderRadius.circular(14),
-      border: Border.all(color: Theme.of(context).colorScheme.outline),
-    ),
-    child: Text(
-      '$value',
-      style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900),
-    ),
-  );
+  Widget _card(BuildContext context) {
+    const style = TextStyle(fontSize: 22, fontWeight: FontWeight.w900);
+    final glyph = workbookGlyphSize(context, '$value', style);
+    // Keep room for the enlarged glyph and the border, for both the
+    // stationary card and the feedback being dragged by the child.
+    return Container(
+      width: math.max(68.0, glyph.width + 10),
+      height: math.max(56.0, glyph.height + 10),
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: Theme.of(context).colorScheme.secondaryContainer,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: Theme.of(context).colorScheme.outline),
+      ),
+      child: WorkbookGlyphText('$value', style: style),
+    );
+  }
 
   @override
   Widget build(BuildContext context) => Semantics(
