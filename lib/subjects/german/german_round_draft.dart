@@ -1,6 +1,7 @@
 import '../../core/grade_level.dart';
 import 'german_compound_error.dart';
 import 'german_alphabetical_workbook.dart';
+import 'german_sentence_order_workbook.dart';
 import 'german_direct_speech_template.dart';
 import 'german_spelling_transform.dart';
 import 'german_verb_gap.dart';
@@ -25,6 +26,7 @@ class GermanRoundDraft {
     this.currentSpellingTransformError,
     this.currentVerbGapError,
     this.currentAlphabeticalError,
+    this.currentSentenceOrderError,
     this.currentAnswer = '',
     this.currentOrderedWords = const <String>[],
     this.currentReadAloudUsed = false,
@@ -48,6 +50,7 @@ class GermanRoundDraft {
   final GermanSpellingTransformError? currentSpellingTransformError;
   final GermanVerbGapError? currentVerbGapError;
   final GermanAlphabeticalError? currentAlphabeticalError;
+  final GermanSentenceOrderError? currentSentenceOrderError;
   final String currentAnswer;
   final List<String> currentOrderedWords;
   final bool currentReadAloudUsed;
@@ -104,6 +107,8 @@ class GermanRoundDraft {
       'currentVerbGapError': currentVerbGapError!.name,
     if (currentAlphabeticalError != null)
       'currentAlphabeticalError': currentAlphabeticalError!.name,
+    if (currentSentenceOrderError != null)
+      'currentSentenceOrderError': currentSentenceOrderError!.name,
     'currentAnswer': currentAnswer,
     'currentOrderedWords': currentOrderedWords,
     'currentReadAloudUsed': currentReadAloudUsed,
@@ -142,6 +147,7 @@ class GermanRoundDraft {
       currentSpellingTransformError: _parseSpellingTransformError(json['currentSpellingTransformError']),
       currentVerbGapError: _parseVerbGapError(json['currentVerbGapError']),
       currentAlphabeticalError: _parseAlphabeticalError(json['currentAlphabeticalError']),
+      currentSentenceOrderError: _parseSentenceOrderError(json['currentSentenceOrderError']),
       currentAnswer: json['currentAnswer'] as String? ?? '',
       currentOrderedWords: rawOrderedWords is List<dynamic>
           ? rawOrderedWords.whereType<String>().toList(growable: false)
@@ -150,6 +156,13 @@ class GermanRoundDraft {
       assignmentPayload: json['assignmentPayload'] as String?,
       sessionKind: _parseSessionKind(json['sessionKind']),
     );
+  }
+
+  static GermanSentenceOrderError? _parseSentenceOrderError(Object? raw) {
+    for (final value in GermanSentenceOrderError.values) {
+      if (value.name == raw) return value;
+    }
+    return null;
   }
 
   static GermanAlphabeticalError? _parseAlphabeticalError(Object? raw) {

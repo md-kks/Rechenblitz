@@ -92,7 +92,7 @@ class GermanMoreTaskCatalog {
       id: 'g1-order-mia-reads',
       competencyId: GermanCompetencyId.sentenceWordOrder,
       recommendedFromGrade: GradeLevel.first,
-      instruction: 'Bringe die Wörter in die richtige Reihenfolge.',
+      instruction: 'Bringe die Wörter in die richtige Reihenfolge. Beginne mit der Person oder Sache, die etwas tut.',
       prompt: 'leise · liest · Mia',
       interaction: GermanTaskInteraction.wordOrder,
       acceptedAnswers: <String>['Mia liest leise'],

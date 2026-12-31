@@ -10,6 +10,7 @@ import '../german_choice_presentation.dart';
 import '../german_competency.dart';
 import '../german_compound_error.dart';
 import '../german_alphabetical_workbook.dart';
+import '../german_sentence_order_workbook.dart';
 import '../german_direct_speech_template.dart';
 import '../german_spelling_transform.dart';
 import '../german_verb_gap.dart';
@@ -79,6 +80,7 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
   GermanSpellingTransformError? _lastSpellingTransformError;
   GermanVerbGapError? _lastVerbGapError;
   GermanAlphabeticalError? _lastAlphabeticalError;
+  GermanSentenceOrderError? _lastSentenceOrderError;
   bool _completed = false;
   bool _usedReadAloudForCurrentTask = false;
   GermanSessionResult? _completedResult;
@@ -142,6 +144,8 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
           ? draft.currentVerbGapError : null;
       _lastAlphabeticalError = GermanAlphabeticalWorkbook.appliesTo(widget.tasks[_index])
           ? draft.currentAlphabeticalError : null;
+      _lastSentenceOrderError = GermanSentenceOrderWorkbook.appliesTo(widget.tasks[_index])
+          ? draft.currentSentenceOrderError : null;
       _usedReadAloudForCurrentTask = draft.currentReadAloudUsed;
       _results.addAll(draft.completedResults);
       final currentTask = widget.tasks[_index];
@@ -210,6 +214,7 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
         currentSpellingTransformError: _lastSpellingTransformError,
         currentVerbGapError: _lastVerbGapError,
         currentAlphabeticalError: _lastAlphabeticalError,
+        currentSentenceOrderError: _lastSentenceOrderError,
         currentAnswer: _task.interaction == GermanTaskInteraction.typedText
             ? _answerController.text
             : '',
@@ -297,6 +302,7 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
           ?.classify(_task, _orderedWords);
       final verbGapError = GermanVerbGap.forTask(_task)?.classify(_task, _orderedWords);
       final alphabeticalError = GermanAlphabeticalWorkbook.classify(_task, _orderedWords);
+      final sentenceOrderError = GermanSentenceOrderWorkbook.classify(_task, _orderedWords);
       setState(() {
         _incorrectAttempts += 1;
         _firstMistakeKind ??= mistakeKind;
@@ -306,6 +312,7 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
         _lastSpellingTransformError = spellingTransformError;
         _lastVerbGapError = verbGapError;
         _lastAlphabeticalError = alphabeticalError;
+        _lastSentenceOrderError = sentenceOrderError;
         _feedback = widget.supportEnabled
             ? switch (compoundError) {
                 GermanCompoundError.incomplete =>
@@ -367,6 +374,7 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
       _lastSpellingTransformError = null;
       _lastVerbGapError = null;
       _lastAlphabeticalError = null;
+      _lastSentenceOrderError = null;
       _usedReadAloudForCurrentTask = false;
       _feedback = null;
       _answerController.clear();
@@ -489,6 +497,7 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
   // Keep the prompt intact (including whitespace and accessibility labels),
   // and do not mark a correct word or syllable before the child answers.
   Widget _buildWorkbookPrompt(BuildContext context) {
+    if (GermanSentenceOrderWorkbook.appliesTo(_task)) return _buildSentenceOrderSheet(context);
     if (GermanAlphabeticalWorkbook.appliesTo(_task)) return _buildAlphabeticalSheet(context);
     final gap = GermanVerbGap.forTask(_task);
     if (gap != null) return _buildVerbGapField(context, gap);
@@ -527,6 +536,48 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
             textAlign: continuous ? TextAlign.start : TextAlign.center,
             style: textStyle,
           ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildSentenceOrderSheet(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final sentence = GermanSentenceOrderWorkbook.display(_orderedWords, _task.choices.length);
+    return Card(
+      key: const ValueKey('german-sentence-order-sheet'),
+      margin: EdgeInsets.zero,
+      color: scheme.surface,
+      elevation: 0,
+      shape: RoundedRectangleBorder(
+        side: BorderSide(color: scheme.outlineVariant),
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            Text('Mein Satz', style: theme.textTheme.titleMedium),
+            const SizedBox(height: 8),
+            if (sentence.isEmpty)
+              Text('Tippe den ersten Satzteil an.', style: theme.textTheme.bodyMedium)
+            else
+              Container(
+                padding: const EdgeInsets.symmetric(vertical: 6),
+                decoration: BoxDecoration(
+                  border: Border(bottom: BorderSide(color: scheme.outline, width: 2)),
+                ),
+                child: Text(
+                  sentence,
+                  key: const ValueKey('german-sentence-order-result'),
+                  style: theme.textTheme.titleLarge?.copyWith(height: 1.5),
+                  softWrap: true,
+                  overflow: TextOverflow.visible,
+                ),
+              ),
+          ],
         ),
       ),
     );
@@ -1029,6 +1080,7 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
             spellingTransformError: _lastSpellingTransformError,
             verbGapError: _lastVerbGapError,
             alphabeticalError: _lastAlphabeticalError,
+            sentenceOrderError: _lastSentenceOrderError,
           )
         : GermanSupportCatalog.firstHintForTask(
             _task,
@@ -1038,6 +1090,7 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
             spellingTransformError: _lastSpellingTransformError,
             verbGapError: _lastVerbGapError,
             alphabeticalError: _lastAlphabeticalError,
+            sentenceOrderError: _lastSentenceOrderError,
           );
     final foundation = _incorrectAttempts >= 3
         ? GermanSupportCatalog.foundationalHintForTask(
@@ -1242,6 +1295,7 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
   }
 
   Widget _buildWordOrder(BuildContext context) {
+    final isSentenceSheet = GermanSentenceOrderWorkbook.appliesTo(_task);
     final isAlphabeticalSheet = GermanAlphabeticalWorkbook.appliesTo(_task);
     final isTextSequence =
         _task.competencyId == GermanCompetencyId.textSequence;
@@ -1267,7 +1321,7 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
     final available = <String>[];
     for (final word in isAlphabeticalSheet
         ? GermanAlphabeticalWorkbook.sourceWords(_task)
-        : _presentedChoices()) {
+        : isSentenceSheet ? GermanSentenceOrderWorkbook.sourceWords(_task) : _presentedChoices()) {
       final used = remainingUsed[word] ?? 0;
       if (used > 0) {
         remainingUsed[word] = used - 1;
@@ -1278,7 +1332,7 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        if (!isAlphabeticalSheet)
+        if (!isAlphabeticalSheet && !isSentenceSheet)
         Container(
           constraints: const BoxConstraints(minHeight: 64),
           padding: const EdgeInsets.all(16),
@@ -1295,7 +1349,9 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
         ),
         if (isAlphabeticalSheet && available.isNotEmpty)
           Text('Wörter zum Ordnen', style: Theme.of(context).textTheme.titleMedium),
-        SizedBox(height: isAlphabeticalSheet ? 8 : 16),
+        if (isSentenceSheet && available.isNotEmpty)
+          Text('Satzbausteine', style: Theme.of(context).textTheme.titleMedium),
+        SizedBox(height: isAlphabeticalSheet || isSentenceSheet ? 8 : 16),
         Wrap(
           spacing: 10,
           runSpacing: 10,
