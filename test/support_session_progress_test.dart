@@ -437,12 +437,32 @@ void main() {
       await tester.pump();
       expect(controller.diagnostics, isEmpty);
 
-      final interaction = tester.widget<TouchAnswerInteraction>(
-        find.byType(TouchAnswerInteraction),
-      );
-      interaction.onAnswer(remediationTasks.first.answer);
+      final listScroll = find.descendant(
+        of: find.byKey(const ValueKey('remediation-scroll')),
+        matching: find.byType(Scrollable),
+      ).first;
+      final interactionFinder = find.byType(TouchAnswerInteraction);
+      await tester.scrollUntilVisible(interactionFinder, 250, scrollable: listScroll);
+      final interaction = tester.widget<TouchAnswerInteraction>(interactionFinder);
+      expect(interaction.plan.correctSelectionIndexes.length,
+          remediationTasks.first.answer);
+      for (final axis in interaction.plan.correctSelectionIndexes) {
+        final chip = find.byKey(ValueKey('touch-symmetry-axis-$axis'));
+        await tester.ensureVisible(chip);
+        await tester.pumpAndSettle();
+        expect(chip.hitTestable(), findsOneWidget);
+        await tester.tap(chip);
+        await tester.pumpAndSettle();
+        expect(tester.widget<FilterChip>(chip).selected, isTrue);
+      }
+      final submit = find.byKey(const ValueKey('touch-symmetry-submit'));
+      await tester.ensureVisible(submit);
+      await tester.pumpAndSettle();
+      expect(submit.hitTestable(), findsOneWidget);
+      await tester.tap(submit);
+      await tester.pumpAndSettle();
       await tester.pump(const Duration(milliseconds: 650));
-      await tester.pump();
+      await tester.pumpAndSettle();
 
       expect(controller.diagnostics, isEmpty);
       expect(find.text('Aufgabe 2 von 2 · fortgesetzt'), findsOneWidget);
