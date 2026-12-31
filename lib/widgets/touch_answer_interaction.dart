@@ -16,6 +16,7 @@ import 'workbook_fraction_strip.dart';
 import 'workbook_clock_face.dart';
 import 'workbook_time_line.dart';
 import 'workbook_text_layout.dart';
+import 'workbook_money.dart';
 
 class TouchAnswerInteraction extends StatefulWidget {
   const TouchAnswerInteraction({
@@ -8645,47 +8646,28 @@ class _PlacedMoneyPiece extends StatelessWidget {
     ),
     childWhenDragging: Opacity(
       opacity: 0.3,
-      child: InputChip(label: Text('$value $unit')),
+      child: _MoneyPieceVisual(value:value,unit:unit),
     ),
-    child: InputChip(
-      label: Text('$value $unit'),
-      onDeleted: locked ? null : onDelete,
+    child: Semantics(
+      button:true,
+      enabled:!locked,
+      label:'$value $unit entfernen',
+      onTap:locked?null:onDelete,
+      child:GestureDetector(
+        onTap:locked?null:onDelete,
+        child: _MoneyPieceVisual(value:value,unit:unit),
+      ),
     ),
   );
 }
 
 class _MoneyPieceVisual extends StatelessWidget {
   const _MoneyPieceVisual({required this.value, required this.unit});
-
   final int value;
   final String unit;
-
   @override
-  Widget build(BuildContext context) {
-    final isCoin = unit == '€' && value <= 2;
-    final child = FittedBox(
-      fit: BoxFit.scaleDown,
-      child: Text(
-        '$value $unit',
-        style: const TextStyle(fontWeight: FontWeight.w900),
-      ),
-    );
-    return Container(
-      width: isCoin ? 54 : 76,
-      height: 48,
-      padding: const EdgeInsets.all(7),
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.secondaryContainer,
-        shape: isCoin ? BoxShape.circle : BoxShape.rectangle,
-        borderRadius: isCoin ? null : BorderRadius.circular(10),
-        border: Border.all(color: Theme.of(context).colorScheme.outline),
-      ),
-      child: child,
-    );
-  }
+  Widget build(BuildContext context) => WorkbookMoneyPiece(value:value,unit:unit);
 }
-
 
 class _RepresentationSourceCard extends StatelessWidget {
   const _RepresentationSourceCard();

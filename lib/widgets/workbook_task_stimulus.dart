@@ -1,3 +1,5 @@
+import '../models/money_given.dart';
+import 'workbook_money.dart';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -43,6 +45,8 @@ class WorkbookTaskStimulus {
       );
     }
     if (retainedFieldsOnly) return null;
+    final money = MoneyGiven.fromTaskKey(taskKey);
+    if (money != null) return WorkbookMoneyGivens(givens: money);
     final parts = taskKey.split(':');
     if (parts.length == 3 && parts.first == 'geometry') {
       final shape = ExerciseShape.values.where((shape) => shape.name == parts.last).firstOrNull;

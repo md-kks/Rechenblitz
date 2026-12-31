@@ -25,6 +25,8 @@ import '../widgets/workbook_text_layout.dart';
 import '../widgets/workbook_number_wall.dart';
 import '../widgets/workbook_clock_face.dart';
 import '../widgets/workbook_task_prompt.dart';
+import '../widgets/workbook_money.dart';
+import '../models/money_given.dart';
 import '../widgets/workbook_task_stimulus.dart';
 
 class StructuredTrainingScreen extends StatefulWidget {
@@ -755,15 +757,20 @@ class _StructuredTrainingScreenState extends State<StructuredTrainingScreen>
                       height: shapeHeight,
                     ),
                   ],
-                  if (current.hasMoneyVisual) ...[
+                  if (MoneyGiven.fromTaskKey(current.key) case final givens?) ...[
+                    SizedBox(height: sectionGap),
+                    WorkbookMoneyGivens(givens: givens),
+                  ] else if (current.hasMoneyVisual && current.mode != TrainingMode.money) ...[
                     SizedBox(height: sectionGap),
                     Wrap(
                       alignment: WrapAlignment.center,
                       spacing: 8,
                       runSpacing: 8,
                       children: current.moneyPartsCents!
-                          .map((value) => _MoneyPiece(cents: value))
-                          .toList(),
+                          .map((value) => WorkbookMoneyPiece(
+                            value: value >= 100 && value % 100 == 0 ? value ~/ 100 : value,
+                            unit: value >= 100 && value % 100 == 0 ? '€' : 'ct',
+                          )).toList(),
                     ),
                   ],
                 ],
@@ -1043,28 +1050,3 @@ class _EqualGroupsVisual extends StatelessWidget {
         ),
       );
 }
-
-class _MoneyPiece extends StatelessWidget {
-  const _MoneyPiece({required this.cents});
-  final int cents;
-
-  @override
-  Widget build(BuildContext context) {
-    final label = cents >= 100 && cents % 100 == 0
-        ? '${cents ~/ 100} €'
-        : '$cents ct';
-    return Container(
-      width: 58,
-      height: 58,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        border: Border.all(color: Theme.of(context).colorScheme.outline),
-        color: Theme.of(context).colorScheme.secondaryContainer,
-      ),
-      child: Text(label,
-          style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 13)),
-    );
-  }
-}
-

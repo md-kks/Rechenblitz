@@ -1770,7 +1770,7 @@ class StructuredExerciseGenerator {
         hint: 'Für den Gesamtpreis werden beide Beträge addiert.',
         key: 'money:add:${context.$1}:$first:$second',
         answerSuffix: '€',
-        moneyPartsCents: _moneyPartsForEuros(first + second),
+        // Each known operand is rendered separately from its public task key.
         checkpoints: targeted
             ? [_moneyOperationCheckpoint(addition: true)]
             : const <ExerciseCheckpoint>[],
@@ -1804,7 +1804,7 @@ class StructuredExerciseGenerator {
         hint: 'Jede Münze ist genau 1 € wert.',
         key: 'money:coins:one:$value',
         answerSuffix: '€',
-        moneyPartsCents: List<int>.filled(min(value, 8), 100),
+        moneyPartsCents: List<int>.filled(value, 100),
       );
     }
 
@@ -1839,8 +1839,8 @@ class StructuredExerciseGenerator {
   List<int> _moneyPartsForEuros(int value) {
     var remaining = value;
     final parts = <int>[];
-    for (final euro in [20, 10, 5, 2, 1]) {
-      while (remaining >= euro && parts.length < 8) {
+    for (final euro in [500, 200, 100, 50, 20, 10, 5, 2, 1]) {
+      while (remaining >= euro) {
         parts.add(euro * 100);
         remaining -= euro;
       }

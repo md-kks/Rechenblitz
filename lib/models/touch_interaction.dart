@@ -909,10 +909,9 @@ class TouchInteractionPlan {
       if ((!centTask && answer > 100) || (centTask && answer > 1000)) {
         return null;
       }
-      final upper = centTask
-          ? max(100, min(1000, answer + 100))
-          : max(20, min(100, answer + 20));
       final oneEuroCoins = taskKey.startsWith('money:coins:one:');
+      // A public workspace range, never a boundary derived from the answer.
+      final upper = centTask ? 1000 : oneEuroCoins ? 20 : 100;
       final denominations = centTask
           ? <int>[100]
           : oneEuroCoins

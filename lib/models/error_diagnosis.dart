@@ -385,6 +385,36 @@ class ErrorClassifier {
     if (actual == expected) return null;
     final parts = taskKey.split(':');
 
+    final money = parts.indexOf('money');
+    if(money >= 0 && parts.length >= money + 4) {
+      final family = parts[money+1];
+      if(parts.length == money+5) {
+        final a=int.tryParse(parts[money+3]),b=int.tryParse(parts[money+4]);
+        if(a!=null&&b!=null&&a>=0&&b>=0) {
+          if(family=='add'&&expected==a+b) {
+            if(actual==a||actual==b) return 'Deine Zahl passt zu einem einzelnen Betrag. Lege auch das Geld für den anderen Preis dazu.';
+            if(actual==(a-b).abs()) return 'Deine Zahl passt zum Unterschied. Gefragt ist aber der gemeinsame Preis beider Dinge.';
+            return 'Lege beide gegebenen Beträge getrennt und zähle danach alles zusammen.';
+          }
+          if((family=='change'||family=='missing')&&expected==a-b) {
+            if(actual==a+b) return 'Deine Zahl passt zum Zusammenlegen. Hier musst du den bekannten Preis vom Gesamtbetrag abziehen.';
+            if(actual==a) return 'Das ist noch der ganze Geldbetrag. Nimm das Geld für den bekannten Preis weg.';
+            if(actual==b) return 'Das ist der bekannte Preis. Gesucht ist der fehlende oder übrige Geldbetrag.';
+            return 'Prüfe, wie viel du vom Gesamtbetrag wegnimmst. Zähle nur das Geld, das übrig bleibt.';
+          }
+        }
+      }
+      final n=int.tryParse(parts.last);
+      if(family=='coins'&&n==expected) {
+        return actual<expected ? 'Prüfe, ob du jede Ein-Euro-Münze berücksichtigt hast.'
+            : 'Zähle jede Ein-Euro-Münze genau einmal.';
+      }
+      if(family=='convert'&&n!=null&&expected==n*100) {
+        if(actual==n) return 'Deine Zahl passt zu Euro. Gefragt sind Cent; jeder Euro besteht aus 100 Cent.';
+        return 'Lege für jeden gegebenen Euro einen 100-Cent-Block. Zähle dann alle Cent.';
+      }
+    }
+
     final written = parts.indexOf('written');
     if (written >= 0 && parts.length == written + 4) {
       final op = parts[written + 1];

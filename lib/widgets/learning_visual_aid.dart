@@ -15,6 +15,8 @@ import 'workbook_fraction_strip.dart';
 import 'workbook_clock_face.dart';
 import 'workbook_time_line.dart';
 import 'workbook_written_procedure.dart';
+import 'workbook_money.dart';
+import '../models/money_given.dart';
 import '../models/fraction_quantity.dart';
 
 class LearningVisualAid extends StatelessWidget {
@@ -380,102 +382,49 @@ class LearningVisualAid extends StatelessWidget {
   Widget _moneyAid(BuildContext context) {
     final parts = taskKey.split(':');
     final family = parts.length >= 2 ? parts[1] : '';
-    final numbers = RegExp(r'\d+')
-        .allMatches(taskKey)
-        .map((match) => int.parse(match.group(0)!))
-        .toList(growable: false);
-
+    final givens = MoneyGiven.fromTaskKey(taskKey);
     if (family == 'convert') {
       return const Column(
         key: ValueKey('help-money-convert'),
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _AidLabel(
-            title: 'Euro und Cent verbinden',
-            text: 'Nutze zuerst nur die Grundbeziehung. Den gefragten Betrag rechnest du danach selbst aus.',
-          ),
+          _AidLabel(title: 'Euro und Cent verbinden',
+            text: 'Nutze zuerst nur die Grundbeziehung. Den gefragten Betrag rechnest du danach selbst aus.'),
           SizedBox(height: 12),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
+          Wrap(spacing: 10,runSpacing: 8,crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              _MoneyToken(label: '1 €'),
-              Padding(
-                padding: EdgeInsets.symmetric(horizontal: 10),
-                child: Icon(Icons.sync_alt_rounded),
-              ),
-              _MoneyToken(label: '100 ct'),
-            ],
-          ),
+              WorkbookMoneyPiece(value: 1),
+              Icon(Icons.sync_alt_rounded),
+              WorkbookMoneyPiece(value: 100,unit: 'ct'),
+            ]),
         ],
       );
     }
-
     if (family == 'coins') {
-      return const Column(
-        key: ValueKey('help-money-coins'),
+      return Column(
+        key: const ValueKey('help-money-coins'),
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _AidLabel(
-            title: 'Betrag mit Münzen bauen',
-            text: 'Beginne mit einer großen passenden Münze und ergänze nur, was noch fehlt.',
-          ),
-          SizedBox(height: 10),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              _MoneyToken(label: '1 €'),
-              _MoneyToken(label: '2 €'),
-              _MoneyToken(label: '5 €'),
-              _MoneyToken(label: '10 €'),
-            ],
-          ),
+          const _AidLabel(title: 'Ein-Euro-Münzen zählen',
+            text: 'Jede Münze zählt genau einmal. Zähle sie in Fünfergruppen und anschließend die übrigen.'),
+          if (givens != null) WorkbookMoneyGivens(givens: givens),
         ],
       );
     }
-
-    final first = numbers.length >= 2 ? numbers[numbers.length - 2] : null;
-    final second = numbers.isNotEmpty ? numbers.last : null;
-    final title = family == 'add'
-        ? 'Geldbeträge zusammenlegen'
-        : family == 'missing'
-            ? 'Fehlenden Geldbetrag finden'
-            : 'Bezahlen und Rest bestimmen';
-    final left = family == 'missing' ? 'Gesamt' : family == 'add' ? 'Betrag A' : 'bezahlt';
-    final right = family == 'missing' ? 'bekannt' : family == 'add' ? 'Betrag B' : 'Preis';
-    final relation = family == 'add'
-        ? 'zusammen: ? €'
-        : family == 'missing'
-            ? 'fehlender Teil: ? €'
-            : 'Rest: ? €';
-
+    final title = family == 'add' ? 'Geldbeträge zusammenlegen'
+        : family == 'missing' ? 'Fehlenden Geldbetrag finden' : 'Bezahlen und Rest bestimmen';
+    final relation = family == 'add' ? 'zusammen: ? €'
+        : family == 'missing' ? 'fehlender Teil: ? €' : 'Rest: ? €';
     return Column(
       key: const ValueKey('help-money-model'),
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _AidLabel(
-          title: title,
-          text: 'Stelle die gegebenen Beträge getrennt dar. Die gesuchte Geldmenge bleibt zunächst offen.',
-        ),
-        const SizedBox(height: 12),
-        Wrap(
-          alignment: WrapAlignment.center,
-          spacing: 10,
-          runSpacing: 10,
-          children: [
-            _MoneyAmountCard(label: left, value: first),
-            const Icon(Icons.arrow_forward_rounded),
-            _MoneyAmountCard(label: right, value: second),
-          ],
-        ),
-        const SizedBox(height: 10),
-        Center(
-          child: Text(
-            relation,
-            key: const ValueKey('help-money-unknown'),
-            style: const TextStyle(fontWeight: FontWeight.w900),
-          ),
-        ),
+        _AidLabel(title: title,
+          text: 'Stelle die gegebenen Beträge getrennt dar. Die gesuchte Geldmenge bleibt offen.'),
+        const SizedBox(height:12),
+        if(givens != null) WorkbookMoneyGivens(givens:givens),
+        Center(child:Text(relation,key:const ValueKey('help-money-unknown'),
+          style:const TextStyle(fontWeight:FontWeight.w900))),
       ],
     );
   }
@@ -2666,54 +2615,6 @@ class _NumberCompareCard extends StatelessWidget {
         ),
       );
 }
-class _MoneyToken extends StatelessWidget {
-  const _MoneyToken({required this.label});
-  final String label;
-
-  @override
-  Widget build(BuildContext context) => Container(
-        width: 58,
-        height: 58,
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          border: Border.all(
-            color: Theme.of(context).colorScheme.primary,
-            width: 2,
-          ),
-          color: Theme.of(context).colorScheme.primaryContainer,
-        ),
-        child: Text(label, style: const TextStyle(fontWeight: FontWeight.w900)),
-      );
-}
-
-class _MoneyAmountCard extends StatelessWidget {
-  const _MoneyAmountCard({required this.label, required this.value});
-  final String label;
-  final int? value;
-
-  @override
-  Widget build(BuildContext context) => Container(
-        constraints: const BoxConstraints(minWidth: 105),
-        padding: const EdgeInsets.all(10),
-        decoration: BoxDecoration(
-          border: Border.all(color: Theme.of(context).colorScheme.outline),
-          borderRadius: BorderRadius.circular(12),
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(label, style: Theme.of(context).textTheme.bodySmall),
-            const SizedBox(height: 4),
-            Text(
-              value == null ? '? €' : '$value €',
-              style: const TextStyle(fontWeight: FontWeight.w900),
-            ),
-          ],
-        ),
-      );
-}
-
 class _GeometryPropertyPainter extends CustomPainter {
   const _GeometryPropertyPainter({required this.shape, required this.lineColor, required this.accentColor});
   final String shape;
