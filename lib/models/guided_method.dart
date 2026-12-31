@@ -4340,11 +4340,13 @@ class GuidedMethodFactory {
         steps: [
           GuidedMethodStep(
             title: 'Wert eines Viertels',
-            instruction: '60 Minuten ÷ 4 = 15 Minuten. Ein Viertel der Stunde sind 15 Minuten.',
+            instruction: 'Teile die 60 Minuten gleichmäßig. Bestimme den Wert eines Viertels selbst.',
+            question: 'In wie viele gleich große Teile wird eine Stunde geteilt?',
+            choices: ['2','3','4','5'], correctChoice:2,
           ),
           GuidedMethodStep(
             title: 'Drei Viertel zusammensetzen',
-            instruction: '3 × 15 Minuten = 45 Minuten.',
+            instruction: 'Multipliziere deinen Viertelwert mit drei. Prüfe deinen eigenen Minutenbetrag.',
           ),
         ],
       );
@@ -4357,11 +4359,13 @@ class GuidedMethodFactory {
         steps: [
           GuidedMethodStep(
             title: 'Liter in vier gleiche Teile',
-            instruction: '1000 ml ÷ 4 = 250 ml.',
+            instruction: 'Teile die 1000 ml gleichmäßig.',
+            question: 'In wie viele gleich große Teile wird ein Liter geteilt?',
+            choices: ['2','3','4','5'],correctChoice:2,
           ),
           GuidedMethodStep(
             title: 'Ein Viertel ablesen',
-            instruction: '1/4 Liter entspricht deshalb 250 ml.',
+            instruction: 'Bestimme den Milliliterwert eines Viertels selbst und prüfe deine Rechnung.',
           ),
         ],
       );

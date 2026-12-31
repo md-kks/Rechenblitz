@@ -1,3 +1,4 @@
+import 'measure_fraction_given.dart';
 import 'arithmetic_strategy.dart';
 import 'math_fact.dart';
 import 'number_wall_relation.dart';
@@ -383,9 +384,31 @@ class ErrorClassifier {
     int? observedClockMinute,
     List<String>? clockChoices,
     List<String>? geometryChoices,
+    List<String>? measureFractionChoices,
+    int? observedMeasureChoice,
+    int? observedMeasureMarkedCount,
   }) {
     if (actual == expected) return null;
     final parts = taskKey.split(':');
+
+    final measure=MeasureFractionGiven.fromTaskKey(taskKey);
+    if(measure!=null){
+      if(observedMeasureMarkedCount!=null && observedMeasureMarkedCount!=measure.numerator){
+        return observedMeasureMarkedCount<measure.numerator
+            ? 'Du hast zu wenige Viertel markiert. Vergleiche die Anzahl mit dem Zähler.'
+            : 'Du hast zu viele Viertel markiert. Vergleiche die Anzahl mit dem Zähler.';
+      }
+      final choice=observedMeasureChoice??actual;
+      if(measureFractionChoices!=null&&choice>=0&&choice<measureFractionChoices.length){
+        final value=int.tryParse(measureFractionChoices[choice].split(' ').first);
+        if(value!=null){
+          if(value==measure.whole)return 'Deine Zahl passt zur ganzen Größe. Gesucht ist nur der angegebene Anteil.';
+          if(value==measure.whole~/measure.denominator&&measure.numerator>1)
+            return 'Deine Zahl passt zu einem einzelnen Viertel. Gesucht sind mehrere gleich große Viertel.';
+          return 'Prüfe zuerst den Wert eines Viertels und dann die Anzahl der angeforderten Viertel.';
+        }
+      }
+    }
 
     final geometryFamily=GeometryCandidate.familyFromKey(taskKey);
     if(geometryFamily!=null && geometryChoices!=null && actual>=0 && actual<geometryChoices.length){

@@ -1381,10 +1381,10 @@ void main() {
     );
 
     expect(time?.kind, TouchInteractionKind.fractionMeasure);
-    expect(time?.dataValues, const <int>[3, 4, 60, 15]);
+    expect(time?.dataValues, const <int>[3, 4, 60]);
     expect(time?.dataOperation, 'time');
     expect(volume?.kind, TouchInteractionKind.fractionMeasure);
-    expect(volume?.dataValues, const <int>[1, 4, 1000, 250]);
+    expect(volume?.dataValues, const <int>[1, 4, 1000]);
     expect(volume?.dataOperation, 'volume');
     expect(proportion?.kind, TouchInteractionKind.proportionalUnitBuilder);
     expect(proportion?.dataValues, const <int>[3, 4, 6, 12]);

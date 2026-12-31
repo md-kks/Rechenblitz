@@ -1197,8 +1197,8 @@ class TouchInteractionPlan {
             : 'Teile einen Liter in vier gleiche Viertel. Markiere 1 Viertel und bestimme seine Milliliter.',
         answerChoices: choices,
         dataValues: timeTask
-            ? const <int>[3, 4, 60, 15]
-            : const <int>[1, 4, 1000, 250],
+            ? const <int>[3, 4, 60]
+            : const <int>[1, 4, 1000],
         dataOperation: timeTask ? 'time' : 'volume',
         expectedAnswer: answer,
       );

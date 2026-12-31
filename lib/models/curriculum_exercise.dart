@@ -1569,7 +1569,7 @@ class CurriculumExerciseGenerator {
         mode: TrainingMode.fractions,
         prompt: 'Wie lange sind 3/4 Stunde?',
         answer: 2,
-        hint: 'Eine Stunde hat 60 Minuten. Ein Viertel sind 15 Minuten.',
+        hint: 'Eine Stunde hat 60 Minuten. Teile sie in vier gleiche Teile und bestimme erst dann den gesuchten Anteil.',
         key: 'fraction:time',
         choices: choices,
         method: 'Bruchteile bei Größen',

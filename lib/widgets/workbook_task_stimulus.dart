@@ -1,3 +1,5 @@
+import '../models/measure_fraction_given.dart';
+import 'workbook_measure_fraction.dart';
 import '../models/cube_net.dart';
 import 'workbook_cube_net.dart';
 import '../models/money_given.dart';
@@ -48,6 +50,10 @@ class WorkbookTaskStimulus {
       );
     }
     if (retainedFieldsOnly) return null;
+    final measure=MeasureFractionGiven.fromTaskKey(taskKey);
+    if(measure!=null && activeTouch!=TouchInteractionKind.fractionMeasure){
+      return WorkbookMeasureFraction(key:const ValueKey('workbook-given-measure-fraction'),given:measure);
+    }
     final net = CubeNetGiven.fromTaskKey(taskKey,labels:cubeNetGiven?.labels);
     if(net != null && activeTouch != TouchInteractionKind.cubeNetFoldChoice) {
       return WorkbookCubeNet(key:const ValueKey('workbook-given-cube-net'),given:net);

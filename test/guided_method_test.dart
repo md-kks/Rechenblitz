@@ -3417,10 +3417,14 @@ void main() {
 
     expect(time.methodKey, 'fraction:time-quarter');
     expect(time.nudge, contains('60 Minuten'));
-    expect(time.steps.last.instruction, contains('45 Minuten'));
+    expect(time.steps.first.choices[time.steps.first.correctChoice!], '4');
+    expect(time.steps.last.instruction, contains('deinen eigenen Minutenbetrag'));
+    expect(time.steps.map((s)=>s.instruction).join(' '),isNot(contains('45 Minuten')));
     expect(volume.methodKey, 'fraction:liter-quarter');
     expect(volume.nudge, contains('1000 ml'));
-    expect(volume.steps.last.instruction, contains('250 ml'));
+    expect(volume.steps.first.choices[volume.steps.first.correctChoice!], '4');
+    expect(volume.steps.last.instruction, contains('selbst'));
+    expect(volume.steps.map((s)=>s.instruction).join(' '),isNot(contains('250 ml')));
   });
 
   test('Bruchteile beobachten zuerst die Größe eines gleichen Teils', () {

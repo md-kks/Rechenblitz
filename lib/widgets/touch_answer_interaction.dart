@@ -1,3 +1,5 @@
+import '../models/measure_fraction_given.dart';
+import 'workbook_measure_fraction.dart';
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart' show setEquals;
@@ -29,6 +31,7 @@ class TouchAnswerInteraction extends StatefulWidget {
     required this.onAnswer,
     this.onProcessStepAttempt,
     this.onFractionAnswer,
+    this.onFractionMeasureAnswer,
     this.onClockAnswer,
     this.locked = false,
   });
@@ -39,6 +42,7 @@ class TouchAnswerInteraction extends StatefulWidget {
   /// Carries the observed construction for immediate feedback only; the
   /// integer answer still follows the exact existing assessment path.
   final void Function(int answer, int partSize, int markedCount)? onFractionAnswer;
+  final void Function(int answer,int markedCount,int selectedChoice)? onFractionMeasureAnswer;
   final void Function(int answer, int hour, int minute)? onClockAnswer;
   final bool locked;
 
@@ -4313,17 +4317,14 @@ class _TouchAnswerInteractionState extends State<TouchAnswerInteraction> {
     final timeTask = widget.plan.dataOperation == 'time';
     final choices = widget.plan.answerChoices;
     final expected = widget.plan.expectedAnswer ?? 0;
-    final wholeLabel = timeTask ? '1 Stunde = $wholeValue min' : '1 Liter = $wholeValue ml';
+    final given=MeasureFractionGiven.fromTaskKey(widget.plan.taskKey) ?? MeasureFractionGiven(numerator,denominator,wholeValue,timeTask?'min':'ml');
+    void toggle(int i)=>setState((){if(!selectedMeasureParts.add(i))selectedMeasureParts.remove(i);});
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(
-          wholeLabel,
-          key: const ValueKey('touch-fraction-measure-whole'),
-          textAlign: TextAlign.center,
-          style: const TextStyle(fontWeight: FontWeight.w800),
-        ),
+        WorkbookMeasureFraction(given:given,marked:Set<int>.of(selectedMeasureParts),
+          onToggle:widget.locked?null:toggle),
         const SizedBox(height: 10),
         Wrap(
           alignment: WrapAlignment.center,
@@ -4334,11 +4335,7 @@ class _TouchAnswerInteractionState extends State<TouchAnswerInteraction> {
               ChoiceChip(
                 key: ValueKey('touch-fraction-measure-part-$index'),
                 selected: selectedMeasureParts.contains(index),
-                avatar: Icon(
-                  timeTask ? Icons.schedule_rounded : Icons.water_drop_outlined,
-                  size: 18,
-                ),
-                label: Text('1/$denominator'),
+                label: Text('Teil ${index+1}'),
                 onSelected: widget.locked
                     ? null
                     : (selected) => setState(() {
@@ -4359,7 +4356,7 @@ class _TouchAnswerInteractionState extends State<TouchAnswerInteraction> {
         ),
         const SizedBox(height: 12),
         Text(
-          timeTask ? 'Wie viele Minuten sind diese $numerator Viertel?' : 'Wie viele Milliliter ist dieses Viertel?',
+          timeTask ? 'Wie viele Minuten sind die gefragten Viertel?' : 'Wie viele Milliliter sind die gefragten Viertel?',
           textAlign: TextAlign.center,
           style: const TextStyle(fontWeight: FontWeight.w700),
         ),
@@ -4389,11 +4386,12 @@ class _TouchAnswerInteractionState extends State<TouchAnswerInteraction> {
                   final structureCorrect = selectedMeasureParts.length == numerator;
                   final answerCorrect = selectedMeasureChoice == expected;
                   final candidate = selectedMeasureChoice!;
-                  widget.onAnswer(
-                    structureCorrect && answerCorrect
-                        ? expected
-                        : _wrongAnswer(candidate, expected),
-                  );
+                  final scored=structureCorrect&&answerCorrect?expected:_wrongAnswer(candidate,expected);
+                  if(widget.onFractionMeasureAnswer!=null){
+                    widget.onFractionMeasureAnswer!(scored,selectedMeasureParts.length,candidate);
+                  }else{
+                    widget.onAnswer(scored);
+                  }
                 },
           icon: const Icon(Icons.check_rounded),
           label: const Text('Bruchteil prüfen'),

@@ -1,3 +1,5 @@
+import '../models/measure_fraction_given.dart';
+import '../widgets/workbook_measure_fraction.dart';
 import '../models/geometry_candidate.dart';
 import '../widgets/workbook_geometry.dart';
 import 'dart:async';
@@ -648,7 +650,7 @@ class _CurriculumTrainingScreenState extends State<CurriculumTrainingScreen>
     await _persistSession();
   }
 
-  Future<void> _answer(int answer, {int? fractionPartSize, int? fractionMarkedCount}) async {
+  Future<void> _answer(int answer, {int? fractionPartSize, int? fractionMarkedCount,int? measureChoice,int? measureMarkedCount}) async {
     if (locked || finishing || !_checkpointsComplete) return;
     final response = responseTimer.elapsed();
     final diagnosedPattern = answer == current.answer
@@ -697,6 +699,9 @@ class _CurriculumTrainingScreenState extends State<CurriculumTrainingScreen>
                     fractionPartSize: fractionPartSize,
                     fractionMarkedCount: fractionMarkedCount,
                     geometryChoices:current.choices,
+                    measureFractionChoices:current.choices,
+                    observedMeasureChoice:measureChoice,
+                    observedMeasureMarkedCount:measureMarkedCount,
                   ) ?? 'Probier es noch einmal.'
                 : 'Probier es noch einmal.';
         if (wrongOnCurrent >= 2 && retryHelp != null) {
@@ -1008,6 +1013,11 @@ class _CurriculumTrainingScreenState extends State<CurriculumTrainingScreen>
                   SizedBox(height: visualGap),
                   GeometryRelationVisual(taskKey: current.key),
                 ],
+                if (MeasureFractionGiven.fromTaskKey(current.key) case final measure?)
+                  if (!(_checkpointsComplete && useTouchInput && _touchInteraction?.kind==TouchInteractionKind.fractionMeasure)) ...[
+                    SizedBox(height:visualGap),
+                    WorkbookMeasureFraction(given:measure),
+                  ],
                 if (current.hasBars &&
                     !(useTouchInput && _checkpointsComplete &&
                         _touchInteraction?.kind ==
@@ -1116,6 +1126,8 @@ class _CurriculumTrainingScreenState extends State<CurriculumTrainingScreen>
                   onFractionAnswer: (answer, size, count) => _answer(
                     answer, fractionPartSize: size, fractionMarkedCount: count,
                   ),
+                  onFractionMeasureAnswer:(answer,count,choice)=>_answer(answer,
+                    measureMarkedCount:count,measureChoice:choice),
                 ),
                 const SizedBox(height: 6),
                 TextButton.icon(
@@ -1172,6 +1184,8 @@ class _CurriculumTrainingScreenState extends State<CurriculumTrainingScreen>
                   onFractionAnswer: (answer, size, count) => _answer(
                     answer, fractionPartSize: size, fractionMarkedCount: count,
                   ),
+                  onFractionMeasureAnswer:(answer,count,choice)=>_answer(answer,
+                    measureMarkedCount:count,measureChoice:choice),
                   ),
                   const SizedBox(height: 6),
                   TextButton.icon(

@@ -1,3 +1,4 @@
+import '../models/measure_fraction_given.dart';
 import '../models/geometry_candidate.dart';
 import '../widgets/workbook_geometry.dart';
 import '../widgets/workbook_money.dart';
@@ -201,7 +202,7 @@ class _RemediationScreenState extends State<RemediationScreen> {
     unawaited(_persistSession());
   }
 
-  Future<void> _answer(int answer, {int? clockHour, int? clockMinute, int? partSize, int? markedCount}) async {
+  Future<void> _answer(int answer, {int? clockHour, int? clockMinute, int? partSize, int? markedCount,int? measureChoice,int? measureMarkedCount}) async {
     if (locked || submitting || finishing) return;
     final answeredIndex = index;
     final answeredTask = current;
@@ -248,6 +249,9 @@ class _RemediationScreenState extends State<RemediationScreen> {
                 geometryChoices:answeredTask.choices,
                 fractionPartSize: partSize,
                 fractionMarkedCount: markedCount,
+                measureFractionChoices:answeredTask.choices,
+                observedMeasureChoice:measureChoice,
+                observedMeasureMarkedCount:measureMarkedCount,
               ) ?? widget.pattern.firstResponseHint
             : 'Nutze den Hinweis und probiere es noch einmal.';
         showHint = true;
@@ -428,7 +432,7 @@ class _RemediationScreenState extends State<RemediationScreen> {
                 moneyGivensVisible: stimulus is WorkbookMoneyGivens,
               ),
               const SizedBox(height: 10),
-              _HintCard(text: current.hint),
+              _HintCard(text: MeasureFractionGiven.fromTaskKey(current.sourceTaskKey)==null ? current.hint : 'Teile die ganze Größe in vier gleich große Viertel. Bestimme den Wert eines Viertels und nimm den gefragten Anteil.'),
             ],
             if (!autoHint && !showHint && stage != RemediationStage.check)
               TextButton.icon(
@@ -473,6 +477,7 @@ class _RemediationScreenState extends State<RemediationScreen> {
                 onAnswer: _answer,
                 onClockAnswer: (answer, hour, minute) => _answer(answer, clockHour: hour, clockMinute: minute),
                 onFractionAnswer: (answer, size, count) => _answer(answer, partSize: size, markedCount: count),
+                onFractionMeasureAnswer:(answer,count,choice)=>_answer(answer,measureMarkedCount:count,measureChoice:choice),
               ),
               const SizedBox(height: 6),
               TextButton.icon(

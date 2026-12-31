@@ -1,3 +1,5 @@
+import '../models/measure_fraction_given.dart';
+import 'workbook_measure_fraction.dart';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -1328,6 +1330,15 @@ class LearningVisualAid extends StatelessWidget {
   }
 
   Widget _fractionAid(BuildContext context) {
+    final measure=MeasureFractionGiven.fromTaskKey(taskKey);
+    if(measure!=null){
+      return Column(key:const ValueKey('help-measure-fraction'),crossAxisAlignment:CrossAxisAlignment.start,children:[
+        const _AidLabel(title:'Gleiche Viertel der Größe',text:'Teile die ganze Größe in vier gleiche Teile. Der Zähler bestimmt, wie viele du brauchst.'),
+        const SizedBox(height:8),
+        WorkbookMeasureFraction(given:measure,diameter:96),
+        Text(measure.openPart),Text(measure.openTotal),
+      ]);
+    }
     final quantity = FractionQuantity.fromTaskKey(taskKey);
     if (quantity != null) {
       return Column(
