@@ -23,6 +23,7 @@ import '../widgets/round_completion_dialog.dart';
 import '../widgets/touch_answer_interaction.dart';
 import '../widgets/workbook_task_panel.dart';
 import '../widgets/workbook_number_wall.dart';
+import '../widgets/workbook_clock_face.dart';
 
 class StructuredTrainingScreen extends StatefulWidget {
   const StructuredTrainingScreen({
@@ -441,7 +442,7 @@ class _StructuredTrainingScreenState extends State<StructuredTrainingScreen>
     await _persistSession();
   }
 
-  Future<void> _answer(int answer) async {
+  Future<void> _answer(int answer, {int? clockHour, int? clockMinute}) async {
     if (locked || finishing || !_checkpointsComplete) return;
     final response = responseTimer.elapsed();
     final diagnosedPattern = answer == current.answer
@@ -501,6 +502,9 @@ class _StructuredTrainingScreenState extends State<StructuredTrainingScreen>
                     expected: current.answer,
                     actual: answer,
                     pattern: diagnosedPattern,
+                    observedClockHour: clockHour,
+                    observedClockMinute: clockMinute,
+                    clockChoices: current.hasClock ? current.choices : null,
                   ) ?? 'Probier es noch einmal.'
                 : 'Probier es noch einmal.';
         showHint = wrongOnCurrent >= 2 && retryHelp != null;
@@ -739,19 +743,10 @@ class _StructuredTrainingScreenState extends State<StructuredTrainingScreen>
                   ],
                   if (current.hasClock) ...[
                     SizedBox(height: visualGap),
-                    Center(
-                      child: SizedBox(
-                        width: clockSize,
-                        height: clockSize,
-                        child: CustomPaint(
-                          painter: _ClockPainter(
-                            hour: current.clockHour!,
-                            minute: current.clockMinute!,
-                            color: Theme.of(context).colorScheme.onSurface,
-                            accent: Theme.of(context).colorScheme.primary,
-                          ),
-                        ),
-                      ),
+                    WorkbookClockFace(
+                      hour: current.clockHour,
+                      minute: current.clockMinute,
+                      preferredDiameter: clockSize,
                     ),
                   ],
                   if (current.shape != null) ...[
@@ -871,6 +866,9 @@ class _StructuredTrainingScreenState extends State<StructuredTrainingScreen>
                   plan: _touchInteraction!,
                   locked: locked,
                   onAnswer: _answer,
+                  onClockAnswer: (answer, hour, minute) => _answer(
+                    answer, clockHour: hour, clockMinute: minute,
+                  ),
                 ),
                 const SizedBox(height: 6),
                 TextButton.icon(
@@ -1077,75 +1075,6 @@ class _MoneyPiece extends StatelessWidget {
           style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 13)),
     );
   }
-}
-
-class _ClockPainter extends CustomPainter {
-  const _ClockPainter({
-    required this.hour,
-    required this.minute,
-    required this.color,
-    required this.accent,
-  });
-
-  final int hour;
-  final int minute;
-  final Color color;
-  final Color accent;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final center = Offset(size.width / 2, size.height / 2);
-    final radius = math.min(size.width, size.height) / 2 - 8;
-    final outline = Paint()
-      ..color = color
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 3;
-    canvas.drawCircle(center, radius, outline);
-
-    final tick = Paint()
-      ..color = color
-      ..strokeWidth = 2;
-    for (var i = 0; i < 12; i++) {
-      final angle = i * math.pi / 6 - math.pi / 2;
-      final outer = Offset(
-        center.dx + math.cos(angle) * (radius - 5),
-        center.dy + math.sin(angle) * (radius - 5),
-      );
-      final inner = Offset(
-        center.dx + math.cos(angle) * (radius - 14),
-        center.dy + math.sin(angle) * (radius - 14),
-      );
-      canvas.drawLine(inner, outer, tick);
-    }
-
-    final minuteAngle = minute * math.pi / 30 - math.pi / 2;
-    final hourAngle = ((hour % 12) + minute / 60) * math.pi / 6 - math.pi / 2;
-    final minutePaint = Paint()
-      ..color = accent
-      ..strokeWidth = 4
-      ..strokeCap = StrokeCap.round;
-    final hourPaint = Paint()
-      ..color = color
-      ..strokeWidth = 6
-      ..strokeCap = StrokeCap.round;
-    canvas.drawLine(
-      center,
-      Offset(center.dx + math.cos(minuteAngle) * radius * 0.72,
-          center.dy + math.sin(minuteAngle) * radius * 0.72),
-      minutePaint,
-    );
-    canvas.drawLine(
-      center,
-      Offset(center.dx + math.cos(hourAngle) * radius * 0.48,
-          center.dy + math.sin(hourAngle) * radius * 0.48),
-      hourPaint,
-    );
-    canvas.drawCircle(center, 6, Paint()..color = color);
-  }
-
-  @override
-  bool shouldRepaint(covariant _ClockPainter oldDelegate) =>
-      hour != oldDelegate.hour || minute != oldDelegate.minute;
 }
 
 class _ShapePainter extends CustomPainter {

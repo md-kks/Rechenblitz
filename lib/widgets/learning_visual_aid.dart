@@ -12,6 +12,7 @@ import 'workbook_rectangle.dart';
 import 'workbook_length_ruler.dart';
 import 'workbook_bar_chart.dart';
 import 'workbook_fraction_strip.dart';
+import 'workbook_clock_face.dart';
 import '../models/fraction_quantity.dart';
 
 class LearningVisualAid extends StatelessWidget {
@@ -482,27 +483,29 @@ class LearningVisualAid extends StatelessWidget {
         children: [
           const _AidLabel(
             title: 'Die Zeiger getrennt lesen',
-            text: 'Das Beispiel zeigt nur die Rollen der Zeiger – nicht die Lösung deiner Aufgabe.',
+            text: 'Lies zuerst die Minuten am langen Zeiger und danach die begonnene Stunde am kurzen Zeiger. Das leere Zifferblatt zeigt keine fertige Uhrzeit.',
           ),
           const SizedBox(height: 10),
-          Center(
-            child: CustomPaint(
-              size: const Size.square(170),
-              painter: _ClockReferencePainter(
-                lineColor: Theme.of(context).colorScheme.onSurface,
-                accentColor: Theme.of(context).colorScheme.primary,
-              ),
-            ),
+          const WorkbookClockFace(
+            preferredDiameter: 190,
+            numberKeyPrefix: 'help-clock-number',
           ),
           const SizedBox(height: 8),
-          const Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              Chip(label: Text('langer Zeiger → Minuten')),
-              Chip(label: Text('kurzer Zeiger → Stunden')),
-            ],
-          ),
+          Row(children: [
+            ExcludeSemantics(child: Container(width: 46, height: 4, color: Theme.of(context).colorScheme.primary)),
+            const SizedBox(width: 8),
+            const Expanded(child: Text('langer Zeiger → Minuten')),
+          ]),
+          const SizedBox(height: 4),
+          Row(children: [
+            ExcludeSemantics(child: Container(width: 28, height: 7, color: Theme.of(context).colorScheme.onSurface)),
+            const SizedBox(width: 26),
+            const Expanded(child: Text('kurzer Zeiger → Stunden')),
+          ]),
+          const SizedBox(height: 8),
+          const Text('Eine Zahl weiter = 5 Minuten'),
+          const Text('12 → 0 min · 3 → 15 min'),
+          const Text('6 → 30 min · 9 → 45 min'),
         ],
       );
 
@@ -2755,53 +2758,6 @@ class _MoneyAmountCard extends StatelessWidget {
           ],
         ),
       );
-}
-
-class _ClockReferencePainter extends CustomPainter {
-  const _ClockReferencePainter({required this.lineColor, required this.accentColor});
-  final Color lineColor;
-  final Color accentColor;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final center = size.center(Offset.zero);
-    final radius = math.min(size.width, size.height) * 0.43;
-    final outline = Paint()
-      ..color = lineColor
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 2;
-    canvas.drawCircle(center, radius, outline);
-    for (var i = 0; i < 12; i++) {
-      final angle = -math.pi / 2 + i * math.pi / 6;
-      final outer = center + Offset(math.cos(angle), math.sin(angle)) * radius;
-      final inner = center + Offset(math.cos(angle), math.sin(angle)) * (radius - 8);
-      canvas.drawLine(inner, outer, outline);
-    }
-    final minutePaint = Paint()
-      ..color = accentColor
-      ..strokeWidth = 3.5
-      ..strokeCap = StrokeCap.round;
-    final hourPaint = Paint()
-      ..color = lineColor
-      ..strokeWidth = 6
-      ..strokeCap = StrokeCap.round;
-    canvas.drawLine(center, center + Offset(0, -radius * 0.72), minutePaint);
-    canvas.drawLine(center, center + Offset(radius * 0.48, 0), hourPaint);
-    canvas.drawCircle(center, 5, Paint()..color = lineColor);
-    final textStyle = TextStyle(color: lineColor, fontSize: 11, fontWeight: FontWeight.w800);
-    void label(String text, Offset at) {
-      final tp = TextPainter(text: TextSpan(text: text, style: textStyle), textDirection: TextDirection.ltr)..layout();
-      tp.paint(canvas, at - Offset(tp.width / 2, tp.height / 2));
-    }
-    label('00', center + Offset(0, -radius - 13));
-    label('15', center + Offset(radius + 14, 0));
-    label('30', center + Offset(0, radius + 13));
-    label('45', center + Offset(-radius - 14, 0));
-  }
-
-  @override
-  bool shouldRepaint(covariant _ClockReferencePainter oldDelegate) =>
-      oldDelegate.lineColor != lineColor || oldDelegate.accentColor != accentColor;
 }
 
 class _GeometryPropertyPainter extends CustomPainter {

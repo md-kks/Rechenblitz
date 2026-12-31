@@ -2,6 +2,7 @@ import 'arithmetic_strategy.dart';
 import 'math_fact.dart';
 import 'number_wall_relation.dart';
 import 'fraction_quantity.dart';
+import 'clock_reading.dart';
 import 'training.dart';
 
 enum ErrorPattern {
@@ -377,6 +378,9 @@ class ErrorClassifier {
     MathFact? fact,
     int? fractionPartSize,
     int? fractionMarkedCount,
+    int? observedClockHour,
+    int? observedClockMinute,
+    List<String>? clockChoices,
   }) {
     if (actual == expected) return null;
     final parts = taskKey.split(':');
@@ -508,6 +512,15 @@ class ErrorClassifier {
         return 'Deine Zahl passt zu einem einzelnen Teil. Nimm so viele gleiche Teile, wie der Zähler angibt.';
       }
       return 'Teile zuerst das Ganze in gleich große Abschnitte. Nimm danach die gesuchte Anzahl dieser Abschnitte.';
+    }
+
+    final clock = ClockReading.fromTaskKey(taskKey);
+    if (clock != null) {
+      final observed = observedClockHour != null && observedClockMinute != null
+          ? ClockReading(observedClockHour, observedClockMinute)
+          : clockChoices != null && actual >= 0 && actual < clockChoices.length
+              ? ClockReading.fromLabel(clockChoices[actual]) : null;
+      if (observed != null) return clock.feedback(observed);
     }
 
     final isSmallNeighbor = taskKey.startsWith('neighbor:');

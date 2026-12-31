@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'arithmetic_strategy.dart';
+import 'clock_reading.dart';
 import 'math_fact.dart';
 import 'micro_competency.dart';
 import 'training.dart';
@@ -943,13 +944,18 @@ class TouchInteractionPlan {
         clockMinute != null &&
         choices != null &&
         choices.isNotEmpty) {
+      final quarterRange = maxValue >= 100 || choices.any((choice) {
+        final reading = ClockReading.fromLabel(choice);
+        return reading?.minute == 15 || reading?.minute == 45;
+      });
       return TouchInteractionPlan(
         taskKey: taskKey,
         kind: TouchInteractionKind.clockSetter,
-        instruction: 'Stelle die Zeiger genauso ein wie bei der Uhr oben.',
+        instruction: 'Lies die Uhr oben und stelle beide Zeiger passend ein.',
         answerChoices: choices,
         clockHour: clockHour,
         clockMinute: clockMinute,
+        dataValues: quarterRange ? const <int>[0, 15, 30, 45] : const <int>[0, 30],
       );
     }
 

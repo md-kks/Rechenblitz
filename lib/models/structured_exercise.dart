@@ -1886,9 +1886,9 @@ class StructuredExerciseGenerator {
     int minute,
     List<int> minuteOptions,
   ) {
-    final relevantMinutes = minute == 0 || minute == 30
-        ? <int>[0, 30]
-        : minuteOptions;
+    // Independent reading probe uses the public number-range options, not
+    // a subset chosen after seeing the correct minute.
+    final relevantMinutes = minuteOptions;
     final choices = relevantMinutes.map((value) => '$value Minuten').toList();
     return ExerciseCheckpoint(
       key: 'minuteHandMinutes',

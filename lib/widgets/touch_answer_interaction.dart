@@ -13,6 +13,7 @@ import 'workbook_number_wall.dart';
 import 'workbook_rectangle.dart';
 import 'workbook_bar_chart.dart';
 import 'workbook_fraction_strip.dart';
+import 'workbook_clock_face.dart';
 
 class TouchAnswerInteraction extends StatefulWidget {
   const TouchAnswerInteraction({
@@ -21,6 +22,7 @@ class TouchAnswerInteraction extends StatefulWidget {
     required this.onAnswer,
     this.onProcessStepAttempt,
     this.onFractionAnswer,
+    this.onClockAnswer,
     this.locked = false,
   });
 
@@ -30,6 +32,7 @@ class TouchAnswerInteraction extends StatefulWidget {
   /// Carries the observed construction for immediate feedback only; the
   /// integer answer still follows the exact existing assessment path.
   final void Function(int answer, int partSize, int markedCount)? onFractionAnswer;
+  final void Function(int answer, int hour, int minute)? onClockAnswer;
   final bool locked;
 
   @override
@@ -157,7 +160,7 @@ class _TouchAnswerInteractionState extends State<TouchAnswerInteraction> {
     placeTens = 0;
     placeOnes = 0;
     moneyPieces.clear();
-    selectedHour = widget.plan.clockHour == 12 ? 1 : 12;
+    selectedHour = 12;
     selectedMinute = 0;
     clockMinuteHandActive = false;
     fractionPartSize = 0;
@@ -5796,12 +5799,19 @@ class _TouchAnswerInteractionState extends State<TouchAnswerInteraction> {
   }
 
   Widget _buildClockSetter(BuildContext context) {
-    final targetMinute = widget.plan.clockMinute ?? 0;
-    final minuteValues = targetMinute == 0 || targetMinute == 30
-        ? const <int>[0, 30]
-        : const <int>[0, 15, 30, 45];
+    final minuteValues = widget.plan.dataValues.isEmpty
+        ? const <int>[0, 15, 30, 45]
+        : widget.plan.dataValues;
     if (!minuteValues.contains(selectedMinute)) selectedMinute = 0;
-    const clockSize = Size(220, 220);
+    final wrapHandLabels = MediaQuery.textScalerOf(context).scale(14) > 22;
+    void step(int direction) => setState(() {
+      if (clockMinuteHandActive) {
+        final index = minuteValues.indexOf(selectedMinute);
+        selectedMinute = minuteValues[(index + direction + minuteValues.length) % minuteValues.length];
+      } else {
+        selectedHour = (selectedHour - 1 + direction + 12) % 12 + 1;
+      }
+    });
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -5818,7 +5828,7 @@ class _TouchAnswerInteractionState extends State<TouchAnswerInteraction> {
           children: [
             ChoiceChip(
               key: const ValueKey('touch-clock-hour-hand'),
-              label: const Text('Kurzer Zeiger'),
+              label: Text(wrapHandLabels ? 'Kurzer\nZeiger' : 'Kurzer Zeiger', textAlign: TextAlign.center),
               avatar: const Icon(Icons.schedule_rounded),
               selected: !clockMinuteHandActive,
               onSelected: widget.locked
@@ -5827,7 +5837,7 @@ class _TouchAnswerInteractionState extends State<TouchAnswerInteraction> {
             ),
             ChoiceChip(
               key: const ValueKey('touch-clock-minute-hand'),
-              label: const Text('Langer Zeiger'),
+              label: Text(wrapHandLabels ? 'Langer\nZeiger' : 'Langer Zeiger', textAlign: TextAlign.center),
               avatar: const Icon(Icons.more_time_rounded),
               selected: clockMinuteHandActive,
               onSelected: widget.locked
@@ -5837,61 +5847,45 @@ class _TouchAnswerInteractionState extends State<TouchAnswerInteraction> {
           ],
         ),
         const SizedBox(height: 10),
-        Center(
-          child: Semantics(
-            label: 'Einstellbare Uhr',
-            value:
-                '$selectedHour:${selectedMinute.toString().padLeft(2, '0')} Uhr',
-            hint: clockMinuteHandActive
-                ? 'Ziehe den langen Minutenzeiger.'
-                : 'Ziehe den kurzen Stundenzeiger.',
-            child: GestureDetector(
-              key: const ValueKey('touch-clock-drag-surface'),
-              behavior: HitTestBehavior.opaque,
-              onPanStart: widget.locked
-                  ? null
-                  : (details) => _updateClockFromPosition(
-                      details.localPosition,
-                      clockSize,
-                      minuteValues,
-                    ),
-              onPanUpdate: widget.locked
-                  ? null
-                  : (details) => _updateClockFromPosition(
-                      details.localPosition,
-                      clockSize,
-                      minuteValues,
-                    ),
-              onTapDown: widget.locked
-                  ? null
-                  : (details) => _updateClockFromPosition(
-                      details.localPosition,
-                      clockSize,
-                      minuteValues,
-                    ),
-              child: SizedBox(
-                width: clockSize.width,
-                height: clockSize.height,
-                child: CustomPaint(
-                  key: const ValueKey('touch-clock-preview'),
-                  painter: _TouchClockPainter(
-                    hour: selectedHour,
-                    minute: selectedMinute,
-                    color: Theme.of(context).colorScheme.onSurface,
-                    accent: Theme.of(context).colorScheme.primary,
-                    minuteHandActive: clockMinuteHandActive,
-                  ),
-                ),
-              ),
-            ),
-          ),
+        WorkbookClockFace(
+          hour: selectedHour,
+          minute: selectedMinute,
+          activeMinuteHand: clockMinuteHandActive,
+          dragKey: const ValueKey('touch-clock-drag-surface'),
+          paintKey: const ValueKey('touch-clock-preview'),
+          numberKeyPrefix: 'touch-clock-number',
+          semanticLabel: 'Einstellbare Uhr',
+          semanticValue: '$selectedHour:${selectedMinute.toString().padLeft(2, '0')} Uhr',
+          semanticHint: clockMinuteHandActive
+              ? 'Ziehe den langen Minutenzeiger oder nutze die Schritt-Tasten.'
+              : 'Ziehe den kurzen Stundenzeiger oder nutze die Schritt-Tasten.',
+          onPosition: widget.locked ? null : (position, size) =>
+              _updateClockFromPosition(position, size, minuteValues),
         ),
         const SizedBox(height: 8),
-        Text(
-          '$selectedHour:${selectedMinute.toString().padLeft(2, '0')} Uhr',
-          key: const ValueKey('touch-clock-value'),
-          textAlign: TextAlign.center,
-          style: Theme.of(context).textTheme.titleLarge,
+        Row(
+          children: [
+            IconButton(
+              key: const ValueKey('touch-clock-back'),
+              tooltip: clockMinuteHandActive ? 'Minutenzeiger zurück' : 'Stundenzeiger zurück',
+              onPressed: widget.locked ? null : () => step(-1),
+              icon: const Icon(Icons.remove_rounded),
+            ),
+            Expanded(
+              child: Text(
+                '$selectedHour:${selectedMinute.toString().padLeft(2, '0')} Uhr',
+                key: const ValueKey('touch-clock-value'),
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.titleLarge,
+              ),
+            ),
+            IconButton(
+              key: const ValueKey('touch-clock-forward'),
+              tooltip: clockMinuteHandActive ? 'Minutenzeiger vor' : 'Stundenzeiger vor',
+              onPressed: widget.locked ? null : () => step(1),
+              icon: const Icon(Icons.add_rounded),
+            ),
+          ],
         ),
         const SizedBox(height: 4),
         Text(
@@ -7361,11 +7355,13 @@ class _TouchAnswerInteractionState extends State<TouchAnswerInteraction> {
     final label =
         '$selectedHour:${selectedMinute.toString().padLeft(2, '0')} Uhr';
     final exact = widget.plan.answerChoices.indexOf(label);
-    if (exact >= 0) {
-      widget.onAnswer(exact);
-      return;
+    final answer = exact >= 0 ? exact : -1;
+    final report = widget.onClockAnswer;
+    if (report != null) {
+      report(answer, selectedHour, selectedMinute);
+    } else {
+      widget.onAnswer(answer);
     }
-    widget.onAnswer(-1);
   }
 }
 
@@ -8737,80 +8733,6 @@ class _RepresentationSourceCard extends StatelessWidget {
           ),
         ),
       );
-}
-
-class _TouchClockPainter extends CustomPainter {
-  const _TouchClockPainter({
-    required this.hour,
-    required this.minute,
-    required this.color,
-    required this.accent,
-    required this.minuteHandActive,
-  });
-
-  final int hour;
-  final int minute;
-  final Color color;
-  final Color accent;
-  final bool minuteHandActive;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final center = Offset(size.width / 2, size.height / 2);
-    final radius = math.min(size.width, size.height) / 2 - 8;
-    final outline = Paint()
-      ..color = color
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 3;
-    canvas.drawCircle(center, radius, outline);
-    for (var tick = 0; tick < 12; tick++) {
-      final angle = tick * math.pi / 6 - math.pi / 2;
-      final outer = Offset(
-        center.dx + math.cos(angle) * (radius - 5),
-        center.dy + math.sin(angle) * (radius - 5),
-      );
-      final inner = Offset(
-        center.dx + math.cos(angle) * (radius - 13),
-        center.dy + math.sin(angle) * (radius - 13),
-      );
-      canvas.drawLine(inner, outer, outline);
-    }
-    final minuteAngle = minute / 60 * 2 * math.pi - math.pi / 2;
-    final hourAngle =
-        ((hour % 12) + minute / 60) / 12 * 2 * math.pi - math.pi / 2;
-    final minutePaint = Paint()
-      ..color = minuteHandActive ? accent : color
-      ..strokeWidth = 4
-      ..strokeCap = StrokeCap.round;
-    final hourPaint = Paint()
-      ..color = minuteHandActive ? color : accent
-      ..strokeWidth = 6
-      ..strokeCap = StrokeCap.round;
-    final hourEnd = Offset(
-      center.dx + math.cos(hourAngle) * radius * 0.52,
-      center.dy + math.sin(hourAngle) * radius * 0.52,
-    );
-    final minuteEnd = Offset(
-      center.dx + math.cos(minuteAngle) * radius * 0.76,
-      center.dy + math.sin(minuteAngle) * radius * 0.76,
-    );
-    canvas.drawLine(center, hourEnd, hourPaint);
-    canvas.drawLine(center, minuteEnd, minutePaint);
-    final handlePaint = Paint()
-      ..color = accent
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 3;
-    canvas.drawCircle(minuteHandActive ? minuteEnd : hourEnd, 9, handlePaint);
-    canvas.drawCircle(center, 5, Paint()..color = color);
-  }
-
-  @override
-  bool shouldRepaint(covariant _TouchClockPainter oldDelegate) =>
-      hour != oldDelegate.hour ||
-      minute != oldDelegate.minute ||
-      color != oldDelegate.color ||
-      accent != oldDelegate.accent ||
-      minuteHandActive != oldDelegate.minuteHandActive;
 }
 
 class _DraggableNumberCard extends StatelessWidget {
