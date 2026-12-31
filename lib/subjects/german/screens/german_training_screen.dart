@@ -900,6 +900,8 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
               padding: const EdgeInsets.only(bottom: 6),
               child: picture
                   ? Semantics(
+                      key: const ValueKey('german-reading-picture-semantics'),
+                      container: true,
                       label: _task.accessiblePrompt,
                       excludeSemantics: _task.accessiblePrompt != null,
                       child: Text(_task.prompt.substring('Bild:'.length).trim(),

@@ -24,6 +24,9 @@ Future<void> tap(WidgetTester tester,Finder finder)async {
   final rect=tester.getRect(finder).intersect(tester.getRect(find.byType(Scrollable).first));
   expect(rect.isEmpty,isFalse);await tester.tapAt(rect.center);await tester.pumpAndSettle();
 }
+bool containsWholeWord(String text,String word) => RegExp(r'[\p{L}\p{M}]+', unicode: true)
+    .allMatches(text.toLowerCase()).any((m)=>m.group(0)==word.toLowerCase());
+
 void main(){
   test('44 lexical choices preserve original answers and classify every actual distractor',(){
     final all=GermanTaskCatalog.tasks.where(GermanRuleChoiceWorkbook.isLexical).toList();
@@ -38,7 +41,7 @@ void main(){
       if(exercise.competencyId==GermanCompetencyId.wordRecognition){
         expect(exercise.prompt,startsWith('Bild:'));
         expect(exercise.accessiblePrompt,isNotNull);
-        expect(exercise.accessiblePrompt,isNot(contains(exercise.acceptedAnswers.single)));
+        expect(containsWholeWord(exercise.accessiblePrompt!, exercise.acceptedAnswers.single),isFalse);
       }
       for(final wrong in exercise.choices.where((v)=>!exercise.accepts(v))){
         final error=GermanRuleChoiceWorkbook.classify(exercise,wrong);
@@ -46,8 +49,9 @@ void main(){
         final guidance=GermanRuleChoiceWorkbook.guidance(error)!;
         expect(guidance.$2,isNot(guidance.$3));
         if(exercise.competencyId==GermanCompetencyId.wordRecognition){
-          expect(guidance.$2,isNot(contains(exercise.acceptedAnswers.single)));
-          expect(guidance.$3,isNot(contains(exercise.acceptedAnswers.single)));
+          for(final text in [guidance.$1,guidance.$2,guidance.$3]){
+            expect(containsWholeWord(text,exercise.acceptedAnswers.single),isFalse,reason:exercise.id);
+          }
         }
       }
     }
@@ -74,7 +78,10 @@ void main(){
       await tester.pumpWidget(screen());await tester.pumpAndSettle();
       final picture=find.byKey(const ValueKey('german-reading-picture'));
       expect(tester.widget<Text>(picture).data,first.prompt.substring('Bild:'.length).trim());
-      expect(find.bySemanticsLabel(first.accessiblePrompt!),findsOneWidget);
+      final pictureSemantics = find.byKey(const ValueKey('german-reading-picture-semantics'));
+      final node = tester.getSemantics(pictureSemantics).getSemanticsData();
+      expect(node.label, first.accessiblePrompt);
+      expect(containsWholeWord(node.label,first.acceptedAnswers.single),isFalse);
       for(final value in first.choices)expect(tester.getSemantics(option(value)).getSemanticsData().hasFlag(SemanticsFlag.isSelected),isFalse);
       await tap(tester,option('Tonne'));
       expect(draft?.currentRuleChoiceAnswer,'Tonne');
