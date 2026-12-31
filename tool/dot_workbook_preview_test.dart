@@ -2085,6 +2085,119 @@ void main() {
       matchesGoldenFile('goldens/dot-hoerwahl-anlaut.png'),
     );
   });
+  testWidgets('full cuboid workbook screen preview', (tester) async {
+    screen(tester);
+    final controller = AppController();
+    await controller.load();
+    controller.gradeLevel = GradeLevel.fourth;
+    controller.numberRange = NumberRangeLevel.thousand;
+    const exercise = CurriculumExercise(
+      mode: TrainingMode.volumeCubes,
+      prompt:
+          'Quader aus Einheitswürfeln: 3 lang, 2 breit, 4 hoch. Wie viele Würfel sind es?',
+      answer: 24,
+      hint: 'Eine Schicht hat Länge × Breite Würfel.',
+      key: 'volume:3:2:4',
+      maxAnswerValue: 300,
+    );
+    await tester.pumpWidget(
+      RepaintBoundary(
+        key: screenshotKey,
+        child: MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: theme(LearningSubject.mathematics),
+          home: CurriculumTrainingScreen(
+            controller: controller,
+            mode: exercise.mode,
+            targetTasks: 1,
+            exerciseGenerator: _FixedCurriculumExercise(exercise),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final list = find
+        .descendant(
+          of: find.byKey(const ValueKey('curriculum-training-scroll')),
+          matching: find.byType(Scrollable),
+        )
+        .first;
+    final plus = find.byKey(const ValueKey('touch-volume-layer-plus'));
+    for (var i = 0; i < 3; i++) {
+      await tapVisible(tester, plus);
+    }
+    await tapVisible(
+      tester,
+      find.descendant(
+        of: find.byKey(const ValueKey('number-pad-grid')),
+        matching: find.text('6'),
+      ),
+    );
+    await tapVisible(tester, find.byKey(const ValueKey('number-pad-submit')));
+    tester.state<ScrollableState>(list).position.jumpTo(0);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('einer einzelnen Schicht'), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('touch-volume-base-grid')),
+      findsOneWidget,
+    );
+    expect(tester.takeException(), isNull);
+    await expectLater(
+      find.byKey(screenshotKey),
+      matchesGoldenFile('goldens/dot-quader-schichten.png'),
+    );
+  });
+  testWidgets('full connected sentence workbook screen preview', (
+    tester,
+  ) async {
+    screen(tester);
+    final task = GermanTaskCatalog.tasks.firstWhere(
+      (task) => task.id == 'g4-connect-sick-write',
+    );
+    await tester.pumpWidget(
+      RepaintBoundary(
+        key: screenshotKey,
+        child: MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: theme(LearningSubject.german),
+          home: GermanTrainingScreen(
+            gradeLevel: task.recommendedFromGrade,
+            tasks: [task],
+            speak: (_) async {},
+            now: () => DateTime(2026, 12, 31),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final list = find.byType(Scrollable).first;
+    final field = find.byKey(const ValueKey('german-workbook-writing-line'));
+    await tester.scrollUntilVisible(field, 150, scrollable: list);
+    await tester.enterText(field, 'Ben bleibt heute zu Hause. Ben ist krank.');
+    await tester.pumpAndSettle();
+    await tapVisible(tester, find.widgetWithText(FilledButton, 'Prüfen'));
+    await tester.drag(find.byType(ListView), const Offset(0, -900));
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Noch nicht. Das geforderte Verbindungswort fehlt noch.'),
+      findsOneWidget,
+    );
+    expect(
+      find.text(
+        'Lies den Arbeitsauftrag. Welches Wort soll die beiden Aussagen verbinden?',
+      ),
+      findsOneWidget,
+    );
+    expect(
+      tester.widget<TextField>(field).controller!.text,
+      'Ben bleibt heute zu Hause. Ben ist krank.',
+    );
+    expect(tester.takeException(), isNull);
+    await expectLater(
+      find.byKey(screenshotKey),
+      matchesGoldenFile('goldens/dot-satzverbindung-schreiben.png'),
+    );
+  });
 }
 
 class _FixedCurriculumExercise extends CurriculumExerciseGenerator {
