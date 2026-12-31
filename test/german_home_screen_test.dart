@@ -94,7 +94,24 @@ void main() {
 
       expect(find.text('Deutsch üben'), findsOneWidget);
       expect(find.text('1 von 6'), findsOneWidget);
-      expect(find.text(expectedFirst.prompt), findsOneWidget);
+      final picture = find.byKey(const ValueKey('german-reading-picture'));
+      expect(picture, findsOneWidget);
+      expect(tester.widget<Text>(picture).data, expectedFirst.prompt.substring('Bild:'.length).trim());
+      final pictureSemantics = tester.widget<Semantics>(
+        find.byKey(const ValueKey('german-reading-picture-semantics')),
+      );
+      expect(pictureSemantics.properties.label, expectedFirst.accessiblePrompt);
+      expect(pictureSemantics.excludeSemantics, isTrue);
+      final answer = find.widgetWithText(FilledButton, expectedFirst.acceptedAnswers.single);
+      await tester.ensureVisible(answer);
+      await tester.pumpAndSettle();
+      expect(answer.hitTestable(), findsOneWidget);
+      await tester.tap(answer.hitTestable());
+      await tester.pumpAndSettle();
+      expect(find.text('2 von 6'), findsOneWidget);
+      final draft = await storage.loadRoundDraft();
+      expect(draft?.completedResults.single.taskId, expectedFirst.id);
+      expect(draft?.completedResults.single.independentCorrectFirstTry, isTrue);
     },
   );
 

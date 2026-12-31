@@ -9,6 +9,7 @@ import 'package:rechenblitz/subjects/german/german_session.dart';
 import 'package:rechenblitz/subjects/german/german_support_catalog.dart';
 import 'package:rechenblitz/subjects/german/german_task.dart';
 import 'package:rechenblitz/subjects/german/german_task_catalog.dart';
+import 'package:rechenblitz/subjects/german/german_rule_choice_workbook.dart';
 import 'package:rechenblitz/subjects/german/screens/german_training_screen.dart';
 
 void main() {
@@ -129,12 +130,14 @@ void main() {
   );
 
   test('word recognition feedback asks the child to really read', () {
-    final task = GermanTaskCatalog.forCompetency(
-      GermanCompetencyId.wordRecognition,
-    ).first;
-    expect(
-      GermanAnswerFeedback.forIncorrect(task, task.choices.last),
-      contains('links nach rechts'),
-    );
+    final task = GermanTaskCatalog.tasks.firstWhere((task) => task.id == 'g1-read-word-sonne');
+    const wrong = 'Sinne';
+    expect(GermanRuleChoiceWorkbook.classify(task, wrong), GermanRuleChoiceError.readingMiddle);
+    final feedback = GermanAnswerFeedback.forIncorrect(task, wrong);
+    expect(feedback, 'Noch nicht. Das gewählte Wort unterscheidet sich in der Mitte.');
+    final hint = GermanSupportCatalog.firstHintForTask(task, ruleChoiceError: GermanRuleChoiceError.readingMiddle);
+    expect(hint, 'Lies das ganze Wort. Bleibe nicht beim Anfang stehen.');
+    expect(feedback, isNot(contains(task.acceptedAnswers.single)));
+    expect(hint, isNot(contains(task.acceptedAnswers.single)));
   });
 }
