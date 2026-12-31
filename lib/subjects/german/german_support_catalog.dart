@@ -1,5 +1,6 @@
 import 'german_competency.dart';
 import 'german_compound_error.dart';
+import 'german_alphabetical_workbook.dart';
 import 'german_direct_speech_template.dart';
 import 'german_spelling_transform.dart';
 import 'german_verb_gap.dart';
@@ -469,6 +470,30 @@ class GermanSupportCatalog {
     };
   }
 
+  static String? alphabeticalWorkbookHint(
+    GermanTask task,
+    GermanAlphabeticalError? error, {
+    required bool second,
+  }) {
+    if (!GermanAlphabeticalWorkbook.appliesTo(task)) return null;
+    return switch (error) {
+      GermanAlphabeticalError.firstLetter => second
+          ? 'Sprich das ABC langsam. Vergleiche bei zwei benachbarten Wörtern '
+              'nur ihre Anfangsbuchstaben: Welcher kommt im ABC zuerst?'
+          : 'Prüfe die Anfangsbuchstaben deiner geordneten Wörter.',
+      GermanAlphabeticalError.nextLetter => second
+          ? 'Vergleiche benachbarte Wörter Buchstabe für Buchstabe. '
+              'Überspringe gleiche Buchstaben und prüfe die erste Stelle, '
+              'an der sie verschieden sind.'
+          : 'Einige Wortanfänge sind gleich. Vergleiche die folgenden Buchstaben.',
+      GermanAlphabeticalError.longerPrefix => second
+          ? 'Wenn alle Buchstaben des kürzeren Wortes am Anfang des längeren '
+              'Wortes gleich sind, steht im Wörterbuch das kürzere zuerst.'
+          : 'Prüfe Wörter, bei denen ein ganzes Wort am Anfang eines längeren steht.',
+      null => null,
+    };
+  }
+
   static String firstHintForTask(
     GermanTask task, {
     GermanMistakeKind? mistakeKind,
@@ -476,7 +501,10 @@ class GermanSupportCatalog {
     GermanDirectSpeechError? directSpeechError,
     GermanSpellingTransformError? spellingTransformError,
     GermanVerbGapError? verbGapError,
+    GermanAlphabeticalError? alphabeticalError,
   }) {
+    final alpha = alphabeticalWorkbookHint(task, alphabeticalError, second: false);
+    if (alpha != null) return alpha;
     final verb = verbGapHint(task, verbGapError, second: false);
     if (verb != null) return verb;
     final transform = spellingTransformHint(task, spellingTransformError, second: false);
@@ -597,7 +625,10 @@ class GermanSupportCatalog {
     GermanDirectSpeechError? directSpeechError,
     GermanSpellingTransformError? spellingTransformError,
     GermanVerbGapError? verbGapError,
+    GermanAlphabeticalError? alphabeticalError,
   }) {
+    final alpha = alphabeticalWorkbookHint(task, alphabeticalError, second: true);
+    if (alpha != null) return alpha;
     final verb = verbGapHint(task, verbGapError, second: true);
     if (verb != null) return verb;
     final transform = spellingTransformHint(task, spellingTransformError, second: true);
