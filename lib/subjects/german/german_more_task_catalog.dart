@@ -122,7 +122,7 @@ class GermanMoreTaskCatalog {
       id: 'g2-adjective-warm',
       competencyId: GermanCompetencyId.adjectiveRecognition,
       recommendedFromGrade: GradeLevel.second,
-      instruction: 'Welches Wort beschreibt eine Eigenschaft?',
+      instruction: 'Welches Wort beschreibt eine Eigenschaft direkt beim Nomen?',
       prompt: 'Der warme Kakao schmeckt gut.',
       interaction: GermanTaskInteraction.singleChoice,
       acceptedAnswers: <String>['warme'],
