@@ -1,0 +1,132 @@
+# Vollständiger Wortblitz-Heftlayout-Audit V12
+
+Stand: 31.12.2026, Ausgangsbasis `62f6c89c947d4e3abd1a895fab1fda3acc808693`. Erfasst wird der **gesamte endliche Katalog**, nicht nur die vorangegangenen neuen Übungsbeispiele. Keine Fremd-Schulbuchseiten, keine realen Kinderdaten. Fachlich akzeptierte Antworten und IDs bleiben erhalten. Bei einer mehrdeutigen Verbform (`g2-inflect-run-she-build`, „Sie … schnell“) wurde das Subjekt als „Das Mädchen“ präzisiert; die bisherige beabsichtigte Antwort `rennt` bleibt unverändert.
+
+## 1. Umfang und Beleggrenzen
+
+- Quellinventar: 832 Aufgaben aus 32 Katalogdateien, 188/194/214/236 Aufgaben pro Klasse 1/2/3/4. Die sechs tatsächlichen `GermanTaskInteraction`-Pfade sind vollständig erfasst.
+- Automatisierter semantischer Audit: `test/german_workbook_catalog_audit_test.dart` prüft jede der 832 IDs auf Eindeutigkeit, vorhandene fachliche Modellvalidierung, unveränderte Auswahlmenge und tatsächliche spezialisierte Projektionsbedingungen. Er deckt die gemischten Runden und Lernchecks auf **Daten-/Routingebene** ab, da diese denselben Screen und die gespeicherten Tasks verwenden. Er behauptet keine individuelle visuelle Abnahme jedes Zustands.
+- Opt-in Layout-Sweep: `tool/dot_german_catalog_layout_audit_test.dart` besucht pro ausgewählter ID den echten `GermanTrainingScreen` und scrollt durch dessen komplette **initiale** Aufgaben-/Eingabeansicht. Er prüft geometrische Textglyphen aller gebauten Textabsätze, Framework-Ausnahmen, Scrollbarkeit und gibt betroffene IDs aus. Keine Screenshots aller Aufgaben, keine vollständige Prüfung aller möglichen Antwortkombinationen oder tatsächlichen Endgeräte. TextField-Caret, TTS-Audio, Auswertung aller Antwortpfade und reale Screenreader-Ausgabe sind nicht durch diesen geometrischen Test abgedeckt.
+- Die neue gezielte Widgettestdatei `test/german_verb_gap_test.dart` übt echte Fehler, Fortsetzung, Korrektur, unabhängige Folgeübung, neutrale Lerncheck-Darstellung, 320px/200%-Glyphen und langes generisches Markieren. Die bestehenden V1–V11 fachlichen und Widgettests bleiben erhalten; ein V6-Narrow-Test prüft jetzt die neue tatsächliche Mehrzeilen-Native-Markierung.
+- **Verifikationsgrenze dieses isolierten Commits:** Quellinventar und Code-/Katalogprüfung sind erfolgt. Flutter-Sweep, Widgettests, Vollsuite und visuelle Screenshots müssen auf dem vorhandenen autorisierten Mac ausgeführt und mit den tatsächlichen Ergebnissen in STATUS dokumentiert werden. Hier keine vorweggenommene Behauptung einer erfolgreichen Ausführung.
+
+Aufruf (Batches beliebig, keine CI/Veröffentlichung):
+```sh
+flutter test test/german_workbook_catalog_audit_test.dart test/german_verb_gap_test.dart
+flutter test tool/dot_german_catalog_layout_audit_test.dart --timeout 30m \
+  --dart-define=DOT_GERMAN_WIDTH=320 --dart-define=DOT_GERMAN_TEXT_PERCENT=200 \
+  --dart-define=DOT_GERMAN_OFFSET=0 --dart-define=DOT_GERMAN_LIMIT=208
+```
+Für 412px/100% die Breite und den Prozentwert ändern; Offsets 0, 208, 416, 624 decken alle 832 IDs ab. `DOT_GERMAN_AUDIT`-Ausgaben nennen tatsächlich geprüfte Tasks, Frames, Absätze und Fehler-IDs. Keine unbeobachtete Endgeräteprüfung behaupten.
+
+## 2. Layoutpfade und Maßnahmen
+
+| Pfad | Aufgaben | Darstellung / aktueller Stand |
+|---|---:|---|
+| singleChoice | 208 | Gemeinsame ruhige Heftfrage und große umbruchfähige Auswahlflächen. Nicht als Markier-/Lückentyp umdeuten. |
+| listeningChoice | 58 | Original-Sprechinput und Anhör-Taste, gemeinsame Auswahlflächen; keine Audioantwort vorweg. |
+| wordOrder | 120 | Gemeinsames geordnetes Bausteinfeld, jetzt einheitliche Heftauswahl und natürliche Textumbrüche; Satz-/Textreihenfolge, Wörterbuch/Alphabet, Hörsequenzen bleiben fachlich getrennt. |
+| typedText | 48 | Bestehende Schreiblinie, TextField und eigene Eingabe; keine Antworten vorweg. |
+| wordBuilder: Auslaut-Lücke | 13 | V3 explizit verfasster Wortanfang, offener letzter Buchstabe. |
+| wordBuilder: zusammengesetztes Nomen | 24 | V9 gewählte Teile und zusammengesetztes Wort auf Schreiblinie. |
+| wordBuilder: wörtliche Rede | 12 | V10 eindeutige Originalzeichenfelder, alte nichtkanonische Entwürfe behalten generischen Builder. |
+| wordBuilder: Sprechsilben | 12 | V2 eigene Silbenbögen, keine Soll-Silbengrenzen vorweg. |
+| wordBuilder: Ableiten/Verlängern | 7 | V11 Ausgangswort und offene Zielform. |
+| wordBuilder: Verbform/Zeitform | 36 | **V12** echte Lücken direkt im vollständigen Satz, ursprüngliche Grundform/Heute-Satz erhalten. 12 Präsens, 4 regelmäßiges und 8 starkes Präteritum, 4 regelmäßiges und 8 starkes Perfekt. |
+| wordBuilder: sicherer generischer Fallback | 30 | Gemeinsame Heftbaustein- und Schreibdarstellung; jetzt umbruchfähige einheitliche große Auswahlflächen. 12 Wortbildung, 12 Ein-/Mehrzahl, 2 Wortfamilien, 4 Rechtschreibstrategie. |
+| tokenSelection: direkter kurzer Lesesatz | 12 | V6 Originalreihenfolge/Punkt, bei zu langem skaliertem Label jetzt Mehrzeilen-Button statt abschneidendem Chip. |
+| tokenSelection: direkter Lesetext | 40 | V7 volle Satzkarten mit Mehrzeilenumbruch. |
+| tokenSelection: Satzglieder | 23 | V8 eigene Unterstreichung des Originalsatzes. |
+| tokenSelection: Wortfamilien | 36 | V4 ruhiges Wortfeld, bei zu langen Beschriftungen jetzt Mehrzeilen-Button. |
+| tokenSelection: sicherer generischer Fallback | 153 | Originalfrage und vollständige Markieroptionen; bei zu langen Labeln jetzt wirklich umbruchfähige native Buttons, gleiche Auswahlwerte und Keys. Keine verfrühte Korrektheitsmarkierung. |
+| **Summe** | **832** | Alle vorhandenen Aufgaben durch expliziten Pfad erfasst. |
+
+Entscheidung für den generischen Fallback basiert auf der tatsächlichen verfügbaren Breite und skalierten Textmessung, nicht auf Sollantwort oder fixer Zeichenanzahl. Kurze Chips bleiben bei ausreichendem Platz erhalten, lange Markierphrasen nutzen native ausgewählte/screenreader-tappbare Mehrzeilenbuttons. Das verändert **nicht** die Bewertung, Präsentationsmischung, Auswahlmenge oder Entwurfsschlüssel. Auch Inline-Sätze behalten Satzzeichen als sichtbare Darstellung, nicht als Antworttoken. Bei V12-Verbformen gilt die gleiche Wortbausteinprüfung wie zuvor; lediglich die eigene Form erscheint direkt in der Lücke. Unvollständige, falsch geordnete und andere Bausteine erhalten beobachtungsabhängige gestufte Hinweise, fachlich aus der Verbformfamilie. Die bisherige Fehlerkategorie `wordBuilding` und adaptive Spacing-/Erstversuchslogik bleiben erhalten; ein optionaler aktueller Subtyp bleibt rückwärtskompatibel im Entwurf.
+
+## 3. Katalogdateien und Klassen (vollständiges Quelleninventar)
+
+| Datei | K1 | K2 | K3 | K4 | Summe |
+|---|---:|---:|---:|---:|---:|
+| german_extra_task_catalog.dart | 10 | 10 | 0 | 0 | 20 |
+| german_grade_four_diversity_task_catalog.dart | 0 | 0 | 0 | 32 | 32 |
+| german_grade_four_listening_diversity_task_catalog.dart | 0 | 0 | 0 | 16 | 16 |
+| german_grade_four_extension_task_catalog.dart | 0 | 0 | 0 | 20 | 20 |
+| german_grade_one_diversity_task_catalog.dart | 32 | 0 | 0 | 0 | 32 |
+| german_grade_three_diversity_task_catalog.dart | 0 | 0 | 72 | 0 | 72 |
+| german_grade_three_extension_task_catalog.dart | 0 | 0 | 6 | 0 | 6 |
+| german_grade_two_diversity_task_catalog.dart | 0 | 40 | 0 | 0 | 40 |
+| german_grammar_touch_task_catalog.dart | 4 | 12 | 4 | 0 | 20 |
+| german_listening_touch_task_catalog.dart | 8 | 4 | 8 | 8 | 28 |
+| german_lower_primary_depth_task_catalog.dart | 14 | 21 | 0 | 0 | 35 |
+| german_lower_primary_task_catalog.dart | 30 | 33 | 0 | 0 | 63 |
+| german_more_task_catalog.dart | 9 | 10 | 0 | 0 | 19 |
+| german_morphology_touch_task_catalog.dart | 8 | 8 | 4 | 4 | 24 |
+| german_ordering_touch_task_catalog.dart | 8 | 0 | 8 | 8 | 24 |
+| german_phonics_listening_task_catalog.dart | 20 | 0 | 0 | 0 | 20 |
+| german_punctuation_touch_task_catalog.dart | 0 | 13 | 0 | 12 | 25 |
+| german_reading_diversity_task_catalog.dart | 6 | 6 | 0 | 6 | 18 |
+| german_reading_evidence_task_catalog.dart | 6 | 6 | 4 | 8 | 24 |
+| german_sentence_constituent_touch_task_catalog.dart | 0 | 0 | 10 | 10 | 20 |
+| german_sentence_structure_expansion_task_catalog.dart | 0 | 0 | 18 | 12 | 30 |
+| german_speaking_task_catalog.dart | 3 | 3 | 3 | 3 | 12 |
+| german_starter_task_catalog.dart | 8 | 10 | 0 | 0 | 18 |
+| german_thin_pool_expansion_task_catalog.dart | 0 | 12 | 0 | 10 | 22 |
+| german_touch_task_catalog.dart | 4 | 6 | 8 | 4 | 22 |
+| german_two_round_completion_task_catalog.dart | 0 | 0 | 8 | 14 | 22 |
+| german_upper_primary_expansion_task_catalog.dart | 0 | 0 | 27 | 18 | 45 |
+| german_vocabulary_touch_task_catalog.dart | 0 | 0 | 6 | 12 | 18 |
+| german_word_recognition_task_catalog.dart | 18 | 0 | 0 | 0 | 18 |
+| german_upper_primary_task_catalog.dart | 0 | 0 | 24 | 15 | 39 |
+| german_writing_production_task_catalog.dart | 0 | 0 | 4 | 6 | 10 |
+| german_writing_revision_expansion_task_catalog.dart | 0 | 0 | 0 | 18 | 18 |
+| **Summe** | **188** | **194** | **214** | **236** | **832** |
+
+## 4. Kompetenzen und Interaktionen (vollständige Quellenzählung)
+
+| Kompetenz-ID | Einzelwahl | Hören/Wahl | Ordnen | Schreiben | Bauen | Markieren | Summe |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| adjectiveRecognition | 6 | 0 | 0 | 0 | 0 | 12 | 18 |
+| alphabeticalOrder | 6 | 0 | 12 | 0 | 0 | 0 | 18 |
+| compoundWords | 10 | 0 | 0 | 0 | 24 | 0 | 34 |
+| conversationRules | 0 | 6 | 0 | 0 | 0 | 12 | 18 |
+| dictionarySkills | 8 | 0 | 24 | 0 | 0 | 0 | 32 |
+| directSpeechPunctuation | 6 | 0 | 0 | 0 | 12 | 0 | 18 |
+| discussionReasoning | 0 | 6 | 0 | 0 | 0 | 12 | 18 |
+| letterSoundMatch | 6 | 20 | 0 | 0 | 0 | 0 | 26 |
+| listeningComprehension | 0 | 6 | 0 | 0 | 0 | 12 | 18 |
+| listeningMainIdeas | 0 | 6 | 0 | 0 | 0 | 12 | 18 |
+| nounArticle | 6 | 0 | 0 | 0 | 0 | 12 | 18 |
+| oralRetelling | 0 | 8 | 24 | 0 | 0 | 0 | 32 |
+| presentationStructure | 0 | 6 | 12 | 0 | 0 | 0 | 18 |
+| readingInference | 8 | 0 | 0 | 0 | 0 | 24 | 32 |
+| sentenceComprehension | 6 | 0 | 0 | 0 | 0 | 12 | 18 |
+| sentenceConnections | 6 | 0 | 0 | 12 | 0 | 0 | 18 |
+| sentenceConstituents | 8 | 0 | 0 | 0 | 0 | 24 | 32 |
+| sentencePunctuation | 6 | 0 | 0 | 0 | 0 | 12 | 18 |
+| sentenceTypes | 6 | 0 | 0 | 0 | 0 | 12 | 18 |
+| sentenceWordOrder | 0 | 0 | 24 | 0 | 0 | 0 | 24 |
+| sentenceWriting | 0 | 0 | 0 | 24 | 0 | 0 | 24 |
+| singularPlural | 6 | 0 | 0 | 0 | 12 | 0 | 18 |
+| spellingStrategies | 8 | 0 | 0 | 0 | 24 | 0 | 32 |
+| subjectPredicate | 8 | 0 | 0 | 0 | 0 | 24 | 32 |
+| syllableSegmentation | 6 | 0 | 0 | 0 | 12 | 0 | 18 |
+| textInformation | 6 | 0 | 0 | 0 | 0 | 12 | 18 |
+| textMainIdea | 6 | 0 | 0 | 0 | 0 | 12 | 18 |
+| textRevision | 6 | 0 | 0 | 12 | 0 | 0 | 18 |
+| textSequence | 8 | 0 | 24 | 0 | 0 | 0 | 32 |
+| verbInflection | 6 | 0 | 0 | 0 | 12 | 0 | 18 |
+| verbRecognition | 6 | 0 | 0 | 0 | 0 | 12 | 18 |
+| verbTenses | 8 | 0 | 0 | 0 | 24 | 0 | 32 |
+| vowelConsonantRecognition | 6 | 0 | 0 | 0 | 0 | 12 | 18 |
+| wordBuilding | 6 | 0 | 0 | 0 | 12 | 0 | 18 |
+| wordFamilies | 10 | 0 | 0 | 0 | 2 | 36 | 48 |
+| wordRecognition | 24 | 0 | 0 | 0 | 0 | 0 | 24 |
+| **Summe** | **208** | **58** | **120** | **48** | **134** | **264** | **832** |
+
+## 5. Restpunkte ohne ungesicherte Umdeutung
+
+- Die übrigen 153 Markieraufgaben sind jetzt lesbar geregelt, aber nur soweit die tatsächliche Layoutprüfung gelingt; nicht alle sind authentische direkte Textmarkierung. Dazu gehören bewusst nicht gegebene Distraktoren, Teilphrasen, Hör-/Gesprächsaufgaben, Satzart/Buchstaben, Satzglieder ohne vollständig rekonstruierbaren Quellsatz. Eine direkte Umdeutung ohne vorherige eindeutige Quellzuordnung könnte den Lerngegenstand oder die Antwort offenlegen.
+- Die 30 übrigen Wortbauaufgaben und 120 Reihenfolgeaufgaben sind durch das gemeinsame Heftlayout abgedeckt, jedoch keine einzeln gestalteten spezialisierten Blätter. Ein-/Mehrzahl und alphabetisches Ordnen wären nächste mögliche fachlich eindeutige Spezialisierungen.
+- Die Satzzeichenpaare mit unbetonten Aufforderungen können Punkt oder Ausrufezeichen erlauben; nicht blind als starre Einsetzform auslegen. Fachliche Inhaltsprüfung mit geeigneter eindeutiger Instruktion oder zulässiger Variantenregel steht separat an.
+- Die reflexive Satzglied-Aufgabe mit nicht zusammenhängendem „sich aus“ wird nicht automatisch in einen falschen Originalsatz umgeformt.
+- Katalogweite Layoutprüfung zeigt Anfangszustände; systematische Eingabe-/Fehler-/Transferprüfung aller 832 Aufgaben sowie physische Android- und Screenreader-Abnahme bleiben eigenständige Prüfaufträge. Die bisherigen gestuften Hilfen sind nicht für jede generische Familie gleich granular. Keine empirische Wirksamkeit aus Softwaretests ableiten.

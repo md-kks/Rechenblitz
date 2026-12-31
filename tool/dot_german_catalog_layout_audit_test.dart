@@ -1,0 +1,106 @@
+// Opt-in finite catalog layout sweep, not part of flutter test's default test/.
+// flutter test tool/dot_german_catalog_layout_audit_test.dart --timeout 30m
+// Pass --dart-define=DOT_GERMAN_WIDTH=412 --dart-define=DOT_GERMAN_TEXT_PERCENT=100
+// Optional --dart-define=DOT_GERMAN_OFFSET=0 --dart-define=DOT_GERMAN_LIMIT=208.
+import 'dart:math' as math;
+
+import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:rechenblitz/subjects/german/german_task_catalog.dart';
+import 'package:rechenblitz/subjects/german/screens/german_training_screen.dart';
+
+void main() {
+  testWidgets('catalog layout and glyph sweep', (tester) async {
+    const width = int.fromEnvironment('DOT_GERMAN_WIDTH', defaultValue: 320);
+    const percent = int.fromEnvironment('DOT_GERMAN_TEXT_PERCENT', defaultValue: 200);
+    const offset = int.fromEnvironment('DOT_GERMAN_OFFSET', defaultValue: 0);
+    const limit = int.fromEnvironment('DOT_GERMAN_LIMIT', defaultValue: 832);
+    final tasks = GermanTaskCatalog.tasks.skip(offset).take(limit).toList();
+    expect(tasks, isNotEmpty);
+    tester.view.physicalSize = Size(width.toDouble(), width == 320 ? 640 : 915);
+    tester.view.devicePixelRatio = 1;
+    tester.platformDispatcher.textScaleFactorTestValue = percent / 100;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    final failures = <String, Set<String>>{};
+    var frames = 0;
+    var paragraphs = 0;
+
+    for (final task in tasks) {
+      final problems = <String>{};
+      void inspect() {
+        frames++;
+        final exception = tester.takeException();
+        if (exception != null) {
+          problems.add('framework: ${exception.toString().split('\n').first}');
+        }
+        // Check the actual laid-out glyph boxes, excluding whitespace (a
+        // line-breaking space can extend selection advance but paints no ink).
+        for (final element in find.byType(RichText, skipOffstage: false).evaluate()) {
+          final object = element.renderObject;
+          if (object is! RenderParagraph || !object.attached || !object.hasSize) continue;
+          final value = object.text.toPlainText();
+          if (value.trim().isEmpty) continue;
+          paragraphs++;
+          for (final match in RegExp(r'\S+').allMatches(value)) {
+            final boxes = object.getBoxesForSelection(
+              TextSelection(baseOffset: match.start, extentOffset: match.end),
+            );
+            final clipped = boxes.isEmpty || boxes.any((box) =>
+                box.left < -1 || box.right > object.size.width + 1 ||
+                box.top < -1 || box.bottom > object.size.height + 1);
+            if (clipped) {
+              final sample = value.length <= 64 ? value : '${value.substring(0, 61)}…';
+              problems.add('glyph "$sample" at ${match.start}: '
+                  '${object.size.width.toStringAsFixed(0)}×'
+                  '${object.size.height.toStringAsFixed(0)}');
+              break;
+            }
+          }
+        }
+      }
+
+      try {
+        await tester.pumpWidget(MaterialApp(
+          home: GermanTrainingScreen(
+            key: ValueKey(task.id),
+            gradeLevel: task.recommendedFromGrade,
+            tasks: [task],
+            speak: (_) async {},
+          ),
+        ));
+        await tester.pump();
+        inspect();
+        final scroll = find.byType(Scrollable).first;
+        final position = tester.state<ScrollableState>(scroll).position;
+        // Visit the complete vertical extent, including lazily built inputs
+        // and choices. Inspect all built paragraphs at each viewport.
+        var steps = 0;
+        while (position.pixels < position.maxScrollExtent - 0.5 && steps++ < 100) {
+          position.jumpTo(math.min(position.maxScrollExtent,
+              position.pixels + position.viewportDimension * 0.65));
+          await tester.pump();
+          inspect();
+        }
+        if (steps >= 100) problems.add('scroll extent did not finish in 100 steps');
+      } catch (error) {
+        problems.add('audit exception: ${error.toString().split('\n').first}');
+      }
+      if (problems.isNotEmpty) failures[task.id] = problems;
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump();
+    }
+
+    // One concise line per failing ID, not a dump of hundreds of screenshots.
+    print('DOT_GERMAN_AUDIT width=$width text=$percent offset=$offset '
+        'tasks=${tasks.length} frames=$frames paragraphs=$paragraphs '
+        'failed=${failures.length}');
+    for (final entry in failures.entries) {
+      print('DOT_GERMAN_FAILURE ${entry.key}: ${entry.value.take(3).join(' | ')}'
+          '${entry.value.length > 3 ? ' (+${entry.value.length - 3} more)' : ''}');
+    }
+    expect(failures, isEmpty, reason: '${failures.length} task IDs need layout review');
+  });
+}

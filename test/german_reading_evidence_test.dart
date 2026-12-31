@@ -302,7 +302,7 @@ void main() {
         speak: (_) async {},
       ),
     ));
-    final target = find.widgetWithText(FilterChip, 'unter dem Tisch');
+    final target = find.widgetWithText(OutlinedButton, 'unter dem Tisch.');
     await tester.scrollUntilVisible(
       target,
       100,
@@ -312,9 +312,10 @@ void main() {
     await tester.ensureVisible(target);
     await tester.pumpAndSettle();
     expect(target.hitTestable(), findsOneWidget);
+    expectFullSentenceLayout(tester, 'unter dem Tisch.');
     await tester.tap(target);
     await tester.pumpAndSettle();
-    expect(tester.widget<FilterChip>(target).selected, isTrue);
+    expect(passageSelected(tester, target), isTrue);
     expect(tester.takeException(), isNull);
   });
 

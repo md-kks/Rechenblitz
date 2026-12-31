@@ -1,0 +1,73 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:rechenblitz/subjects/german/german_choice_presentation.dart';
+import 'package:rechenblitz/subjects/german/german_competency.dart';
+import 'package:rechenblitz/subjects/german/german_compound_error.dart';
+import 'package:rechenblitz/subjects/german/german_direct_speech_template.dart';
+import 'package:rechenblitz/subjects/german/german_spelling_transform.dart';
+import 'package:rechenblitz/subjects/german/german_task.dart';
+import 'package:rechenblitz/subjects/german/german_task_catalog.dart';
+import 'package:rechenblitz/subjects/german/german_verb_gap.dart';
+
+String layoutFamily(GermanTask task) {
+  switch (task.interaction) {
+    case GermanTaskInteraction.tokenSelection:
+      if (task.usesInlineSentenceMarking) return 'inlineSentence';
+      if (task.usesInlinePassageMarking) return 'inlinePassage';
+      if (task.usesInlineGrammarMarking) return 'inlineGrammar';
+      if (task.competencyId == GermanCompetencyId.wordFamilies) return 'wordFamilies';
+      return 'tokenFallback';
+    case GermanTaskInteraction.wordBuilder:
+      if (task.spellingBlankBase != null) return 'spellingBlank';
+      if (GermanDirectSpeechTemplate.forTask(task) != null) return 'directSpeech';
+      if (GermanCompoundAnalysis.appliesTo(task)) return 'compound';
+      if (GermanSpellingTransform.forTask(task) != null) return 'spellingTransform';
+      if (GermanVerbGap.forTask(task) != null) return 'verbGap';
+      if (task.competencyId == GermanCompetencyId.syllableSegmentation) return 'syllable';
+      return 'builderFallback';
+    default:
+      return task.interaction.name;
+  }
+}
+
+void main() {
+  test('every catalog row has a well-formed answer and explicit rendering family', () {
+    final tasks = GermanTaskCatalog.tasks;
+    expect(tasks, hasLength(832));
+    expect(tasks.map((task) => task.id).toSet(), hasLength(tasks.length));
+    final families = <String, int>{};
+    final gradeCounts = <String, int>{};
+    for (final task in tasks) {
+      expect(task.isWellFormed, isTrue, reason: task.id);
+      final family = layoutFamily(task);
+      families.update(family, (n) => n + 1, ifAbsent: () => 1);
+      gradeCounts.update(task.recommendedFromGrade.name, (n) => n + 1, ifAbsent: () => 1);
+      if (task.choices.isNotEmpty) {
+        final presented = GermanChoicePresentation.present(task: task, seedMaterial: 'catalog-audit-${task.id}');
+        expect(presented, unorderedEquals(task.choices), reason: task.id);
+      }
+      if (task.usesInlineSentenceMarking || task.usesInlineGrammarMarking) {
+        expect('${task.choices.join(' ')}.', task.prompt, reason: task.id);
+      }
+      if (task.usesInlinePassageMarking) {
+        expect(task.choices.join(' '), task.prompt, reason: task.id);
+      }
+      final verb = GermanVerbGap.forTask(task);
+      if (verb != null) {
+        expect(verb.preview(''), contains('___'), reason: task.id);
+        expect(verb.targetParts.join(), task.acceptedAnswers.single, reason: task.id);
+        expect(verb.preview(verb.targetParts.join()), isNot(contains('___')), reason: task.id);
+      }
+    }
+    expect(gradeCounts, <String, int>{
+      'first': 188, 'second': 194, 'third': 214, 'fourth': 236,
+    });
+    expect(families, <String, int>{
+      'singleChoice': 208, 'listeningChoice': 58, 'wordOrder': 120,
+      'typedText': 48, 'spellingBlank': 13, 'spellingTransform': 7,
+      'verbGap': 36, 'builderFallback': 30, 'compound': 24,
+      'inlineGrammar': 23, 'inlinePassage': 40, 'syllable': 12,
+      'directSpeech': 12, 'inlineSentence': 12, 'wordFamilies': 36,
+      'tokenFallback': 153,
+    });
+  });
+}

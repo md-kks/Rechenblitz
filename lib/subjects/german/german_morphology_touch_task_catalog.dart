@@ -141,7 +141,7 @@ class GermanMorphologyTouchTaskCatalog {
       competencyId: GermanCompetencyId.verbInflection,
       recommendedFromGrade: GradeLevel.second,
       instruction: 'Baue die passende Verbform.',
-      prompt: 'Sie ___ schnell. · Grundform: rennen',
+      prompt: 'Das Mädchen ___ schnell. · Grundform: rennen',
       interaction: GermanTaskInteraction.wordBuilder,
       acceptedAnswers: <String>['rennt'],
       choices: <String>['renn', 't', 'en'],
