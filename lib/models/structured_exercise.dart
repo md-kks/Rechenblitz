@@ -522,7 +522,7 @@ class StructuredExerciseGenerator {
           return StructuredExercise(
             mode: TrainingMode.factFamilies,
             prompt:
-                'Wenn $a × $b = $product: Mit der passenden Umkehroperation kommst du von $product zurück zu welcher Zahl?',
+                '? × $b = $product. Welche Zahl fehlt?',
             answer: a,
             hint:
                 'Suche zuerst die Gegenrechenart zur angegebenen Rechenoperation.',
@@ -551,7 +551,7 @@ class StructuredExerciseGenerator {
       final product = a * b;
       return StructuredExercise(
         mode: TrainingMode.factFamilies,
-        prompt: 'Wenn $a × $b = $product, dann ist $product ÷ $b = ?',
+        prompt: '? × $b = $product. Welche Zahl fehlt?',
         answer: a,
         hint: 'Malnehmen und Teilen sind Umkehraufgaben.',
         key: 'family:x:$a:$b',
@@ -570,7 +570,7 @@ class StructuredExerciseGenerator {
       return StructuredExercise(
         mode: TrainingMode.factFamilies,
         prompt:
-            'Wenn $a + $b = $sum: Mit der passenden Umkehroperation kommst du von $sum zurück zu welcher Zahl?',
+            '? + $b = $sum. Welche Zahl fehlt?',
         answer: a,
         hint:
             'Suche zuerst die Gegenrechenart zur angegebenen Rechenoperation.',
@@ -594,7 +594,7 @@ class StructuredExerciseGenerator {
     final sum = a + b;
     return StructuredExercise(
       mode: TrainingMode.factFamilies,
-      prompt: 'Wenn $a + $b = $sum, dann ist $sum − $b = ?',
+      prompt: '? + $b = $sum. Welche Zahl fehlt?',
       answer: a,
       hint: 'Plus und Minus sind Umkehraufgaben.',
       key: 'family:+:$a:$b',

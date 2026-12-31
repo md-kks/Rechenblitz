@@ -1,4 +1,6 @@
 import '../models/length_conversion_given.dart';
+import '../models/fact_family_given.dart';
+import '../widgets/workbook_fact_family.dart';
 import '../models/double_half_given.dart';
 import '../widgets/workbook_double_half.dart';
 import '../widgets/workbook_length_conversion.dart';
@@ -203,7 +205,7 @@ class _StructuredTrainingScreenState extends State<StructuredTrainingScreen>
       if (resumeResolvedTask) {
         unawaited(_continueResolvedSession());
       } else {
-        unawaited(widget.controller.speak(current.prompt));
+        unawaited(widget.controller.speak(FactFamilyGiven.openPrompt(current.key,current.prompt)));
       }
     });
   }
@@ -290,7 +292,7 @@ class _StructuredTrainingScreenState extends State<StructuredTrainingScreen>
       feedback = '';
     });
     await _persistSession();
-    unawaited(widget.controller.speak(current.prompt));
+    unawaited(widget.controller.speak(FactFamilyGiven.openPrompt(current.key,current.prompt)));
   }
 
   void _showManualHelp() {
@@ -450,7 +452,7 @@ class _StructuredTrainingScreenState extends State<StructuredTrainingScreen>
     await _persistSession();
   }
 
-  Future<void> _answer(int answer, {int? clockHour, int? clockMinute,String? lengthRelation,int? lengthNumber,List<int>? doubleHalfGroups}) async {
+  Future<void> _answer(int answer, {int? clockHour, int? clockMinute,String? lengthRelation,int? lengthNumber,List<int>? doubleHalfGroups,bool? familyOperationCorrect,int? familyNumber}) async {
     if (locked || finishing || !_checkpointsComplete) return;
     final response = responseTimer.elapsed();
     final diagnosedPattern = answer == current.answer
@@ -514,6 +516,7 @@ class _StructuredTrainingScreenState extends State<StructuredTrainingScreen>
                     observedClockMinute: clockMinute,
                     observedLengthRelation:lengthRelation,observedLengthNumber:lengthNumber,
                     observedDoubleHalfGroups:doubleHalfGroups,
+                    observedFamilyOperationCorrect:familyOperationCorrect,observedFamilyNumber:familyNumber,
                     clockChoices: current.hasClock ? current.choices : null,
                   ) ?? 'Probier es noch einmal.'
                 : 'Probier es noch einmal.';
@@ -574,7 +577,7 @@ class _StructuredTrainingScreenState extends State<StructuredTrainingScreen>
     });
     await _persistSession();
     WidgetsBinding.instance.addPostFrameCallback(
-      (_) => widget.controller.speak(current.prompt),
+      (_) => widget.controller.speak(FactFamilyGiven.openPrompt(current.key,current.prompt)),
     );
   }
 
@@ -717,7 +720,7 @@ class _StructuredTrainingScreenState extends State<StructuredTrainingScreen>
                     children: [
                       Expanded(
                         child: WorkbookTaskPrompt(
-                          prompt: current.prompt,
+                          prompt: FactFamilyGiven.openPrompt(current.key,current.prompt),
                           shortStyle: TextStyle(
                             fontSize: promptFontSize,
                             height: 1.25,
@@ -728,7 +731,7 @@ class _StructuredTrainingScreenState extends State<StructuredTrainingScreen>
                       IconButton(
                         tooltip: 'Aufgabe vorlesen',
                         onPressed: () =>
-                            widget.controller.speakOnDemand(current.prompt),
+                            widget.controller.speakOnDemand(FactFamilyGiven.openPrompt(current.key,current.prompt)),
                         icon: const Icon(Icons.volume_up_outlined),
                       ),
                     ],
@@ -766,6 +769,10 @@ class _StructuredTrainingScreenState extends State<StructuredTrainingScreen>
                   if (DoubleHalfGiven.fromTaskKey(current.key) case final pair?)
                     if (!(_checkpointsComplete&&useTouchInput&&(_touchInteraction?.kind==TouchInteractionKind.equalGroupsBuilder||_touchInteraction?.kind==TouchInteractionKind.divisionGroupsBuilder))) ...[
                       SizedBox(height:visualGap),WorkbookDoubleHalf(given:pair,showFields:_checkpointsComplete),
+                    ],
+                  if (FactFamilyGiven.fromTaskKey(current.key) case final family?)
+                    if (!(_checkpointsComplete&&useTouchInput&&_touchInteraction?.kind==TouchInteractionKind.inverseFamilyMachine)) ...[
+                      SizedBox(height:visualGap),WorkbookFactFamily(given:family),
                     ],
                   if (UnitConversionGiven.fromTaskKey(current.key) case final length?)
                     if (!(_checkpointsComplete&&useTouchInput&&_touchInteraction?.kind==TouchInteractionKind.unitConversionMachine)) ...[
@@ -884,6 +891,7 @@ class _StructuredTrainingScreenState extends State<StructuredTrainingScreen>
                   ),
                   onLengthConversionAnswer:(answer,relation,number)=>_answer(answer,lengthRelation:relation,lengthNumber:number),
                   onDoubleHalfAnswer:(answer,groups)=>_answer(answer,doubleHalfGroups:groups),
+                  onFactFamilyAnswer:(answer,operationCorrect,number)=>_answer(answer,familyOperationCorrect:operationCorrect,familyNumber:number),
                 ),
                 const SizedBox(height: 6),
                 TextButton.icon(

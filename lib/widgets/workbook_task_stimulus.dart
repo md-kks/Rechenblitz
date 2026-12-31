@@ -1,4 +1,6 @@
 import '../models/length_conversion_given.dart';
+import '../models/fact_family_given.dart';
+import 'workbook_fact_family.dart';
 import '../models/double_half_given.dart';
 import 'workbook_double_half.dart';
 import '../models/experiment_comparison_given.dart';
@@ -71,6 +73,10 @@ class WorkbookTaskStimulus {
     final pair=DoubleHalfGiven.fromTaskKey(taskKey);
     if(pair!=null&&activeTouch!=TouchInteractionKind.equalGroupsBuilder&&activeTouch!=TouchInteractionKind.divisionGroupsBuilder){
       return WorkbookDoubleHalf(key:const ValueKey('workbook-given-double-half'),given:pair);
+    }
+    final family=FactFamilyGiven.fromTaskKey(taskKey);
+    if(family!=null&&activeTouch!=TouchInteractionKind.inverseFamilyMachine){
+      return WorkbookFactFamily(key:const ValueKey('workbook-given-fact-family'),given:family);
     }
     final length=UnitConversionGiven.fromTaskKey(taskKey);
     if(length!=null&&activeTouch!=TouchInteractionKind.unitConversionMachine){

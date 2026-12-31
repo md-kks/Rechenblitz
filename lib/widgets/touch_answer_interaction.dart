@@ -1,4 +1,6 @@
 import '../models/length_conversion_given.dart';
+import '../models/fact_family_given.dart';
+import 'workbook_fact_family.dart';
 import '../models/double_half_given.dart';
 import 'workbook_double_half.dart';
 import '../models/experiment_comparison_given.dart';
@@ -49,6 +51,7 @@ class TouchAnswerInteraction extends StatefulWidget {
     this.onDiceOutcomeAnswer,
     this.onVolumeAnswer,
     this.onDoubleHalfAnswer,
+    this.onFactFamilyAnswer,
     this.onLengthConversionAnswer,
     this.onClockAnswer,
     this.locked = false,
@@ -65,6 +68,7 @@ class TouchAnswerInteraction extends StatefulWidget {
   final void Function(int answer,Set<int> markedIndexes,bool noOutcome)? onDiceOutcomeAnswer;
   final void Function(int answer,int builtLayers,int enteredNumber)? onVolumeAnswer;
   final void Function(int answer,List<int> groups)? onDoubleHalfAnswer;
+  final void Function(int answer,bool operationCorrect,int enteredNumber)? onFactFamilyAnswer;
   final void Function(int answer,String? observedRelation,int observedNumber)? onLengthConversionAnswer;
   final void Function(int answer, int hour, int minute)? onClockAnswer;
   final bool locked;
@@ -1105,6 +1109,7 @@ class _TouchAnswerInteractionState extends State<TouchAnswerInteraction> {
     final operationReady = skipOperation || selectedInverseOperation != null;
     final operationCorrect = skipOperation || selectedInverseOperation == 1;
     final expected = widget.plan.expectedAnswer ?? start;
+    final family=FactFamilyGiven.fromTaskKey(widget.plan.taskKey);
 
     Widget valueChip(String label, {Key? key}) => Container(
           key: key,
@@ -1126,6 +1131,9 @@ class _TouchAnswerInteractionState extends State<TouchAnswerInteraction> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        if(family!=null)
+          WorkbookFactFamily(key:const ValueKey('touch-family-forward'),given:family)
+        else ...[
         const Text(
           'Vorwärts',
           textAlign: TextAlign.center,
@@ -1146,6 +1154,7 @@ class _TouchAnswerInteractionState extends State<TouchAnswerInteraction> {
             valueChip('$result'),
           ],
         ),
+        ],
         const SizedBox(height: 14),
         const Text(
           'Rückwärts',
@@ -1207,11 +1216,12 @@ class _TouchAnswerInteractionState extends State<TouchAnswerInteraction> {
             maxValue: math.max(1, widget.plan.maxValue),
             onAnswer: widget.locked
                 ? (_) {}
-                : (value) => widget.onAnswer(
-                      operationCorrect
-                          ? value
-                          : _wrongAnswer(value, expected),
-                    ),
+                : (value) {
+                    final answer=operationCorrect?value:_wrongAnswer(value,expected);
+                    final callback=widget.onFactFamilyAnswer;
+                    if(callback!=null&&family!=null)callback(answer,operationCorrect,value);
+                    else widget.onAnswer(answer);
+                  },
           ),
         ],
       ],

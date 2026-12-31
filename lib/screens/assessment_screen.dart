@@ -1,4 +1,5 @@
 import '../models/length_conversion_given.dart';
+import '../models/fact_family_given.dart';
 import '../models/volume_cuboid_given.dart';
 import '../models/geometry_candidate.dart';
 import '../widgets/workbook_geometry.dart';
@@ -259,7 +260,7 @@ class _AssessmentScreenState extends State<AssessmentScreen> {
             WorkbookTaskPanel(
               children: [
                 WorkbookTaskPrompt(
-                  prompt: GeometryCandidate.clarifyPrompt(current.taskKey,current.prompt),
+                  prompt: FactFamilyGiven.openPrompt(current.taskKey,GeometryCandidate.clarifyPrompt(current.taskKey,current.prompt)),
                   shortStyle: Theme.of(context).textTheme.headlineMedium!,
                 ),
                 if (stimulus != null) ...[

@@ -1,4 +1,6 @@
 import '../models/length_conversion_given.dart';
+import '../models/fact_family_given.dart';
+import 'workbook_fact_family.dart';
 import '../models/double_half_given.dart';
 import 'workbook_double_half.dart';
 import '../models/experiment_comparison_given.dart';
@@ -616,42 +618,17 @@ class LearningVisualAid extends StatelessWidget {
   }
 
   Widget _inverseFamilyAid() {
-    final parts = taskKey.split(':');
-    if (parts.length < 4) {
-      return const _AidLabel(
-        title: 'Vorwärts und rückwärts',
-        text: 'Eine Umkehraufgabe macht den Rechenschritt wieder rückgängig.',
-      );
-    }
-    final operation = parts[1];
-    final a = int.tryParse(parts[2]);
-    final b = int.tryParse(parts[3]);
-    if (a == null || b == null) {
-      return const _AidLabel(
-        title: 'Vorwärts und rückwärts',
-        text: 'Eine Umkehraufgabe macht den Rechenschritt wieder rückgängig.',
-      );
-    }
-    final multiply = operation == 'x';
-    final result = multiply ? a * b : a + b;
-    final forward = multiply ? '×$b' : '+$b';
-    final backward = multiply ? '÷$b' : '−$b';
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        const _AidLabel(
-          title: 'Umkehraufgabe',
-          text: 'Lies zuerst vorwärts. Danach gehst du mit der Gegenrechenart zurück.',
-        ),
-        const SizedBox(height: 12),
-        _ProcessAid(
-          title: 'Vorwärts',
-          text: 'Der bekannte Rechenschritt führt zum Ergebnis.',
-          nodes: [a, result],
-          nodeLabels: const ['Start', 'Ergebnis'],
-          operations: [forward],
-          footer: 'Rückweg: $result → $backward → ?',
-        ),
+    final given=FactFamilyGiven.fromTaskKey(taskKey);
+    if(given==null)return const _AidLabel(title:'Vorwärts und rückwärts',
+      text:'Eine Umkehraufgabe macht den Rechenschritt wieder rückgängig.');
+    return Column(key:const ValueKey('help-fact-family'),
+      crossAxisAlignment:CrossAxisAlignment.stretch,children:[
+        const _AidLabel(title:'Umkehraufgabe',
+          text:'Betrachte das Ergebnis und den bekannten Teil. Welche Gegenoperation macht die Vorwärtsrechnung rückgängig?'),
+        const SizedBox(height:8),
+        WorkbookFactFamily(given:given),
+        Text('${given.result} → ? Operation → ?',textAlign:TextAlign.center,
+          style:const TextStyle(fontWeight:FontWeight.w800)),
       ],
     );
   }

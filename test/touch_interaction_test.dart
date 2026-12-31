@@ -5914,7 +5914,14 @@ void main() {
     );
     await tester.pump();
     expect(find.byKey(const ValueKey('touch-family-backward')), findsNothing);
-    await tester.tap(find.text('−5'));
+    expect(find.text(exercise.prompt),findsNothing);
+    expect(find.text('? + 5 = 12. Welche Zahl fehlt?'),findsOneWidget);
+    final choice=find.text('−5');
+    final scroll=find.byType(Scrollable).first;
+    if(choice.evaluate().isEmpty)await tester.scrollUntilVisible(choice,200,scrollable:scroll);
+    await tester.ensureVisible(choice);await tester.pumpAndSettle();
+    expect(choice.hitTestable(),findsOneWidget);
+    await tester.tap(choice);
     await tester.pump(const Duration(milliseconds: 400));
     expect(find.byKey(const ValueKey('touch-family-backward')), findsOneWidget);
     expect(find.byKey(const ValueKey('touch-family-operation-checked')), findsOneWidget);

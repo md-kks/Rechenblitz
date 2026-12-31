@@ -1,4 +1,5 @@
 import 'length_conversion_given.dart';
+import 'fact_family_given.dart';
 import 'double_half_given.dart';
 import 'experiment_comparison_given.dart';
 import 'volume_cuboid_given.dart';
@@ -400,6 +401,8 @@ class ErrorClassifier {
     int? observedVolumeLayers,
     int? observedVolumeNumber,
     List<int>? observedDoubleHalfGroups,
+    bool? observedFamilyOperationCorrect,
+    int? observedFamilyNumber,
     List<String>? relativeFrequencyChoices,
     List<String>? probabilityBagChoices,
     List<String>? probabilityExperimentChoices,
@@ -438,6 +441,20 @@ class ErrorClassifier {
         return 'Deine Zahl passt zur ersten Etappe. Prüfe auch den nächsten Schritt bis zur gesuchten Einheit.';
       }
       return 'Prüfe die gewählte Beziehung und rechne den Zahlenwert noch einmal. Die Größe selbst bleibt unverändert.';
+    }
+
+    final family=FactFamilyGiven.fromTaskKey(taskKey);
+    if(family!=null){
+      if(observedFamilyOperationCorrect==false){
+        return 'Deine gewählte Rechenoperation führt noch in die Vorwärtsrichtung. Suche die Gegenoperation, auch wenn deine Zahl passen könnte.';
+      }
+      final number=observedFamilyNumber??actual;
+      if(number==family.result)return 'Du hast das bekannte Ergebnis übernommen. Rechne von diesem Ergebnis mit der Gegenoperation zurück.';
+      if(number==(family.multiply?family.result*family.operand:family.result+family.operand)){
+        return 'Deine Zahl passt zur Vorwärtsrechnung. Wende die Gegenoperation auf das bekannte Ergebnis an, nicht dieselbe Rechnung nochmals.';
+      }
+      if(number==family.operand)return 'Du hast den bekannten Teil übernommen. Gesucht ist der fehlende andere Teil.';
+      return 'Prüfe deine Rechnung rückwärts: Führt deine eingesetzte Zahl vorwärts zum gegebenen Ergebnis?';
     }
 
     final pair=DoubleHalfGiven.fromTaskKey(taskKey);

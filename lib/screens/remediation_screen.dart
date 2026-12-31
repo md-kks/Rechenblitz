@@ -1,4 +1,5 @@
 import '../models/length_conversion_given.dart';
+import '../models/fact_family_given.dart';
 import '../models/experiment_comparison_given.dart';
 import '../widgets/workbook_experiment_tally.dart';
 import '../models/volume_cuboid_given.dart';
@@ -154,7 +155,7 @@ class _RemediationScreenState extends State<RemediationScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       if (resetViewport) _resetViewportToStart();
-      unawaited(widget.controller.speak(current.prompt));
+      unawaited(widget.controller.speak(FactFamilyGiven.openPrompt(current.sourceTaskKey,current.prompt)));
     });
   }
 
@@ -208,7 +209,7 @@ class _RemediationScreenState extends State<RemediationScreen> {
     unawaited(_persistSession());
   }
 
-  Future<void> _answer(int answer, {int? clockHour, int? clockMinute, int? partSize, int? markedCount,int? measureChoice,int? measureMarkedCount,int? relativePercent,Set<int>? diceIndexes,bool? diceNone,int? volumeLayers,int? volumeNumber,List<int>? doubleHalfGroups,String? lengthRelation,int? lengthNumber}) async {
+  Future<void> _answer(int answer, {int? clockHour, int? clockMinute, int? partSize, int? markedCount,int? measureChoice,int? measureMarkedCount,int? relativePercent,Set<int>? diceIndexes,bool? diceNone,int? volumeLayers,int? volumeNumber,List<int>? doubleHalfGroups,bool? familyOperationCorrect,int? familyNumber,String? lengthRelation,int? lengthNumber}) async {
     if (locked || submitting || finishing) return;
     final answeredIndex = index;
     final answeredTask = current;
@@ -262,6 +263,7 @@ class _RemediationScreenState extends State<RemediationScreen> {
                     observedDiceIndexes:diceIndexes,observedDiceNone:diceNone,
                     observedVolumeLayers:volumeLayers,observedVolumeNumber:volumeNumber,
                     observedDoubleHalfGroups:doubleHalfGroups,
+                    observedFamilyOperationCorrect:familyOperationCorrect,observedFamilyNumber:familyNumber,
                 relativeFrequencyChoices:answeredTask.choices,
                 probabilityBagChoices:answeredTask.choices,
                  probabilityExperimentChoices:answeredTask.choices,
@@ -419,7 +421,7 @@ class _RemediationScreenState extends State<RemediationScreen> {
             WorkbookTaskPanel(
               children: [
                 WorkbookTaskPrompt(
-                  prompt: GeometryCandidate.clarifyPrompt(current.sourceTaskKey,current.prompt),
+                  prompt: FactFamilyGiven.openPrompt(current.sourceTaskKey,GeometryCandidate.clarifyPrompt(current.sourceTaskKey,current.prompt)),
                   shortStyle: const TextStyle(fontSize: 30, height: 1.3, fontWeight: FontWeight.w800),
                 ),
                 if (stimulus != null) ...[
@@ -500,6 +502,7 @@ class _RemediationScreenState extends State<RemediationScreen> {
                   onDiceOutcomeAnswer:(answer,indexes,none)=>_answer(answer,diceIndexes:indexes,diceNone:none),
                   onVolumeAnswer:(answer,layers,number)=>_answer(answer,volumeLayers:layers,volumeNumber:number),
                   onDoubleHalfAnswer:(answer,groups)=>_answer(answer,doubleHalfGroups:groups),
+                  onFactFamilyAnswer:(answer,operationCorrect,number)=>_answer(answer,familyOperationCorrect:operationCorrect,familyNumber:number),
                 onLengthConversionAnswer:(answer,relation,number)=>_answer(answer,lengthRelation:relation,lengthNumber:number),
               ),
               const SizedBox(height: 6),
