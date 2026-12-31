@@ -14,6 +14,7 @@ import 'package:rechenblitz/core/accessibility_preferences.dart';
 import 'package:rechenblitz/core/learning_app_theme.dart';
 import 'package:rechenblitz/core/learning_subject.dart';
 import 'package:rechenblitz/subjects/german/german_task_catalog.dart';
+import 'package:rechenblitz/subjects/german/german_listening_order_workbook.dart';
 import 'package:rechenblitz/subjects/german/screens/german_training_screen.dart';
 
 Future<void> loadFont(String family, List<String> names) async {
@@ -121,6 +122,21 @@ void main() {
         ));
         await tester.pump();
         inspect();
+        if (GermanListeningOrderWorkbook.appliesTo(task)) {
+          final replay = find.byKey(const ValueKey('german-listening-replay'));
+          await tester.scrollUntilVisible(replay, 100, scrollable: find.byType(Scrollable).first);
+          await tester.ensureVisible(replay);
+          await tester.pumpAndSettle();
+          await tester.tap(replay);
+          await tester.pumpAndSettle();
+          tester.state<ScrollableState>(find.byType(Scrollable).first).position.jumpTo(0);
+          await tester.pump();
+          inspect();
+          // Successful synthetic playback callback reveals summaries, not the script.
+          if (find.text(task.spokenText!).evaluate().isNotEmpty) {
+            problems.add('spoken script visible');
+          }
+        }
         final scroll = find.byType(Scrollable).first;
         final position = tester.state<ScrollableState>(scroll).position;
         // Visit the complete vertical extent, including lazily built inputs

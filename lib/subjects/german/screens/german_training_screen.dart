@@ -13,6 +13,7 @@ import '../german_basic_word_workbook.dart';
 import '../german_alphabetical_workbook.dart';
 import '../german_sentence_order_workbook.dart';
 import '../german_sequence_workbook.dart';
+import '../german_listening_order_workbook.dart';
 import '../german_direct_speech_template.dart';
 import '../german_spelling_transform.dart';
 import '../german_verb_gap.dart';
@@ -84,6 +85,9 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
   GermanAlphabeticalError? _lastAlphabeticalError;
   GermanSentenceOrderError? _lastSentenceOrderError;
   GermanSequenceError? _lastSequenceError;
+  bool _listeningOrderPlayed = false;
+  bool _listeningOrderPlaybackBusy = false;
+  bool _listeningOrderPlaybackError = false;
   bool _completed = false;
   bool _usedReadAloudForCurrentTask = false;
   GermanSessionResult? _completedResult;
@@ -150,8 +154,11 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
           ? draft.currentAlphabeticalError : null;
       _lastSentenceOrderError = GermanSentenceOrderWorkbook.appliesTo(widget.tasks[_index])
           ? draft.currentSentenceOrderError : null;
-      _lastSequenceError = GermanSequenceWorkbook.appliesTo(widget.tasks[_index])
+      _lastSequenceError = (GermanSequenceWorkbook.appliesTo(widget.tasks[_index]) ||
+          GermanListeningOrderWorkbook.appliesTo(widget.tasks[_index]))
           ? draft.currentSequenceError : null;
+      _listeningOrderPlayed = GermanListeningOrderWorkbook.appliesTo(widget.tasks[_index]) &&
+          (draft.currentListeningOrderPlayed || draft.currentOrderedWords.isNotEmpty || draft.incorrectAttempts > 0);
       _usedReadAloudForCurrentTask = draft.currentReadAloudUsed;
       _results.addAll(draft.completedResults);
       final currentTask = widget.tasks[_index];
@@ -222,6 +229,7 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
         currentAlphabeticalError: _lastAlphabeticalError,
         currentSentenceOrderError: _lastSentenceOrderError,
         currentSequenceError: _lastSequenceError,
+        currentListeningOrderPlayed: _listeningOrderPlayed,
         currentAnswer: _task.interaction == GermanTaskInteraction.typedText
             ? _answerController.text
             : '',
@@ -275,10 +283,39 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
     await _speakWithoutTiming('${_task.instruction} ${_task.promptForSpeech}');
   }
 
+  Future<void> _playListeningOrder(GermanSpeak speaker) async {
+    if (_listeningOrderPlaybackBusy || _completed) return;
+    final taskIndex = _index;
+    final text = _task.spokenText!;
+    setState(() {
+      _listeningOrderPlaybackBusy = true;
+      _listeningOrderPlaybackError = false;
+    });
+    try {
+      await _speakWith(speaker, text);
+      if (!mounted || _completed || _index != taskIndex) return;
+      setState(() {
+        _listeningOrderPlayed = true;
+        _listeningOrderPlaybackBusy = false;
+      });
+      _emitDraft();
+    } catch (_) {
+      if (!mounted || _completed || _index != taskIndex) return;
+      setState(() {
+        _listeningOrderPlaybackBusy = false;
+        _listeningOrderPlaybackError = true;
+      });
+    }
+  }
+
   Future<void> _autoReadCurrentTask() async {
     final speaker = widget.autoSpeak;
     if (speaker == null || _completed) return;
     if (!_task.requiresSpeech && !widget.readAloudEnabled) return;
+    if (GermanListeningOrderWorkbook.appliesTo(_task)) {
+      await _playListeningOrder(speaker);
+      return;
+    }
     if (_currentTaskMeasuresReading && widget.readAloudEnabled) {
       _usedReadAloudForCurrentTask = true;
       _emitDraft();
@@ -311,7 +348,8 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
       final verbGapError = GermanVerbGap.forTask(_task)?.classify(_task, _orderedWords);
       final alphabeticalError = GermanAlphabeticalWorkbook.classify(_task, _orderedWords);
       final sentenceOrderError = GermanSentenceOrderWorkbook.classify(_task, _orderedWords);
-      final sequenceError = GermanSequenceWorkbook.classify(_task, _orderedWords);
+      final sequenceError = GermanSequenceWorkbook.classify(_task, _orderedWords) ??
+          GermanListeningOrderWorkbook.classify(_task, _orderedWords);
       setState(() {
         _incorrectAttempts += 1;
         _firstMistakeKind ??= mistakeKind;
@@ -386,6 +424,9 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
       _lastAlphabeticalError = null;
       _lastSentenceOrderError = null;
       _lastSequenceError = null;
+      _listeningOrderPlayed = false;
+      _listeningOrderPlaybackBusy = false;
+      _listeningOrderPlaybackError = false;
       _usedReadAloudForCurrentTask = false;
       _feedback = null;
       _answerController.clear();
@@ -473,14 +514,17 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
                 GermanTaskInteraction.listeningChoice) ...<Widget>[
               FilledButton.icon(
                 key: const ValueKey('german-listening-replay'),
-                onPressed: () =>
-                    unawaited(_speakWithoutTiming(_task.spokenText!)),
+                onPressed: GermanListeningOrderWorkbook.appliesTo(_task)
+                    ? (_listeningOrderPlaybackBusy ? null : () => unawaited(_playListeningOrder(widget.speak)))
+                    : () => unawaited(_speakWithoutTiming(_task.spokenText!)),
                 icon: const Icon(Icons.volume_up_rounded),
                 label: const Text('Hörtext anhören'),
               ),
               const SizedBox(height: 8),
             ],
             const SizedBox(height: 12),
+            if (GermanListeningOrderWorkbook.appliesTo(_task) && _listeningOrderPlaybackError)
+              const Text('Der Hörtext konnte nicht abgespielt werden. Prüfe den Ton und tippe erneut auf „Hörtext anhören“.', key: ValueKey('german-listening-order-playback-error')),
             _buildInteraction(context),
             if (_feedback != null) ...<Widget>[
               const SizedBox(height: 16),
@@ -594,11 +638,11 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
     );
   }
 
-  Widget _buildAlphabeticalSheet(BuildContext context, {bool sequence = false}) {
+  Widget _buildAlphabeticalSheet(BuildContext context, {bool sequence = false, bool listening = false}) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     return Card(
-      key: ValueKey(sequence ? 'german-sequence-sheet' : 'german-alphabetical-sheet'),
+      key: ValueKey(listening ? 'german-listening-order-sheet' : sequence ? 'german-sequence-sheet' : 'german-alphabetical-sheet'),
       margin: EdgeInsets.zero,
       color: scheme.surface,
       elevation: 0,
@@ -611,14 +655,14 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
-            Text(sequence ? 'Mein Ablauf' : 'Meine Reihenfolge', style: theme.textTheme.titleMedium),
+            Text(listening ? 'Meine gehörte Reihenfolge' : sequence ? 'Mein Ablauf' : 'Meine Reihenfolge', style: theme.textTheme.titleMedium),
             const SizedBox(height: 8),
             if (_orderedWords.isEmpty)
-              Text(sequence ? 'Tippe die Schritte in der richtigen Reihenfolge an.' : 'Tippe das erste Wort an.', style: theme.textTheme.bodyMedium)
+              Text(listening ? 'Tippe die gehörten Schritte in der richtigen Reihenfolge an.' : sequence ? 'Tippe die Schritte in der richtigen Reihenfolge an.' : 'Tippe das erste Wort an.', style: theme.textTheme.bodyMedium)
             else
               for (var index = 0; index < _orderedWords.length; index++)
                 Container(
-                  key: ValueKey(sequence ? 'german-sequence-row-$index' : 'german-alphabetical-row-$index'),
+                  key: ValueKey(listening ? 'german-listening-order-row-$index' : sequence ? 'german-sequence-row-$index' : 'german-alphabetical-row-$index'),
                   padding: const EdgeInsets.symmetric(vertical: 6),
                   decoration: BoxDecoration(
                     border: Border(bottom: BorderSide(color: scheme.outlineVariant)),
@@ -1136,8 +1180,9 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
                 if (_task.requiresSpeech)
                   TextButton.icon(
                     key: const ValueKey('german-listening-replay-hint'),
-                    onPressed: () =>
-                        unawaited(_speakWithoutTiming(_task.spokenText!)),
+                    onPressed: GermanListeningOrderWorkbook.appliesTo(_task)
+                        ? (_listeningOrderPlaybackBusy ? null : () => unawaited(_playListeningOrder(widget.speak)))
+                        : () => unawaited(_speakWithoutTiming(_task.spokenText!)),
                     icon: const Icon(Icons.replay_rounded),
                     label: const Text('Aufgabe noch einmal anhören'),
                   ),
@@ -1308,6 +1353,10 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
   }
 
   Widget _buildWordOrder(BuildContext context) {
+    final isListeningSheet = GermanListeningOrderWorkbook.appliesTo(_task);
+    if (isListeningSheet && !_listeningOrderPlayed) {
+      return Text(_listeningOrderPlaybackBusy ? 'Der Hörtext wird abgespielt.' : 'Höre zuerst den Hörtext an.', key: const ValueKey('german-listening-order-wait'));
+    }
     final isSequenceSheet = GermanSequenceWorkbook.appliesTo(_task);
     final isSentenceSheet = GermanSentenceOrderWorkbook.appliesTo(_task);
     final isAlphabeticalSheet = GermanAlphabeticalWorkbook.appliesTo(_task);
@@ -1336,7 +1385,8 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
     for (final word in isAlphabeticalSheet
         ? GermanAlphabeticalWorkbook.sourceWords(_task)
         : isSentenceSheet ? GermanSentenceOrderWorkbook.sourceWords(_task)
-        : isSequenceSheet ? GermanSequenceWorkbook.sourceSteps(_task) : _presentedChoices()) {
+        : isSequenceSheet ? GermanSequenceWorkbook.sourceSteps(_task)
+        : isListeningSheet ? GermanListeningOrderWorkbook.mixed(_task, _presentedChoices()) : _presentedChoices()) {
       final used = remainingUsed[word] ?? 0;
       if (used > 0) {
         remainingUsed[word] = used - 1;
@@ -1347,7 +1397,9 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        if (isSequenceSheet)
+        if (isListeningSheet)
+          _buildAlphabeticalSheet(context, listening: true)
+        else if (isSequenceSheet)
           _buildAlphabeticalSheet(context, sequence: true)
         else if (!isAlphabeticalSheet && !isSentenceSheet)
         Container(
@@ -1370,7 +1422,9 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
           Text('Satzbausteine', style: Theme.of(context).textTheme.titleMedium),
         if (isSequenceSheet && available.isNotEmpty)
           Text('Arbeitsschritte', style: Theme.of(context).textTheme.titleMedium),
-        SizedBox(height: isAlphabeticalSheet || isSentenceSheet || isSequenceSheet ? 8 : 16),
+        if (isListeningSheet && available.isNotEmpty)
+          Text('Gehörte Teile', style: Theme.of(context).textTheme.titleMedium),
+        SizedBox(height: isAlphabeticalSheet || isSentenceSheet || isSequenceSheet || isListeningSheet ? 8 : 16),
         Wrap(
           spacing: 10,
           runSpacing: 10,

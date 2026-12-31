@@ -4,6 +4,7 @@ import 'german_basic_word_workbook.dart';
 import 'german_alphabetical_workbook.dart';
 import 'german_sentence_order_workbook.dart';
 import 'german_sequence_workbook.dart';
+import 'german_listening_order_workbook.dart';
 import 'german_direct_speech_template.dart';
 import 'german_spelling_transform.dart';
 import 'german_verb_gap.dart';
@@ -532,6 +533,26 @@ class GermanSupportCatalog {
     GermanSequenceError? error, {
     required bool second,
   }) {
+    if (GermanListeningOrderWorkbook.appliesTo(task)) {
+      final presentation = task.competencyId == GermanCompetencyId.presentationStructure;
+      return switch (error) {
+        GermanSequenceError.beginning => presentation
+            ? (second
+                ? 'Hör den Vortrag erneut. Achte diesmal nur darauf, wie er beginnt. Vergleiche den Einstieg mit deiner ersten Auswahl.'
+                : 'Hör noch einmal auf den Einstieg des Vortrags.')
+            : (second
+                ? 'Hör die Geschichte erneut. Achte zuerst darauf, was am Anfang passiert, bevor du über die weiteren Ereignisse nachdenkst.'
+                : 'Hör noch einmal auf den Anfang der Geschichte.'),
+        GermanSequenceError.laterDependency => presentation
+            ? (second
+                ? 'Hör auf die Übergänge im Vortrag. Notiere dir im Kopf, welcher Teil als Nächstes angekündigt wird und wie der Vortrag endet.'
+                : 'Prüfe die Übergänge zwischen den gehörten Vortragsteilen.')
+            : (second
+                ? 'Hör auf Wörter wie zuerst, danach und zum Schluss. Achte darauf, wie die Ereignisse tatsächlich nacheinander erzählt werden.'
+                : 'Prüfe, welches Ereignis im Hörtext als Nächstes kam.'),
+        null => null,
+      };
+    }
     if (!GermanSequenceWorkbook.appliesTo(task)) return null;
     return switch (error) {
       GermanSequenceError.beginning => second
