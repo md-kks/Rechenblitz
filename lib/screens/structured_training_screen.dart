@@ -73,7 +73,7 @@ class _StructuredTrainingScreenState extends State<StructuredTrainingScreen>
         mode: widget.mode,
         taskKey: current.key,
         answer: current.answer,
-        maxValue: LengthConversionGiven.fromTaskKey(current.key)?.publicMax??current.maxAnswerValue ?? widget.controller.effectiveMaxValue,
+        maxValue: UnitConversionGiven.fromTaskKey(current.key)?.publicMax??current.maxAnswerValue ?? widget.controller.effectiveMaxValue,
         wallValues: current.wallValues,
         hiddenWallIndex: current.hiddenWallIndex,
         choices: current.choices,
@@ -760,9 +760,9 @@ class _StructuredTrainingScreenState extends State<StructuredTrainingScreen>
                       height: shapeHeight,
                     ),
                   ],
-                  if (LengthConversionGiven.fromTaskKey(current.key) case final length?)
+                  if (UnitConversionGiven.fromTaskKey(current.key) case final length?)
                     if (!(_checkpointsComplete&&useTouchInput&&_touchInteraction?.kind==TouchInteractionKind.unitConversionMachine)) ...[
-                      SizedBox(height:visualGap),WorkbookLengthConversion(given:length),
+                      SizedBox(height:visualGap),WorkbookUnitConversion.forGiven(given:length),
                     ],
                   if (MoneyGiven.fromTaskKey(current.key) case final givens?) ...[
                     SizedBox(height: sectionGap),
@@ -930,7 +930,7 @@ class _StructuredTrainingScreenState extends State<StructuredTrainingScreen>
                   ),
                 NumberAnswerPad(
                   key: ValueKey('${current.key}:$completed'),
-                  maxValue: LengthConversionGiven.fromTaskKey(current.key)?.publicMax??current.maxAnswerValue ??
+                  maxValue: UnitConversionGiven.fromTaskKey(current.key)?.publicMax??current.maxAnswerValue ??
                       widget.controller.effectiveMaxValue,
                   onAnswer: _answer,
                 ),

@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
 import '../models/length_conversion_given.dart';
 
-/// Open length ladder. The source number is given; intermediate and target
+/// Open conversion ladder. The source number is given; intermediate and target
 /// numbers are blank. Reference step factors only appear inside requested help.
-class WorkbookLengthConversion extends StatelessWidget{
-  const WorkbookLengthConversion({super.key,required this.given,this.reference=false});
-  final LengthConversionGiven given;
+class WorkbookUnitConversion extends StatelessWidget{
+  const WorkbookUnitConversion({super.key,required this.given,this.reference=false});
+  final UnitConversionGiven given;
+  static Widget forGiven({Key? key,required UnitConversionGiven given,bool reference=false})=>
+    given is LengthConversionGiven?WorkbookLengthConversion(key:key,given:given,reference:reference)
+      :WorkbookUnitConversion(key:key,given:given,reference:reference);
   final bool reference;
   @override
   Widget build(BuildContext context){
@@ -43,8 +46,60 @@ class WorkbookLengthConversion extends StatelessWidget{
             Padding(padding:const EdgeInsets.all(4),child:step(i,vertical)),
         ],
       ];
-      return vertical?Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:children)
+      final ladder=vertical?Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:children)
           :Row(crossAxisAlignment:CrossAxisAlignment.center,children:children);
+      if(given is LengthConversionGiven)return ladder;
+      return Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
+        Text(given.dimension=='Masse'?'Dieselbe Masse':'Dasselbe Fassungsvermögen',textAlign:TextAlign.center),
+        const SizedBox(height:6),ladder,
+        if(reference)...[
+          const SizedBox(height:8),WorkbookThousandReference(given:given),
+        ],
+      ]);
     });
+  }
+}
+
+/// Existing widget type retained for length previews and regression tests.
+class WorkbookLengthConversion extends WorkbookUnitConversion{
+  const WorkbookLengthConversion({super.key,required super.given,super.reference});
+}
+
+/// One large reference unit as ten equal packages of 100 small units.
+/// This is a general relation, never the number for the current exercise.
+class WorkbookThousandReference extends StatelessWidget{
+  const WorkbookThousandReference({super.key,required this.given});
+  final UnitConversionGiven given;
+  @override
+  Widget build(BuildContext context){
+    final colors=Theme.of(context).colorScheme;
+    return Column(key:const ValueKey('workbook-thousand-reference'),
+      crossAxisAlignment:CrossAxisAlignment.start,children:[
+        Text('Beispiel für 1 ${given.from}',style:const TextStyle(fontWeight:FontWeight.w800)),
+        const SizedBox(height:4),
+        LayoutBuilder(builder:(context,constraints){
+          // Exactly ten equal pieces, arranged in two groups of five.
+          final width=constraints.maxWidth;
+          final piece=width/5;
+          return Column(children:[
+            for(var row=0;row<2;row++)Row(children:[
+              for(var col=0;col<5;col++)
+                SizedBox(width:piece,height:28,child:Container(
+                  key:ValueKey('workbook-thousand-piece-${row*5+col}'),
+                  margin:const EdgeInsets.all(2),
+                  decoration:BoxDecoration(
+                    border:Border.all(color:colors.outline),
+                    color:colors.secondaryContainer,
+                    borderRadius:BorderRadius.circular(3),
+                  ),
+                  child:Icon(given.dimension=='Masse'?Icons.square_outlined:Icons.water_drop_outlined,size:16),
+                )),
+            ]),
+          ]);
+        }),
+        Text('Jeder Abschnitt steht für 100 ${given.to}.',
+          style:const TextStyle(fontWeight:FontWeight.w700)),
+        const Text('Nutze dieses Bündelprinzip für die gegebene Anzahl großer Einheiten.'),
+      ]);
   }
 }

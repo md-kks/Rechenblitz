@@ -4093,12 +4093,12 @@ class _TouchAnswerInteractionState extends State<TouchAnswerInteraction> {
         : 0;
     final expected = widget.plan.expectedAnswer ?? 0;
     final relationCorrect = selectedConversionChoice == correctChoice;
-    final length=LengthConversionGiven.fromTaskKey(widget.plan.taskKey);
+    final length=UnitConversionGiven.fromTaskKey(widget.plan.taskKey);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if(length!=null) WorkbookLengthConversion(key:const ValueKey('touch-conversion-relation'),given:length)
+        if(length!=null) WorkbookUnitConversion.forGiven(key:const ValueKey('touch-conversion-relation'),given:length)
         else Card(
           key: const ValueKey('touch-conversion-relation'),
           margin: EdgeInsets.zero,

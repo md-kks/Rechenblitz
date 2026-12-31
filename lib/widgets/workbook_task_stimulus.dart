@@ -56,9 +56,9 @@ class WorkbookTaskStimulus {
       );
     }
     if (retainedFieldsOnly) return null;
-    final length=LengthConversionGiven.fromTaskKey(taskKey);
+    final length=UnitConversionGiven.fromTaskKey(taskKey);
     if(length!=null&&activeTouch!=TouchInteractionKind.unitConversionMachine){
-      return WorkbookLengthConversion(key:const ValueKey('workbook-given-length-conversion'),given:length);
+      return WorkbookUnitConversion.forGiven(key:ValueKey(length is LengthConversionGiven?'workbook-given-length-conversion':'workbook-given-unit-conversion'),given:length);
     }
     final bag=ProbabilityBagGiven.fromTaskKey(taskKey);
     if(bag!=null&&activeTouch!=TouchInteractionKind.probabilityBagComparison){

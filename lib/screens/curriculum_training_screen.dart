@@ -102,7 +102,7 @@ class _CurriculumTrainingScreenState extends State<CurriculumTrainingScreen>
       mode: _generationMode,
       taskKey: current.key,
       answer: current.answer,
-      maxValue: LengthConversionGiven.fromTaskKey(current.key)?.publicMax??current.maxAnswerValue ?? _sessionNumberRange.maxValue,
+      maxValue: UnitConversionGiven.fromTaskKey(current.key)?.publicMax??current.maxAnswerValue ?? _sessionNumberRange.maxValue,
       choices: current.choices,
       answerSuffix: current.answerSuffix,
       targetCompetency: widget.targetCompetency,
@@ -1036,9 +1036,9 @@ class _CurriculumTrainingScreenState extends State<CurriculumTrainingScreen>
                   if (!(_checkpointsComplete&&useTouchInput&&_touchInteraction?.kind==TouchInteractionKind.probabilityBagComparison)) ...[
                     SizedBox(height:visualGap),WorkbookProbabilityBag(given:bag),
                   ],
-                if (LengthConversionGiven.fromTaskKey(current.key) case final length?)
+                if (UnitConversionGiven.fromTaskKey(current.key) case final length?)
                   if (!(_checkpointsComplete&&useTouchInput&&_touchInteraction?.kind==TouchInteractionKind.unitConversionMachine)) ...[
-                    SizedBox(height:visualGap),WorkbookLengthConversion(given:length),
+                    SizedBox(height:visualGap),WorkbookUnitConversion.forGiven(given:length),
                   ],
                 if (current.hasBars &&
                     !(useTouchInput && _checkpointsComplete &&
@@ -1229,7 +1229,7 @@ class _CurriculumTrainingScreenState extends State<CurriculumTrainingScreen>
                 ] else ...[
                   NumberAnswerPad(
                     key: ValueKey('${current.key}:$completed'),
-                    maxValue: LengthConversionGiven.fromTaskKey(current.key)?.publicMax??current.maxAnswerValue ??
+                    maxValue: UnitConversionGiven.fromTaskKey(current.key)?.publicMax??current.maxAnswerValue ??
                         widget.controller.effectiveMaxValue,
                     onAnswer: _answer,
                   ),

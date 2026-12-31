@@ -64,7 +64,7 @@ class _RemediationScreenState extends State<RemediationScreen> {
     mode: current.mode,
     taskKey: current.sourceTaskKey,
     answer: current.answer,
-    maxValue: LengthConversionGiven.fromTaskKey(current.sourceTaskKey)?.publicMax??current.maxAnswerValue,
+    maxValue: UnitConversionGiven.fromTaskKey(current.sourceTaskKey)?.publicMax??current.maxAnswerValue,
     wallValues: current.wallValues,
     hiddenWallIndex: current.hiddenWallIndex,
     choices: current.choices,
@@ -441,7 +441,7 @@ class _RemediationScreenState extends State<RemediationScreen> {
                     (stimulus is WorkbookProbabilityBag || (useTouchInput&&_touchInteraction?.kind==TouchInteractionKind.probabilityBagComparison)),
               ),
               const SizedBox(height: 10),
-              _HintCard(text: LengthConversionGiven.fromTaskKey(current.sourceTaskKey)!=null ? 'Verfolge die Einheitenstufen und berechne jede offene Zahl selbst.' : MeasureFractionGiven.fromTaskKey(current.sourceTaskKey)==null ? current.hint : 'Teile die ganze Größe in vier gleich große Viertel. Bestimme den Wert eines Viertels und nimm den gefragten Anteil.'),
+              _HintCard(text: UnitConversionGiven.fromTaskKey(current.sourceTaskKey)!=null ? 'Verfolge die Einheitenstufen und berechne jede offene Zahl selbst.' : MeasureFractionGiven.fromTaskKey(current.sourceTaskKey)==null ? current.hint : 'Teile die ganze Größe in vier gleich große Viertel. Bestimme den Wert eines Viertels und nimm den gefragten Anteil.'),
             ],
             if (!autoHint && !showHint && stage != RemediationStage.check)
               TextButton.icon(
@@ -530,7 +530,7 @@ class _RemediationScreenState extends State<RemediationScreen> {
             ] else ...[
               NumberAnswerPad(
                 key: ValueKey('remediation:$index:${current.taskKey}'),
-                maxValue: LengthConversionGiven.fromTaskKey(current.sourceTaskKey)?.publicMax??current.maxAnswerValue,
+                maxValue: UnitConversionGiven.fromTaskKey(current.sourceTaskKey)?.publicMax??current.maxAnswerValue,
                 onAnswer: _answer,
               ),
               if (_touchInteraction != null)

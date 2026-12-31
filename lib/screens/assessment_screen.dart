@@ -115,7 +115,7 @@ class _AssessmentScreenState extends State<AssessmentScreen> {
         mode: current.mode,
         taskKey: current.taskKey,
         answer: current.answer,
-        maxValue: LengthConversionGiven.fromTaskKey(current.taskKey)?.publicMax??current.maxAnswerValue,
+        maxValue: UnitConversionGiven.fromTaskKey(current.taskKey)?.publicMax??current.maxAnswerValue,
         wallValues: current.wallValues,
         hiddenWallIndex: current.hiddenWallIndex,
         choices: current.choices,
@@ -322,7 +322,7 @@ class _AssessmentScreenState extends State<AssessmentScreen> {
             ] else ...[
               NumberAnswerPad(
                 key: ValueKey('assessment-answer-$index'),
-                maxValue: LengthConversionGiven.fromTaskKey(current.taskKey)?.publicMax??current.maxAnswerValue,
+                maxValue: UnitConversionGiven.fromTaskKey(current.taskKey)?.publicMax??current.maxAnswerValue,
                 onAnswer: _answer,
               ),
               if (_touchInteraction != null)

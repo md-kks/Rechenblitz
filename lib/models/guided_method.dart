@@ -4268,49 +4268,17 @@ class GuidedMethodFactory {
             : '$value × 10 ergibt den Zahlenwert in mm.',
       );
     }
-    if (key.startsWith('mass:kg:')) {
+    final conversion=UnitConversionGiven.fromTaskKey(key);
+    if(conversion!=null&&conversion is! LengthConversionGiven){
       return (
-        startUnit: 'kg',
-        targetUnit: 'g',
-        correctRelation: '1 kg = 1000 g',
-        choices: const [
-          '1 kg = 100 g',
-          '1 kg = 1000 g',
-          '1 kg = 10000 g',
+        startUnit:conversion.from,targetUnit:conversion.to,
+        correctRelation:'1 ${conversion.from} = ${conversion.factor} ${conversion.to}',
+        choices:[
+          '1 ${conversion.from} = 100 ${conversion.to}',
+          '1 ${conversion.from} = 1000 ${conversion.to}',
+          '1 ${conversion.from} = 10000 ${conversion.to}',
         ],
-        calculationHint: value == null
-            ? 'Von kg zu g wird der Zahlenwert mit 1000 multipliziert.'
-            : '$value × 1000 ergibt den Zahlenwert in g.',
-      );
-    }
-    if (key.startsWith('mass:t-kg:')) {
-      return (
-        startUnit: 't',
-        targetUnit: 'kg',
-        correctRelation: '1 t = 1000 kg',
-        choices: const [
-          '1 t = 100 kg',
-          '1 t = 1000 kg',
-          '1 t = 10000 kg',
-        ],
-        calculationHint: value == null
-            ? 'Von t zu kg wird der Zahlenwert mit 1000 multipliziert.'
-            : '$value × 1000 ergibt den Zahlenwert in kg.',
-      );
-    }
-    if (key.startsWith('volume:l:')) {
-      return (
-        startUnit: 'l',
-        targetUnit: 'ml',
-        correctRelation: '1 l = 1000 ml',
-        choices: const [
-          '1 l = 100 ml',
-          '1 l = 1000 ml',
-          '1 l = 10000 ml',
-        ],
-        calculationHint: value == null
-            ? 'Von l zu ml wird der Zahlenwert mit 1000 multipliziert.'
-            : '$value × 1000 ergibt den Zahlenwert in ml.',
+        calculationHint:'${conversion.source} × ${conversion.factor} = ? ${conversion.to}',
       );
     }
     if (key.startsWith('money:euro:')) {

@@ -399,7 +399,7 @@ class ErrorClassifier {
     if (actual == expected) return null;
     final parts = taskKey.split(':');
 
-    final length=LengthConversionGiven.fromTaskKey(taskKey);
+    final length=UnitConversionGiven.fromTaskKey(taskKey);
     if(length!=null){
       final relationship=observedLengthRelation?.split(' ');
       if(relationship!=null&&relationship.length==2){
@@ -417,13 +417,13 @@ class ErrorClassifier {
         return 'Wähle zuerst die Umrechnungsbeziehung und berechne danach deinen Zahlenwert.';
       }
       if(number==length.source){
-        return 'Dein Zahlenwert ist noch unverändert. Die Länge bleibt gleich, aber die Zahl hängt von der Einheit ab.';
+        return 'Dein Zahlenwert ist noch unverändert. Die Größe bleibt gleich, aber die Zahl hängt von der Einheit ab.';
       }
       if(length.stepFactors.length>1&&number==(length.dividing
           ?length.source~/length.stepFactors.first:length.source*length.stepFactors.first)){
         return 'Deine Zahl passt zur ersten Etappe. Prüfe auch den nächsten Schritt bis zur gesuchten Einheit.';
       }
-      return 'Prüfe die gewählte Beziehung und rechne den Zahlenwert noch einmal. Die Länge selbst bleibt unverändert.';
+      return 'Prüfe die gewählte Beziehung und rechne den Zahlenwert noch einmal. Die Größe selbst bleibt unverändert.';
     }
 
     final bag=ProbabilityBagGiven.fromTaskKey(taskKey);

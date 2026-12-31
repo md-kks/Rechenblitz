@@ -2682,14 +2682,14 @@ class _UnitLadderAid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final length=LengthConversionGiven.fromTaskKey(taskKey);
+    final length=UnitConversionGiven.fromTaskKey(taskKey);
     if(length!=null){
-      return Column(key:const ValueKey('help-length-conversion'),
+      return Column(key:ValueKey(length is LengthConversionGiven?'help-length-conversion':'help-unit-conversion'),
         crossAxisAlignment:CrossAxisAlignment.start,children:[
-        const _AidLabel(title:'Dieselbe Länge in anderer Einheit',
-          text:'Verfolge die Etappen in der vorgegebenen Richtung. Die Längen sind gleich; nur die Anzahl der Einheiten ändert sich.'),
+        const _AidLabel(title:'Dieselbe Größe in anderer Einheit',
+          text:'Verfolge die Etappen in der vorgegebenen Richtung. Die Größe bleibt gleich; nur die Anzahl der Einheiten ändert sich.'),
         const SizedBox(height:8),
-        WorkbookLengthConversion(given:length,reference:true),
+        WorkbookUnitConversion.forGiven(given:length,reference:true),
         const Text('Nutze die Beziehungen und berechne jede offene Zahl selbst.'),
       ]);
     }

@@ -994,38 +994,21 @@ class TouchInteractionPlan {
     if (mode == TrainingMode.advancedMeasures || mode == TrainingMode.measures) {
       final parts = taskKey.split(':');
       final source = int.tryParse(parts.isEmpty ? '' : parts.last);
-      String? startUnit;
-      String? targetUnit;
-      String? operation;
-      int? factor;
-      if (taskKey.startsWith('measure:convert:dm-cm:')) {
-        startUnit = 'dm'; targetUnit = 'cm'; operation = 'multiply'; factor = 10;
-      } else if (taskKey.startsWith('measure:convert:m-cm:')) {
-        startUnit = 'm'; targetUnit = 'cm'; operation = 'multiply'; factor = 100;
-      } else if (taskKey.startsWith('measure:convert:cm-mm:')) {
-        startUnit = 'cm'; targetUnit = 'mm'; operation = 'multiply'; factor = 10;
-      } else if (taskKey.startsWith('measure:convert:cm-m:')) {
-        startUnit = 'cm'; targetUnit = 'm'; operation = 'divide'; factor = 100;
-      } else if (taskKey.startsWith('length:m:')) {
-        startUnit = 'm'; targetUnit = 'cm'; operation = 'multiply'; factor = 100;
-      } else if (taskKey.startsWith('length:km:')) {
-        startUnit = 'km'; targetUnit = 'm'; operation = 'multiply'; factor = 1000;
-      } else if (taskKey.startsWith('length:cm-mm:')) {
-        startUnit = 'cm'; targetUnit = 'mm'; operation = 'multiply'; factor = 10;
-      } else if (taskKey.startsWith('mass:kg:')) {
-        startUnit = 'kg'; targetUnit = 'g'; operation = 'multiply'; factor = 1000;
-      } else if (taskKey.startsWith('mass:t-kg:')) {
-        startUnit = 't'; targetUnit = 'kg'; operation = 'multiply'; factor = 1000;
-      } else if (taskKey.startsWith('volume:l:')) {
-        startUnit = 'l'; targetUnit = 'ml'; operation = 'multiply'; factor = 1000;
-      } else if (taskKey.startsWith('money:euro:')) {
-        startUnit = '€'; targetUnit = 'ct'; operation = 'multiply'; factor = 100;
-      } else if (taskKey.startsWith('time:min:')) {
-        startUnit = 'min'; targetUnit = 'h'; operation = 'divide'; factor = 60;
-      } else if (taskKey.startsWith('time:seconds:min-to-sec:')) {
-        startUnit = 'min'; targetUnit = 's'; operation = 'multiply'; factor = 60;
-      } else if (taskKey.startsWith('time:seconds:sec-to-min:')) {
-        startUnit = 's'; targetUnit = 'min'; operation = 'divide'; factor = 60;
+      final given=UnitConversionGiven.fromTaskKey(taskKey);
+      String? startUnit=given?.from;
+      String? targetUnit=given?.to;
+      String? operation=given==null?null:given.dividing?'divide':'multiply';
+      int? factor=given?.factor;
+      if(given==null){
+        if (taskKey.startsWith('money:euro:')) {
+          startUnit = '€'; targetUnit = 'ct'; operation = 'multiply'; factor = 100;
+        } else if (taskKey.startsWith('time:min:')) {
+          startUnit = 'min'; targetUnit = 'h'; operation = 'divide'; factor = 60;
+        } else if (taskKey.startsWith('time:seconds:min-to-sec:')) {
+          startUnit = 'min'; targetUnit = 's'; operation = 'multiply'; factor = 60;
+        } else if (taskKey.startsWith('time:seconds:sec-to-min:')) {
+          startUnit = 's'; targetUnit = 'min'; operation = 'divide'; factor = 60;
+        }
       }
       if (source != null && startUnit != null && targetUnit != null && operation != null && factor != null) {
         final symbol = operation == 'multiply' ? '×' : '÷';
@@ -1051,7 +1034,7 @@ class TouchInteractionPlan {
           answerChoices: relationOptions,
           correctSelectionIndexes: <int>[correctIndex],
           expectedAnswer: answer,
-          maxValue: LengthConversionGiven.fromTaskKey(taskKey)?.publicMax ?? maxValue,
+          maxValue: given?.publicMax ?? maxValue,
         );
       }
     }
