@@ -20,6 +20,7 @@ import '../widgets/independent_step_card.dart';
 import '../widgets/number_answer_pad.dart';
 import '../widgets/round_completion_dialog.dart';
 import '../widgets/touch_answer_interaction.dart';
+import '../widgets/workbook_task_panel.dart';
 
 class StructuredTrainingScreen extends StatefulWidget {
   const StructuredTrainingScreen({
@@ -684,82 +685,86 @@ class _StructuredTrainingScreenState extends State<StructuredTrainingScreen>
                 style: Theme.of(context).textTheme.bodySmall,
               ),
               SizedBox(height: topGap),
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
+              WorkbookTaskPanel(
                 children: [
-                  Expanded(
-                    child: Text(
-                      current.prompt,
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        fontSize: promptFontSize,
-                        height: 1.25,
-                        fontWeight: FontWeight.w800,
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        child: Text(
+                          current.prompt,
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontSize: promptFontSize,
+                            height: 1.25,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                      ),
+                      IconButton(
+                        tooltip: 'Aufgabe vorlesen',
+                        onPressed: () =>
+                            widget.controller.speakOnDemand(current.prompt),
+                        icon: const Icon(Icons.volume_up_outlined),
+                      ),
+                    ],
+                  ),
+                  if (current.hasRepresentationVisual) ...[
+                    SizedBox(height: visualGap),
+                    _RepresentationVisual(exercise: current),
+                  ],
+                  if (current.isNumberWall &&
+                      (!_checkpointsComplete ||
+                          !useTouchInput ||
+                          _touchInteraction == null)) ...[
+                    SizedBox(height: visualGap),
+                    _NumberWall(exercise: current),
+                  ],
+                  if (current.hasClock) ...[
+                    SizedBox(height: visualGap),
+                    Center(
+                      child: SizedBox(
+                        width: clockSize,
+                        height: clockSize,
+                        child: CustomPaint(
+                          painter: _ClockPainter(
+                            hour: current.clockHour!,
+                            minute: current.clockMinute!,
+                            color: Theme.of(context).colorScheme.onSurface,
+                            accent: Theme.of(context).colorScheme.primary,
+                          ),
+                        ),
                       ),
                     ),
-                  ),
-                  IconButton(
-                    tooltip: 'Aufgabe vorlesen',
-                    onPressed: () =>
-                        widget.controller.speakOnDemand(current.prompt),
-                    icon: const Icon(Icons.volume_up_outlined),
-                  ),
+                  ],
+                  if (current.shape != null) ...[
+                    SizedBox(height: visualGap),
+                    Center(
+                      child: SizedBox(
+                        width: shapeWidth,
+                        height: shapeHeight,
+                        child: CustomPaint(
+                          painter: _ShapePainter(
+                            shape: current.shape!,
+                            color: Theme.of(context).colorScheme.primary,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                  if (current.hasMoneyVisual) ...[
+                    SizedBox(height: sectionGap),
+                    Wrap(
+                      alignment: WrapAlignment.center,
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: current.moneyPartsCents!
+                          .map((value) => _MoneyPiece(cents: value))
+                          .toList(),
+                    ),
+                  ],
                 ],
               ),
-              if (current.hasRepresentationVisual) ...[
-                SizedBox(height: visualGap),
-                _RepresentationVisual(exercise: current),
-              ],
-              if (current.isNumberWall &&
-                  (!_checkpointsComplete ||
-                      !useTouchInput ||
-                      _touchInteraction == null)) ...[
-                SizedBox(height: visualGap),
-                _NumberWall(exercise: current),
-              ],
-              if (current.hasClock) ...[
-                SizedBox(height: visualGap),
-                Center(
-                  child: SizedBox(
-                    width: clockSize,
-                    height: clockSize,
-                    child: CustomPaint(
-                      painter: _ClockPainter(
-                        hour: current.clockHour!,
-                        minute: current.clockMinute!,
-                        color: Theme.of(context).colorScheme.onSurface,
-                        accent: Theme.of(context).colorScheme.primary,
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-              if (current.shape != null) ...[
-                SizedBox(height: visualGap),
-                Center(
-                  child: SizedBox(
-                    width: shapeWidth,
-                    height: shapeHeight,
-                    child: CustomPaint(
-                      painter: _ShapePainter(
-                        shape: current.shape!,
-                        color: Theme.of(context).colorScheme.primary,
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-              if (current.hasMoneyVisual) ...[
-                SizedBox(height: sectionGap),
-                Wrap(
-                  alignment: WrapAlignment.center,
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: current.moneyPartsCents!
-                      .map((value) => _MoneyPiece(cents: value))
-                      .toList(),
-                ),
-              ],
               if (current.hasCheckpoints && !_checkpointsComplete) ...[
                 SizedBox(height: sectionGap),
                 IndependentStepCard(

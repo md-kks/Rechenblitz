@@ -91,15 +91,22 @@ class _NumberAnswerPadState extends State<NumberAnswerPad> {
                 vertical: compact ? 6 : 10,
               ),
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(compact ? 14 : 18),
-                color: Theme.of(context).colorScheme.surfaceContainerHighest,
+                borderRadius: BorderRadius.circular(4),
+                border: Border.all(
+                  color: Theme.of(context).colorScheme.outline,
+                ),
+                color: Theme.of(context).colorScheme.surface,
               ),
               child: Text(
                 input.isEmpty ? 'Antwort eingeben' : input,
                 style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                      fontSize: compact ? 24 : null,
-                      fontWeight: FontWeight.w800,
-                    ),
+                  fontSize: compact ? 24 : null,
+                  fontWeight: FontWeight.w800,
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                  color: input.isEmpty
+                      ? Theme.of(context).colorScheme.onSurfaceVariant
+                      : Theme.of(context).colorScheme.onSurface,
+                ),
               ),
             ),
             SizedBox(height: compact ? 7 : 12),

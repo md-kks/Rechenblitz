@@ -111,6 +111,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byType(TrainingScreen), findsOneWidget);
+      expect(find.byKey(const ValueKey('workbook-task-paper')), findsOneWidget);
       expect(tester.takeException(), isNull);
     },
   );
@@ -133,6 +134,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byType(StructuredTrainingScreen), findsOneWidget);
+      expect(find.byKey(const ValueKey('workbook-task-paper')), findsOneWidget);
       expect(tester.takeException(), isNull);
     },
   );
@@ -156,6 +158,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byType(CurriculumTrainingScreen), findsOneWidget);
+      expect(find.byKey(const ValueKey('workbook-task-paper')), findsOneWidget);
       expect(tester.takeException(), isNull);
     },
   );

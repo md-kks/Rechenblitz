@@ -23,6 +23,7 @@ import '../widgets/independent_step_card.dart';
 import '../widgets/number_answer_pad.dart';
 import '../widgets/round_completion_dialog.dart';
 import '../widgets/touch_answer_interaction.dart';
+import '../widgets/workbook_task_panel.dart';
 
 class CurriculumTrainingScreen extends StatefulWidget {
   const CurriculumTrainingScreen({
@@ -932,51 +933,55 @@ class _CurriculumTrainingScreenState extends State<CurriculumTrainingScreen>
               ),
             ],
             SizedBox(height: topGap),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
+            WorkbookTaskPanel(
               children: [
-                Expanded(
-                  child: Text(
-                    current.prompt,
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontSize: promptFontSize,
-                      height: 1.3,
-                      fontWeight: FontWeight.w800,
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: Text(
+                        current.prompt,
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontSize: promptFontSize,
+                          height: 1.3,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
                     ),
+                    IconButton(
+                      tooltip: 'Aufgabe vorlesen',
+                      onPressed: () =>
+                          widget.controller.speakOnDemand(current.prompt),
+                      icon: const Icon(Icons.volume_up_outlined),
+                    ),
+                  ],
+                ),
+                if (current.key.startsWith('geomrel:') &&
+                    !(useTouchInput &&
+                        _touchInteraction?.kind ==
+                            TouchInteractionKind.geometryRelationChoice)) ...[
+                  SizedBox(height: visualGap),
+                  GeometryRelationVisual(taskKey: current.key),
+                ],
+                if (current.hasBars &&
+                    !(useTouchInput &&
+                        _touchInteraction?.kind ==
+                            TouchInteractionKind.dataChartSelection)) ...[
+                  SizedBox(height: visualGap),
+                  _BarChart(bars: current.bars!),
+                ],
+                if (current.hasCubeNet &&
+                    !(useTouchInput &&
+                        _touchInteraction?.kind == TouchInteractionKind.cubeNetFoldChoice)) ...[
+                  SizedBox(height: visualGap),
+                  _CubeNetView(
+                    cells: current.cubeNetCells!,
+                    labels: current.cubeNetLabels ?? const <GridCell, String>{},
                   ),
-                ),
-                IconButton(
-                  tooltip: 'Aufgabe vorlesen',
-                  onPressed: () =>
-                      widget.controller.speakOnDemand(current.prompt),
-                  icon: const Icon(Icons.volume_up_outlined),
-                ),
+                ],
               ],
             ),
-            if (current.key.startsWith('geomrel:') &&
-                !(useTouchInput &&
-                    _touchInteraction?.kind ==
-                        TouchInteractionKind.geometryRelationChoice)) ...[
-              SizedBox(height: visualGap),
-              GeometryRelationVisual(taskKey: current.key),
-            ],
-            if (current.hasBars &&
-                !(useTouchInput &&
-                    _touchInteraction?.kind ==
-                        TouchInteractionKind.dataChartSelection)) ...[
-              SizedBox(height: visualGap),
-              _BarChart(bars: current.bars!),
-            ],
-            if (current.hasCubeNet &&
-                !(useTouchInput &&
-                    _touchInteraction?.kind == TouchInteractionKind.cubeNetFoldChoice)) ...[
-              SizedBox(height: visualGap),
-              _CubeNetView(
-                cells: current.cubeNetCells!,
-                labels: current.cubeNetLabels ?? const <GridCell, String>{},
-              ),
-            ],
             SizedBox(height: sectionGap),
             if (!_checkpointsComplete) ...[
               IndependentStepCard(

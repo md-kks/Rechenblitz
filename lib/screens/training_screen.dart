@@ -19,6 +19,7 @@ import '../widgets/independent_step_card.dart';
 import '../widgets/number_answer_pad.dart';
 import '../widgets/round_completion_dialog.dart';
 import '../widgets/touch_answer_interaction.dart';
+import '../widgets/workbook_task_panel.dart';
 
 class TrainingScreen extends StatefulWidget {
   const TrainingScreen({
@@ -1047,33 +1048,38 @@ class _TrainingScreenState extends State<TrainingScreen>
                     ),
                   ],
                   SizedBox(height: largeGap),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
+                  WorkbookTaskPanel(
+                    squared: true,
                     children: [
-                      Flexible(
-                        child: widget.mode == TrainingMode.numberFriends
-                            ? Text(
-                                '${current.result} = ${current.a} + ?',
-                                textAlign: TextAlign.center,
-                                style: TextStyle(
-                                  fontSize: numberFriendFontSize,
-                                  fontWeight: FontWeight.w800,
-                                ),
-                              )
-                            : Text(
-                                '${current.a} ${current.symbol} ${current.b} = ?',
-                                textAlign: TextAlign.center,
-                                style: TextStyle(
-                                  fontSize: taskFontSize,
-                                  fontWeight: FontWeight.w800,
-                                ),
-                              ),
-                      ),
-                      IconButton(
-                        tooltip: 'Aufgabe vorlesen',
-                        onPressed: () =>
-                            widget.controller.speakOnDemand(_spokenTask),
-                        icon: const Icon(Icons.volume_up_outlined),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Flexible(
+                            child: widget.mode == TrainingMode.numberFriends
+                                ? Text(
+                                    '${current.result} = ${current.a} + ?',
+                                    textAlign: TextAlign.center,
+                                    style: TextStyle(
+                                      fontSize: numberFriendFontSize,
+                                      fontWeight: FontWeight.w800,
+                                    ),
+                                  )
+                                : Text(
+                                    '${current.a} ${current.symbol} ${current.b} = ?',
+                                    textAlign: TextAlign.center,
+                                    style: TextStyle(
+                                      fontSize: taskFontSize,
+                                      fontWeight: FontWeight.w800,
+                                    ),
+                                  ),
+                          ),
+                          IconButton(
+                            tooltip: 'Aufgabe vorlesen',
+                            onPressed: () =>
+                                widget.controller.speakOnDemand(_spokenTask),
+                            icon: const Icon(Icons.volume_up_outlined),
+                          ),
+                        ],
                       ),
                     ],
                   ),
