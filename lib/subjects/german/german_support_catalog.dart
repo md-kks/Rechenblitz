@@ -1,5 +1,6 @@
 import 'german_competency.dart';
 import 'german_compound_error.dart';
+import 'german_direct_speech_template.dart';
 import 'german_competency_catalog.dart';
 import 'german_foundation_diagnostics.dart';
 import 'german_mistake_kind.dart';
@@ -308,11 +309,56 @@ class GermanSupportCatalog {
     };
   }
 
+  static String? directSpeechHint(
+    GermanTask task,
+    GermanDirectSpeechError? error, {
+    required bool second,
+  }) {
+    final template = GermanDirectSpeechTemplate.forTask(task);
+    if (template == null) return null;
+    return switch (error) {
+      GermanDirectSpeechError.incomplete => second
+          ? 'Lies den ganzen Satz. Prüfe, wo der Redebegleitsatz steht '
+              'und wo die wörtliche Rede beginnt und endet.'
+          : 'Prüfe, ob du alle offenen Zeichenstellen ausgefüllt hast.',
+      GermanDirectSpeechError.opening => second
+          ? 'Schau auf den Begleitsatz vor der Rede: Er kündigt an, was '
+              'gesagt wird. Welches Zeichen leitet die Rede ein?'
+          : 'Prüfe zuerst die Zeichen zwischen Begleitsatz und Rede.',
+      GermanDirectSpeechError.closing => template.beforeSpeech
+          ? (second
+              ? 'Frage dich, ob in der Rede etwas gefragt, ausgerufen '
+                  'oder erzählt wird. Prüfe dann, wo die Rede endet.'
+              : 'Prüfe, welches Satzzeichen zur Rede passt und wo ihre '
+                  'schließenden Anführungszeichen stehen.')
+          : (second
+              ? 'Bei nachgestelltem Begleitsatz bleibt ein Frage- oder '
+                  'Ausrufezeichen in der Rede. Ein Punkt der Rede entfällt. '
+                  'Prüfe die Trennung zum Begleitsatz und dessen Satzende.'
+              : 'Prüfe die Zeichen am Ende der Rede und den Übergang '
+                  'zum nachgestellten Begleitsatz.'),
+      GermanDirectSpeechError.transition => second
+          ? 'Lies erst die wörtliche Rede, dann den nachgestellten '
+              'Begleitsatz. Welches Zeichen trennt beide? Prüfe die '
+              'Stelle direkt nach den schließenden Anführungszeichen.'
+          : 'Prüfe, wie du die wörtliche Rede vom folgenden Begleitsatz trennst.',
+      GermanDirectSpeechError.both => second
+          ? 'Prüfe erst den Übergang vom Begleitsatz zur Rede. Lies danach '
+              'die Rede selbst: Welches Zeichen passt zu ihrer Satzart, '
+              'und wo endet sie?'
+          : 'Prüfe beide Zeichenstellen getrennt: Beginn und Ende der Rede.',
+      null => null,
+    };
+  }
+
   static String firstHintForTask(
     GermanTask task, {
     GermanMistakeKind? mistakeKind,
     GermanCompoundError? compoundError,
+    GermanDirectSpeechError? directSpeechError,
   }) {
+    final speech = directSpeechHint(task, directSpeechError, second: false);
+    if (speech != null) return speech;
     final compound = compoundHint(task, compoundError, second: false);
     if (compound != null) return compound;
     final grammarHint = _inlineGrammarHint(task, mistakeKind, second: false);
@@ -424,7 +470,10 @@ class GermanSupportCatalog {
     GermanTask task, {
     GermanMistakeKind? mistakeKind,
     GermanCompoundError? compoundError,
+    GermanDirectSpeechError? directSpeechError,
   }) {
+    final speech = directSpeechHint(task, directSpeechError, second: true);
+    if (speech != null) return speech;
     final compound = compoundHint(task, compoundError, second: true);
     if (compound != null) return compound;
     final grammarHint = _inlineGrammarHint(task, mistakeKind, second: true);

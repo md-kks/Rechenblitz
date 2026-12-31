@@ -1,5 +1,6 @@
 import '../../core/grade_level.dart';
 import 'german_compound_error.dart';
+import 'german_direct_speech_template.dart';
 import 'german_mistake_kind.dart';
 import 'german_session.dart';
 import 'german_task.dart';
@@ -17,6 +18,7 @@ class GermanRoundDraft {
     this.currentFirstMistakeKind,
     this.currentLastMistakeKind,
     this.currentCompoundError,
+    this.currentDirectSpeechError,
     this.currentAnswer = '',
     this.currentOrderedWords = const <String>[],
     this.currentReadAloudUsed = false,
@@ -36,6 +38,7 @@ class GermanRoundDraft {
   final GermanMistakeKind? currentFirstMistakeKind;
   final GermanMistakeKind? currentLastMistakeKind;
   final GermanCompoundError? currentCompoundError;
+  final GermanDirectSpeechError? currentDirectSpeechError;
   final String currentAnswer;
   final List<String> currentOrderedWords;
   final bool currentReadAloudUsed;
@@ -84,6 +87,8 @@ class GermanRoundDraft {
       'currentLastMistakeKind': currentLastMistakeKind!.name,
     if (currentCompoundError != null)
       'currentCompoundError': currentCompoundError!.name,
+    if (currentDirectSpeechError != null)
+      'currentDirectSpeechError': currentDirectSpeechError!.name,
     'currentAnswer': currentAnswer,
     'currentOrderedWords': currentOrderedWords,
     'currentReadAloudUsed': currentReadAloudUsed,
@@ -118,6 +123,7 @@ class GermanRoundDraft {
         json['currentLastMistakeKind'],
       ),
       currentCompoundError: _parseCompoundError(json['currentCompoundError']),
+      currentDirectSpeechError: _parseDirectSpeechError(json['currentDirectSpeechError']),
       currentAnswer: json['currentAnswer'] as String? ?? '',
       currentOrderedWords: rawOrderedWords is List<dynamic>
           ? rawOrderedWords.whereType<String>().toList(growable: false)
@@ -126,6 +132,13 @@ class GermanRoundDraft {
       assignmentPayload: json['assignmentPayload'] as String?,
       sessionKind: _parseSessionKind(json['sessionKind']),
     );
+  }
+
+  static GermanDirectSpeechError? _parseDirectSpeechError(Object? raw) {
+    for (final value in GermanDirectSpeechError.values) {
+      if (value.name == raw) return value;
+    }
+    return null;
   }
 
   static GermanCompoundError? _parseCompoundError(Object? raw) {
