@@ -1191,6 +1191,97 @@ void main() {
       matchesGoldenFile('goldens/dot-satzbau.png'),
     );
   });
+  testWidgets('full geometry relation workbook screen preview', (tester) async {
+    screen(tester);
+    final controller = AppController();
+    await controller.load();
+    controller.gradeLevel = GradeLevel.third;
+    controller.numberRange = NumberRangeLevel.thousand;
+    const exercise = CurriculumExercise(
+      mode: TrainingMode.geometryRelations,
+      prompt:
+          'Wie heißt die Strecke, die von einem Randpunkt durch den Mittelpunkt zum gegenüberliegenden Randpunkt führt?',
+      answer: 1,
+      hint: 'Prüfe Anfang und Ende.',
+      key: 'geomrel:circle:diameter:third',
+      choices: ['Radius', 'Durchmesser', 'Mittelpunkt'],
+    );
+    await tester.pumpWidget(
+      RepaintBoundary(
+        key: screenshotKey,
+        child: MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: theme(LearningSubject.mathematics),
+          home: CurriculumTrainingScreen(
+            controller: controller,
+            mode: TrainingMode.geometryRelations,
+            targetTasks: 1,
+            exerciseGenerator: _FixedCurriculumExercise(exercise),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tapVisible(
+      tester,
+      find.byKey(const ValueKey('touch-geometry-option-2')),
+    );
+    await tapVisible(
+      tester,
+      find.byKey(const ValueKey('touch-geometry-submit')),
+    );
+    expect(find.textContaining('einzelnen Punkt'), findsOneWidget);
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, 700));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    await expectLater(
+      find.byKey(screenshotKey),
+      matchesGoldenFile('goldens/dot-geometriebeziehungen.png'),
+    );
+  });
+  testWidgets('full written sequence workbook screen preview', (tester) async {
+    screen(tester);
+    final task = GermanTaskCatalog.tasks.firstWhere(
+      (task) => task.id == 'g3-sequence-tea-order',
+    );
+    await tester.pumpWidget(
+      RepaintBoundary(
+        key: screenshotKey,
+        child: MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: theme(LearningSubject.german),
+          home: GermanTrainingScreen(
+            gradeLevel: task.recommendedFromGrade,
+            tasks: [task],
+            speak: (_) async {},
+            now: () => DateTime(2026, 12, 31),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    for (final step in [
+      'Wasser erhitzen.',
+      'Tee ziehen lassen.',
+      'Teebeutel in die Tasse legen.',
+      'Heißes Wasser eingießen.',
+    ]) {
+      await tapVisible(tester, find.widgetWithText(FilledButton, step));
+    }
+    await tapVisible(
+      tester,
+      find.byKey(const ValueKey('german-word-order-submit')),
+    );
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, 900));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('german-sequence-sheet')), findsOneWidget);
+    expect(find.text('Tee ziehen lassen.'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await expectLater(
+      find.byKey(screenshotKey),
+      matchesGoldenFile('goldens/dot-textreihenfolge.png'),
+    );
+  });
 }
 
 class _FixedCurriculumExercise extends CurriculumExerciseGenerator {
