@@ -1,6 +1,7 @@
 import 'german_competency.dart';
 import 'german_compound_error.dart';
 import 'german_direct_speech_template.dart';
+import 'german_spelling_transform.dart';
 import 'german_competency_catalog.dart';
 import 'german_foundation_diagnostics.dart';
 import 'german_mistake_kind.dart';
@@ -351,12 +352,71 @@ class GermanSupportCatalog {
     };
   }
 
+  static String? spellingTransformHint(
+    GermanTask task,
+    GermanSpellingTransformError? error, {
+    required bool second,
+  }) {
+    final transform = GermanSpellingTransform.forTask(task);
+    if (transform == null || error == null) return null;
+    if (error == GermanSpellingTransformError.incomplete) {
+      return second
+          ? 'Sprich das gesuchte Wort vollständig mit dem Wort davor. '
+              'Vergleiche, ob alle hörbaren Wortteile in deiner Lösung stehen.'
+          : 'Du hast passende Bausteine gewählt, aber das Wort ist noch '
+              'nicht vollständig. Lies es langsam.';
+    }
+    if (error == GermanSpellingTransformError.sequence) {
+      return second
+          ? 'Beginne das Nomen mit seinem großgeschriebenen Wortanfang. '
+              'Setze die passende Endung dahinter und lies das Wort ganz.'
+          : 'Die Bausteine passen, aber prüfe ihre Reihenfolge.';
+    }
+    return switch (transform.kind) {
+      GermanSpellingTransformKind.consonantLink => transform.targetLabel == 'Mehrzahl'
+          ? (second
+              ? 'Sprich Grundwort und Mehrzahl im Wechsel. Welchen Laut hörst '
+                  'du direkt vor dem unbetonten e in der Mehrzahl?'
+              : 'Sprich die gesuchte Mehrzahl in Silben. Achte auf den '
+                  'Laut am Anfang der letzten Silbe.')
+          : (second
+              ? 'Sprich das verwandte Verb langsam. Achte auf den Laut '
+                  'vor seiner Endung und prüfe den entsprechenden Baustein.'
+              : 'Vergleiche das Nomen mit dem verwandten Verb. Höre auf '
+                  'den Laut vor der Verbendung.'),
+      GermanSpellingTransformKind.umlaut => second
+          ? 'Suche den Doppellaut im Grundwort. Bei der Ableitung kann '
+              'sich dieser Laut verändern. Prüfe, welche Schreibweise '
+              'seine Beziehung zum Grundwort zeigt.'
+          : 'Vergleiche den Doppellaut des Grundworts mit deiner Mehrzahl. '
+              'Ähnlicher Klang allein reicht nicht aus.',
+      GermanSpellingTransformKind.nounEnding => second
+          ? 'Sprich das abgeleitete Nomen zusammen mit seinem Artikel. '
+              'Höre auf die unbetonte letzte Silbe und prüfe die Endung.'
+          : 'Lies das abgeleitete Nomen ganz. Prüfe, ob die Endung '
+              'zur gesuchten Wortform passt.',
+      GermanSpellingTransformKind.voicedS => second
+          ? 'Sprich die Mehrzahl: Ein stimmhafter s-Laut klingt anders '
+              'als ein stimmloser Laut. Vergleiche damit deine Einzahl.'
+          : 'Prüfe den s-Laut mithilfe der Mehrzahl; dort kannst du ihn '
+              'deutlicher hören.',
+      GermanSpellingTransformKind.longVowel => second
+          ? 'Doppelkonsonanten zeigen normalerweise einen kurzen betonten '
+              'Selbstlaut an. Prüfe, ob diese Regel nach dem Doppellaut passt.'
+          : 'Achte auf den Doppellaut vor dem letzten Mitlaut. '
+              'Prüfe, ob eine Verdopplung dazu passt.',
+    };
+  }
+
   static String firstHintForTask(
     GermanTask task, {
     GermanMistakeKind? mistakeKind,
     GermanCompoundError? compoundError,
     GermanDirectSpeechError? directSpeechError,
+    GermanSpellingTransformError? spellingTransformError,
   }) {
+    final transform = spellingTransformHint(task, spellingTransformError, second: false);
+    if (transform != null) return transform;
     final speech = directSpeechHint(task, directSpeechError, second: false);
     if (speech != null) return speech;
     final compound = compoundHint(task, compoundError, second: false);
@@ -471,7 +531,10 @@ class GermanSupportCatalog {
     GermanMistakeKind? mistakeKind,
     GermanCompoundError? compoundError,
     GermanDirectSpeechError? directSpeechError,
+    GermanSpellingTransformError? spellingTransformError,
   }) {
+    final transform = spellingTransformHint(task, spellingTransformError, second: true);
+    if (transform != null) return transform;
     final speech = directSpeechHint(task, directSpeechError, second: true);
     if (speech != null) return speech;
     final compound = compoundHint(task, compoundError, second: true);
