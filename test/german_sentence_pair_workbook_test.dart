@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rechenblitz/core/grade_level.dart';
-import 'package:rechenblitz/subjects/german/german_mistake_kind.dart';
 import 'package:rechenblitz/subjects/german/german_round_draft.dart';
 import 'package:rechenblitz/subjects/german/german_session.dart';
 import 'package:rechenblitz/subjects/german/german_support_catalog.dart';

@@ -45,7 +45,7 @@ Für 412px/100% die Breite und den Prozentwert ändern; Offsets 0, 208, 416, 624
 | tokenSelection: Wortfamilien | 36 | V4 ruhiges Wortfeld, bei zu langen Beschriftungen jetzt Mehrzeilen-Button. |
 | tokenSelection: Wortarten (V19) | 36 | Nomen mit Artikel, Adjektive und Verben direkt im vollständigen Originalsatz markieren; eigene Unterstreichung, differenzierte Wortartenproben. |
 | tokenSelection: Selbstlautbuchstaben (V20) | 12 | Buchstaben des Originalworts in Originalreihenfolge direkt markieren; Groß-/Kleinschreibung und Doppellaut-Buchstaben erhalten. |
-| tokenSelection: Satzart/Satzzeichen-Paar (V21) | 24 | Originalsatz mit ausschließlich eigenem Satzzeichen auf Schreiblinie, getrennte Satzart-Felder. | 
+| tokenSelection: Satzart/Satzzeichen-Paar (V21) | 24 | Originalsatz mit ausschließlich eigenem Satzzeichen auf Schreiblinie, getrennte Satzart-Felder. |
 | tokenSelection: sicherer generischer Fallback | 81 | Originalfrage und vollständige Markieroptionen; bei zu langen Labeln jetzt wirklich umbruchfähige native Buttons, gleiche Auswahlwerte und Keys. Keine verfrühte Korrektheitsmarkierung. |
 | **Summe** | **832** | Alle vorhandenen Aufgaben durch expliziten Pfad erfasst. |
 
