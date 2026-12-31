@@ -181,6 +181,17 @@ class GermanTask {
     return GermanSentencePairError.both;
   }
 
+  bool get usesListeningMarkingWorkbook =>
+      interaction == GermanTaskInteraction.tokenSelection &&
+      requiresSpeech && accessiblePrompt == null &&
+      (competencyId == GermanCompetencyId.listeningComprehension ||
+          competencyId == GermanCompetencyId.listeningMainIdeas ||
+          competencyId == GermanCompetencyId.discussionReasoning ||
+          competencyId == GermanCompetencyId.conversationRules) &&
+      const <String>['Hörtext', 'Hör die Situation.', 'Hör den Gesprächsbeitrag.'].contains(prompt) &&
+      choices.length == 4 && choices.toSet().length == 4 &&
+      acceptedAnswers.length == 2 && acceptedAnswers.every(choices.contains);
+
   bool get usesInlineTokenMarking =>
       usesInlineReadingMarking || usesInlineGrammarMarking ||
       usesInlineWordClassMarking || usesInlineLetterMarking ||

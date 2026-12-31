@@ -160,7 +160,7 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
           ? draft.currentSequenceError : null;
       _lastSentencePairError = widget.tasks[_index].usesSentencePairWorkbook
           ? draft.currentSentencePairError : null;
-      _listeningOrderPlayed = GermanListeningOrderWorkbook.appliesTo(widget.tasks[_index]) &&
+      _listeningOrderPlayed = GermanListeningOrderWorkbook.requiresPlayback(widget.tasks[_index]) &&
           (draft.currentListeningOrderPlayed || draft.currentOrderedWords.isNotEmpty || draft.incorrectAttempts > 0);
       _usedReadAloudForCurrentTask = draft.currentReadAloudUsed;
       _results.addAll(draft.completedResults);
@@ -316,7 +316,7 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
     final speaker = widget.autoSpeak;
     if (speaker == null || _completed) return;
     if (!_task.requiresSpeech && !widget.readAloudEnabled) return;
-    if (GermanListeningOrderWorkbook.appliesTo(_task)) {
+    if (GermanListeningOrderWorkbook.requiresPlayback(_task)) {
       await _playListeningOrder(speaker);
       return;
     }
@@ -520,7 +520,7 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
                 GermanTaskInteraction.listeningChoice) ...<Widget>[
               FilledButton.icon(
                 key: const ValueKey('german-listening-replay'),
-                onPressed: GermanListeningOrderWorkbook.appliesTo(_task)
+                onPressed: GermanListeningOrderWorkbook.requiresPlayback(_task)
                     ? (_listeningOrderPlaybackBusy ? null : () => unawaited(_playListeningOrder(widget.speak)))
                     : () => unawaited(_speakWithoutTiming(_task.spokenText!)),
                 icon: const Icon(Icons.volume_up_rounded),
@@ -529,7 +529,7 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
               const SizedBox(height: 8),
             ],
             const SizedBox(height: 12),
-            if (GermanListeningOrderWorkbook.appliesTo(_task) && _listeningOrderPlaybackError)
+            if (GermanListeningOrderWorkbook.requiresPlayback(_task) && _listeningOrderPlaybackError)
               const Text('Der Hörtext konnte nicht abgespielt werden. Prüfe den Ton und tippe erneut auf „Hörtext anhören“.', key: ValueKey('german-listening-order-playback-error')),
             _buildInteraction(context),
             if (_feedback != null) ...<Widget>[
@@ -1208,8 +1208,9 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
     String token,
     String display,
     bool selected,
-    TextStyle? style,
-  ) {
+    TextStyle? style, {
+    bool underlineSelection = false,
+  }) {
     final scheme = Theme.of(context).colorScheme;
     return MergeSemantics(
       child: Semantics(
@@ -1227,7 +1228,10 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
           ),
           onPressed: () => _selectToken(token, !selected),
-          child: Text(display, softWrap: true, overflow: TextOverflow.visible),
+          child: Text(display, softWrap: true, overflow: TextOverflow.visible,
+            style: underlineSelection && selected
+                ? const TextStyle(decoration: TextDecoration.underline, decorationThickness: 2)
+                : null),
         ),
       ),
     );
@@ -1316,7 +1320,7 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
                 if (_task.requiresSpeech)
                   TextButton.icon(
                     key: const ValueKey('german-listening-replay-hint'),
-                    onPressed: GermanListeningOrderWorkbook.appliesTo(_task)
+                    onPressed: GermanListeningOrderWorkbook.requiresPlayback(_task)
                         ? (_listeningOrderPlaybackBusy ? null : () => unawaited(_playListeningOrder(widget.speak)))
                         : () => unawaited(_speakWithoutTiming(_task.spokenText!)),
                     icon: const Icon(Icons.replay_rounded),
@@ -1390,6 +1394,13 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
   );
 
   Widget _buildTokenSelection(BuildContext context) {
+    final listeningSheet = _task.usesListeningMarkingWorkbook;
+    if (listeningSheet && !_listeningOrderPlayed) {
+      return Text(
+        _listeningOrderPlaybackBusy ? 'Der Hörtext wird abgespielt.' : 'Höre zuerst den Hörtext an.',
+        key: const ValueKey('german-listening-marking-wait'),
+      );
+    }
     final choices = _presentedChoices();
     final isWordFamily = _task.competencyId == GermanCompetencyId.wordFamilies;
     final theme = Theme.of(context);
@@ -1440,7 +1451,37 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        if (!_task.usesInlineTokenMarking && isWordFamily)
+        if (listeningSheet)
+          Card(
+            key: const ValueKey('german-listening-marking-sheet'),
+            margin: EdgeInsets.zero,
+            color: scheme.surface,
+            elevation: 0,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(8),
+              side: BorderSide(color: scheme.outlineVariant),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.all(12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text('Meine Markierungen', style: theme.textTheme.titleMedium),
+                  const SizedBox(height: 8),
+                  for (final entry in choices.asMap().entries)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 6),
+                      child: _multilineMarkingButton(
+                        context, entry.key, entry.value, entry.value,
+                        _orderedWords.contains(entry.value), theme.textTheme.titleMedium,
+                        underlineSelection: true,
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          )
+        else if (!_task.usesInlineTokenMarking && isWordFamily)
           Card(
             key: const ValueKey('german-word-family-sheet'),
             margin: EdgeInsets.zero,

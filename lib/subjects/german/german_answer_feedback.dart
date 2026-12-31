@@ -26,6 +26,29 @@ class GermanAnswerFeedback {
         return 'Noch nicht. Hör die Aufgabe noch einmal an und achte nur auf '
             'die gesuchte Information.';
       case GermanTaskInteraction.tokenSelection:
+        if (task.usesListeningMarkingWorkbook) {
+          final kind = kindForIncorrect(task, answer);
+          final missing = kind == GermanMistakeKind.selectionMissing;
+          final extra = kind == GermanMistakeKind.selectionExtra;
+          switch (task.competencyId) {
+            case GermanCompetencyId.conversationRules:
+              return missing ? 'Eine hilfreiche Reaktion fehlt noch.'
+                  : extra ? 'Nicht jede markierte Reaktion hilft in dieser Situation.'
+                  : 'Prüfe deine Reaktionen: Eine passt nicht und eine hilfreiche fehlt.';
+            case GermanCompetencyId.listeningMainIdeas:
+              return missing ? 'Eine Hauptaussage fehlt noch.'
+                  : extra ? 'Nicht jede markierte Aussage gehört zum Kern des Hörtexts.'
+                  : 'Prüfe deine Markierungen. Eine Hauptaussage fehlt noch, andere Angaben sind nicht zentral.';
+            case GermanCompetencyId.discussionReasoning:
+              return missing ? 'Ein genannter Grund fehlt noch.'
+                  : extra ? 'Nicht jede markierte Aussage ist ein genannter Grund.'
+                  : 'Ein genannter Grund fehlt, und nicht jede Markierung stützt den Vorschlag im Hörtext.';
+            default:
+              return missing ? 'Eine gesuchte Information fehlt noch.'
+                  : extra ? 'Nicht jede Markierung passt zu dem, was gefragt und wirklich gesagt wurde.'
+                  : 'Prüfe, was wirklich gesagt wurde und zur Frage passt: Eine Information fehlt noch, andere passen nicht.';
+          }
+        }
         if (task.usesSentencePairWorkbook) {
           return switch (task.sentencePairError(answer.split('·'))) {
             GermanSentencePairError.incomplete =>
