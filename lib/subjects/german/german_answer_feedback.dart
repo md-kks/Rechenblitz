@@ -136,6 +136,7 @@ class GermanAnswerFeedback {
         if (selected.isEmpty || selected == expected) return null;
         final missing = expected.difference(selected).length;
         final extra = selected.difference(expected).length;
+        if (missing == 0 && extra == 0) return null;
         if (missing > 0 && extra == 0) {
           return GermanMistakeKind.selectionMissing;
         }
@@ -157,6 +158,9 @@ class GermanAnswerFeedback {
         }
         return GermanMistakeKind.wordOrder;
       case GermanTaskInteraction.wordBuilder:
+        if (task.spellingBlankBase != null) {
+          return task.accepts(answer) ? null : GermanMistakeKind.spelling;
+        }
         return task.competencyId == GermanCompetencyId.directSpeechPunctuation
             ? GermanMistakeKind.directSpeechPunctuation
             : GermanMistakeKind.wordBuilding;
