@@ -89,13 +89,30 @@ void main(){
     controller.gradeLevel=GradeLevel.fourth;controller.numberRange=NumberRangeLevel.thousand;
     await tester.pumpWidget(MaterialApp(home:AssessmentScreen(controller:controller,generator:_FixedAssessment())));
     await tester.pumpAndSettle();
-    expect(tester.widget<WorkbookCubeNet>(find.byType(WorkbookCubeNet)).given.labels,yesLabels);
+    final original=tester.widget<WorkbookCubeNet>(find.byType(WorkbookCubeNet)).given;
+    expect(original.labels,yesLabels);
+    expect(original.cells,given(true).cells);
+    final scroll=find.descendant(of:find.byKey(const ValueKey('assessment-scroll-0')),
+      matching:find.byType(Scrollable)).first;
     final fallback=find.byKey(const ValueKey('assessment-touch-switch-classic'));
-    await tester.ensureVisible(fallback);await tester.pumpAndSettle();await tester.tap(fallback);await tester.pumpAndSettle();
-    expect(tester.widget<WorkbookCubeNet>(find.byType(WorkbookCubeNet)).given.labels,yesLabels);
+    await tester.scrollUntilVisible(fallback,220,scrollable:scroll);
+    await tester.pumpAndSettle();
+    expect(fallback.hitTestable(),findsOneWidget);
+    await tester.tap(fallback);await tester.pumpAndSettle();
+    final position=tester.state<ScrollableState>(scroll).position;
+    position.jumpTo(position.minScrollExtent);await tester.pumpAndSettle();
+    final classical=tester.widget<WorkbookCubeNet>(find.byType(WorkbookCubeNet)).given;
+    expect(classical.labels,original.labels);
+    expect(classical.cells,original.cells);
+    for(final cell in original.cells){
+      expect(find.byKey(ValueKey('workbook-cube-cell-${cell.x}-${cell.y}')),findsOneWidget);
+    }
     expect(find.byType(LearningVisualAid),findsNothing);
     final choice=find.byKey(const ValueKey('assessment-choice-0'));
-    await tester.ensureVisible(choice);await tester.pumpAndSettle();await tester.tap(choice);await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(choice,220,scrollable:scroll);
+    await tester.pumpAndSettle();
+    expect(choice.hitTestable(),findsOneWidget);
+    await tester.tap(choice);await tester.pumpAndSettle();
     await tester.pump(const Duration(milliseconds:350));await tester.pumpAndSettle();
     final draft=controller.resumableAssessment()!;
     expect(draft.taskResults.single.correct,isTrue);
