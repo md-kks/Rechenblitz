@@ -14,6 +14,7 @@ import 'package:rechenblitz/screens/training_screen.dart';
 import 'package:rechenblitz/widgets/guided_method_panel.dart';
 import 'package:rechenblitz/widgets/learning_visual_aid.dart';
 import 'package:rechenblitz/widgets/workbook_fraction_strip.dart';
+import 'package:rechenblitz/widgets/workbook_length_conversion.dart';
 import 'package:rechenblitz/widgets/workbook_time_line.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -3289,11 +3290,22 @@ void main() {
     );
     await tester.pump();
 
-    expect(find.text('Minuten und Sekunden'), findsOneWidget);
-    expect(find.text('1 min = 60 s'), findsOneWidget);
-    final secondsX = tester.getCenter(find.text('s')).dx;
-    final minutesX = tester.getCenter(find.text('min')).dx;
-    expect(secondsX, lessThan(minutesX));
+    final reference = find.byType(WorkbookUnitConversion);
+    expect(reference, findsOneWidget);
+    expect(find.text('Dieselbe Zeitdauer'), findsOneWidget);
+    expect(find.text('Eine Referenzeinheit: 1 min'), findsOneWidget);
+    expect(find.text('÷ 60'), findsOneWidget);
+    final source = find.text('240 s');
+    final target = find.text('? min');
+    expect(source, findsOneWidget);
+    expect(target, findsOneWidget);
+    expect(tester.getCenter(source).dx, lessThan(tester.getCenter(target).dx));
+    final ticks = tester.widget<CustomPaint>(
+      find.byKey(const ValueKey('workbook-time-sixty-ticks')),
+    );
+    expect(ticks.painter, isA<WorkbookSixtyTickPainter>());
+    expect(WorkbookSixtyTickPainter.tickCount, 60);
+    expect(find.text('4 min'), findsNothing);
   });
 
   testWidgets('Curriculum speichert Minuten-Sekunden-Beziehung selbstständig',
