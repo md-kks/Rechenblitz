@@ -1220,9 +1220,31 @@ void main() {
       240,
       scrollable: find.byType(Scrollable).first,
     );
+    // A taller, labelled rectangle and its accessible edge controls can
+    // place the fallback partially below the viewport. Make the actual
+    // button hittable before exercising the mode switch.
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(fallback);
+    await tester.pumpAndSettle();
+    expect(fallback.hitTestable(), findsOneWidget);
     await tester.tap(fallback);
-    await tester.pump();
+    await tester.pumpAndSettle();
     expect(find.byType(NumberAnswerPad), findsOneWidget);
+    expect(find.byType(TouchAnswerInteraction), findsNothing);
+    expect(find.byKey(const ValueKey('workbook-perimeter-preview')), findsOneWidget);
+    expect(find.byKey(const ValueKey('touch-perimeter-preview')), findsNothing);
+
+    final touch = find.byKey(const ValueKey('touch-switch-interaction'));
+    await tester.ensureVisible(touch);
+    await tester.pumpAndSettle();
+    expect(touch.hitTestable(), findsOneWidget);
+    await tester.tap(touch);
+    await tester.pumpAndSettle();
+    expect(find.byType(TouchAnswerInteraction), findsOneWidget);
+    expect(find.byType(NumberAnswerPad), findsNothing);
+    expect(find.byKey(const ValueKey('touch-perimeter-preview')), findsOneWidget);
+    expect(find.byKey(const ValueKey('workbook-perimeter-preview')), findsNothing);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('area curriculum defaults to factor builder and keeps keypad fallback', (
