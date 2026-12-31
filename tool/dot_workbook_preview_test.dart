@@ -2678,6 +2678,113 @@ void main() {
       matchesGoldenFile('goldens/dot-verb-person-luecke.png'),
     );
   });
+  testWidgets('full estimation workbook individual rounding feedback preview', (
+    tester,
+  ) async {
+    screen(tester);
+    final controller = AppController();
+    await controller.load();
+    controller.gradeLevel = GradeLevel.fourth;
+    controller.numberRange = NumberRangeLevel.thousand;
+    const exercise = CurriculumExercise(
+      mode: TrainingMode.estimation,
+      prompt: 'Welcher Überschlag passt am besten zu 147 + 262?',
+      answer: 1,
+      hint: 'Runde beide Zahlen zuerst sinnvoll.',
+      key: 'estimate:147:262:100',
+      choices: ['300', '400', '500', '600'],
+    );
+    await tester.pumpWidget(
+      RepaintBoundary(
+        key: screenshotKey,
+        child: MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: theme(LearningSubject.mathematics),
+          home: CurriculumTrainingScreen(
+            controller: controller,
+            mode: exercise.mode,
+            targetTasks: 2,
+            exerciseGenerator: _FixedCurriculumExercise(exercise),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final list = find
+        .descendant(
+          of: find.byKey(const ValueKey('curriculum-training-scroll')),
+          matching: find.byType(Scrollable),
+        )
+        .first;
+    for (final id in [
+      'touch-estimate-a-200',
+      'touch-estimate-b-300',
+      'touch-estimate-result-1',
+    ]) {
+      final target = find.byKey(ValueKey(id));
+      tester.state<ScrollableState>(list).position.jumpTo(0);
+      await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(target, 150, scrollable: list);
+      await tester.ensureVisible(target);
+      await tester.pumpAndSettle();
+      expect(target.hitTestable(), findsOneWidget);
+      await tester.tap(target);
+      await tester.pumpAndSettle();
+    }
+    tester.state<ScrollableState>(list).position.jumpTo(0);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Beim ersten Summanden'), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('workbook-estimation-marker-a')),
+      findsOneWidget,
+    );
+    expect(tester.takeException(), isNull);
+    await expectLater(
+      find.byKey(screenshotKey),
+      matchesGoldenFile('goldens/dot-ueberschlag-summanden.png'),
+    );
+  });
+  testWidgets('full syllable choice with actual wrong-word bows preview', (
+    tester,
+  ) async {
+    screen(tester);
+    final task = GermanTaskCatalog.tasks.firstWhere(
+      (task) => task.id == 'g1-syllables-hase',
+    );
+    await tester.pumpWidget(
+      RepaintBoundary(
+        key: screenshotKey,
+        child: MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: theme(LearningSubject.german),
+          home: GermanTrainingScreen(
+            gradeLevel: task.recommendedFromGrade,
+            tasks: [task],
+            speak: (_) async {},
+            now: () => DateTime(2026, 12, 31),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('german-syllable-bows')), findsNothing);
+    await tapVisible(tester, find.widgetWithText(FilledButton, 'Ball'));
+    await tester.drag(find.byType(ListView), const Offset(0, -900));
+    await tester.pumpAndSettle();
+    expect(
+      find.text(
+        'Noch nicht. Dein gewähltes Wort hat weniger Sprechsilben als gesucht.',
+      ),
+      findsOneWidget,
+    );
+    expect(find.byKey(const ValueKey('german-syllable-bow-0')), findsOneWidget);
+    expect(find.byKey(const ValueKey('german-syllable-bow-1')), findsNothing);
+    expect(tester.takeException(), isNull);
+    await expectLater(
+      find.byKey(screenshotKey),
+      matchesGoldenFile('goldens/dot-sprechsilben-fehlwahl.png'),
+    );
+  });
 }
 
 class _FixedCurriculumExercise extends CurriculumExerciseGenerator {
