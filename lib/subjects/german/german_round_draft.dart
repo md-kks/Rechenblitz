@@ -29,6 +29,7 @@ class GermanRoundDraft {
     this.currentAlphabeticalError,
     this.currentSentenceOrderError,
     this.currentSequenceError,
+    this.currentListeningOrderPlayed = false,
     this.currentAnswer = '',
     this.currentOrderedWords = const <String>[],
     this.currentReadAloudUsed = false,
@@ -54,6 +55,7 @@ class GermanRoundDraft {
   final GermanAlphabeticalError? currentAlphabeticalError;
   final GermanSentenceOrderError? currentSentenceOrderError;
   final GermanSequenceError? currentSequenceError;
+  final bool currentListeningOrderPlayed;
   final String currentAnswer;
   final List<String> currentOrderedWords;
   final bool currentReadAloudUsed;
@@ -114,6 +116,7 @@ class GermanRoundDraft {
       'currentSentenceOrderError': currentSentenceOrderError!.name,
     if (currentSequenceError != null)
       'currentSequenceError': currentSequenceError!.name,
+    if (currentListeningOrderPlayed) 'currentListeningOrderPlayed': true,
     'currentAnswer': currentAnswer,
     'currentOrderedWords': currentOrderedWords,
     'currentReadAloudUsed': currentReadAloudUsed,
@@ -154,6 +157,7 @@ class GermanRoundDraft {
       currentAlphabeticalError: _parseAlphabeticalError(json['currentAlphabeticalError']),
       currentSentenceOrderError: _parseSentenceOrderError(json['currentSentenceOrderError']),
       currentSequenceError: _parseSequenceError(json['currentSequenceError']),
+      currentListeningOrderPlayed: json['currentListeningOrderPlayed'] == true,
       currentAnswer: json['currentAnswer'] as String? ?? '',
       currentOrderedWords: rawOrderedWords is List<dynamic>
           ? rawOrderedWords.whereType<String>().toList(growable: false)
