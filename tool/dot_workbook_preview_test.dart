@@ -10,6 +10,9 @@ import 'package:rechenblitz/models/math_fact.dart';
 import 'package:rechenblitz/models/micro_competency.dart';
 import 'package:rechenblitz/models/training.dart';
 import 'package:rechenblitz/screens/training_screen.dart';
+import 'package:rechenblitz/models/structured_exercise.dart';
+import 'package:rechenblitz/screens/structured_training_screen.dart';
+import 'package:rechenblitz/services/adaptive_engine.dart';
 import 'package:rechenblitz/services/app_controller.dart';
 import 'package:rechenblitz/subjects/german/german_task_catalog.dart';
 import 'package:rechenblitz/subjects/german/screens/german_training_screen.dart';
@@ -164,4 +167,92 @@ void main() {
       matchesGoldenFile('goldens/dot-wortblitz.png'),
     );
   });
+
+  testWidgets('full place value screen preview', (tester) async {
+    screen(tester);
+    final controller = AppController();
+    await controller.load();
+    controller.gradeLevel = GradeLevel.fourth;
+    controller.numberRange = NumberRangeLevel.million;
+    const exercise = StructuredExercise(
+      mode: TrainingMode.largeNumbers,
+      key: 'large:place:58341:1000',
+      prompt: 'Welche Ziffer steht bei 58 341 an der Tausenderstelle?',
+      answer: 8,
+      hint: 'Schau in die Spalte T.',
+    );
+    await tester.pumpWidget(
+      RepaintBoundary(
+        key: screenshotKey,
+        child: MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: theme(LearningSubject.mathematics),
+          home: StructuredTrainingScreen(
+            controller: controller,
+            mode: TrainingMode.largeNumbers,
+            targetTasks: 1,
+            exerciseGenerator: _FixedExercise(exercise),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(
+      find.byKey(const ValueKey('touch-large-place-1000')),
+      findsOneWidget,
+    );
+    expect(tester.takeException(), isNull);
+    await expectLater(
+      find.byKey(screenshotKey),
+      matchesGoldenFile('goldens/dot-stellenwert.png'),
+    );
+  });
+
+  testWidgets('full final-letter gap screen preview', (tester) async {
+    screen(tester);
+    final task = GermanTaskCatalog.tasks.firstWhere(
+      (task) => task.id == 'g3-spell-hand-build',
+    );
+    await tester.pumpWidget(
+      RepaintBoundary(
+        key: screenshotKey,
+        child: MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: theme(LearningSubject.german),
+          home: GermanTrainingScreen(
+            gradeLevel: task.recommendedFromGrade,
+            tasks: [task],
+            speak: (_) async {},
+            now: () => DateTime(2026, 12, 31),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(
+      tester
+          .widget<Text>(find.byKey(const ValueKey('german-spelling-blank')))
+          .data,
+      ' ',
+    );
+    expect(tester.takeException(), isNull);
+    await expectLater(
+      find.byKey(screenshotKey),
+      matchesGoldenFile('goldens/dot-auslaut.png'),
+    );
+  });
+}
+
+class _FixedExercise extends StructuredExerciseGenerator {
+  _FixedExercise(this.exercise);
+  final StructuredExercise exercise;
+  @override
+  StructuredExercise generate({
+    required TrainingMode mode,
+    required int maxValue,
+    Iterable<String> recentKeys = const <String>[],
+    MicroCompetencyId? targetCompetency,
+    GradeLevel gradeLevel = GradeLevel.second,
+    bool transferEmphasis = false,
+  }) => exercise;
 }

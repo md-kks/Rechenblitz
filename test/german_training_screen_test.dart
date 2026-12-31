@@ -906,16 +906,34 @@ void main() {
     final task = GermanTaskCatalog.tasks.firstWhere(
       (task) => task.id == 'g4-spell-zwerg-build',
     );
-    await tester.pumpWidget(_app(task: task, speak: (_) async {}));
+    GermanRoundDraft? draft;
+    GermanSessionResult? completed;
+    await tester.pumpWidget(_app(
+      task: task, speak: (_) async {},
+      onDraftChanged: (value) => draft = value,
+      onComplete: (result) => completed = result,
+    ));
     final choice = find.byKey(const ValueKey('german-spelling-choice-g'));
     await tester.scrollUntilVisible(
       choice,
       140,
       scrollable: find.byType(Scrollable).first,
     );
+    await tester.ensureVisible(choice);
+    await tester.pumpAndSettle();
     expect(choice.hitTestable(), findsOneWidget);
     await tester.tap(choice);
-    await tester.pump();
+    await tester.pumpAndSettle();
+    expect(draft?.currentOrderedWords, <String>[task.spellingBlankBase!, 'g']);
+    final submit = find.byKey(const ValueKey('german-word-builder-submit'));
+    await tester.scrollUntilVisible(submit, 140);
+    await tester.ensureVisible(submit);
+    await tester.pumpAndSettle();
+    expect(submit.hitTestable(), findsOneWidget);
+    await tester.tap(submit);
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pumpAndSettle();
+    expect(completed?.taskResults.single.correctFirstTry, isTrue);
     expect(tester.takeException(), isNull);
   });
 
