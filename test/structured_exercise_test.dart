@@ -233,9 +233,8 @@ void main() {
       );
       expect(
         checkpoint.choices,
-        exercise.clockMinute == 30
-            ? ['0 Minuten', '30 Minuten']
-            : ['0 Minuten', '15 Minuten', '30 Minuten', '45 Minuten'],
+        // Upper range offers the same choices regardless of the target minute.
+        ['0 Minuten', '15 Minuten', '30 Minuten', '45 Minuten'],
       );
     }
   });
