@@ -67,9 +67,13 @@ void main(){
      final paragraph=tester.renderObject<RenderParagraph>(label);
      final boxes=paragraph.getBoxesForSelection(const TextSelection(baseOffset:0,extentOffset:1));
      expect(boxes,isNotEmpty);
+     // Allow the same subpixel font-metric overhang as the catalog audit,
+     // while checking all four edges of the actual rendered glyph bounds.
      for(final box in boxes){
-       expect(box.right,lessThanOrEqualTo(paragraph.size.width+.001));
-       expect(box.bottom,lessThanOrEqualTo(paragraph.size.height+.001));
+       expect(box.left,greaterThanOrEqualTo(-1));
+       expect(box.top,greaterThanOrEqualTo(-1));
+       expect(box.right,lessThanOrEqualTo(paragraph.size.width+1));
+       expect(box.bottom,lessThanOrEqualTo(paragraph.size.height+1));
      }
    }
    expect(find.text('möglich'),findsNothing);
