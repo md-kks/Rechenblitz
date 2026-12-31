@@ -6,6 +6,8 @@ import 'package:flutter/material.dart';
 import '../models/touch_interaction.dart';
 import '../models/cube_net.dart';
 import 'workbook_cube_net.dart';
+import 'workbook_geometry.dart';
+import '../models/geometry_candidate.dart';
 import 'number_answer_pad.dart';
 import 'number_bond_frame.dart';
 import 'place_value_workbook_table.dart';
@@ -3927,13 +3929,7 @@ class _TouchAnswerInteractionState extends State<TouchAnswerInteraction> {
 
   Widget _buildGeometryRelationChoice(BuildContext context) {
     final operation = widget.plan.dataOperation ?? 'lines';
-    final optionCount = switch (operation) {
-      'lines' => 3,
-      'angle' => 3,
-      'figure' => 4,
-      'circle' => 3,
-      _ => widget.plan.answerChoices.length,
-    };
+    final optionCount = widget.plan.answerChoices.length;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -3944,10 +3940,11 @@ class _TouchAnswerInteractionState extends State<TouchAnswerInteraction> {
           runSpacing: 10,
           children: List<Widget>.generate(optionCount, (index) {
             final selected = selectedGeometryCandidate == index;
+            final candidate = GeometryCandidate.fromChoice(operation,widget.plan.answerChoices[index]);
             return Semantics(
               button: true,
               selected: selected,
-              label: 'Geometrisches Bild ${index + 1}',
+              label: 'Geometrisches Bild ${index + 1}${candidate==null?'':': ${candidate.description}'}',
               child: InkWell(
                 key: ValueKey('touch-geometry-option-$index'),
                 onTap: widget.locked
@@ -3968,7 +3965,7 @@ class _TouchAnswerInteractionState extends State<TouchAnswerInteraction> {
                           : Theme.of(context).colorScheme.outlineVariant,
                     ),
                   ),
-                  child: CustomPaint(
+                  child: candidate != null ? WorkbookGeometryDiagram(candidate:candidate,describe:false) : CustomPaint(
                     painter: _GeometryChoicePainter(
                       operation: operation,
                       index: index,

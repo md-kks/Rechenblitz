@@ -3,6 +3,7 @@ import 'dart:math';
 import 'arithmetic_strategy.dart';
 import 'clock_reading.dart';
 import 'cube_net.dart';
+import 'geometry_candidate.dart';
 import 'math_fact.dart';
 import 'micro_competency.dart';
 import 'training.dart';
@@ -1311,7 +1312,8 @@ class TouchInteractionPlan {
                   : taskKey.startsWith('geomrel:circle:')
                       ? 'circle'
                       : null;
-      if (operation != null && answer >= 0 && answer < choices.length) {
+      if (operation != null && answer >= 0 && answer < choices.length &&
+          choices.every((label)=>GeometryCandidate.fromChoice(operation,label)!=null)) {
         return TouchInteractionPlan(
           taskKey: taskKey,
           kind: TouchInteractionKind.geometryRelationChoice,

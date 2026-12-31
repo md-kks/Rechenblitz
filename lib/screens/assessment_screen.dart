@@ -1,3 +1,5 @@
+import '../models/geometry_candidate.dart';
+import '../widgets/workbook_geometry.dart';
 import 'package:flutter/material.dart';
 
 import '../models/assessment.dart';
@@ -255,7 +257,7 @@ class _AssessmentScreenState extends State<AssessmentScreen> {
             WorkbookTaskPanel(
               children: [
                 WorkbookTaskPrompt(
-                  prompt: current.prompt,
+                  prompt: GeometryCandidate.clarifyPrompt(current.taskKey,current.prompt),
                   shortStyle: Theme.of(context).textTheme.headlineMedium!,
                 ),
                 if (stimulus != null) ...[
@@ -303,10 +305,7 @@ class _AssessmentScreenState extends State<AssessmentScreen> {
                   child: FilledButton.tonal(
                     key: ValueKey('assessment-choice-$choiceIndex'),
                     onPressed: locked ? null : () => _answer(choiceIndex),
-                    child: Text(
-                      current.choices![choiceIndex],
-                      textAlign: TextAlign.center,
-                    ),
+                    child: WorkbookGeometryChoiceContent(taskKey:current.taskKey,label:current.choices![choiceIndex]),
                   ),
                 ),
               ),

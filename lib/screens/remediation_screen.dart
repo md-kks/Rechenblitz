@@ -1,3 +1,5 @@
+import '../models/geometry_candidate.dart';
+import '../widgets/workbook_geometry.dart';
 import '../widgets/workbook_money.dart';
 import 'dart:async';
 
@@ -243,6 +245,7 @@ class _RemediationScreenState extends State<RemediationScreen> {
                 observedClockHour: clockHour,
                 observedClockMinute: clockMinute,
                 clockChoices: answeredTask.clockHour != null ? answeredTask.choices : null,
+                geometryChoices:answeredTask.choices,
                 fractionPartSize: partSize,
                 fractionMarkedCount: markedCount,
               ) ?? widget.pattern.firstResponseHint
@@ -398,7 +401,7 @@ class _RemediationScreenState extends State<RemediationScreen> {
             WorkbookTaskPanel(
               children: [
                 WorkbookTaskPrompt(
-                  prompt: current.prompt,
+                  prompt: GeometryCandidate.clarifyPrompt(current.sourceTaskKey,current.prompt),
                   shortStyle: const TextStyle(fontSize: 30, height: 1.3, fontWeight: FontWeight.w800),
                 ),
                 if (stimulus != null) ...[
@@ -495,10 +498,7 @@ class _RemediationScreenState extends State<RemediationScreen> {
                     onPressed: locked || submitting
                         ? null
                         : () => _answer(choiceIndex),
-                    child: Text(
-                      current.choices![choiceIndex],
-                      textAlign: TextAlign.center,
-                    ),
+                    child: WorkbookGeometryChoiceContent(taskKey:current.sourceTaskKey,label:current.choices![choiceIndex]),
                   ),
                 ),
               ),

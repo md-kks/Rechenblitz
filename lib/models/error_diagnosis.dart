@@ -3,6 +3,7 @@ import 'math_fact.dart';
 import 'number_wall_relation.dart';
 import 'fraction_quantity.dart';
 import 'clock_reading.dart';
+import 'geometry_candidate.dart';
 import 'training.dart';
 
 enum ErrorPattern {
@@ -381,9 +382,26 @@ class ErrorClassifier {
     int? observedClockHour,
     int? observedClockMinute,
     List<String>? clockChoices,
+    List<String>? geometryChoices,
   }) {
     if (actual == expected) return null;
     final parts = taskKey.split(':');
+
+    final geometryFamily=GeometryCandidate.familyFromKey(taskKey);
+    if(geometryFamily!=null && geometryChoices!=null && actual>=0 && actual<geometryChoices.length){
+      final selected=GeometryCandidate.fromChoice(geometryFamily,geometryChoices[actual]);
+      if(selected!=null) return switch(selected){
+        GeometryCandidate.center=>'Du hast einen einzelnen Punkt markiert. Gesucht ist eine Strecke. Prüfe ihren Anfang und ihr Ende.',
+        GeometryCandidate.radius||GeometryCandidate.diameter=>'Prüfe die Endpunkte deiner Strecke: Liegt einer in der Mitte oder liegen beide am Kreisrand?',
+        GeometryCandidate.parallel=>'Dein Bild zeigt getrennte Geraden. Prüfe, ob die Aufgabe einen Schnittpunkt beschreibt.',
+        GeometryCandidate.perpendicular||GeometryCandidate.oblique=>'Dein Bild zeigt einen Schnittpunkt. Vergleiche die geforderte Lage und die Winkel am Schnittpunkt.',
+        GeometryCandidate.rightAngle=>'Deine Öffnung entspricht der Quadratecke. Prüfe, ob die Beschreibung kleiner oder größer verlangt.',
+        GeometryCandidate.acuteAngle=>'Deine Öffnung ist kleiner als die Quadratecke. Vergleiche damit die beschriebene Öffnung.',
+        GeometryCandidate.obtuseAngle=>'Deine Öffnung ist größer als die Quadratecke. Vergleiche nochmals die beschriebene Öffnung.',
+        GeometryCandidate.square||GeometryCandidate.rectangle=>'Dein Bild hat vier Seiten. Prüfe auch, welche Seiten gleich lang sein sollen.',
+        GeometryCandidate.equilateralTriangle||GeometryCandidate.isoscelesTriangle=>'Dein Bild hat drei Seiten. Vergleiche die Längenstriche: Wie viele Seiten sollen gleich lang sein?',
+      };
+    }
 
     if(mode==TrainingMode.geometryBodies && taskKey.contains('body:cube-net:fold:') &&
         (actual==0||actual==1) && (expected==0||expected==1)) {

@@ -1,3 +1,5 @@
+import '../models/geometry_candidate.dart';
+import '../widgets/workbook_geometry.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -694,6 +696,7 @@ class _CurriculumTrainingScreenState extends State<CurriculumTrainingScreen>
                     fact: _currentArithmeticFact(),
                     fractionPartSize: fractionPartSize,
                     fractionMarkedCount: fractionMarkedCount,
+                    geometryChoices:current.choices,
                   ) ?? 'Probier es noch einmal.'
                 : 'Probier es noch einmal.';
         if (wrongOnCurrent >= 2 && retryHelp != null) {
@@ -965,7 +968,7 @@ class _CurriculumTrainingScreenState extends State<CurriculumTrainingScreen>
                   children: [
                     Expanded(
                       child: WorkbookTaskPrompt(
-                        prompt: current.prompt,
+                        prompt: GeometryCandidate.clarifyPrompt(current.key,current.prompt),
                         shortStyle: TextStyle(
                           fontSize: promptFontSize,
                           height: 1.3,
@@ -1133,10 +1136,7 @@ class _CurriculumTrainingScreenState extends State<CurriculumTrainingScreen>
                     padding: const EdgeInsets.only(bottom: 10),
                     child: FilledButton.tonal(
                       onPressed: locked ? null : () => _answer(index),
-                      child: Text(
-                        current.choices![index],
-                        textAlign: TextAlign.center,
-                      ),
+                      child: WorkbookGeometryChoiceContent(taskKey:current.key,label:current.choices![index]),
                     ),
                   ),
                 ),

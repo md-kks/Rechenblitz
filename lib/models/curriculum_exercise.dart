@@ -2335,11 +2335,11 @@ class CurriculumExerciseGenerator {
         0 =>
           'Welche Figur hat vier gleich lange Seiten und vier rechte Winkel?',
         1 =>
-          'Welche Figur hat vier rechte Winkel, aber nicht zwingend vier gleich lange Seiten?',
+          'Welche abgebildete Figur hat vier rechte Winkel und zwei unterschiedlich lange Seitenpaare?',
         2 =>
           'Welche Figur hat drei gleich lange Seiten?',
         _ =>
-          'Welche Figur hat mindestens zwei gleich lange Seiten und ist ein Dreieck?',
+          'Welche abgebildete Figur ist ein Dreieck mit genau zwei gleich langen Seiten?',
       };
       return CurriculumExercise(
         mode: TrainingMode.geometryRelations,

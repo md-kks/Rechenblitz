@@ -16,6 +16,8 @@ import 'workbook_clock_face.dart';
 import 'workbook_time_line.dart';
 import 'workbook_written_procedure.dart';
 import 'workbook_money.dart';
+import 'workbook_geometry.dart';
+import '../models/geometry_candidate.dart';
 import '../models/money_given.dart';
 import '../models/fraction_quantity.dart';
 
@@ -2160,48 +2162,33 @@ class LearningVisualAid extends StatelessWidget {
   }
 
   Widget _geometryRelationsAid(BuildContext context) {
-    final parts = taskKey.split(':');
-    final family = parts.length >= 2 ? parts[1] : '';
-    if (family == 'circle') {
-      return const Column(
-        key: ValueKey('help-geomrel-circle'),
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          _AidLabel(title: 'Kreislinien vom Mittelpunkt aus unterscheiden', text: 'Ein Radius geht vom Mittelpunkt bis zum Rand. Ein Durchmesser geht durch den Mittelpunkt von Rand zu Rand.'),
-          SizedBox(height: 8),
-          Wrap(spacing: 8, children: [Chip(label: Text('Mittelpunkt → Rand = Radius')), Chip(label: Text('Rand → Mittelpunkt → Rand = Durchmesser'))]),
-        ],
-      );
-    }
-    if (family == 'angle') {
-      return const Column(
-        key: ValueKey('help-geomrel-angle'),
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          _AidLabel(title: 'Rechten Winkel an einer Referenzecke prüfen', text: 'Vergleiche den Winkel mit einer Papier- oder Quadratecke. Passt die Öffnung genau, ist der Winkel recht.'),
-          SizedBox(height: 8),
-          Wrap(spacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [Icon(Icons.crop_square_rounded, size: 42), Text('Referenz: 90°', style: TextStyle(fontWeight: FontWeight.w900))]),
-        ],
-      );
-    }
-    if (family == 'lines') {
-      return const Column(
-        key: ValueKey('help-geomrel-lines'),
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          _AidLabel(title: 'Geraden über ihre Beziehung erkennen', text: 'Parallel: der Abstand bleibt gleich. Senkrecht: beim Schneiden entsteht ein rechter Winkel. Vergleiche die Aufgabe mit beiden Referenzen.'),
-          SizedBox(height: 8),
-          Wrap(spacing: 8, children: [Chip(label: Text('∥ gleicher Abstand')), Chip(label: Text('⟂ rechter Winkel'))]),
-        ],
-      );
-    }
-    return const Column(
-      key: ValueKey('help-geomrel-figure'),
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        _AidLabel(title: 'Figur über Merkmale einordnen', text: 'Prüfe Seitenlängen, Parallelität und rechte Winkel einzeln. Der Name der Figur folgt erst aus der Kombination dieser Merkmale.'),
-        SizedBox(height: 8),
-        Wrap(spacing: 8, children: [Chip(label: Text('Seiten')), Chip(label: Text('parallel?')), Chip(label: Text('rechte Winkel?'))]),
+    final family=GeometryCandidate.familyFromKey(taskKey);
+    final (title,tip,examples)=switch(family){
+      'circle'=>('Kreislinien vom Mittelpunkt aus unterscheiden',
+        'Vergleiche bei jeder Zeichnung Anfang und Ende der markierten Strecke. Ein einzelner Punkt ist keine Strecke.',
+        [GeometryCandidate.radius,GeometryCandidate.diameter,GeometryCandidate.center]),
+      'angle'=>('Rechten Winkel an einer Referenzecke prüfen',
+        'Nutze die Ecke eines rechteckigen Blattes als Maß. Vergleiche die Öffnung deiner Auswahl.',
+        [GeometryCandidate.rightAngle]),
+      'lines'=>('Geraden über ihre Beziehung erkennen',
+        'Prüfe, ob sich die Geraden schneiden. Falls ja, halte gedanklich eine Papier-Ecke an den Schnittpunkt.',
+        [GeometryCandidate.parallel,GeometryCandidate.perpendicular,GeometryCandidate.oblique]),
+      _=>('Figur über Merkmale einordnen',
+        'Zähle Seiten und vergleiche die Längenstriche. Prüfe auch die Winkel.',
+        [GeometryCandidate.square,GeometryCandidate.rectangle,GeometryCandidate.equilateralTriangle,GeometryCandidate.isoscelesTriangle]),
+    };
+    return Column(
+      key:ValueKey('help-geomrel-${family??'figure'}'),
+      crossAxisAlignment:CrossAxisAlignment.start,
+      children:[
+        _AidLabel(title:title,text:tip),
+        const SizedBox(height:8),
+        Wrap(spacing:8,runSpacing:8,alignment:WrapAlignment.center,children:[
+          for(final candidate in examples)
+            WorkbookGeometryDiagram(candidate:candidate,width:88,height:76),
+        ]),
+        if(family=='angle')const Text('Referenz: 90°'),
+        const Text('Vergleiche selbst und entscheide.',style:TextStyle(fontWeight:FontWeight.w700)),
       ],
     );
   }
