@@ -2,6 +2,7 @@ import 'german_competency.dart';
 import 'german_compound_error.dart';
 import 'german_alphabetical_workbook.dart';
 import 'german_sentence_order_workbook.dart';
+import 'german_sequence_workbook.dart';
 import 'german_direct_speech_template.dart';
 import 'german_spelling_transform.dart';
 import 'german_verb_gap.dart';
@@ -522,6 +523,27 @@ class GermanSupportCatalog {
     };
   }
 
+  static String? sequenceWorkbookHint(
+    GermanTask task,
+    GermanSequenceError? error, {
+    required bool second,
+  }) {
+    if (!GermanSequenceWorkbook.appliesTo(task)) return null;
+    return switch (error) {
+      GermanSequenceError.beginning => second
+          ? 'Stell dir vor, du hast mit der Aufgabe noch gar nicht begonnen. '
+              'Welche Handlung kannst du ausführen, ohne erst etwas anderes '
+              'vorbereiten zu müssen? Prüfe deinen Anfang.'
+          : 'Prüfe deinen ersten Schritt: Was muss davor schon passiert sein?',
+      GermanSequenceError.laterDependency => second
+          ? 'Lies deine Schritte einzeln und stelle sie dir vor. Prüfe bei '
+              'jedem, ob alles Nötige schon bereit ist. Manche Vorbereitungen '
+              'können ihre Reihenfolge tauschen.'
+          : 'Prüfe, ob jeder folgende Schritt mit den vorigen möglich ist.',
+      null => null,
+    };
+  }
+
   static String firstHintForTask(
     GermanTask task, {
     GermanMistakeKind? mistakeKind,
@@ -531,7 +553,10 @@ class GermanSupportCatalog {
     GermanVerbGapError? verbGapError,
     GermanAlphabeticalError? alphabeticalError,
     GermanSentenceOrderError? sentenceOrderError,
+    GermanSequenceError? sequenceError,
   }) {
+    final sequence = sequenceWorkbookHint(task, sequenceError, second: false);
+    if (sequence != null) return sequence;
     final sentenceOrder = sentenceOrderWorkbookHint(task, sentenceOrderError, second: false);
     if (sentenceOrder != null) return sentenceOrder;
     final alpha = alphabeticalWorkbookHint(task, alphabeticalError, second: false);
@@ -658,7 +683,10 @@ class GermanSupportCatalog {
     GermanVerbGapError? verbGapError,
     GermanAlphabeticalError? alphabeticalError,
     GermanSentenceOrderError? sentenceOrderError,
+    GermanSequenceError? sequenceError,
   }) {
+    final sequence = sequenceWorkbookHint(task, sequenceError, second: true);
+    if (sequence != null) return sequence;
     final sentenceOrder = sentenceOrderWorkbookHint(task, sentenceOrderError, second: true);
     if (sentenceOrder != null) return sentenceOrder;
     final alpha = alphabeticalWorkbookHint(task, alphabeticalError, second: true);

@@ -730,6 +730,8 @@ class GermanGradeThreeDiversityTaskCatalog {
       interaction: GermanTaskInteraction.wordOrder,
       acceptedAnswers: <String>[
         'Wasser erhitzen. Teebeutel in die Tasse legen. Heißes Wasser eingießen. Tee ziehen lassen.',
+        'Teebeutel in die Tasse legen. Wasser erhitzen. Heißes Wasser eingießen. Tee ziehen lassen.',
+        'Wasser erhitzen. Heißes Wasser eingießen. Teebeutel in die Tasse legen. Tee ziehen lassen.',
       ],
       choices: <String>[
         'Tee ziehen lassen.',
@@ -747,6 +749,17 @@ class GermanGradeThreeDiversityTaskCatalog {
       interaction: GermanTaskInteraction.wordOrder,
       acceptedAnswers: <String>[
         'Brief schreiben. Umschlag beschriften. Brief hineinlegen. Briefmarke aufkleben.',
+        'Brief schreiben. Umschlag beschriften. Briefmarke aufkleben. Brief hineinlegen.',
+        'Brief schreiben. Brief hineinlegen. Umschlag beschriften. Briefmarke aufkleben.',
+        'Brief schreiben. Brief hineinlegen. Briefmarke aufkleben. Umschlag beschriften.',
+        'Brief schreiben. Briefmarke aufkleben. Umschlag beschriften. Brief hineinlegen.',
+        'Brief schreiben. Briefmarke aufkleben. Brief hineinlegen. Umschlag beschriften.',
+        'Umschlag beschriften. Brief schreiben. Brief hineinlegen. Briefmarke aufkleben.',
+        'Umschlag beschriften. Brief schreiben. Briefmarke aufkleben. Brief hineinlegen.',
+        'Umschlag beschriften. Briefmarke aufkleben. Brief schreiben. Brief hineinlegen.',
+        'Briefmarke aufkleben. Brief schreiben. Umschlag beschriften. Brief hineinlegen.',
+        'Briefmarke aufkleben. Brief schreiben. Brief hineinlegen. Umschlag beschriften.',
+        'Briefmarke aufkleben. Umschlag beschriften. Brief schreiben. Brief hineinlegen.',
       ],
       choices: <String>[
         'Briefmarke aufkleben.',
@@ -764,6 +777,8 @@ class GermanGradeThreeDiversityTaskCatalog {
       interaction: GermanTaskInteraction.wordOrder,
       acceptedAnswers: <String>[
         'Schale vorbereiten. Samen verteilen. Samen befeuchten. Schale ans Licht stellen.',
+        'Schale vorbereiten. Samen verteilen. Schale ans Licht stellen. Samen befeuchten.',
+        'Schale vorbereiten. Samen befeuchten. Samen verteilen. Schale ans Licht stellen.',
       ],
       choices: <String>[
         'Samen befeuchten.',
@@ -798,6 +813,7 @@ class GermanGradeThreeDiversityTaskCatalog {
       interaction: GermanTaskInteraction.wordOrder,
       acceptedAnswers: <String>[
         'Tomaten waschen. Tomaten schneiden. Alles in eine Schüssel geben. Salat würzen.',
+        'Tomaten waschen. Tomaten schneiden. Salat würzen. Alles in eine Schüssel geben.',
       ],
       choices: <String>[
         'Salat würzen.',
@@ -815,6 +831,8 @@ class GermanGradeThreeDiversityTaskCatalog {
       interaction: GermanTaskInteraction.wordOrder,
       acceptedAnswers: <String>[
         'Stundenplan prüfen. Benötigte Hefte holen. Mäppchen kontrollieren. Alles in den Ranzen packen.',
+        'Stundenplan prüfen. Mäppchen kontrollieren. Benötigte Hefte holen. Alles in den Ranzen packen.',
+        'Mäppchen kontrollieren. Stundenplan prüfen. Benötigte Hefte holen. Alles in den Ranzen packen.',
       ],
       choices: <String>[
         'Alles in den Ranzen packen.',
@@ -832,6 +850,7 @@ class GermanGradeThreeDiversityTaskCatalog {
       interaction: GermanTaskInteraction.wordOrder,
       acceptedAnswers: <String>[
         'Groben Schmutz abbürsten. Fahrrad mit Wasser abspülen. Rahmen abwischen. Fahrrad trocknen lassen.',
+        'Fahrrad mit Wasser abspülen. Groben Schmutz abbürsten. Rahmen abwischen. Fahrrad trocknen lassen.',
       ],
       choices: <String>[
         'Fahrrad trocknen lassen.',
@@ -849,6 +868,8 @@ class GermanGradeThreeDiversityTaskCatalog {
       interaction: GermanTaskInteraction.wordOrder,
       acceptedAnswers: <String>[
         'Thema festlegen. Wichtige Informationen auswählen. Überschrift schreiben. Bilder und Text anordnen.',
+        'Thema festlegen. Wichtige Informationen auswählen. Bilder und Text anordnen. Überschrift schreiben.',
+        'Thema festlegen. Überschrift schreiben. Wichtige Informationen auswählen. Bilder und Text anordnen.',
       ],
       choices: <String>[
         'Bilder und Text anordnen.',

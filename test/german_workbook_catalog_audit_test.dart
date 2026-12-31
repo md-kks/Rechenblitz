@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:rechenblitz/subjects/german/german_choice_presentation.dart';
 import 'package:rechenblitz/subjects/german/german_alphabetical_workbook.dart';
 import 'package:rechenblitz/subjects/german/german_sentence_order_workbook.dart';
+import 'package:rechenblitz/subjects/german/german_sequence_workbook.dart';
 import 'package:rechenblitz/subjects/german/german_competency.dart';
 import 'package:rechenblitz/subjects/german/german_compound_error.dart';
 import 'package:rechenblitz/subjects/german/german_direct_speech_template.dart';
@@ -29,7 +30,8 @@ String layoutFamily(GermanTask task) {
       return 'builderFallback';
     case GermanTaskInteraction.wordOrder:
       return GermanAlphabeticalWorkbook.appliesTo(task) ? 'alphabeticalWorkbook' :
-          GermanSentenceOrderWorkbook.appliesTo(task) ? 'sentenceOrderWorkbook' : 'wordOrder';
+          GermanSentenceOrderWorkbook.appliesTo(task) ? 'sentenceOrderWorkbook' :
+          GermanSequenceWorkbook.appliesTo(task) ? 'sequenceWorkbook' : 'wordOrder';
     default:
       return task.interaction.name;
   }
@@ -68,7 +70,7 @@ void main() {
       'first': 188, 'second': 194, 'third': 214, 'fourth': 236,
     });
     expect(families, <String, int>{
-      'singleChoice': 208, 'listeningChoice': 58, 'wordOrder': 60, 'sentenceOrderWorkbook': 24, 'alphabeticalWorkbook': 36,
+      'singleChoice': 208, 'listeningChoice': 58, 'wordOrder': 36, 'sequenceWorkbook': 24, 'sentenceOrderWorkbook': 24, 'alphabeticalWorkbook': 36,
       'typedText': 48, 'spellingBlank': 13, 'spellingTransform': 7,
       'verbGap': 36, 'pluralTransform': 12, 'builderFallback': 18, 'compound': 24,
       'inlineGrammar': 23, 'inlinePassage': 40, 'syllable': 12,

@@ -128,7 +128,7 @@ void main() {
     expect(task.accepts('Korp'), isFalse);
   });
 
-  test('complex process order requires the complete sequence', () {
+  test('complex process order requires a complete valid dependency sequence', () {
     final task = GermanGradeFourDiversityTaskCatalog.tasks.firstWhere(
       (task) => task.id == 'g4-sequence-protocol-order',
     );
@@ -142,7 +142,9 @@ void main() {
       task.accepts(
         'Material aufschreiben. Fragestellung notieren. Durchführung beschreiben. Ergebnis festhalten.',
       ),
-      isFalse,
+      isTrue,
     );
+    expect(task.accepts('Ergebnis festhalten. Material aufschreiben. Fragestellung notieren. Durchführung beschreiben.'), isFalse);
+    expect(task.accepts('Fragestellung notieren. Durchführung beschreiben. Ergebnis festhalten.'), isFalse);
   });
 }
