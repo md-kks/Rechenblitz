@@ -59,7 +59,7 @@ void main() {
     );
     expect(
       GermanAnswerFeedback.forIncorrect(task, 'N'),
-      contains('ganz am Anfang'),
+      contains('erste Laut im Mund'),
     );
   });
 

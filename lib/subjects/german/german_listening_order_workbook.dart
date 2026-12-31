@@ -1,4 +1,5 @@
 import 'german_competency.dart';
+import 'german_listening_choice_workbook.dart';
 import 'german_sequence_workbook.dart';
 import 'german_task.dart';
 
@@ -8,7 +9,8 @@ class GermanListeningOrderWorkbook {
 
   /// Shared audio request gate for both existing listening-workbook formats.
   static bool requiresPlayback(GermanTask task) =>
-      appliesTo(task) || task.usesListeningMarkingWorkbook;
+      appliesTo(task) || task.usesListeningMarkingWorkbook ||
+      GermanListeningChoiceWorkbook.appliesTo(task);
 
   static bool appliesTo(GermanTask task) {
     if (task.interaction != GermanTaskInteraction.wordOrder ||
