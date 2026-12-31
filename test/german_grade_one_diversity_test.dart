@@ -196,7 +196,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(spoken, contains(task.spokenText));
     for (final value in <String>['Trinkflasche', 'Regenjacke']) {
-      final chip = find.widgetWithText(FilterChip, value);
+      final chip = find.widgetWithText(OutlinedButton, value);
       await tester.ensureVisible(chip);
       await tester.tap(chip);
       await tester.pump();

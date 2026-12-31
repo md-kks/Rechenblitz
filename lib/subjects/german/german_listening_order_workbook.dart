@@ -6,6 +6,10 @@ import 'german_task.dart';
 class GermanListeningOrderWorkbook {
   const GermanListeningOrderWorkbook._();
 
+  /// Shared audio request gate for both existing listening-workbook formats.
+  static bool requiresPlayback(GermanTask task) =>
+      appliesTo(task) || task.usesListeningMarkingWorkbook;
+
   static bool appliesTo(GermanTask task) {
     if (task.interaction != GermanTaskInteraction.wordOrder ||
         (task.competencyId != GermanCompetencyId.oralRetelling &&

@@ -226,8 +226,8 @@ void main() {
       await tester.pump();
       expect(replayed, contains(task.spokenText));
 
-      final redBall = find.widgetWithText(FilterChip, 'roter Ball');
-      final blueBucket = find.widgetWithText(FilterChip, 'blauer Eimer');
+      final redBall = find.widgetWithText(OutlinedButton, 'roter Ball');
+      final blueBucket = find.widgetWithText(OutlinedButton, 'blauer Eimer');
       await tester.ensureVisible(redBall);
       await tester.tap(redBall);
       await tester.ensureVisible(blueBucket);
@@ -240,7 +240,7 @@ void main() {
 
       await tester.ensureVisible(blueBucket);
       await tester.tap(blueBucket);
-      final yellowBlanket = find.widgetWithText(FilterChip, 'gelbe Decke');
+      final yellowBlanket = find.widgetWithText(OutlinedButton, 'gelbe Decke');
       await tester.ensureVisible(yellowBlanket);
       await tester.tap(yellowBlanket);
       await tester.ensureVisible(submit);

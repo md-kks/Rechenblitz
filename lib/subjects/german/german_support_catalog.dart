@@ -717,6 +717,57 @@ class GermanSupportCatalog {
     };
   }
 
+  static String? listeningMarkingHint(
+    GermanTask task, GermanMistakeKind? kind, {required bool second}
+  ) {
+    if (!task.usesListeningMarkingWorkbook || kind == null) return null;
+    final missing = kind == GermanMistakeKind.selectionMissing;
+    final extra = kind == GermanMistakeKind.selectionExtra;
+    switch (task.competencyId) {
+      case GermanCompetencyId.listeningComprehension:
+        if (missing) return second
+            ? 'Höre erneut und achte darauf, welche Person was tut, hat oder braucht. Prüfe auch die noch nicht markierten Möglichkeiten.'
+            : 'Eine gesuchte Information fehlt. Höre noch einmal genau auf den Arbeitsauftrag.';
+        if (extra) return second
+            ? 'Manche Dinge werden nur erwähnt, bleiben aber zurück oder geschehen später. Prüfe, ob jede Markierung wirklich zur Frage passt.'
+            : 'Prüfe beim erneuten Hören, welche markierte Information wirklich zur Frage gehört.';
+        return second
+            ? 'Halte beim Hören jede Möglichkeit gegen die Frage: Gehört sie zur gesuchten Person, Handlung oder Zeit? Ergänze danach Fehlendes.'
+            : 'Höre erneut. Prüfe deine Markierungen und suche noch fehlende Informationen.';
+      case GermanCompetencyId.conversationRules:
+        if (missing) return second
+            ? 'Stell dir vor, du bist selbst in der gehörten Situation. Was hilft allen, einander zu verstehen? Prüfe auch die übrigen Reaktionen.'
+            : 'Noch eine hilfreiche Reaktion fehlt. Denke an die anderen Kinder in der Situation.';
+        if (extra) return second
+            ? 'Überlege bei jeder markierten Reaktion, ob sie anderen Zeit lässt, freundlich bleibt und gegenseitiges Verstehen ermöglicht.'
+            : 'Prüfe, ob jede markierte Reaktion dem Gespräch wirklich hilft.';
+        return second
+            ? 'Höre die Situation noch einmal. Prüfe zuerst, welche Handlung das Gespräch stört, und suche dann Reaktionen, die allen helfen.'
+            : 'Denke über die gehörte Situation nach: Welche Reaktionen helfen wirklich?';
+      case GermanCompetencyId.listeningMainIdeas:
+        if (missing) return second
+            ? 'Überlege, wie du den Inhalt jemandem in zwei kurzen Sätzen erklären würdest. Welche wichtige Aussage hast du noch nicht markiert?'
+            : 'Eine Hauptaussage fehlt. Höre noch einmal darauf, worum es insgesamt geht.';
+        if (extra) return second
+            ? 'Eine Aussage kann wahr sein und trotzdem nicht zum Hauptgedanken gehören. Prüfe, ob deine Markierung für eine Zusammenfassung nötig ist.'
+            : 'Prüfe, ob jede Markierung eine Hauptaussage und nicht nur ein Detail ist.';
+        return second
+            ? 'Formuliere nach dem Hören den Kern des Textes in eigenen Worten. Vergleiche damit deine markierten und noch freien Aussagen.'
+            : 'Höre erneut und unterscheide wichtige Hauptaussagen von unwichtigen Einzelheiten.';
+      case GermanCompetencyId.discussionReasoning:
+        if (missing) return second
+            ? 'Höre, was die Person vorschlägt und warum. Frage nach jedem gehörten Grund: Wie unterstützt er den Vorschlag?'
+            : 'Ein genannter Grund fehlt. Höre noch einmal darauf, warum die Person ihren Vorschlag macht.';
+        if (extra) return second
+            ? 'Ein Grund muss den Vorschlag stützen und im Beitrag vorkommen. Eine bloß passende oder eigene Idee genügt hier nicht.'
+            : 'Prüfe, ob jede Markierung wirklich ein genannter Grund ist.';
+        return second
+            ? 'Trenne im Gespräch den Vorschlag von seiner Begründung. Prüfe deine Markierungen und suche weitere ausdrücklich genannte Gründe.'
+            : 'Höre noch einmal und prüfe, welche Gründe die Person tatsächlich nennt.';
+      default: return null;
+    }
+  }
+
   static String firstHintForTask(
     GermanTask task, {
     GermanMistakeKind? mistakeKind,
@@ -729,6 +780,8 @@ class GermanSupportCatalog {
     GermanSequenceError? sequenceError,
     GermanSentencePairError? sentencePairError,
   }) {
+    final listening = listeningMarkingHint(task, mistakeKind, second: false);
+    if (listening != null) return listening;
     final pair = sentencePairHint(task, sentencePairError, second: false);
     if (pair != null) return pair;
     final letter = letterMarkingHint(task, mistakeKind, second: false);
@@ -868,6 +921,8 @@ class GermanSupportCatalog {
     GermanSequenceError? sequenceError,
     GermanSentencePairError? sentencePairError,
   }) {
+    final listening = listeningMarkingHint(task, mistakeKind, second: true);
+    if (listening != null) return listening;
     final pair = sentencePairHint(task, sentencePairError, second: true);
     if (pair != null) return pair;
     final letter = letterMarkingHint(task, mistakeKind, second: true);

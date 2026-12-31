@@ -122,7 +122,7 @@ void main() {
         ));
         await tester.pump();
         inspect();
-        if (GermanListeningOrderWorkbook.appliesTo(task)) {
+        if (GermanListeningOrderWorkbook.requiresPlayback(task)) {
           final replay = find.byKey(const ValueKey('german-listening-replay'));
           await tester.scrollUntilVisible(replay, 100, scrollable: find.byType(Scrollable).first);
           await tester.ensureVisible(replay);
