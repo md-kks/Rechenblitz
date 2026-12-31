@@ -95,7 +95,7 @@ void main(){
    expect(fallback.hitTestable(),findsOneWidget);await tester.tap(fallback);await tester.pumpAndSettle();
    tester.state<ScrollableState>(list).position.jumpTo(0);await tester.pumpAndSettle();
    final actual=tester.widget<WorkbookEstimationSheet>(find.byKey(const ValueKey('workbook-given-estimation'))).given;
-   expect([actual.a,actual.b],[initial.red,initial.blue]);expect(actual.place,initial.place);
+   expect([actual.a,actual.b],[initial.a,initial.b]);expect(actual.place,initial.place);
    expect(find.byType(LearningVisualAid),findsNothing);
    final choice=find.byKey(const ValueKey('assessment-choice-1'));
    await tester.scrollUntilVisible(choice,200,scrollable:list);await tester.pumpAndSettle();
