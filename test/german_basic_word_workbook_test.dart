@@ -124,7 +124,7 @@ void main() {
     tester.view.devicePixelRatio = 1;
     tester.platformDispatcher.textScaleFactorTestValue = 2;
     addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.devicePixelRatio);
+    addTearDown(tester.view.resetDevicePixelRatio);
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
     final exercise = task('g2-family-driver-build');
     GermanSessionResult? completed;
