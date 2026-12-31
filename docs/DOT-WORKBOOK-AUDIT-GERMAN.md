@@ -26,7 +26,8 @@ Für 412px/100% die Breite und den Prozentwert ändern; Offsets 0, 208, 416, 624
 |---|---:|---|
 | singleChoice | 208 | Gemeinsame ruhige Heftfrage und große umbruchfähige Auswahlflächen. Nicht als Markier-/Lückentyp umdeuten. |
 | listeningChoice | 58 | Original-Sprechinput und Anhör-Taste, gemeinsame Auswahlflächen; keine Audioantwort vorweg. |
-| wordOrder | 120 | Gemeinsames geordnetes Bausteinfeld, jetzt einheitliche Heftauswahl und natürliche Textumbrüche; Satz-/Textreihenfolge, Wörterbuch/Alphabet, Hörsequenzen bleiben fachlich getrennt. |
+| wordOrder: Alphabet/Wörterbuch (V14) | 36 | 12 ABC- und 24 Wörterbuchlisten; nur tatsächlich geordnete eigene Wörter auf nummerierten Schreiblinien, restliche Originalwörter als Auswahl, keine leeren Zielplätze. |
+| wordOrder: generischer Fallback | 84 | Gemeinsames geordnetes Bausteinfeld mit Heftauswahl und natürlichen Textumbrüchen; Satz-/Textreihenfolge und Hörsequenzen bleiben fachlich getrennt. |
 | typedText | 48 | Schreiblinie, TextField und eigene Eingabe; V12 korrigiert die bei allen 48 tatsächlich gemeldete Eingabebeschriftung in eine natürliche mehrzeilige externe Beschriftung mit eigenem zugänglichem Label. Keine Antworten vorweg. |
 | wordBuilder: Auslaut-Lücke | 13 | V3 explizit verfasster Wortanfang, offener letzter Buchstabe. |
 | wordBuilder: zusammengesetztes Nomen | 24 | V9 gewählte Teile und zusammengesetztes Wort auf Schreiblinie. |
@@ -128,7 +129,7 @@ Entscheidung für den generischen Fallback basiert auf der tatsächlichen verfü
 ## 5. Restpunkte ohne ungesicherte Umdeutung
 
 - Die übrigen 153 Markieraufgaben wurden in beiden Größen ohne initiale Layout-/Glyphenfehler geprüft; nicht alle sind authentische direkte Textmarkierung. Dazu gehören bewusst nicht gegebene Distraktoren, Teilphrasen, Hör-/Gesprächsaufgaben, Satzart/Buchstaben, Satzglieder ohne vollständig rekonstruierbaren Quellsatz. Eine direkte Umdeutung ohne vorherige eindeutige Quellzuordnung könnte den Lerngegenstand oder die Antwort offenlegen.
-- Die 18 übrigen Wortbauaufgaben und 120 Reihenfolgeaufgaben sind durch das gemeinsame Heftlayout abgedeckt, jedoch keine einzeln gestalteten spezialisierten Blätter. Alphabetisches Ordnen und allgemeine Wortbildung wären nächste mögliche fachlich eindeutige Spezialisierungen.
+- Die 18 übrigen Wortbauaufgaben und 84 verbleibenden Reihenfolgeaufgaben sind durch das gemeinsame Heftlayout abgedeckt, jedoch keine einzeln gestalteten spezialisierten Blätter. Allgemeine Wortbildung und Satz-/Textreihenfolge wären nächste mögliche Spezialisierungen.
 - Die Satzzeichenpaare mit unbetonten Aufforderungen können Punkt oder Ausrufezeichen erlauben; nicht blind als starre Einsetzform auslegen. Fachliche Inhaltsprüfung mit geeigneter eindeutiger Instruktion oder zulässiger Variantenregel steht separat an.
 - Die reflexive Satzglied-Aufgabe mit nicht zusammenhängendem „sich aus“ wird nicht automatisch in einen falschen Originalsatz umgeformt.
 - Katalogweite Layoutprüfung zeigt Anfangszustände; systematische Eingabe-/Fehler-/Transferprüfung aller 832 Aufgaben sowie physische Android- und Screenreader-Abnahme bleiben eigenständige Prüfaufträge. Die bisherigen gestuften Hilfen sind nicht für jede generische Familie gleich granular. Keine empirische Wirksamkeit aus Softwaretests ableiten.
@@ -136,3 +137,7 @@ Entscheidung für den generischen Fallback basiert auf der tatsächlichen verfü
 ## V13 – Einzahl und Mehrzahl
 
 12 bisher generische Klasse-2-Aufgaben mit exakt vorhandenem Quelltext `Ein/Eine … – viele …` verwenden das bewährte V11-Heftfeld; keine Sollanzahl von Bausteinen, keine vorgegebene Lösung. 11 prüfen eine Umlaut-/Doppellautalternative, eine die Mehrzahlendung (Kind → Kinder). Unterschiedliche beobachtete Fehler erhalten abgestufte, altersgerechte Hinweise; vorhandener Entwurfssubtyp und adaptive Kategorie wordBuilding bleiben unverändert. Drei zusätzliche Tests (alle zwölf Originalquellen, echte Fehler/Korrektur/Resume/Transfer und 320/200-Lerncheck) in `test/german_spelling_transform_test.dart`; der vollständige Katalog-Audit erwartet 12 neue Spezialprojektionen, 18 generische Builder und unverändert 832 IDs. Die oben dokumentierten V12-Sweeps beziehen sich auf die geprüfte V12-Basis; die V13-Ausführung wird separat nach tatsächlicher Mac-Prüfung dokumentiert.
+
+## V14 – ABC und Wörterbuch
+
+36 vorhandene alphabetische Wortlisten mit exakt passender Quellliste und eindeutiger deutscher Wörterbuchreihenfolge (Groß-/Kleinschreibung neutral, Umlaute als Grundvokal; Gleichstände nicht umdeuten) nutzen ein nummeriertes Heftfeld ohne leere Zielslots. Autorisierte Antworten unverändert. Restliche Wörter behalten die gemischte Originalreihenfolge; genau bereits sortierte Quellen werden einmal rotiert, damit keine Lösung vorgezeigt wird. Aus der ersten falsch absteigenden benachbarten Wortfolge wird nur die beobachtete Vergleichsstrategie abgeleitet (Anfangsbuchstabe, späterer Unterschied, kürzeres Präfix), keine konkreten Wörter oder richtigen Paare. Optionale aktuelle Fehlerart im kompatiblen Entwurf, bestehende adaptive Kategorie alphabeticalOrder unverändert. Vier Tests für alle 36 Quellen, Hintvarianten, reale Fehler/Entwurf/Transfer und 320/200%-Assessment; 84 generische Reihenfolgeaufgaben, unverändert 832 Aufgaben. Mac-Ausführung noch separat zu verifizieren.
