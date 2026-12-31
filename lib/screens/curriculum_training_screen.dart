@@ -1,4 +1,6 @@
 import '../models/length_conversion_given.dart';
+import '../models/experiment_comparison_given.dart';
+import '../widgets/workbook_experiment_tally.dart';
 import '../models/volume_cuboid_given.dart';
 import '../widgets/workbook_volume_cuboid.dart';
 import '../models/dice_event_given.dart';
@@ -717,6 +719,7 @@ class _CurriculumTrainingScreenState extends State<CurriculumTrainingScreen>
                     observedVolumeLayers:volumeLayers,observedVolumeNumber:volumeNumber,
                     relativeFrequencyChoices:current.choices,
                     probabilityBagChoices:current.choices,
+                    probabilityExperimentChoices:current.choices,
                     observedLengthRelation:lengthRelation,observedLengthNumber:lengthNumber,
                   ) ?? 'Probier es noch einmal.'
                 : 'Probier es noch einmal.';
@@ -1038,6 +1041,10 @@ class _CurriculumTrainingScreenState extends State<CurriculumTrainingScreen>
                   if (!(_checkpointsComplete&&useTouchInput&&_touchInteraction?.kind==TouchInteractionKind.probabilityRelativeHundredGrid)) ...[
                     SizedBox(height:visualGap),WorkbookObservedFrequency(given:frequency),
                   ],
+                if (ExperimentComparisonGiven.fromTaskKey(current.key) case final experiment?)
+                  if (!(_checkpointsComplete&&useTouchInput&&_touchInteraction?.kind==TouchInteractionKind.probabilityExperimentComparison)) ...[
+                    SizedBox(height:visualGap),WorkbookExperimentTally(given:experiment),
+                  ],
                 if (ProbabilityBagGiven.fromTaskKey(current.key) case final bag?)
                   if (!(_checkpointsComplete&&useTouchInput&&_touchInteraction?.kind==TouchInteractionKind.probabilityBagComparison)) ...[
                     SizedBox(height:visualGap),WorkbookProbabilityBag(given:bag),
@@ -1112,6 +1119,7 @@ class _CurriculumTrainingScreenState extends State<CurriculumTrainingScreen>
                 taskKey: current.key,
                 expected: current.answer,
                   bagGivensVisible:ProbabilityBagGiven.fromTaskKey(current.key)!=null,
+                  experimentGivensVisible:ExperimentComparisonGiven.fromTaskKey(current.key)!=null,
                 onStepAttempt: (step, correct) {
                   return widget.controller.recordGuidedStepAttempt(
                     mode: _generationMode,

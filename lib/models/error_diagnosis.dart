@@ -1,4 +1,5 @@
 import 'length_conversion_given.dart';
+import 'experiment_comparison_given.dart';
 import 'volume_cuboid_given.dart';
 import 'dice_event_given.dart';
 import 'probability_bag_given.dart';
@@ -399,6 +400,7 @@ class ErrorClassifier {
     int? observedVolumeNumber,
     List<String>? relativeFrequencyChoices,
     List<String>? probabilityBagChoices,
+    List<String>? probabilityExperimentChoices,
     String? observedLengthRelation,
     int? observedLengthNumber,
   }) {
@@ -467,6 +469,21 @@ class ErrorClassifier {
         if(actual==0)return 'Du hast sicher gewählt. Prüfe, ob wirklich jede der sechs Seiten die Aussage erfüllt.';
         if(actual==1)return 'Du hast möglich gewählt. Prüfe, ob nur ein Teil oder doch alle beziehungsweise keine Seiten passen.';
         return 'Du hast unmöglich gewählt. Prüfe, ob es wirklich keine passende Würfelseite gibt.';
+      }
+    }
+
+    final experiment=ExperimentComparisonGiven.fromTaskKey(taskKey);
+    if(experiment!=null){
+      final choices=probabilityExperimentChoices??ExperimentComparisonGiven.choices;
+      if(actual>=0&&actual<choices.length){
+        final choice=choices[actual];
+        if(choice=='beide gleich oft'&&experiment.red!=experiment.blue){
+          return 'Du hast gleiche Häufigkeit gewählt. Vergleiche die vollständigen Fünfergruppen und danach die übrigen Striche.';
+        }
+        if(experiment.red==experiment.blue){
+          return 'Du hast eine Farbe bevorzugt. Prüfe, ob beide Strichlisten dieselbe Anzahl haben.';
+        }
+        return 'Lies die beiden Farbnamen noch einmal. Vergleiche die Anzahl der beobachteten Striche, nicht die Farbe oder eine Vorhersage.';
       }
     }
 

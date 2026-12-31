@@ -1,4 +1,6 @@
 import '../models/length_conversion_given.dart';
+import '../models/experiment_comparison_given.dart';
+import '../widgets/workbook_experiment_tally.dart';
 import '../models/volume_cuboid_given.dart';
 import '../models/probability_bag_given.dart';
 import '../widgets/workbook_probability_bag.dart';
@@ -261,6 +263,7 @@ class _RemediationScreenState extends State<RemediationScreen> {
                     observedVolumeLayers:volumeLayers,observedVolumeNumber:volumeNumber,
                 relativeFrequencyChoices:answeredTask.choices,
                 probabilityBagChoices:answeredTask.choices,
+                 probabilityExperimentChoices:answeredTask.choices,
                 observedLengthRelation:lengthRelation,observedLengthNumber:lengthNumber,
               ) ?? widget.pattern.firstResponseHint
             : 'Nutze den Hinweis und probiere es noch einmal.';
@@ -440,6 +443,8 @@ class _RemediationScreenState extends State<RemediationScreen> {
                 expected: current.answer,
                 methodKey: _guide.methodKey,
                 moneyGivensVisible: stimulus is WorkbookMoneyGivens,
+                experimentGivensVisible:ExperimentComparisonGiven.fromTaskKey(current.sourceTaskKey)!=null &&
+                  (stimulus is WorkbookExperimentTally || (useTouchInput&&_touchInteraction?.kind==TouchInteractionKind.probabilityExperimentComparison)),
                 bagGivensVisible: ProbabilityBagGiven.fromTaskKey(current.sourceTaskKey)!=null &&
                     (stimulus is WorkbookProbabilityBag || (useTouchInput&&_touchInteraction?.kind==TouchInteractionKind.probabilityBagComparison)),
               ),

@@ -1,4 +1,6 @@
 import '../models/length_conversion_given.dart';
+import '../models/experiment_comparison_given.dart';
+import 'workbook_experiment_tally.dart';
 import '../models/volume_cuboid_given.dart';
 import 'workbook_volume_cuboid.dart';
 import 'workbook_dice_outcomes.dart';
@@ -41,6 +43,7 @@ class LearningVisualAid extends StatelessWidget {
     this.methodKey,
     this.moneyGivensVisible = false,
     this.bagGivensVisible = false,
+    this.experimentGivensVisible = false,
   });
 
   final ErrorPattern pattern;
@@ -50,6 +53,7 @@ class LearningVisualAid extends StatelessWidget {
   /// The calling task already displays its public money cards.
   final bool moneyGivensVisible;
   final bool bagGivensVisible;
+  final bool experimentGivensVisible;
 
   static String _baseTaskKey(String key) {
     if (!key.startsWith('remediation:')) return key;
@@ -172,6 +176,7 @@ class LearningVisualAid extends StatelessWidget {
         methodKey: methodKey,
         moneyGivensVisible: moneyGivensVisible,
         bagGivensVisible:bagGivensVisible,
+        experimentGivensVisible:experimentGivensVisible,
       );
     }
     final processChild = methodKey != null && methodKey!.endsWith(':placeValueChunks')
@@ -1677,9 +1682,8 @@ class LearningVisualAid extends StatelessWidget {
     final numbers = _numbers(taskKey);
     final bag=ProbabilityBagGiven.fromTaskKey(taskKey);
     if(bag!=null)return _ProbabilityBagAid(given:bag,givensVisible:bagGivensVisible);
-    if (taskKey.startsWith('prob:experiment:compare:') && numbers.length >= 3) {
-      return _ObservedFrequencyAid(red: numbers[numbers.length - 2], blue: numbers.last);
-    }
+    final experiment=ExperimentComparisonGiven.fromTaskKey(taskKey);
+    if(experiment!=null)return _ObservedFrequencyAid(given:experiment,givensVisible:experimentGivensVisible);
     if (taskKey.startsWith('prob:experiment:relative:') && numbers.length >= 2) {
       return _RelativeFrequencyAid(trials: numbers[numbers.length - 2], hits: numbers.last);
     }
@@ -2302,58 +2306,22 @@ class _ProbabilityBagAid extends StatelessWidget {
 }
 
 class _ObservedFrequencyAid extends StatelessWidget {
-  const _ObservedFrequencyAid({required this.red, required this.blue});
-  final int red;
-  final int blue;
-
+  const _ObservedFrequencyAid({required this.given,required this.givensVisible});
+  final ExperimentComparisonGiven given;
+  final bool givensVisible;
   @override
-  Widget build(BuildContext context) {
-    final maximum = math.max(red, blue).toDouble();
-    return Column(
-      key: const ValueKey('help-probability-experiment'),
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const _AidLabel(
-          title: 'Beobachtete Häufigkeiten vergleichen',
-          text: 'Die Balken beschreiben nur diese Versuchsreihe. Vergleiche ihre Höhe, ohne daraus eine sichere Vorhersage zu machen.',
-        ),
-        const SizedBox(height: 12),
-        SizedBox(
-          height: 120,
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              for (final entry in [('Rot', red), ('Blau', blue)])
-                Expanded(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.end,
-                    children: [
-                      Expanded(
-                        child: Align(
-                          alignment: Alignment.bottomCenter,
-                          child: FractionallySizedBox(
-                            heightFactor: entry.$2 / maximum,
-                            widthFactor: 0.45,
-                            child: DecoratedBox(
-                              decoration: BoxDecoration(
-                                color: Theme.of(context).colorScheme.secondaryContainer,
-                                border: Border.all(color: Theme.of(context).colorScheme.secondary),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(entry.$1, style: const TextStyle(fontWeight: FontWeight.w800)),
-                    ],
-                  ),
-                ),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
+  Widget build(BuildContext context)=>Column(
+    key:const ValueKey('help-probability-experiment'),
+    crossAxisAlignment:CrossAxisAlignment.start,children:[
+      const _AidLabel(title:'Beobachtete Häufigkeiten vergleichen',
+        text:'Vergleiche gleich große Fünfergruppen und die restlichen Striche. Gilt die Aussage nur für diese Versuchsreihe?'),
+      if(!givensVisible)...[const SizedBox(height:8),WorkbookExperimentTally(given:given)],
+      const SizedBox(height:8),
+      Text('${given.red} Rot   ?   ${given.blue} Blau',textAlign:TextAlign.center,
+        style:const TextStyle(fontWeight:FontWeight.w800)),
+      const Text('Setze selbst >, < oder = ein. Die nächste Beobachtung ist nicht sicher vorhersagbar.'),
+    ],
+  );
 }
 
 class _RelativeFrequencyAid extends StatelessWidget {

@@ -1,4 +1,6 @@
 import '../models/length_conversion_given.dart';
+import '../models/experiment_comparison_given.dart';
+import 'workbook_experiment_tally.dart';
 import '../models/volume_cuboid_given.dart';
 import 'workbook_volume_cuboid.dart';
 import 'workbook_dice_outcomes.dart';
@@ -4990,56 +4992,14 @@ class _TouchAnswerInteractionState extends State<TouchAnswerInteraction> {
     final blue = values.length > 2 ? values[2] : 0;
     final choices = widget.plan.answerChoices;
 
-    Widget countCard(String label, int count, Color color) => SizedBox(
-      width: 128,
-      child: Card(
-        margin: EdgeInsets.zero,
-        child: Padding(
-          padding: const EdgeInsets.all(10),
-          child: Column(
-            children: [
-              Text(label, style: const TextStyle(fontWeight: FontWeight.w800)),
-              const SizedBox(height: 6),
-              Wrap(
-                alignment: WrapAlignment.center,
-                spacing: 3,
-                runSpacing: 3,
-                children: [
-                  for (var i = 0; i < count; i++)
-                    Icon(Icons.circle, size: 13, color: color),
-                ],
-              ),
-              const SizedBox(height: 6),
-              Text('$count von $trials'),
-            ],
-          ),
-        ),
-      ),
-    );
-
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Text(
-          'Beobachtete Ergebnisse in $trials Versuchen',
-          textAlign: TextAlign.center,
-          style: const TextStyle(fontWeight: FontWeight.w800),
-        ),
-        const SizedBox(height: 10),
-        Wrap(
-          alignment: WrapAlignment.center,
-          spacing: 8,
-          runSpacing: 8,
-          children: [
-            countCard('Rot', red, Theme.of(context).colorScheme.error),
-            countCard('Blau', blue, Theme.of(context).colorScheme.primary),
-          ],
-        ),
+      crossAxisAlignment:CrossAxisAlignment.stretch,children:[
+        WorkbookExperimentTally(given:ExperimentComparisonGiven(trials,red,blue)),
         const SizedBox(height: 12),
         Center(
           child: Draggable<int>(
             key: const ValueKey('touch-experiment-marker'),
-            data: 1,
+            data: -1,
             feedback: const Material(
               color: Colors.transparent,
               child: Chip(

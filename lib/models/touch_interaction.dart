@@ -1,4 +1,5 @@
 import 'length_conversion_given.dart';
+import 'experiment_comparison_given.dart';
 import 'volume_cuboid_given.dart';
 import 'dice_event_given.dart';
 import 'probability_bag_given.dart';
@@ -337,34 +338,13 @@ class TouchInteractionPlan {
       );
     }
 
-    if (mode == TrainingMode.probability &&
-        taskKey.startsWith('prob:experiment:compare:') &&
-        choices != null &&
-        choices.length == 3) {
-      final parts = taskKey.split(':');
-      if (parts.length == 6) {
-        final trials = int.tryParse(parts[3]);
-        final red = int.tryParse(parts[4]);
-        final blue = int.tryParse(parts[5]);
-        if (trials != null &&
-            red != null &&
-            blue != null &&
-            trials > 0 &&
-            red >= 0 &&
-            blue >= 0 &&
-            red + blue == trials &&
-            trials <= 40) {
-          return TouchInteractionPlan(
-            taskKey: taskKey,
-            kind: TouchInteractionKind.probabilityExperimentComparison,
-            instruction:
-                'Lies die beobachteten Häufigkeiten und ordne die Beobachtung zu. Es geht um diese Versuchsreihe, nicht um eine Vorhersage.',
-            dataValues: <int>[trials, red, blue],
-            answerChoices: choices,
-            expectedAnswer: answer,
-          );
-        }
-      }
+    if(mode==TrainingMode.probability){
+      final given=ExperimentComparisonGiven.fromTaskKey(taskKey);
+      if(given!=null&&choices!=null&&choices.length==3)return TouchInteractionPlan(
+        taskKey:taskKey,kind:TouchInteractionKind.probabilityExperimentComparison,
+        instruction:'Lies die beobachteten Häufigkeiten und ordne die Beobachtung zu. Es geht um diese Versuchsreihe, nicht um eine Vorhersage.',
+        dataValues:[given.trials,given.red,given.blue],answerChoices:choices,expectedAnswer:answer,
+      );
     }
 
     if (mode == TrainingMode.probability &&

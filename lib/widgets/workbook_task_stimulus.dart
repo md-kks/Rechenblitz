@@ -1,4 +1,6 @@
 import '../models/length_conversion_given.dart';
+import '../models/experiment_comparison_given.dart';
+import 'workbook_experiment_tally.dart';
 import '../models/volume_cuboid_given.dart';
 import 'workbook_volume_cuboid.dart';
 import '../models/dice_event_given.dart';
@@ -70,6 +72,10 @@ class WorkbookTaskStimulus {
     }
     if(DiceEventGiven.fromTaskKey(taskKey)!=null&&activeTouch!=TouchInteractionKind.probabilityOutcomes){
       return const WorkbookDiceOutcomes(key:ValueKey('workbook-given-dice-outcomes'));
+    }
+    final experiment=ExperimentComparisonGiven.fromTaskKey(taskKey);
+    if(experiment!=null&&activeTouch!=TouchInteractionKind.probabilityExperimentComparison){
+      return WorkbookExperimentTally(key:const ValueKey('workbook-given-experiment-tally'),given:experiment);
     }
     final bag=ProbabilityBagGiven.fromTaskKey(taskKey);
     if(bag!=null&&activeTouch!=TouchInteractionKind.probabilityBagComparison){
