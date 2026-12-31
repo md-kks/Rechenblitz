@@ -1,6 +1,7 @@
 import 'german_competency.dart';
 import 'german_mistake_kind.dart';
 import 'german_task.dart';
+import 'german_listening_choice_workbook.dart';
 
 class GermanAnswerFeedback {
   const GermanAnswerFeedback._();
@@ -19,6 +20,9 @@ class GermanAnswerFeedback {
         return 'Noch nicht. Vergleiche deine Auswahl noch einmal genau mit '
             'der Aufgabe.';
       case GermanTaskInteraction.listeningChoice:
+        final error = GermanListeningChoiceWorkbook.classify(task, answer);
+        final guidance = GermanListeningChoiceWorkbook.guidance(error);
+        if (guidance != null) return 'Noch nicht. ${guidance.$1}';
         if (task.competencyId == GermanCompetencyId.letterSoundMatch) {
           return 'Noch nicht. Hör das Wort noch einmal und sprich es langsam '
               'nach. Welchen Laut hörst du ganz am Anfang?';

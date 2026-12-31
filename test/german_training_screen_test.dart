@@ -11,6 +11,7 @@ import 'package:rechenblitz/subjects/german/german_task_catalog.dart';
 import 'package:rechenblitz/subjects/german/german_starter_task_catalog.dart';
 import 'package:rechenblitz/subjects/german/german_support_catalog.dart';
 import 'package:rechenblitz/subjects/german/german_task.dart';
+import 'package:rechenblitz/subjects/german/german_listening_choice_workbook.dart';
 import 'package:rechenblitz/subjects/german/german_touch_task_catalog.dart';
 import 'package:rechenblitz/subjects/german/screens/german_training_screen.dart';
 
@@ -492,6 +493,9 @@ void main() {
       _app(task: task, speak: (text) async => spoken.add(text)),
     );
 
+    expect(find.widgetWithText(FilledButton, task.acceptedAnswers.single), findsNothing);
+    await tester.tap(find.text('Anhören'));
+    await tester.pumpAndSettle();
     final wrong = task.choices.firstWhere(
       (choice) => !task.acceptedAnswers.contains(choice),
     );
@@ -514,15 +518,16 @@ void main() {
     await tester.tap(replay);
     await tester.pump();
 
-    expect(spoken, <String>[task.spokenText!]);
+    expect(spoken, <String>[task.spokenText!, task.spokenText!]);
 
     final hintSpeak = find.byKey(const ValueKey('german-hint-speak'));
     await tester.ensureVisible(hintSpeak);
     await tester.tap(hintSpeak);
     await tester.pump();
 
-    expect(spoken, hasLength(2));
-    expect(spoken.last, GermanSupportCatalog.firstHintForTask(task));
+    expect(spoken, hasLength(3));
+    expect(spoken.last, GermanSupportCatalog.firstHintForTask(task,
+        listeningChoiceError: GermanListeningChoiceWorkbook.classify(task, wrong)));
   });
 
   testWidgets('listening time is not counted as answer time', (tester) async {
@@ -543,9 +548,10 @@ void main() {
 
     await tester.tap(find.text('Anhören'));
     await tester.pump();
+    expect(find.widgetWithText(FilledButton, task.acceptedAnswers.first), findsNothing);
     clock = clock.add(const Duration(seconds: 20));
     speechDone.complete();
-    await tester.pump();
+    await tester.pumpAndSettle();
     clock = clock.add(const Duration(milliseconds: 1200));
     await tester.tap(
       find.widgetWithText(FilledButton, task.acceptedAnswers.first),

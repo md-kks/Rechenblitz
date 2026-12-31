@@ -199,8 +199,7 @@ void main() {
 
       final feedback = GermanAnswerFeedback.forIncorrect(listening, wrong);
 
-      expect(feedback, contains('Hör die Aufgabe noch einmal'));
-      expect(feedback, contains('gesuchte Information'));
+      expect(feedback, contains('gewählte Tier passt noch nicht'));
       for (final answer in listening.acceptedAnswers) {
         expect(feedback, isNot(contains(answer)));
       }

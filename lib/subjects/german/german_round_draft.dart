@@ -9,6 +9,7 @@ import 'german_verb_gap.dart';
 import 'german_mistake_kind.dart';
 import 'german_session.dart';
 import 'german_task.dart';
+import 'german_listening_choice_workbook.dart';
 import 'german_task_catalog.dart';
 
 class GermanRoundDraft {
@@ -30,6 +31,7 @@ class GermanRoundDraft {
     this.currentSentenceOrderError,
     this.currentSequenceError,
     this.currentSentencePairError,
+    this.currentListeningChoiceError,
     this.currentListeningOrderPlayed = false,
     this.currentAnswer = '',
     this.currentOrderedWords = const <String>[],
@@ -57,6 +59,7 @@ class GermanRoundDraft {
   final GermanSentenceOrderError? currentSentenceOrderError;
   final GermanSequenceError? currentSequenceError;
   final GermanSentencePairError? currentSentencePairError;
+  final GermanListeningChoiceError? currentListeningChoiceError;
   final bool currentListeningOrderPlayed;
   final String currentAnswer;
   final List<String> currentOrderedWords;
@@ -120,6 +123,8 @@ class GermanRoundDraft {
       'currentSequenceError': currentSequenceError!.name,
     if (currentSentencePairError != null)
       'currentSentencePairError': currentSentencePairError!.name,
+    if (currentListeningChoiceError != null)
+      'currentListeningChoiceError': currentListeningChoiceError!.name,
     if (currentListeningOrderPlayed) 'currentListeningOrderPlayed': true,
     'currentAnswer': currentAnswer,
     'currentOrderedWords': currentOrderedWords,
@@ -162,6 +167,7 @@ class GermanRoundDraft {
       currentSentenceOrderError: _parseSentenceOrderError(json['currentSentenceOrderError']),
       currentSequenceError: _parseSequenceError(json['currentSequenceError']),
       currentSentencePairError: _parseSentencePairError(json['currentSentencePairError']),
+      currentListeningChoiceError: _parseListeningChoiceError(json['currentListeningChoiceError']),
       currentListeningOrderPlayed: json['currentListeningOrderPlayed'] == true,
       currentAnswer: json['currentAnswer'] as String? ?? '',
       currentOrderedWords: rawOrderedWords is List<dynamic>
@@ -171,6 +177,13 @@ class GermanRoundDraft {
       assignmentPayload: json['assignmentPayload'] as String?,
       sessionKind: _parseSessionKind(json['sessionKind']),
     );
+  }
+
+  static GermanListeningChoiceError? _parseListeningChoiceError(Object? raw) {
+    for (final value in GermanListeningChoiceError.values) {
+      if (value.name == raw) return value;
+    }
+    return null;
   }
 
   static GermanSentencePairError? _parseSentencePairError(Object? raw) {

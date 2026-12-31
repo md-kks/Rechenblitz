@@ -12,6 +12,7 @@ import 'german_competency_catalog.dart';
 import 'german_foundation_diagnostics.dart';
 import 'german_mistake_kind.dart';
 import 'german_task.dart';
+import 'german_listening_choice_workbook.dart';
 
 class GermanSupportCatalog {
   const GermanSupportCatalog._();
@@ -819,7 +820,10 @@ class GermanSupportCatalog {
     GermanSentenceOrderError? sentenceOrderError,
     GermanSequenceError? sequenceError,
     GermanSentencePairError? sentencePairError,
+    GermanListeningChoiceError? listeningChoiceError,
   }) {
+    final choiceGuidance = GermanListeningChoiceWorkbook.guidance(listeningChoiceError);
+    if (GermanListeningChoiceWorkbook.appliesTo(task) && choiceGuidance != null) return choiceGuidance.$2;
     final source = sourceMarkingHint(task, mistakeKind, second: false);
     if (source != null) return source;
     final listening = listeningMarkingHint(task, mistakeKind, second: false);
@@ -962,7 +966,10 @@ class GermanSupportCatalog {
     GermanSentenceOrderError? sentenceOrderError,
     GermanSequenceError? sequenceError,
     GermanSentencePairError? sentencePairError,
+    GermanListeningChoiceError? listeningChoiceError,
   }) {
+    final choiceGuidance = GermanListeningChoiceWorkbook.guidance(listeningChoiceError);
+    if (GermanListeningChoiceWorkbook.appliesTo(task) && choiceGuidance != null) return choiceGuidance.$3;
     final source = sourceMarkingHint(task, mistakeKind, second: true);
     if (source != null) return source;
     final listening = listeningMarkingHint(task, mistakeKind, second: true);
