@@ -553,30 +553,46 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
             // are unchanged; only the child's chosen sentences are marked.
             return Padding(
               padding: const EdgeInsets.only(bottom: 6),
-              child: FilterChip(
-                key: ValueKey('german-token-${_task.id}-${entry.key}'),
-                label: Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: Text(entry.value, textAlign: TextAlign.start),
+              child: MergeSemantics(
+                child: Semantics(
+                  selected: selected,
+                  child: OutlinedButton(
+                    key: ValueKey('german-token-${_task.id}-${entry.key}'),
+                    // Unlike a chip, a button permits its label to grow
+                    // vertically. Keep the whole sentence in the touch target.
+                    style: OutlinedButton.styleFrom(
+                      backgroundColor:
+                          selected ? scheme.primaryContainer : scheme.surface,
+                      foregroundColor:
+                          selected ? scheme.onPrimaryContainer : scheme.onSurface,
+                      textStyle: theme.textTheme.titleLarge?.copyWith(
+                        fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                        height: 1.4,
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(4),
+                      ),
+                      side: BorderSide(
+                        color: selected ? scheme.onPrimaryContainer : scheme.outline,
+                        width: selected ? 2 : 1,
+                      ),
+                      minimumSize: const Size(48, 48),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 10,
+                      ),
+                      alignment: AlignmentDirectional.centerStart,
+                      tapTargetSize: MaterialTapTargetSize.padded,
+                    ),
+                    onPressed: () => _selectToken(entry.value, !selected),
+                    child: Text(
+                      entry.value,
+                      textAlign: TextAlign.start,
+                      softWrap: true,
+                      overflow: TextOverflow.visible,
+                    ),
+                  ),
                 ),
-                selected: selected,
-                backgroundColor: scheme.surface,
-                selectedColor: scheme.primaryContainer,
-                labelStyle: theme.textTheme.titleLarge?.copyWith(
-                  color: selected ? scheme.onPrimaryContainer : scheme.onSurface,
-                  fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-                  height: 1.4,
-                ),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(4),
-                ),
-                side: BorderSide(
-                  color: selected ? scheme.onPrimaryContainer : scheme.outline,
-                  width: selected ? 2 : 1,
-                ),
-                showCheckmark: false,
-                materialTapTargetSize: MaterialTapTargetSize.padded,
-                onSelected: (value) => _selectToken(entry.value, value),
               ),
             );
           }).toList(),

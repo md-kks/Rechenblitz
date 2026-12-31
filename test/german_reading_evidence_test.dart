@@ -1,4 +1,7 @@
+import 'dart:ui' show SemanticsAction, SemanticsFlag;
+
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rechenblitz/core/grade_level.dart';
 import 'package:rechenblitz/subjects/german/german_competency.dart';
@@ -453,17 +456,17 @@ void main() {
     final card = find.byKey(const ValueKey('german-inline-passage-marking'));
     expect(card, findsOneWidget);
     expect(find.text(first.prompt), findsNothing);
-    final chips = find.descendant(of: card, matching: find.byType(FilterChip));
+    final chips = find.descendant(of: card, matching: find.byType(OutlinedButton));
     expect(chips, findsNWidgets(first.choices.length));
     for (var index = 0; index < first.choices.length; index++) {
-      final chip = tester.widget<FilterChip>(chips.at(index));
+      final chip = tester.widget<OutlinedButton>(chips.at(index));
       expect(chip.key, ValueKey('german-token-${first.id}-$index'));
-      expect(chip.selected, isFalse);
+      expect(passageSelected(tester, chips.at(index)), isFalse);
       expect(find.text(first.choices[index]), findsOneWidget);
     }
 
     Future<void> tapWord(String sentence) async {
-      final target = find.widgetWithText(FilterChip, sentence);
+      final target = find.widgetWithText(OutlinedButton, sentence);
       await tester.ensureVisible(target);
       await tester.pumpAndSettle();
       expect(target.hitTestable(), findsOneWidget);
@@ -540,8 +543,18 @@ void main() {
         onComplete: (value) => completed = value,
       ),
     ));
+    await tester.pumpAndSettle();
+    for (final sentence in task.choices) {
+      expectFullSentenceLayout(tester, sentence);
+    }
+    final longSentence = task.choices[1];
+    final paragraph = tester.renderObject<RenderParagraph>(find.text(longSentence));
+    final boxes = paragraph.getBoxesForSelection(
+      TextSelection(baseOffset: 0, extentOffset: longSentence.length),
+    );
+    expect(boxes.last.top, greaterThan(boxes.first.top));
     for (final answer in task.acceptedAnswers) {
-      final target = find.widgetWithText(FilterChip, answer);
+      final target = find.widgetWithText(OutlinedButton, answer);
       await tester.scrollUntilVisible(
         target,
         120,
@@ -553,7 +566,7 @@ void main() {
       expect(target.hitTestable(), findsOneWidget);
       await tester.tap(target);
       await tester.pumpAndSettle();
-      expect(tester.widget<FilterChip>(target).selected, isTrue);
+      expect(passageSelected(tester, target), isTrue);
     }
     final submit = find.byKey(const ValueKey('german-token-submit'));
     await tester.scrollUntilVisible(
@@ -568,6 +581,56 @@ void main() {
     await tester.tap(submit);
     await tester.pumpAndSettle();
     expect(completed?.taskResults.single.independentCorrectFirstTry, isTrue);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('passage labels render all text across natural lines at 412px', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(412, 915);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final semantics = tester.ensureSemantics();
+    addTearDown(semantics.dispose);
+    final task = GermanReadingDiversityTaskCatalog.tasks.firstWhere(
+      (task) => task.id == 'g4-read-main-breakfast',
+    );
+    await tester.pumpWidget(MaterialApp(
+      home: GermanTrainingScreen(
+        gradeLevel: GradeLevel.fourth,
+        tasks: <GermanTask>[task],
+        speak: (_) async {},
+      ),
+    ));
+    await tester.pumpAndSettle();
+    for (final sentence in task.choices) {
+      expectFullSentenceLayout(tester, sentence);
+    }
+    final sentence = task.choices[1];
+    final paragraph = tester.renderObject<RenderParagraph>(find.text(sentence));
+    final boxes = paragraph.getBoxesForSelection(
+      TextSelection(baseOffset: 0, extentOffset: sentence.length),
+    );
+    expect(boxes.last.top, greaterThan(boxes.first.top));
+    final button = find.widgetWithText(OutlinedButton, sentence);
+    await tester.ensureVisible(button);
+    await tester.pumpAndSettle();
+    expect(passageSelected(tester, button), isFalse);
+    final semanticsTarget = find.bySemanticsLabel(sentence);
+    expect(semanticsTarget, findsOneWidget);
+    final before = tester.getSemantics(button).getSemanticsData();
+    expect(before.hasFlag(SemanticsFlag.isButton), isTrue);
+    expect(before.hasAction(SemanticsAction.tap), isTrue);
+    expect(before.hasFlag(SemanticsFlag.isSelected), isFalse);
+    await tester.tap(button);
+    await tester.pumpAndSettle();
+    expect(passageSelected(tester, button), isTrue);
+    expectFullSentenceLayout(tester, sentence);
+    expect(semanticsTarget, findsOneWidget);
+    final after = tester.getSemantics(button).getSemanticsData();
+    expect(after.hasFlag(SemanticsFlag.isSelected), isTrue);
+    expect(after.hasAction(SemanticsAction.tap), isTrue);
     expect(tester.takeException(), isNull);
   });
 
@@ -637,4 +700,36 @@ void main() {
     expect(result.usedReadAloud, isFalse);
     expect(result.independentCorrectFirstTry, isTrue);
   });
+}
+
+bool passageSelected(WidgetTester tester, Finder button) {
+  final semantics = find.ancestor(
+    of: button,
+    matching: find.byWidgetPredicate(
+      (widget) => widget is Semantics && widget.properties.selected != null,
+    ),
+  ).first;
+  return tester.widget<Semantics>(semantics).properties.selected!;
+}
+
+void expectFullSentenceLayout(WidgetTester tester, String sentence) {
+  final textFinder = find.text(sentence);
+  final paragraph = tester.renderObject<RenderParagraph>(textFinder);
+  final button = find.widgetWithText(OutlinedButton, sentence);
+  expect(paragraph.maxLines, isNull);
+  expect(paragraph.overflow, TextOverflow.visible);
+  final boxes = paragraph.getBoxesForSelection(
+    TextSelection(baseOffset: 0, extentOffset: sentence.length),
+  );
+  expect(boxes, isNotEmpty);
+  final lastGlyph = paragraph.getBoxesForSelection(
+    TextSelection(baseOffset: sentence.length - 1, extentOffset: sentence.length),
+  );
+  expect(lastGlyph, isNotEmpty);
+  for (final box in boxes) {
+    expect(box.left, greaterThanOrEqualTo(-1));
+    expect(box.right, lessThanOrEqualTo(paragraph.size.width + 1));
+    expect(box.bottom, lessThanOrEqualTo(paragraph.size.height + 1));
+  }
+  expect(tester.getSize(button).height, greaterThanOrEqualTo(paragraph.size.height));
 }
