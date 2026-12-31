@@ -1282,6 +1282,99 @@ void main() {
       matchesGoldenFile('goldens/dot-textreihenfolge.png'),
     );
   });
+  testWidgets('full measure fraction workbook screen preview', (tester) async {
+    screen(tester);
+    final controller = AppController();
+    await controller.load();
+    controller.gradeLevel = GradeLevel.fourth;
+    controller.numberRange = NumberRangeLevel.thousand;
+    const exercise = CurriculumExercise(
+      mode: TrainingMode.fractions,
+      prompt: 'Wie lange sind 3/4 Stunde?',
+      answer: 2,
+      hint: 'Teile die Stunde.',
+      key: 'fraction:time',
+      choices: ['15 min', '30 min', '45 min', '60 min'],
+    );
+    await tester.pumpWidget(
+      RepaintBoundary(
+        key: screenshotKey,
+        child: MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: theme(LearningSubject.mathematics),
+          home: CurriculumTrainingScreen(
+            controller: controller,
+            mode: TrainingMode.fractions,
+            targetTasks: 1,
+            exerciseGenerator: _FixedCurriculumExercise(exercise),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tapVisible(
+      tester,
+      find.byKey(const ValueKey('touch-fraction-measure-part-0')),
+    );
+    await tapVisible(
+      tester,
+      find.byKey(const ValueKey('touch-fraction-measure-choice-2')),
+    );
+    await tapVisible(
+      tester,
+      find.byKey(const ValueKey('touch-fraction-measure-submit')),
+    );
+    expect(find.textContaining('zu wenige Viertel'), findsOneWidget);
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, 900));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    await expectLater(
+      find.byKey(screenshotKey),
+      matchesGoldenFile('goldens/dot-stundenbruch.png'),
+    );
+  });
+
+  testWidgets('full basic word workbook screen preview', (tester) async {
+    screen(tester);
+    final task = GermanTaskCatalog.tasks.firstWhere(
+      (task) => task.id == 'g1-build-touch-haus',
+    );
+    await tester.pumpWidget(
+      RepaintBoundary(
+        key: screenshotKey,
+        child: MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: theme(LearningSubject.german),
+          home: GermanTrainingScreen(
+            gradeLevel: task.recommendedFromGrade,
+            tasks: [task],
+            speak: (_) async {},
+            now: () => DateTime(2026, 12, 31),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tapVisible(tester, find.widgetWithText(FilledButton, 'Hau'));
+    await tapVisible(
+      tester,
+      find.byKey(const ValueKey('german-word-builder-submit')),
+    );
+    await tapVisible(tester, find.widgetWithText(FilledButton, 'ß'));
+    await tapVisible(
+      tester,
+      find.byKey(const ValueKey('german-word-builder-submit')),
+    );
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, 900));
+    await tester.pumpAndSettle();
+    expect(find.text('Hauß'), findsOneWidget);
+    expect(find.text('Haus'), findsNothing);
+    expect(tester.takeException(), isNull);
+    await expectLater(
+      find.byKey(screenshotKey),
+      matchesGoldenFile('goldens/dot-wortbausteine-grundlage.png'),
+    );
+  });
 }
 
 class _FixedCurriculumExercise extends CurriculumExerciseGenerator {
