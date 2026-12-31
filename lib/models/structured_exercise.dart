@@ -1972,7 +1972,7 @@ class StructuredExerciseGenerator {
         hint: '1 dm = 10 cm.',
         key: 'measure:convert:dm-cm:$dm',
         answerSuffix: 'cm',
-        maxAnswerValue: dm * 10,
+        maxAnswerValue: 1000,
       );
     }
 
@@ -1985,7 +1985,7 @@ class StructuredExerciseGenerator {
         hint: '1 m = 100 cm.',
         key: 'measure:convert:m-cm:$meters',
         answerSuffix: 'cm',
-        maxAnswerValue: meters * 100,
+        maxAnswerValue: 10000,
       );
     }
 
@@ -1998,7 +1998,7 @@ class StructuredExerciseGenerator {
         hint: '1 cm = 10 mm.',
         key: 'measure:convert:cm-mm:$cm',
         answerSuffix: 'mm',
-        maxAnswerValue: cm * 10,
+        maxAnswerValue: 1000,
       );
     }
 
@@ -2012,7 +2012,7 @@ class StructuredExerciseGenerator {
       hint: '100 cm ergeben 1 m.',
       key: 'measure:convert:cm-m:$centimeters',
       answerSuffix: 'm',
-      maxAnswerValue: meters,
+      maxAnswerValue: 100,
     );
   }
 

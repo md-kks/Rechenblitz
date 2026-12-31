@@ -1,3 +1,4 @@
+import '../models/length_conversion_given.dart';
 import '../models/geometry_candidate.dart';
 import '../widgets/workbook_geometry.dart';
 import 'package:flutter/material.dart';
@@ -114,7 +115,7 @@ class _AssessmentScreenState extends State<AssessmentScreen> {
         mode: current.mode,
         taskKey: current.taskKey,
         answer: current.answer,
-        maxValue: current.maxAnswerValue,
+        maxValue: LengthConversionGiven.fromTaskKey(current.taskKey)?.publicMax??current.maxAnswerValue,
         wallValues: current.wallValues,
         hiddenWallIndex: current.hiddenWallIndex,
         choices: current.choices,
@@ -321,7 +322,7 @@ class _AssessmentScreenState extends State<AssessmentScreen> {
             ] else ...[
               NumberAnswerPad(
                 key: ValueKey('assessment-answer-$index'),
-                maxValue: current.maxAnswerValue,
+                maxValue: LengthConversionGiven.fromTaskKey(current.taskKey)?.publicMax??current.maxAnswerValue,
                 onAnswer: _answer,
               ),
               if (_touchInteraction != null)

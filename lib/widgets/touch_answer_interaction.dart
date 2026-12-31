@@ -1,3 +1,5 @@
+import '../models/length_conversion_given.dart';
+import 'workbook_length_conversion.dart';
 import '../models/probability_bag_given.dart';
 import 'workbook_probability_bag.dart';
 import '../models/relative_frequency_given.dart';
@@ -37,6 +39,7 @@ class TouchAnswerInteraction extends StatefulWidget {
     this.onFractionAnswer,
     this.onFractionMeasureAnswer,
     this.onRelativeFrequencyAnswer,
+    this.onLengthConversionAnswer,
     this.onClockAnswer,
     this.locked = false,
   });
@@ -49,6 +52,7 @@ class TouchAnswerInteraction extends StatefulWidget {
   final void Function(int answer, int partSize, int markedCount)? onFractionAnswer;
   final void Function(int answer,int markedCount,int selectedChoice)? onFractionMeasureAnswer;
   final void Function(int answer,int observedPercent)? onRelativeFrequencyAnswer;
+  final void Function(int answer,String? observedRelation,int observedNumber)? onLengthConversionAnswer;
   final void Function(int answer, int hour, int minute)? onClockAnswer;
   final bool locked;
 
@@ -4089,11 +4093,13 @@ class _TouchAnswerInteractionState extends State<TouchAnswerInteraction> {
         : 0;
     final expected = widget.plan.expectedAnswer ?? 0;
     final relationCorrect = selectedConversionChoice == correctChoice;
+    final length=LengthConversionGiven.fromTaskKey(widget.plan.taskKey);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Card(
+        if(length!=null) WorkbookLengthConversion(key:const ValueKey('touch-conversion-relation'),given:length)
+        else Card(
           key: const ValueKey('touch-conversion-relation'),
           margin: EdgeInsets.zero,
           child: Padding(
@@ -4126,19 +4132,24 @@ class _TouchAnswerInteractionState extends State<TouchAnswerInteraction> {
         Text(
           selectedConversionChoice == null
               ? 'Wähle zuerst, wie sich der Zahlenwert verändert.'
-              : '$source $from ${widget.plan.answerChoices[selectedConversionChoice!]} = ? $to',
+              : 'Deine Rechenwahl: $source ${widget.plan.answerChoices[selectedConversionChoice!]} = ? $to',
           key: const ValueKey('touch-conversion-status'),
           textAlign: TextAlign.center,
         ),
         const SizedBox(height: 10),
         NumberAnswerPad(
           key: const ValueKey('touch-conversion-pad'),
-          maxValue: math.max(1, widget.plan.maxValue),
+          maxValue: length?.publicMax??math.max(1, widget.plan.maxValue),
           onAnswer: widget.locked
               ? (_) {}
-              : (value) => widget.onAnswer(
-                    relationCorrect ? value : _wrongAnswer(value, expected),
-                  ),
+              : (value) {
+                  final scored=relationCorrect?value:_wrongAnswer(value,expected);
+                  if(length!=null&&widget.onLengthConversionAnswer!=null){
+                    widget.onLengthConversionAnswer!(scored,selectedConversionChoice==null?null:widget.plan.answerChoices[selectedConversionChoice!],value);
+                  }else{
+                    widget.onAnswer(scored);
+                  }
+                },
         ),
       ],
     );

@@ -1,3 +1,4 @@
+import 'length_conversion_given.dart';
 import 'probability_bag_given.dart';
 import 'relative_frequency_given.dart';
 import 'measure_fraction_given.dart';
@@ -392,9 +393,38 @@ class ErrorClassifier {
     int? observedRelativePercent,
     List<String>? relativeFrequencyChoices,
     List<String>? probabilityBagChoices,
+    String? observedLengthRelation,
+    int? observedLengthNumber,
   }) {
     if (actual == expected) return null;
     final parts = taskKey.split(':');
+
+    final length=LengthConversionGiven.fromTaskKey(taskKey);
+    if(length!=null){
+      final relationship=observedLengthRelation?.split(' ');
+      if(relationship!=null&&relationship.length==2){
+        if(relationship.first!=length.operation){
+          return length.dividing
+            ? 'Deine Rechenrichtung passt noch nicht. In der größeren Zieleinheit brauchst du weniger gleich große Einheiten.'
+            : 'Deine Rechenrichtung passt noch nicht. In der kleineren Zieleinheit brauchst du mehr gleich große Einheiten.';
+        }
+        if(int.tryParse(relationship.last)!=length.factor){
+          return 'Deine Rechenrichtung stimmt. Prüfe den Umrechnungsfaktor für alle Etappen zwischen Start und Ziel.';
+        }
+      }
+      final number=observedLengthNumber??actual;
+      if(observedLengthRelation==null&&observedLengthNumber!=null){
+        return 'Wähle zuerst die Umrechnungsbeziehung und berechne danach deinen Zahlenwert.';
+      }
+      if(number==length.source){
+        return 'Dein Zahlenwert ist noch unverändert. Die Länge bleibt gleich, aber die Zahl hängt von der Einheit ab.';
+      }
+      if(length.stepFactors.length>1&&number==(length.dividing
+          ?length.source~/length.stepFactors.first:length.source*length.stepFactors.first)){
+        return 'Deine Zahl passt zur ersten Etappe. Prüfe auch den nächsten Schritt bis zur gesuchten Einheit.';
+      }
+      return 'Prüfe die gewählte Beziehung und rechne den Zahlenwert noch einmal. Die Länge selbst bleibt unverändert.';
+    }
 
     final bag=ProbabilityBagGiven.fromTaskKey(taskKey);
     if(bag!=null){

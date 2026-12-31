@@ -1,3 +1,4 @@
+import '../models/length_conversion_given.dart';
 import '../models/probability_bag_given.dart';
 import '../widgets/workbook_probability_bag.dart';
 import '../models/measure_fraction_given.dart';
@@ -63,7 +64,7 @@ class _RemediationScreenState extends State<RemediationScreen> {
     mode: current.mode,
     taskKey: current.sourceTaskKey,
     answer: current.answer,
-    maxValue: current.maxAnswerValue,
+    maxValue: LengthConversionGiven.fromTaskKey(current.sourceTaskKey)?.publicMax??current.maxAnswerValue,
     wallValues: current.wallValues,
     hiddenWallIndex: current.hiddenWallIndex,
     choices: current.choices,
@@ -204,7 +205,7 @@ class _RemediationScreenState extends State<RemediationScreen> {
     unawaited(_persistSession());
   }
 
-  Future<void> _answer(int answer, {int? clockHour, int? clockMinute, int? partSize, int? markedCount,int? measureChoice,int? measureMarkedCount,int? relativePercent}) async {
+  Future<void> _answer(int answer, {int? clockHour, int? clockMinute, int? partSize, int? markedCount,int? measureChoice,int? measureMarkedCount,int? relativePercent,String? lengthRelation,int? lengthNumber}) async {
     if (locked || submitting || finishing) return;
     final answeredIndex = index;
     final answeredTask = current;
@@ -257,6 +258,7 @@ class _RemediationScreenState extends State<RemediationScreen> {
                 observedRelativePercent:relativePercent,
                 relativeFrequencyChoices:answeredTask.choices,
                 probabilityBagChoices:answeredTask.choices,
+                observedLengthRelation:lengthRelation,observedLengthNumber:lengthNumber,
               ) ?? widget.pattern.firstResponseHint
             : 'Nutze den Hinweis und probiere es noch einmal.';
         showHint = true;
@@ -439,7 +441,7 @@ class _RemediationScreenState extends State<RemediationScreen> {
                     (stimulus is WorkbookProbabilityBag || (useTouchInput&&_touchInteraction?.kind==TouchInteractionKind.probabilityBagComparison)),
               ),
               const SizedBox(height: 10),
-              _HintCard(text: MeasureFractionGiven.fromTaskKey(current.sourceTaskKey)==null ? current.hint : 'Teile die ganze Größe in vier gleich große Viertel. Bestimme den Wert eines Viertels und nimm den gefragten Anteil.'),
+              _HintCard(text: LengthConversionGiven.fromTaskKey(current.sourceTaskKey)!=null ? 'Verfolge die Einheitenstufen und berechne jede offene Zahl selbst.' : MeasureFractionGiven.fromTaskKey(current.sourceTaskKey)==null ? current.hint : 'Teile die ganze Größe in vier gleich große Viertel. Bestimme den Wert eines Viertels und nimm den gefragten Anteil.'),
             ],
             if (!autoHint && !showHint && stage != RemediationStage.check)
               TextButton.icon(
@@ -486,6 +488,7 @@ class _RemediationScreenState extends State<RemediationScreen> {
                 onFractionAnswer: (answer, size, count) => _answer(answer, partSize: size, markedCount: count),
                 onFractionMeasureAnswer:(answer,count,choice)=>_answer(answer,measureMarkedCount:count,measureChoice:choice),
                 onRelativeFrequencyAnswer:(answer,percent)=>_answer(answer,relativePercent:percent),
+                onLengthConversionAnswer:(answer,relation,number)=>_answer(answer,lengthRelation:relation,lengthNumber:number),
               ),
               const SizedBox(height: 6),
               TextButton.icon(
@@ -527,7 +530,7 @@ class _RemediationScreenState extends State<RemediationScreen> {
             ] else ...[
               NumberAnswerPad(
                 key: ValueKey('remediation:$index:${current.taskKey}'),
-                maxValue: current.maxAnswerValue,
+                maxValue: LengthConversionGiven.fromTaskKey(current.sourceTaskKey)?.publicMax??current.maxAnswerValue,
                 onAnswer: _answer,
               ),
               if (_touchInteraction != null)

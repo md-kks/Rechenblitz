@@ -1,3 +1,4 @@
+import 'length_conversion_given.dart';
 import 'dart:math';
 
 import 'arithmetic_strategy.dart';
@@ -4207,6 +4208,21 @@ class GuidedMethodFactory {
   })? _unitRelationForKey(String key) {
     final value = int.tryParse(key.split(':').last);
 
+    final length=LengthConversionGiven.fromTaskKey(key);
+    if(length!=null && key.startsWith('measure:convert:')){
+      final large=length.dividing?length.to:length.from;
+      final small=length.dividing?length.from:length.to;
+      return (
+        startUnit:length.from,targetUnit:length.to,
+        correctRelation:'1 $large = ${length.factor} $small',
+        choices:[
+          '1 $large = ${length.factor~/10} $small',
+          '1 $large = ${length.factor} $small',
+          '1 $large = ${length.factor*10} $small',
+        ],
+        calculationHint:'${length.source} ${length.operation} ${length.factor} = ? ${length.to}',
+      );
+    }
     if (key.startsWith('length:m:')) {
       return (
         startUnit: 'm',

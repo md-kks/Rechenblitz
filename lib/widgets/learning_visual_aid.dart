@@ -1,3 +1,5 @@
+import '../models/length_conversion_given.dart';
+import 'workbook_length_conversion.dart';
 import '../models/probability_bag_given.dart';
 import 'workbook_probability_bag.dart';
 import '../models/relative_frequency_given.dart';
@@ -2680,6 +2682,18 @@ class _UnitLadderAid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final length=LengthConversionGiven.fromTaskKey(taskKey);
+    if(length!=null){
+      return Column(key:const ValueKey('help-length-conversion'),
+        crossAxisAlignment:CrossAxisAlignment.start,children:[
+        const _AidLabel(title:'Dieselbe Länge in anderer Einheit',
+          text:'Verfolge die Etappen in der vorgegebenen Richtung. Die Längen sind gleich; nur die Anzahl der Einheiten ändert sich.'),
+        const SizedBox(height:8),
+        WorkbookLengthConversion(given:length,reference:true),
+        const Text('Nutze die Beziehungen und berechne jede offene Zahl selbst.'),
+      ]);
+    }
+
     final tokens = taskKey.split(RegExp(r'[:\\-]'));
     final secondsTask = taskKey.startsWith('time:seconds:');
     final units = taskKey.startsWith('mass:')

@@ -1,3 +1,4 @@
+import 'length_conversion_given.dart';
 import 'probability_bag_given.dart';
 import 'dart:math';
 
@@ -1050,7 +1051,7 @@ class TouchInteractionPlan {
           answerChoices: relationOptions,
           correctSelectionIndexes: <int>[correctIndex],
           expectedAnswer: answer,
-          maxValue: maxValue,
+          maxValue: LengthConversionGiven.fromTaskKey(taskKey)?.publicMax ?? maxValue,
         );
       }
     }

@@ -1,3 +1,5 @@
+import '../models/length_conversion_given.dart';
+import '../widgets/workbook_length_conversion.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -71,7 +73,7 @@ class _StructuredTrainingScreenState extends State<StructuredTrainingScreen>
         mode: widget.mode,
         taskKey: current.key,
         answer: current.answer,
-        maxValue: current.maxAnswerValue ?? widget.controller.effectiveMaxValue,
+        maxValue: LengthConversionGiven.fromTaskKey(current.key)?.publicMax??current.maxAnswerValue ?? widget.controller.effectiveMaxValue,
         wallValues: current.wallValues,
         hiddenWallIndex: current.hiddenWallIndex,
         choices: current.choices,
@@ -446,7 +448,7 @@ class _StructuredTrainingScreenState extends State<StructuredTrainingScreen>
     await _persistSession();
   }
 
-  Future<void> _answer(int answer, {int? clockHour, int? clockMinute}) async {
+  Future<void> _answer(int answer, {int? clockHour, int? clockMinute,String? lengthRelation,int? lengthNumber}) async {
     if (locked || finishing || !_checkpointsComplete) return;
     final response = responseTimer.elapsed();
     final diagnosedPattern = answer == current.answer
@@ -508,6 +510,7 @@ class _StructuredTrainingScreenState extends State<StructuredTrainingScreen>
                     pattern: diagnosedPattern,
                     observedClockHour: clockHour,
                     observedClockMinute: clockMinute,
+                    observedLengthRelation:lengthRelation,observedLengthNumber:lengthNumber,
                     clockChoices: current.hasClock ? current.choices : null,
                   ) ?? 'Probier es noch einmal.'
                 : 'Probier es noch einmal.';
@@ -757,6 +760,10 @@ class _StructuredTrainingScreenState extends State<StructuredTrainingScreen>
                       height: shapeHeight,
                     ),
                   ],
+                  if (LengthConversionGiven.fromTaskKey(current.key) case final length?)
+                    if (!(_checkpointsComplete&&useTouchInput&&_touchInteraction?.kind==TouchInteractionKind.unitConversionMachine)) ...[
+                      SizedBox(height:visualGap),WorkbookLengthConversion(given:length),
+                    ],
                   if (MoneyGiven.fromTaskKey(current.key) case final givens?) ...[
                     SizedBox(height: sectionGap),
                     WorkbookMoneyGivens(givens: givens),
@@ -868,6 +875,7 @@ class _StructuredTrainingScreenState extends State<StructuredTrainingScreen>
                   onClockAnswer: (answer, hour, minute) => _answer(
                     answer, clockHour: hour, clockMinute: minute,
                   ),
+                  onLengthConversionAnswer:(answer,relation,number)=>_answer(answer,lengthRelation:relation,lengthNumber:number),
                 ),
                 const SizedBox(height: 6),
                 TextButton.icon(
@@ -922,7 +930,7 @@ class _StructuredTrainingScreenState extends State<StructuredTrainingScreen>
                   ),
                 NumberAnswerPad(
                   key: ValueKey('${current.key}:$completed'),
-                  maxValue: current.maxAnswerValue ??
+                  maxValue: LengthConversionGiven.fromTaskKey(current.key)?.publicMax??current.maxAnswerValue ??
                       widget.controller.effectiveMaxValue,
                   onAnswer: _answer,
                 ),

@@ -1,3 +1,5 @@
+import '../models/length_conversion_given.dart';
+import 'workbook_length_conversion.dart';
 import '../models/probability_bag_given.dart';
 import 'workbook_probability_bag.dart';
 import '../models/relative_frequency_given.dart';
@@ -54,6 +56,10 @@ class WorkbookTaskStimulus {
       );
     }
     if (retainedFieldsOnly) return null;
+    final length=LengthConversionGiven.fromTaskKey(taskKey);
+    if(length!=null&&activeTouch!=TouchInteractionKind.unitConversionMachine){
+      return WorkbookLengthConversion(key:const ValueKey('workbook-given-length-conversion'),given:length);
+    }
     final bag=ProbabilityBagGiven.fromTaskKey(taskKey);
     if(bag!=null&&activeTouch!=TouchInteractionKind.probabilityBagComparison){
       return WorkbookProbabilityBag(key:const ValueKey('workbook-given-probability-bag'),given:bag);
