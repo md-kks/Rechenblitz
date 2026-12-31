@@ -1,4 +1,6 @@
 import '../models/length_conversion_given.dart';
+import '../models/double_half_given.dart';
+import 'workbook_double_half.dart';
 import '../models/experiment_comparison_given.dart';
 import 'workbook_experiment_tally.dart';
 import '../models/volume_cuboid_given.dart';
@@ -600,70 +602,15 @@ class LearningVisualAid extends StatelessWidget {
   }
 
   Widget _doubleHalfAid(BuildContext context) {
-    final numbers = _numbers(taskKey);
-    final value = numbers.isEmpty ? null : numbers.last;
-    if (value == null) {
-      return const _AidLabel(
-        title: 'Gleich große Mengen',
-        text: 'Doppelt bedeutet zwei gleiche Mengen. Halbieren bedeutet in zwei gleiche Teile teilen.',
-      );
-    }
-    final isDouble = taskKey.startsWith('double:');
-    Widget group(String label) => Container(
-          width: 116,
-          padding: const EdgeInsets.all(10),
-          decoration: BoxDecoration(
-            border: Border.all(color: Theme.of(context).colorScheme.outline),
-            borderRadius: BorderRadius.circular(12),
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(label, textAlign: TextAlign.center),
-              const SizedBox(height: 6),
-              if (isDouble && value <= 12)
-                Wrap(
-                  alignment: WrapAlignment.center,
-                  spacing: 3,
-                  runSpacing: 3,
-                  children: List.generate(
-                    value,
-                    (_) => const Icon(Icons.circle, size: 10),
-                  ),
-                )
-              else
-                Text(
-                  isDouble ? '$value' : 'gleich groß',
-                  style: const TextStyle(fontWeight: FontWeight.w800),
-                ),
-            ],
-          ),
-        );
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        _AidLabel(
-          title: isDouble ? 'Doppelt = zweimal gleich viel' : 'Hälfte = zwei gleich große Teile',
-          text: isDouble
-              ? 'Lege dieselbe Menge zweimal nebeneinander.'
-              : 'Teile die ganze Menge so, dass beide Teile gleich groß sind.',
-        ),
-        const SizedBox(height: 12),
-        if (!isDouble)
-          Text(
-            'Ganzes: $value',
-            key: const ValueKey('help-half-whole'),
-            textAlign: TextAlign.center,
-            style: const TextStyle(fontWeight: FontWeight.w800),
-          ),
-        if (!isDouble) const SizedBox(height: 8),
-        Wrap(
-          key: const ValueKey('help-double-half-groups'),
-          alignment: WrapAlignment.center,
-          spacing: 12,
-          runSpacing: 8,
-          children: [group('Teil 1'), group('Teil 2')],
-        ),
+    final given=DoubleHalfGiven.fromTaskKey(taskKey);
+    if(given==null)return const _AidLabel(title:'Gleich große Mengen',
+      text:'Entscheide, ob du verdoppelst oder in zwei gleich große Teile teilst.');
+    return Column(key:const ValueKey('help-double-half-groups'),
+      crossAxisAlignment:CrossAxisAlignment.stretch,children:[
+        _AidLabel(title:given.doubling?'Doppelt = zweimal gleich viel':'Hälfte = zwei gleich große Teile',
+          text:given.doubling?'Lege die gegebene Menge zweimal. Vergleiche beide Teile.':'Verteile das Ganze gleichmäßig. Prüfe, dass nichts übrig bleibt.'),
+        WorkbookDoubleHalf(given:given),
+        Text(given.doubling?'Teil 1 + Teil 2 = ?':'Teil 1 = Teil 2 = ?',textAlign:TextAlign.center),
       ],
     );
   }

@@ -1,4 +1,5 @@
 import 'length_conversion_given.dart';
+import 'double_half_given.dart';
 import 'experiment_comparison_given.dart';
 import 'volume_cuboid_given.dart';
 import 'dice_event_given.dart';
@@ -398,6 +399,7 @@ class ErrorClassifier {
     bool? observedDiceNone,
     int? observedVolumeLayers,
     int? observedVolumeNumber,
+    List<int>? observedDoubleHalfGroups,
     List<String>? relativeFrequencyChoices,
     List<String>? probabilityBagChoices,
     List<String>? probabilityExperimentChoices,
@@ -436,6 +438,24 @@ class ErrorClassifier {
         return 'Deine Zahl passt zur ersten Etappe. Prüfe auch den nächsten Schritt bis zur gesuchten Einheit.';
       }
       return 'Prüfe die gewählte Beziehung und rechne den Zahlenwert noch einmal. Die Größe selbst bleibt unverändert.';
+    }
+
+    final pair=DoubleHalfGiven.fromTaskKey(taskKey);
+    if(pair!=null){
+      final groups=observedDoubleHalfGroups;
+      if(groups!=null&&groups.length==2){
+        if(groups[0]!=groups[1]){
+          return pair.doubling?'Deine beiden Gruppen sind unterschiedlich groß. Beim Doppeln brauchst du zweimal dieselbe Menge.':
+            'Deine beiden Teile sind unterschiedlich groß. Verschiebe Punkte, bis beide gleich viel enthalten.';
+        }
+        if(pair.doubling)return 'Deine Gruppen sind gleich groß, stimmen aber noch nicht mit der gegebenen Menge überein. Vergleiche jede Reihe mit der Vorlage.';
+        return 'Deine beiden Teile sind gleich groß, aber noch nicht alle gegebenen Punkte sind verteilt. Verteile auch den Rest fair.';
+      }
+      if(actual==pair.source&&pair.source>0)return 'Du hast die gegebene Menge unverändert übernommen. Prüfe, welche Veränderung das Wort in der Aufgabe verlangt.';
+      if(pair.doubling&&actual*2==pair.source)return 'Deine Zahl passt zur Hälfte. Beim Doppeln wird die gleiche Menge noch einmal dazugenommen.';
+      if(!pair.doubling&&actual==pair.source*2)return 'Deine Zahl passt zum Doppeln. Beim Halbieren wird die gegebene Menge auf zwei gleich große Teile verteilt.';
+      return pair.doubling?'Vergleiche zwei gleich große Mengen mit der Vorlage. Zähle danach beide zusammen.':
+        'Verteile das Ganze auf zwei gleich große Teile. Gesucht ist nur einer davon.';
     }
 
     final cuboid=VolumeCuboidGiven.fromTaskKey(taskKey);

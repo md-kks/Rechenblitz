@@ -1,4 +1,6 @@
 import '../models/length_conversion_given.dart';
+import '../models/double_half_given.dart';
+import '../widgets/workbook_double_half.dart';
 import '../widgets/workbook_length_conversion.dart';
 import 'dart:async';
 
@@ -448,7 +450,7 @@ class _StructuredTrainingScreenState extends State<StructuredTrainingScreen>
     await _persistSession();
   }
 
-  Future<void> _answer(int answer, {int? clockHour, int? clockMinute,String? lengthRelation,int? lengthNumber}) async {
+  Future<void> _answer(int answer, {int? clockHour, int? clockMinute,String? lengthRelation,int? lengthNumber,List<int>? doubleHalfGroups}) async {
     if (locked || finishing || !_checkpointsComplete) return;
     final response = responseTimer.elapsed();
     final diagnosedPattern = answer == current.answer
@@ -511,6 +513,7 @@ class _StructuredTrainingScreenState extends State<StructuredTrainingScreen>
                     observedClockHour: clockHour,
                     observedClockMinute: clockMinute,
                     observedLengthRelation:lengthRelation,observedLengthNumber:lengthNumber,
+                    observedDoubleHalfGroups:doubleHalfGroups,
                     clockChoices: current.hasClock ? current.choices : null,
                   ) ?? 'Probier es noch einmal.'
                 : 'Probier es noch einmal.';
@@ -760,6 +763,10 @@ class _StructuredTrainingScreenState extends State<StructuredTrainingScreen>
                       height: shapeHeight,
                     ),
                   ],
+                  if (DoubleHalfGiven.fromTaskKey(current.key) case final pair?)
+                    if (!(_checkpointsComplete&&useTouchInput&&(_touchInteraction?.kind==TouchInteractionKind.equalGroupsBuilder||_touchInteraction?.kind==TouchInteractionKind.divisionGroupsBuilder))) ...[
+                      SizedBox(height:visualGap),WorkbookDoubleHalf(given:pair,showFields:_checkpointsComplete),
+                    ],
                   if (UnitConversionGiven.fromTaskKey(current.key) case final length?)
                     if (!(_checkpointsComplete&&useTouchInput&&_touchInteraction?.kind==TouchInteractionKind.unitConversionMachine)) ...[
                       SizedBox(height:visualGap),WorkbookUnitConversion.forGiven(given:length),
@@ -876,6 +883,7 @@ class _StructuredTrainingScreenState extends State<StructuredTrainingScreen>
                     answer, clockHour: hour, clockMinute: minute,
                   ),
                   onLengthConversionAnswer:(answer,relation,number)=>_answer(answer,lengthRelation:relation,lengthNumber:number),
+                  onDoubleHalfAnswer:(answer,groups)=>_answer(answer,doubleHalfGroups:groups),
                 ),
                 const SizedBox(height: 6),
                 TextButton.icon(

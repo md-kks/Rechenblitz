@@ -208,7 +208,7 @@ class _RemediationScreenState extends State<RemediationScreen> {
     unawaited(_persistSession());
   }
 
-  Future<void> _answer(int answer, {int? clockHour, int? clockMinute, int? partSize, int? markedCount,int? measureChoice,int? measureMarkedCount,int? relativePercent,Set<int>? diceIndexes,bool? diceNone,int? volumeLayers,int? volumeNumber,String? lengthRelation,int? lengthNumber}) async {
+  Future<void> _answer(int answer, {int? clockHour, int? clockMinute, int? partSize, int? markedCount,int? measureChoice,int? measureMarkedCount,int? relativePercent,Set<int>? diceIndexes,bool? diceNone,int? volumeLayers,int? volumeNumber,List<int>? doubleHalfGroups,String? lengthRelation,int? lengthNumber}) async {
     if (locked || submitting || finishing) return;
     final answeredIndex = index;
     final answeredTask = current;
@@ -261,6 +261,7 @@ class _RemediationScreenState extends State<RemediationScreen> {
                 observedRelativePercent:relativePercent,
                     observedDiceIndexes:diceIndexes,observedDiceNone:diceNone,
                     observedVolumeLayers:volumeLayers,observedVolumeNumber:volumeNumber,
+                    observedDoubleHalfGroups:doubleHalfGroups,
                 relativeFrequencyChoices:answeredTask.choices,
                 probabilityBagChoices:answeredTask.choices,
                  probabilityExperimentChoices:answeredTask.choices,
@@ -498,6 +499,7 @@ class _RemediationScreenState extends State<RemediationScreen> {
                 onRelativeFrequencyAnswer:(answer,percent)=>_answer(answer,relativePercent:percent),
                   onDiceOutcomeAnswer:(answer,indexes,none)=>_answer(answer,diceIndexes:indexes,diceNone:none),
                   onVolumeAnswer:(answer,layers,number)=>_answer(answer,volumeLayers:layers,volumeNumber:number),
+                  onDoubleHalfAnswer:(answer,groups)=>_answer(answer,doubleHalfGroups:groups),
                 onLengthConversionAnswer:(answer,relation,number)=>_answer(answer,lengthRelation:relation,lengthNumber:number),
               ),
               const SizedBox(height: 6),

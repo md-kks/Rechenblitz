@@ -1,4 +1,6 @@
 import '../models/length_conversion_given.dart';
+import '../models/double_half_given.dart';
+import 'workbook_double_half.dart';
 import '../models/experiment_comparison_given.dart';
 import 'workbook_experiment_tally.dart';
 import '../models/volume_cuboid_given.dart';
@@ -65,6 +67,10 @@ class WorkbookTaskStimulus {
     final cuboid=VolumeCuboidGiven.fromTaskKey(taskKey);
     if(cuboid!=null&&activeTouch!=TouchInteractionKind.volumeLayerBuilder){
       return WorkbookVolumeCuboid(key:const ValueKey('workbook-given-volume-cuboid'),given:cuboid);
+    }
+    final pair=DoubleHalfGiven.fromTaskKey(taskKey);
+    if(pair!=null&&activeTouch!=TouchInteractionKind.equalGroupsBuilder&&activeTouch!=TouchInteractionKind.divisionGroupsBuilder){
+      return WorkbookDoubleHalf(key:const ValueKey('workbook-given-double-half'),given:pair);
     }
     final length=UnitConversionGiven.fromTaskKey(taskKey);
     if(length!=null&&activeTouch!=TouchInteractionKind.unitConversionMachine){

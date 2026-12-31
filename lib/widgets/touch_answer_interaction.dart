@@ -1,4 +1,6 @@
 import '../models/length_conversion_given.dart';
+import '../models/double_half_given.dart';
+import 'workbook_double_half.dart';
 import '../models/experiment_comparison_given.dart';
 import 'workbook_experiment_tally.dart';
 import '../models/volume_cuboid_given.dart';
@@ -46,6 +48,7 @@ class TouchAnswerInteraction extends StatefulWidget {
     this.onRelativeFrequencyAnswer,
     this.onDiceOutcomeAnswer,
     this.onVolumeAnswer,
+    this.onDoubleHalfAnswer,
     this.onLengthConversionAnswer,
     this.onClockAnswer,
     this.locked = false,
@@ -61,6 +64,7 @@ class TouchAnswerInteraction extends StatefulWidget {
   final void Function(int answer,int observedPercent)? onRelativeFrequencyAnswer;
   final void Function(int answer,Set<int> markedIndexes,bool noOutcome)? onDiceOutcomeAnswer;
   final void Function(int answer,int builtLayers,int enteredNumber)? onVolumeAnswer;
+  final void Function(int answer,List<int> groups)? onDoubleHalfAnswer;
   final void Function(int answer,String? observedRelation,int observedNumber)? onLengthConversionAnswer;
   final void Function(int answer, int hour, int minute)? onClockAnswer;
   final bool locked;
@@ -6730,9 +6734,15 @@ class _TouchAnswerInteractionState extends State<TouchAnswerInteraction> {
   Widget _buildEqualGroups(BuildContext context) {
     final groups = widget.plan.groupCount ?? 0;
     final targetEach = widget.plan.itemsPerGroup ?? 0;
+    final pair=DoubleHalfGiven.fromTaskKey(widget.plan.taskKey);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        if(pair!=null)
+          WorkbookDoubleHalf(given:pair,counts:groupCounters,
+            onAdd:widget.locked?null:(i)=>setState(()=>groupCounters[i]++),
+            onRemove:widget.locked?null:(i)=>setState(()=>groupCounters[i]--))
+        else ...[
         Text(
           '$groups Gruppen · in jede gehören $targetEach Punkte',
           textAlign: TextAlign.center,
@@ -6760,6 +6770,7 @@ class _TouchAnswerInteractionState extends State<TouchAnswerInteraction> {
             ),
           ),
         ),
+        ],
         const SizedBox(height: 8),
         const Text(
           'Sind wirklich alle Gruppen gleich groß?',
@@ -6784,12 +6795,11 @@ class _TouchAnswerInteractionState extends State<TouchAnswerInteraction> {
     final exact =
         groupCounters.isNotEmpty &&
         groupCounters.every((count) => count == targetEach);
-    if (exact) {
-      widget.onAnswer(expected);
-      return;
-    }
-    final total = groupCounters.fold<int>(0, (sum, count) => sum + count);
-    widget.onAnswer(_wrongAnswer(total, expected));
+    final total=groupCounters.fold<int>(0,(sum,count)=>sum+count);
+    final answer=exact?expected:_wrongAnswer(total,expected);
+    final callback=widget.onDoubleHalfAnswer;
+    if(callback!=null&&DoubleHalfGiven.fromTaskKey(widget.plan.taskKey)!=null)callback(answer,List<int>.of(groupCounters));
+    else widget.onAnswer(answer);
   }
 
   Widget _buildDivisionGroups(BuildContext context) {
@@ -6802,9 +6812,15 @@ class _TouchAnswerInteractionState extends State<TouchAnswerInteraction> {
   Widget _buildDivisionSharing(BuildContext context, int total) {
     final distributed = groupCounters.fold<int>(0, (sum, count) => sum + count);
     final remaining = math.max(0, total - distributed);
+    final pair=DoubleHalfGiven.fromTaskKey(widget.plan.taskKey);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        if(pair!=null)
+          WorkbookDoubleHalf(given:pair,counts:groupCounters,
+            onAdd:widget.locked?null:(i)=>setState(()=>groupCounters[i]++),
+            onRemove:widget.locked?null:(i)=>setState(()=>groupCounters[i]--))
+        else ...[
         Text(
           'Noch zu verteilen: $remaining von $total',
           key: const ValueKey('touch-sharing-remaining'),
@@ -6833,6 +6849,7 @@ class _TouchAnswerInteractionState extends State<TouchAnswerInteraction> {
             ),
           ),
         ),
+        ],
         const SizedBox(height: 8),
         OutlinedButton.icon(
           key: const ValueKey('touch-sharing-round-add'),
@@ -6869,12 +6886,11 @@ class _TouchAnswerInteractionState extends State<TouchAnswerInteraction> {
     final equal =
         groupCounters.isNotEmpty &&
         groupCounters.every((count) => count == groupCounters.first);
-    if (distributed == total && equal) {
-      widget.onAnswer(groupCounters.first);
-      return;
-    }
-    final candidate = groupCounters.isEmpty ? 0 : groupCounters.first;
-    widget.onAnswer(_wrongAnswer(candidate, expected));
+    final candidate=groupCounters.isEmpty?0:groupCounters.first;
+    final answer=distributed==total&&equal?candidate:_wrongAnswer(candidate,expected);
+    final callback=widget.onDoubleHalfAnswer;
+    if(callback!=null&&DoubleHalfGiven.fromTaskKey(widget.plan.taskKey)!=null)callback(answer,List<int>.of(groupCounters));
+    else widget.onAnswer(answer);
   }
 
   Widget _buildDivisionGrouping(BuildContext context, int total) {

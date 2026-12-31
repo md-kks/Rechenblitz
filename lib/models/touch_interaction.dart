@@ -1,4 +1,5 @@
 import 'length_conversion_given.dart';
+import 'double_half_given.dart';
 import 'experiment_comparison_given.dart';
 import 'volume_cuboid_given.dart';
 import 'dice_event_given.dart';
@@ -1968,40 +1969,24 @@ class TouchInteractionPlan {
       }
     }
 
-    if (mode == TrainingMode.doublesHalves &&
-        (taskKey.startsWith('double:') || taskKey.startsWith('half:'))) {
-      final parts = taskKey.split(':');
-      final value = parts.length == 2 ? int.tryParse(parts[1]) : null;
-      if (value != null && value > 0) {
-        if (taskKey.startsWith('double:')) {
-          final total = value * 2;
-          if (total <= 24) {
-            return TouchInteractionPlan(
-              taskKey: taskKey,
-              kind: TouchInteractionKind.equalGroupsBuilder,
-              instruction: targetCompetency == MicroCompetencyId.doublesHalves
-                  ? 'Die Bedeutung von „doppelt“ wurde schon geprüft. Baue jetzt zwei gleich große Gruppen mit je $value Punkten.'
-                  : 'Baue zwei gleich große Gruppen mit je $value Punkten. Zusammen zeigen sie das Doppelte.',
-              groupCount: 2,
-              itemsPerGroup: value,
-              totalItems: total,
-              expectedAnswer: answer,
-            );
-          }
-        } else if (value <= 24 && value.isEven) {
-          return TouchInteractionPlan(
-            taskKey: taskKey,
-            kind: TouchInteractionKind.divisionGroupsBuilder,
-            instruction: targetCompetency == MicroCompetencyId.doublesHalves
-                ? 'Die Bedeutung von „Hälfte“ wurde schon geprüft. Verteile jetzt alle $value Punkte fair auf zwei gleich große Gruppen.'
-                : 'Verteile alle $value Punkte fair auf zwei gleich große Gruppen. Eine Gruppe ist die Hälfte.',
-            totalItems: value,
-            groupCount: 2,
-            itemsPerGroup: value ~/ 2,
-            divisionGrouping: false,
-            expectedAnswer: answer,
-          );
-        }
+    if(mode==TrainingMode.doublesHalves){
+      final given=DoubleHalfGiven.fromTaskKey(taskKey);
+      if(given!=null&&given.touchSupported){
+        final n=given.source;
+        if(given.doubling)return TouchInteractionPlan(
+          taskKey:taskKey,kind:TouchInteractionKind.equalGroupsBuilder,
+          instruction:targetCompetency==MicroCompetencyId.doublesHalves
+            ? 'Die Bedeutung von „doppelt“ wurde schon geprüft. Baue jetzt zwei gleich große Gruppen mit je $n Punkten.'
+            : 'Baue zwei gleich große Gruppen mit je $n Punkten. Zusammen zeigen sie das Doppelte.',
+          groupCount:2,itemsPerGroup:n,totalItems:n*2,expectedAnswer:answer,
+        );
+        return TouchInteractionPlan(
+          taskKey:taskKey,kind:TouchInteractionKind.divisionGroupsBuilder,
+          instruction:targetCompetency==MicroCompetencyId.doublesHalves
+            ? 'Die Bedeutung von „Hälfte“ wurde schon geprüft. Verteile jetzt alle $n Punkte fair auf zwei gleich große Gruppen.'
+            : 'Verteile alle $n Punkte fair auf zwei gleich große Gruppen. Eine Gruppe ist die Hälfte.',
+          totalItems:n,groupCount:2,itemsPerGroup:n~/2,divisionGrouping:false,expectedAnswer:answer,
+        );
       }
     }
 
