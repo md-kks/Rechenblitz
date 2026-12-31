@@ -1,6 +1,7 @@
 import 'arithmetic_strategy.dart';
 import 'math_fact.dart';
 import 'number_wall_relation.dart';
+import 'fraction_quantity.dart';
 import 'training.dart';
 
 enum ErrorPattern {
@@ -374,6 +375,8 @@ class ErrorClassifier {
     required int actual,
     required ErrorPattern? pattern,
     MathFact? fact,
+    int? fractionPartSize,
+    int? fractionMarkedCount,
   }) {
     if (actual == expected) return null;
     final parts = taskKey.split(':');
@@ -477,6 +480,34 @@ class ErrorClassifier {
           return 'Vergleiche die vier Endpunkte auf derselben Skala. Markiere nur einen Balken mit der größten Anzahl.';
         }
       }
+    }
+
+    final fraction = FractionQuantity.fromTaskKey(taskKey);
+    if (fraction != null &&
+        expected == fraction.whole ~/ fraction.denominator * fraction.numerator) {
+      if (fractionPartSize != null && fractionMarkedCount != null) {
+        final builtWhole = fractionPartSize * fraction.denominator;
+        if (builtWhole < fraction.whole) {
+          return 'Deine gleich großen Teile ergeben zusammen noch zu wenig. Vergrößere die Teile, bis das Ganze vollständig aufgeteilt ist.';
+        }
+        if (builtWhole > fraction.whole) {
+          return 'Deine gleich großen Teile ergeben zusammen zu viel. Verkleinere die Teile, bis sie genau das Ganze ergeben.';
+        }
+        if (fractionMarkedCount < fraction.numerator) {
+          return 'Die Einteilung stimmt. Du hast noch zu wenige Teile markiert. Prüfe den Zähler des Bruchs.';
+        }
+        if (fractionMarkedCount > fraction.numerator) {
+          return 'Die Einteilung stimmt. Du hast zu viele Teile markiert. Prüfe den Zähler des Bruchs.';
+        }
+      }
+      if (actual == fraction.whole) {
+        return 'Deine Zahl passt zum ganzen Balken. Gesucht ist nur der angegebene Anteil.';
+      }
+      if (fraction.numerator > 1 &&
+          actual == fraction.whole ~/ fraction.denominator) {
+        return 'Deine Zahl passt zu einem einzelnen Teil. Nimm so viele gleiche Teile, wie der Zähler angibt.';
+      }
+      return 'Teile zuerst das Ganze in gleich große Abschnitte. Nimm danach die gesuchte Anzahl dieser Abschnitte.';
     }
 
     final isSmallNeighbor = taskKey.startsWith('neighbor:');

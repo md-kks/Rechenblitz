@@ -12,6 +12,7 @@ import 'workbook_length_ruler.dart';
 import 'workbook_number_wall.dart';
 import 'workbook_rectangle.dart';
 import 'workbook_bar_chart.dart';
+import 'workbook_fraction_strip.dart';
 
 class TouchAnswerInteraction extends StatefulWidget {
   const TouchAnswerInteraction({
@@ -19,12 +20,16 @@ class TouchAnswerInteraction extends StatefulWidget {
     required this.plan,
     required this.onAnswer,
     this.onProcessStepAttempt,
+    this.onFractionAnswer,
     this.locked = false,
   });
 
   final TouchInteractionPlan plan;
   final ValueChanged<int> onAnswer;
   final ValueChanged<TouchProcessStepAttempt>? onProcessStepAttempt;
+  /// Carries the observed construction for immediate feedback only; the
+  /// integer answer still follows the exact existing assessment path.
+  final void Function(int answer, int partSize, int markedCount)? onFractionAnswer;
   final bool locked;
 
   @override
@@ -5945,7 +5950,8 @@ class _TouchAnswerInteractionState extends State<TouchAnswerInteraction> {
     final denominator = widget.plan.fractionDenominator ?? 1;
     final whole = widget.plan.fractionWhole ?? 1;
     final total = fractionPartSize * denominator;
-    final result = fractionPartSize * numerator;
+    final markedCount = selectedFractionParts.length;
+    final result = fractionPartSize * markedCount;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -5955,68 +5961,15 @@ class _TouchAnswerInteractionState extends State<TouchAnswerInteraction> {
           style: Theme.of(context).textTheme.bodyMedium,
         ),
         const SizedBox(height: 8),
-        Row(
+        WorkbookFractionStrip(
           key: const ValueKey('touch-fraction-pieces'),
-          children: [
-            for (var index = 0; index < denominator; index++)
-              Expanded(
-                child: Padding(
-                  padding: EdgeInsets.only(
-                    right: index == denominator - 1 ? 0 : 4,
-                  ),
-                  child: Semantics(
-                    button: true,
-                    selected: selectedFractionParts.contains(index),
-                    label: 'Bruchteil ${index + 1} von $denominator',
-                    child: InkWell(
-                      key: ValueKey('touch-fraction-piece-$index'),
-                      borderRadius: BorderRadius.circular(10),
-                      onTap: widget.locked
-                          ? null
-                          : () => setState(() {
-                              if (!selectedFractionParts.add(index)) {
-                                selectedFractionParts.remove(index);
-                              }
-                            }),
-                      child: AnimatedContainer(
-                        duration: const Duration(milliseconds: 120),
-                        height: 68,
-                        alignment: Alignment.center,
-                        decoration: BoxDecoration(
-                          color: selectedFractionParts.contains(index)
-                              ? Theme.of(context).colorScheme.primaryContainer
-                              : Theme.of(context)
-                                  .colorScheme
-                                  .surfaceContainerHighest,
-                          borderRadius: BorderRadius.circular(10),
-                          border: Border.all(
-                            color: selectedFractionParts.contains(index)
-                                ? Theme.of(context).colorScheme.primary
-                                : Theme.of(context).colorScheme.outline,
-                            width: selectedFractionParts.contains(index) ? 2 : 1,
-                          ),
-                        ),
-                        child: FittedBox(
-                          fit: BoxFit.scaleDown,
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Text(
-                                '${index + 1}/$denominator',
-                                style: const TextStyle(
-                                  fontWeight: FontWeight.w800,
-                                ),
-                              ),
-                              Text('$fractionPartSize'),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-          ],
+          denominator: denominator,
+          selected: Set<int>.of(selectedFractionParts),
+          keyPrefix: 'touch-fraction-piece',
+          locked: widget.locked,
+          onSelect: (index) => setState(() {
+            if (!selectedFractionParts.add(index)) selectedFractionParts.remove(index);
+          }),
         ),
         const SizedBox(height: 8),
         Text(
@@ -6031,25 +5984,45 @@ class _TouchAnswerInteractionState extends State<TouchAnswerInteraction> {
           textAlign: TextAlign.center,
           style: Theme.of(context).textTheme.titleLarge,
         ),
-        Slider(
-          key: const ValueKey('touch-fraction-part-slider'),
-          value: fractionPartSize.toDouble(),
-          min: 0,
-          max: whole.toDouble(),
-          divisions: whole,
-          label: '$fractionPartSize',
-          onChanged: widget.locked
-              ? null
-              : (value) => setState(() => fractionPartSize = value.round()),
+        Row(
+          children: [
+            IconButton(
+              key: const ValueKey('touch-fraction-part-remove'),
+              tooltip: 'Einen Teil verkleinern',
+              onPressed: widget.locked || fractionPartSize == 0
+                  ? null : () => setState(() => fractionPartSize -= 1),
+              icon: const Icon(Icons.remove_rounded),
+            ),
+            Expanded(
+              child: Slider(
+                key: const ValueKey('touch-fraction-part-slider'),
+                value: fractionPartSize.toDouble(),
+                min: 0,
+                max: whole.toDouble(),
+                divisions: whole,
+                label: '$fractionPartSize',
+                onChanged: widget.locked
+                    ? null
+                    : (value) => setState(() => fractionPartSize = value.round()),
+              ),
+            ),
+            IconButton(
+              key: const ValueKey('touch-fraction-part-add'),
+              tooltip: 'Einen Teil vergrößern',
+              onPressed: widget.locked || fractionPartSize == whole
+                  ? null : () => setState(() => fractionPartSize += 1),
+              icon: const Icon(Icons.add_rounded),
+            ),
+          ],
         ),
         const SizedBox(height: 6),
         Text(
-          '$denominator × $fractionPartSize = $total von $whole',
+          'Gebaut: $denominator × $fractionPartSize = $total\nGanzes: $whole',
           key: const ValueKey('touch-fraction-total'),
           textAlign: TextAlign.center,
         ),
         Text(
-          '$numerator/$denominator von $whole = $result',
+          'Deine Auswahl: $markedCount/$denominator\n$markedCount × $fractionPartSize = $result',
           key: const ValueKey('touch-fraction-result'),
           textAlign: TextAlign.center,
           style: Theme.of(context).textTheme.titleMedium,
@@ -6072,12 +6045,16 @@ class _TouchAnswerInteractionState extends State<TouchAnswerInteraction> {
     final expected = widget.plan.expectedAnswer ?? fractionPartSize * numerator;
     final equalPartsFit = fractionPartSize * denominator == whole;
     final markedPartsFit = selectedFractionParts.length == numerator;
-    if (equalPartsFit && markedPartsFit) {
-      widget.onAnswer(expected);
-      return;
+    final markedCount = selectedFractionParts.length;
+    final candidate = fractionPartSize * markedCount;
+    final answer = equalPartsFit && markedPartsFit
+        ? expected : _wrongAnswer(candidate, expected);
+    final report = widget.onFractionAnswer;
+    if (report != null) {
+      report(answer, fractionPartSize, markedCount);
+    } else {
+      widget.onAnswer(answer);
     }
-    final candidate = fractionPartSize * selectedFractionParts.length;
-    widget.onAnswer(_wrongAnswer(candidate, expected));
   }
 
   List<String> _expectedRouteMoves() {

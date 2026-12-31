@@ -11,6 +11,8 @@ import 'workbook_number_wall.dart';
 import 'workbook_rectangle.dart';
 import 'workbook_length_ruler.dart';
 import 'workbook_bar_chart.dart';
+import 'workbook_fraction_strip.dart';
+import '../models/fraction_quantity.dart';
 
 class LearningVisualAid extends StatelessWidget {
   const LearningVisualAid({
@@ -1365,6 +1367,28 @@ class LearningVisualAid extends StatelessWidget {
   }
 
   Widget _fractionAid(BuildContext context) {
+    final quantity = FractionQuantity.fromTaskKey(taskKey);
+    if (quantity != null) {
+      return Column(
+        key: const ValueKey('help-fraction-quantity'),
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _AidLabel(
+            title: 'Gleiche Teile, dann den Bruchteil bestimmen',
+            text: 'Der Nenner bestimmt die Einteilung des Ganzen. Der Zähler bestimmt, wie viele gleiche Teile benötigt werden.',
+          ),
+          const SizedBox(height: 12),
+          WorkbookFractionStrip(
+            denominator: quantity.denominator,
+            keyPrefix: 'help-fraction-piece',
+          ),
+          const SizedBox(height: 8),
+          Text('Ganzes: ${quantity.whole}'),
+          Text('${quantity.whole} ÷ ${quantity.denominator} = ?'),
+          Text('${quantity.numerator} × ? = ?'),
+        ],
+      );
+    }
     final numbers = _numbers(taskKey);
     var denominator = 4;
     var numerator = 1;

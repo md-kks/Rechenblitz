@@ -26,6 +26,7 @@ import '../widgets/touch_answer_interaction.dart';
 import '../widgets/workbook_task_panel.dart';
 import '../widgets/workbook_rectangle.dart';
 import '../widgets/workbook_bar_chart.dart';
+import '../widgets/workbook_fraction_strip.dart';
 
 class CurriculumTrainingScreen extends StatefulWidget {
   const CurriculumTrainingScreen({
@@ -638,7 +639,7 @@ class _CurriculumTrainingScreenState extends State<CurriculumTrainingScreen>
     await _persistSession();
   }
 
-  Future<void> _answer(int answer) async {
+  Future<void> _answer(int answer, {int? fractionPartSize, int? fractionMarkedCount}) async {
     if (locked || finishing || !_checkpointsComplete) return;
     final response = responseTimer.elapsed();
     final diagnosedPattern = answer == current.answer
@@ -684,6 +685,8 @@ class _CurriculumTrainingScreenState extends State<CurriculumTrainingScreen>
                     actual: answer,
                     pattern: diagnosedPattern,
                     fact: _currentArithmeticFact(),
+                    fractionPartSize: fractionPartSize,
+                    fractionMarkedCount: fractionMarkedCount,
                   ) ?? 'Probier es noch einmal.'
                 : 'Probier es noch einmal.';
         if (wrongOnCurrent >= 2 && retryHelp != null) {
@@ -976,6 +979,13 @@ class _CurriculumTrainingScreenState extends State<CurriculumTrainingScreen>
                     previewKey: const ValueKey('workbook-perimeter-preview'),
                   ),
                 ],
+                if ((!useTouchInput || !_checkpointsComplete) &&
+                    _touchInteraction?.kind == TouchInteractionKind.fractionBuilder) ...[
+                  SizedBox(height: visualGap),
+                  WorkbookFractionStrip(
+                    denominator: _touchInteraction!.fractionDenominator!,
+                  ),
+                ],
                 if (current.key.startsWith('geomrel:') &&
                     !(useTouchInput &&
                         _touchInteraction?.kind ==
@@ -1091,6 +1101,9 @@ class _CurriculumTrainingScreenState extends State<CurriculumTrainingScreen>
                   locked: locked,
                   onAnswer: _answer,
                   onProcessStepAttempt: _recordTouchProcessStep,
+                  onFractionAnswer: (answer, size, count) => _answer(
+                    answer, fractionPartSize: size, fractionMarkedCount: count,
+                  ),
                 ),
                 const SizedBox(height: 6),
                 TextButton.icon(
@@ -1147,6 +1160,9 @@ class _CurriculumTrainingScreenState extends State<CurriculumTrainingScreen>
                     locked: locked,
                     onAnswer: _answer,
                     onProcessStepAttempt: _recordTouchProcessStep,
+                  onFractionAnswer: (answer, size, count) => _answer(
+                    answer, fractionPartSize: size, fractionMarkedCount: count,
+                  ),
                   ),
                   const SizedBox(height: 6),
                   TextButton.icon(

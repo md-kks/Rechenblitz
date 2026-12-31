@@ -834,19 +834,22 @@ void main() {
     );
     slider.onChanged!(5);
     await tester.pump();
-    expect(find.text('4 × 5 = 20 von 20'), findsOneWidget);
-    expect(find.text('3/4 von 20 = 15'), findsOneWidget);
+    expect(find.text('Gebaut: 4 × 5 = 20\nGanzes: 20'), findsOneWidget);
+    expect(find.text('Deine Auswahl: 0/4\n0 × 5 = 0'), findsOneWidget);
+    expect(find.text('3/4 von 20 = 15'), findsNothing);
 
     await tester.tap(find.byKey(const ValueKey('touch-fraction-piece-0')));
     await tester.tap(find.byKey(const ValueKey('touch-fraction-piece-1')));
     await tester.pump();
     expect(find.text('2 von 4 Teilen markiert'), findsOneWidget);
+    expect(find.text('Deine Auswahl: 2/4\n2 × 5 = 10'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('touch-fraction-submit')));
     expect(answer, isNot(15));
 
     await tester.tap(find.byKey(const ValueKey('touch-fraction-piece-2')));
     await tester.pump();
     expect(find.text('3 von 4 Teilen markiert'), findsOneWidget);
+    expect(find.text('Deine Auswahl: 3/4\n3 × 5 = 15'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('touch-fraction-submit')));
     expect(answer, 15);
   });
@@ -1329,9 +1332,22 @@ void main() {
       240,
       scrollable: find.byType(Scrollable).first,
     );
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(fallback);
+    await tester.pumpAndSettle();
+    expect(fallback.hitTestable(), findsOneWidget);
     await tester.tap(fallback);
-    await tester.pump();
+    await tester.pumpAndSettle();
     expect(find.byType(NumberAnswerPad), findsOneWidget);
+    expect(find.byKey(const ValueKey('workbook-fraction-piece-0')), findsOneWidget);
+    expect(find.byKey(const ValueKey('touch-fraction-piece-0')), findsNothing);
+    final interaction = find.byKey(const ValueKey('touch-switch-interaction'));
+    await tester.ensureVisible(interaction);
+    await tester.pumpAndSettle();
+    expect(interaction.hitTestable(), findsOneWidget);
+    await tester.tap(interaction);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('touch-fraction-piece-0')), findsOneWidget);
   });
 
   test('touch planner covers fraction measures and proportional unit value', () {
