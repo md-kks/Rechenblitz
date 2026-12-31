@@ -409,7 +409,9 @@ class ErrorClassifier {
             : 'Deine Rechenrichtung passt noch nicht. In der kleineren Zieleinheit brauchst du mehr gleich große Einheiten.';
         }
         if(int.tryParse(relationship.last)!=length.factor){
-          return 'Deine Rechenrichtung stimmt. Prüfe den Umrechnungsfaktor für alle Etappen zwischen Start und Ziel.';
+          return length.dimension=='Zeit'
+              ? 'Deine Rechenrichtung stimmt. Zeiteinheiten folgen nicht dem Zehnersystem. Prüfe die feste Beziehung zwischen Start und Ziel.'
+              : 'Deine Rechenrichtung stimmt. Prüfe den Umrechnungsfaktor für alle Etappen zwischen Start und Ziel.';
         }
       }
       final number=observedLengthNumber??actual;

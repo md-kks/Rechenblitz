@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import '../models/length_conversion_given.dart';
 
@@ -50,10 +51,12 @@ class WorkbookUnitConversion extends StatelessWidget{
           :Row(crossAxisAlignment:CrossAxisAlignment.center,children:children);
       if(given is LengthConversionGiven)return ladder;
       return Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
-        Text(given.dimension=='Masse'?'Dieselbe Masse':'Dasselbe Fassungsvermögen',textAlign:TextAlign.center),
+        Text(switch(given.dimension){'Masse'=>'Dieselbe Masse','Zeit'=>'Dieselbe Zeitdauer',_=>'Dasselbe Fassungsvermögen'},textAlign:TextAlign.center),
         const SizedBox(height:6),ladder,
         if(reference)...[
-          const SizedBox(height:8),WorkbookThousandReference(given:given),
+          const SizedBox(height:8),
+          if(given.dimension=='Zeit')WorkbookTimeUnitReference(given:given)
+          else WorkbookThousandReference(given:given),
         ],
       ]);
     });
@@ -102,4 +105,74 @@ class WorkbookThousandReference extends StatelessWidget{
         const Text('Nutze dieses Bündelprinzip für die gegebene Anzahl großer Einheiten.'),
       ]);
   }
+}
+
+/// One reference unit only, never the number of units for the current task.
+class WorkbookTimeUnitReference extends StatelessWidget{
+  const WorkbookTimeUnitReference({super.key,required this.given});
+  final UnitConversionGiven given;
+  @override
+  Widget build(BuildContext context){
+    final factor=given.factor;
+    final small=given.dividing?given.from:given.to;
+    final large=given.dividing?given.to:given.from;
+    final colors=Theme.of(context).colorScheme;
+    return Column(key:const ValueKey('workbook-time-unit-reference'),
+      crossAxisAlignment:CrossAxisAlignment.start,children:[
+        Text('Eine Referenzeinheit: 1 ${large=='Wochen'?'Woche':large=='Tage'?'Tag':large}',
+          style:const TextStyle(fontWeight:FontWeight.w800)),
+        const SizedBox(height:6),
+        if(factor==60) ...[
+          Center(child:Semantics(image:true,label:'Kreis mit 60 gleich verteilten Strichen in zwölf Fünfergruppen.',
+            child:CustomPaint(
+              key:const ValueKey('workbook-time-sixty-ticks'),
+              size:const Size(116,116),painter:WorkbookSixtyTickPainter(colors.onSurface),
+            ),
+          )),
+          Text('12 Fünfergruppen. Jeder Strich steht für 1 $small.'),
+        ] else ...[
+          LayoutBuilder(builder:(context,constraints){
+            final columns=factor==7?7:12;
+            final width=constraints.maxWidth/columns;
+            return Column(children:[
+              for(var row=0;row<factor~/columns;row++)Row(children:[
+                for(var col=0;col<columns;col++)
+                  SizedBox(width:width,height:28,child:Container(
+                    key:ValueKey('workbook-time-reference-cell-${row*columns+col}'),
+                    margin:const EdgeInsets.all(1.5),
+                    decoration:BoxDecoration(
+                      color:colors.secondaryContainer,
+                      border:Border.all(color:colors.outline),
+                      borderRadius:BorderRadius.circular(3),
+                    ),
+                  )),
+              ]),
+            ]);
+          }),
+          Text(factor==7?'Sieben gleich große Tagesfelder.':'Zwei Reihen mit je zwölf Stundenfeldern.'),
+        ],
+        const Text('Nutze die feste Beziehung für deine eigene Umrechnung.'),
+      ],
+    );
+  }
+}
+
+class WorkbookSixtyTickPainter extends CustomPainter{
+  const WorkbookSixtyTickPainter(this.color);
+  final Color color;
+  static const tickCount=60;
+  @override
+  void paint(Canvas canvas,Size size){
+    final center=size.center(Offset.zero),radius=size.shortestSide*.43;
+    final circle=Paint()..color=color..style=PaintingStyle.stroke..strokeWidth=1.5;
+    canvas.drawCircle(center,radius,circle);
+    final tick=Paint()..color=color..strokeWidth=1.4;
+    for(var i=0;i<tickCount;i++){
+      final a=-math.pi/2+i*2*math.pi/tickCount;
+      final direction=Offset(math.cos(a),math.sin(a));
+      canvas.drawLine(center+direction*(radius-(i%5==0?9:4)),center+direction*radius,tick);
+    }
+  }
+  @override
+  bool shouldRepaint(covariant WorkbookSixtyTickPainter old)=>old.color!=color;
 }

@@ -1002,12 +1002,7 @@ class TouchInteractionPlan {
       if(given==null){
         if (taskKey.startsWith('money:euro:')) {
           startUnit = '€'; targetUnit = 'ct'; operation = 'multiply'; factor = 100;
-        } else if (taskKey.startsWith('time:min:')) {
-          startUnit = 'min'; targetUnit = 'h'; operation = 'divide'; factor = 60;
-        } else if (taskKey.startsWith('time:seconds:min-to-sec:')) {
-          startUnit = 'min'; targetUnit = 's'; operation = 'multiply'; factor = 60;
-        } else if (taskKey.startsWith('time:seconds:sec-to-min:')) {
-          startUnit = 's'; targetUnit = 'min'; operation = 'divide'; factor = 60;
+
         }
       }
       if (source != null && startUnit != null && targetUnit != null && operation != null && factor != null) {
@@ -1041,27 +1036,22 @@ class TouchInteractionPlan {
 
     if (mode == TrainingMode.timeDurations &&
         (taskKey.startsWith('duration:weeks:') || taskKey.startsWith('duration:days:'))) {
-      final source = int.tryParse(taskKey.split(':').last);
-      final weeks = taskKey.startsWith('duration:weeks:');
-      if (source != null) {
-        final factor = weeks ? 7 : 24;
-        final correctLabel = '× $factor';
-        final oppositeLabel = '÷ $factor';
-        final alternativeLabel = '× ${weeks ? 24 : 7}';
-        final relationOptions = weeks
-            ? <String>[alternativeLabel, oppositeLabel, correctLabel]
-            : <String>[correctLabel, oppositeLabel, alternativeLabel];
+      final given=UnitConversionGiven.fromTaskKey(taskKey);
+      if(given!=null) {
+        final weeks=given.from=='Wochen';
+        final factor=given.factor;
+        final correctLabel='× $factor';
+        final oppositeLabel='÷ $factor';
+        final alternativeLabel='× ${weeks?24:7}';
+        final relationOptions=weeks
+            ? <String>[alternativeLabel,oppositeLabel,correctLabel]
+            : <String>[correctLabel,oppositeLabel,alternativeLabel];
         return TouchInteractionPlan(
-          taskKey: taskKey,
-          kind: TouchInteractionKind.unitConversionMachine,
-          instruction: 'Wähle die passende Zeitbeziehung und berechne anschließend den neuen Zahlenwert.',
-          dataValues: <int>[source, factor],
-          dataLabels: <String>[weeks ? 'Wochen' : 'Tage', weeks ? 'Tage' : 'h'],
-          dataOperation: 'multiply',
-          answerChoices: relationOptions,
-          correctSelectionIndexes: <int>[weeks ? 2 : 0],
-          expectedAnswer: answer,
-          maxValue: maxValue,
+          taskKey:taskKey,kind:TouchInteractionKind.unitConversionMachine,
+          instruction:'Wähle die passende Zeitbeziehung und berechne anschließend den neuen Zahlenwert.',
+          dataValues:[given.source,factor],dataLabels:given.units,
+          dataOperation:'multiply',answerChoices:relationOptions,
+          correctSelectionIndexes:[weeks?2:0],expectedAnswer:answer,maxValue:given.publicMax,
         );
       }
     }

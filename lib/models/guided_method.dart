@@ -4269,7 +4269,7 @@ class GuidedMethodFactory {
       );
     }
     final conversion=UnitConversionGiven.fromTaskKey(key);
-    if(conversion!=null&&conversion is! LengthConversionGiven){
+    if(conversion!=null&&conversion is! LengthConversionGiven&&conversion.dimension!='Zeit'){
       return (
         startUnit:conversion.from,targetUnit:conversion.to,
         correctRelation:'1 ${conversion.from} = ${conversion.factor} ${conversion.to}',
@@ -4469,6 +4469,24 @@ class GuidedMethodFactory {
   }
 
   static GuidedMethodGuide _timeDuration(String key) {
+    final conversion=UnitConversionGiven.fromTaskKey(key);
+    if(conversion!=null&&conversion.dimension=='Zeit'){
+      return GuidedMethodGuide(
+        methodKey:'time:timeline',
+        methodLabel:'Zeiteinheiten in gleich große Abschnitte gliedern',
+        nudge:'Prüfe die feste Beziehung zwischen den Zeiteinheiten. Zeit folgt nicht einem allgemeinen Zehnersystem.',
+        steps:[
+          GuidedMethodStep(
+            title:'Eine Referenzeinheit betrachten',
+            instruction:'Prüfe, wie die Ausgangseinheit und die Zieleinheit zusammenhängen.',
+          ),
+          GuidedMethodStep(
+            title:'Eigene Umrechnung',
+            instruction:'Nutze die feste Beziehung, um die gegebene Zahl in die gesuchte Einheit umzurechnen. Bestimme das Ergebnis selbst.',
+          ),
+        ],
+      );
+    }
     final parts = key.split(':');
     if (!key.startsWith('duration:') ||
         key.startsWith('duration:weeks:') ||

@@ -55,7 +55,8 @@ void main(){
    }
    expect(UnitConversionGiven.fromTaskKey('length:m:3'),isA<LengthConversionGiven>());
    expect(LengthConversionGiven.fromTaskKey('mass:kg:3'),isNull);
-   expect(UnitConversionGiven.fromTaskKey('time:min:60'),isNull);
+   expect(UnitConversionGiven.fromTaskKey('time:min:60')!.factor,60);
+   expect(UnitConversionGiven.fromTaskKey('time:min:60')!.dividing,isTrue);
  });
  for(final key in ['mass:kg:3','mass:t-kg:2','volume:l:2']){
    testWidgets('Offene 1000er-Bündelreferenz $key bei 320/200',(tester)async{

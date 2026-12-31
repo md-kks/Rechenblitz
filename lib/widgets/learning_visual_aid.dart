@@ -68,7 +68,8 @@ class LearningVisualAid extends StatelessWidget {
         methodKey: methodKey,
       );
     }
-    if (methodKey == 'addition:placeValueChunks' ||
+    if (UnitConversionGiven.fromTaskKey(taskKey)!=null ||
+        methodKey == 'addition:placeValueChunks' ||
         methodKey == 'subtraction:placeValueChunks' ||
         methodKey == 'multiplication:placeValueChunks' ||
         methodKey == 'division:placeValueChunks' ||
@@ -227,7 +228,9 @@ class LearningVisualAid extends StatelessWidget {
                             : taskKey.startsWith('process:representation:')
                                 ? _representationAid(context)
                                 : null;
-    final extendedChild = taskKey.startsWith('rect:')
+    final extendedChild = UnitConversionGiven.fromTaskKey(taskKey)!=null
+        ? _UnitLadderAid(taskKey:taskKey)
+        : taskKey.startsWith('rect:')
         ? _RectangleAid(taskKey: taskKey)
         : taskKey.startsWith('large:')
         ? _largeNumberAid(context)
