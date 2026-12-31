@@ -116,8 +116,20 @@ class GermanTask {
       choices.every((part) => part.isNotEmpty && part.trim() == part) &&
       prompt == '${choices.join(' ')}.';
 
+  /// Complete, uniquely selectable letters in their original word. Repeated
+  /// letters require positional answer data and must retain the fallback.
+  bool get usesInlineLetterMarking =>
+      competencyId == GermanCompetencyId.vowelConsonantRecognition &&
+      interaction == GermanTaskInteraction.tokenSelection &&
+      !requiresSpeech && accessiblePrompt == null &&
+      choices.length >= 2 && choices.length <= 5 &&
+      choices.every((letter) => RegExp(r'^[A-Za-zÄÖÜäöüß]$').hasMatch(letter)) &&
+      choices.map((letter) => letter.toLowerCase()).toSet().length == choices.length &&
+      prompt == choices.join() &&
+      acceptsSelection(choices.where((letter) => RegExp(r'^[AEIOUaeiouÄÖÜäöü]$').hasMatch(letter)));
+
   bool get usesInlineTokenMarking =>
-      usesInlineReadingMarking || usesInlineGrammarMarking || usesInlineWordClassMarking;
+      usesInlineReadingMarking || usesInlineGrammarMarking || usesInlineWordClassMarking || usesInlineLetterMarking;
 
   bool acceptsSelection(Iterable<String> selection) {
     if (interaction != GermanTaskInteraction.tokenSelection) return false;

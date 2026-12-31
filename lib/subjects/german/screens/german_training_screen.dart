@@ -552,6 +552,7 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
   // Keep the prompt intact (including whitespace and accessibility labels),
   // and do not mark a correct word or syllable before the child answers.
   Widget _buildWorkbookPrompt(BuildContext context) {
+    if (_task.usesInlineLetterMarking) return _buildInlineLetterMarking(context);
     if (GermanSentenceOrderWorkbook.appliesTo(_task)) return _buildSentenceOrderSheet(context);
     if (GermanAlphabeticalWorkbook.appliesTo(_task)) return _buildAlphabeticalSheet(context);
     final gap = GermanVerbGap.forTask(_task);
@@ -898,6 +899,63 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
             );
           }).toList(),
           ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildInlineLetterMarking(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    return Card(
+      key: const ValueKey('german-inline-letter-marking'),
+      margin: EdgeInsets.zero,
+      color: scheme.surface,
+      elevation: 0,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(8),
+        side: BorderSide(color: scheme.outlineVariant),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Wrap(
+          alignment: WrapAlignment.center,
+          spacing: 2,
+          runSpacing: 6,
+          children: _task.choices.asMap().entries.map((entry) {
+            final selected = _orderedWords.contains(entry.value);
+            return MergeSemantics(
+              child: Semantics(
+                selected: selected,
+                child: OutlinedButton(
+                  key: ValueKey('german-token-${_task.id}-${entry.key}'),
+                  style: OutlinedButton.styleFrom(
+                    backgroundColor: selected ? scheme.primaryContainer : scheme.surface,
+                    foregroundColor: selected ? scheme.onPrimaryContainer : scheme.onSurface,
+                    minimumSize: const Size(48, 48),
+                    padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 6),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
+                    side: BorderSide(
+                      color: selected ? scheme.onPrimaryContainer : scheme.outline,
+                      width: selected ? 2 : 1,
+                    ),
+                    textStyle: theme.textTheme.titleLarge,
+                    tapTargetSize: MaterialTapTargetSize.padded,
+                  ),
+                  onPressed: () => _selectToken(entry.value, !selected),
+                  child: Text(
+                    entry.value,
+                    style: TextStyle(
+                      decoration: selected ? TextDecoration.underline : TextDecoration.none,
+                      decorationThickness: 2,
+                    ),
+                    softWrap: true,
+                    overflow: TextOverflow.visible,
+                  ),
+                ),
+              ),
+            );
+          }).toList(),
         ),
       ),
     );

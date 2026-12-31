@@ -20,6 +20,7 @@ String layoutFamily(GermanTask task) {
       if (task.usesInlinePassageMarking) return 'inlinePassage';
       if (task.usesInlineGrammarMarking) return 'inlineGrammar';
       if (task.usesInlineWordClassMarking) return 'inlineWordClass';
+      if (task.usesInlineLetterMarking) return 'inlineLetters';
       if (task.competencyId == GermanCompetencyId.wordFamilies) return 'wordFamilies';
       return 'tokenFallback';
     case GermanTaskInteraction.wordBuilder:
@@ -80,7 +81,7 @@ void main() {
       'verbGap': 36, 'pluralTransform': 12, 'basicWord': 14, 'compound': 24,
       'inlineGrammar': 23, 'inlinePassage': 40, 'syllable': 12,
       'directSpeech': 12, 'inlineSentence': 12, 'wordFamilies': 36,
-      'inlineWordClass': 36, 'tokenFallback': 117,
+      'inlineWordClass': 36, 'inlineLetters': 12, 'tokenFallback': 105,
     });
   });
 }
