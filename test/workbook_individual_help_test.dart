@@ -122,6 +122,19 @@ void main() {
       expect(find.text('12 + 1 = ?'), findsOneWidget);
       expect(find.text('12 + 1 = 13'), findsNothing);
       await answer(13);
+      // The success message is intentionally shown for 550 ms before the
+      // round completes. Finish that real delay before checking its result.
+      await tester.pump(const Duration(milliseconds: 650));
+      await tester.pumpAndSettle();
+      expect(find.text('Runde geschafft!'), findsOneWidget);
+      expect(find.text('0 von 1 direkt richtig'), findsOneWidget);
+      final session = controller.history.singleWhere(
+        (entry) => entry.mode == TrainingMode.neighbors,
+      );
+      expect(session.total, 1);
+      expect(session.correctFirstTry, 0);
+      expect(session.incorrectAttempts, 2);
+      expect(controller.coreTrainingSessionProgress, isNull);
       final recorded = controller.diagnostics.where(
         (entry) => entry.taskKey == 'neighbor:12:after',
       );
