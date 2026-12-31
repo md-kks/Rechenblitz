@@ -907,6 +907,102 @@ void main() {
       matchesGoldenFile('goldens/dot-zeitspanne.png'),
     );
   });
+  testWidgets('full written procedure workbook screen preview', (tester) async {
+    screen(tester);
+    final controller = AppController();
+    await controller.load();
+    controller.gradeLevel = GradeLevel.third;
+    controller.numberRange = NumberRangeLevel.thousand;
+    const exercise = CurriculumExercise(
+      mode: TrainingMode.writtenAddSub,
+      prompt: 'Rechne schriftlich:\n347\n+ 185',
+      answer: 532,
+      hint: 'Rechne von rechts nach links.',
+      key: 'written:+:347:185',
+      maxAnswerValue: 1000,
+    );
+    await tester.pumpWidget(
+      RepaintBoundary(
+        key: screenshotKey,
+        child: MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: theme(LearningSubject.mathematics),
+          home: CurriculumTrainingScreen(
+            controller: controller,
+            mode: TrainingMode.writtenAddSub,
+            targetTasks: 1,
+            exerciseGenerator: _FixedCurriculumExercise(exercise),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    for (var attempt = 0; attempt < 2; attempt++) {
+      if (find.byKey(const ValueKey('number-pad-grid')).evaluate().isEmpty) {
+        await tapVisible(
+          tester,
+          find.byKey(const ValueKey('touch-switch-keypad')),
+        );
+      }
+      for (final digit in '522'.split('')) {
+        await tapVisible(
+          tester,
+          find.descendant(
+            of: find.byKey(const ValueKey('number-pad-grid')),
+            matching: find.text(digit),
+          ),
+        );
+      }
+      await tapVisible(tester, find.byKey(const ValueKey('number-pad-submit')));
+    }
+    await tapVisible(tester, find.byKey(const ValueKey('help-show-visual')));
+    expect(find.byKey(const ValueKey('written-open-result')), findsOneWidget);
+    expect(find.text('532'), findsNothing);
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, 800));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    await expectLater(
+      find.byKey(screenshotKey),
+      matchesGoldenFile('goldens/dot-schriftlich.png'),
+    );
+  });
+  testWidgets('full singular plural workbook screen preview', (tester) async {
+    screen(tester);
+    final task = GermanTaskCatalog.tasks.firstWhere(
+      (task) => task.id == 'g2-plural-balls-build',
+    );
+    await tester.pumpWidget(
+      RepaintBoundary(
+        key: screenshotKey,
+        child: MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: theme(LearningSubject.german),
+          home: GermanTrainingScreen(
+            gradeLevel: task.recommendedFromGrade,
+            tasks: [task],
+            speak: (_) async {},
+            now: () => DateTime(2026, 12, 31),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tapVisible(tester, find.widgetWithText(FilledButton, 'Bal'));
+    await tapVisible(tester, find.widgetWithText(FilledButton, 'le'));
+    await tapVisible(
+      tester,
+      find.byKey(const ValueKey('german-word-builder-submit')),
+    );
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, 600));
+    await tester.pumpAndSettle();
+    expect(find.text('Balle'), findsOneWidget);
+    expect(find.text('Bälle'), findsNothing);
+    expect(tester.takeException(), isNull);
+    await expectLater(
+      find.byKey(screenshotKey),
+      matchesGoldenFile('goldens/dot-ein-mehrzahl.png'),
+    );
+  });
 }
 
 class _FixedCurriculumExercise extends CurriculumExerciseGenerator {
