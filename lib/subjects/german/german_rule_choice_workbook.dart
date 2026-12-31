@@ -15,6 +15,8 @@ enum GermanRuleChoiceError {
   tensePresent, tensePast, tenseFuture, tenseInfinitive, tenseAgreement, tenseAuxiliary, tenseSimplePast,
   articleMasculine, articleFeminine, articleNeuter, pluralDifferentNoun,
   wordNoun, wordVerb, wordManner, personIch, personDu, personThirdOrIhr, personBaseOrPlural, personDuOrThird,
+  letterCaseCue, selectedVowel, selectedConsonant, alphabetLater, syllablesTooFew, syllablesTooMany,
+  buildStart, buildMiddle, buildOrder, buildSeveral,
 
 }
 
@@ -39,6 +41,9 @@ class GermanRuleChoiceWorkbook {
         GermanCompetencyId.nounArticle, GermanCompetencyId.singularPlural,
         GermanCompetencyId.adjectiveRecognition, GermanCompetencyId.verbRecognition,
         GermanCompetencyId.verbInflection,
+        GermanCompetencyId.letterSoundMatch, GermanCompetencyId.vowelConsonantRecognition,
+        GermanCompetencyId.alphabeticalOrder, GermanCompetencyId.syllableSegmentation,
+        GermanCompetencyId.wordBuilding,
       ].contains(task.competencyId);
 
   static bool isLexical(GermanTask task) => appliesTo(task) &&
@@ -96,6 +101,25 @@ class GermanRuleChoiceWorkbook {
     'g2-verb-inflect-play': [GermanRuleChoiceError.personThirdOrIhr,GermanRuleChoiceError.personDu],
   };
 
+  static bool isFoundational(GermanTask task) => appliesTo(task) &&
+      const <GermanCompetencyId>[
+        GermanCompetencyId.letterSoundMatch, GermanCompetencyId.vowelConsonantRecognition,
+        GermanCompetencyId.alphabeticalOrder, GermanCompetencyId.syllableSegmentation,
+        GermanCompetencyId.wordBuilding,
+      ].contains(task.competencyId);
+
+  // Exact authored elementary words. The split is teacher feedback for a
+  // submitted distractor, never a pre-marked target.
+  static const _syllables=<String,List<String>>{
+    'Tomate':['To','ma','te'], 'Tisch':['Tisch'], 'Hase':['Ha','se'],
+    'Rakete':['Ra','ke','te'], 'Schuh':['Schuh'], 'Ball':['Ball'],
+    'Elefant':['E','le','fant'], 'Wolke':['Wol','ke'], 'Banane':['Ba','na','ne'],
+    'Brot':['Brot'], 'Lampe':['Lam','pe'], 'Haus':['Haus'],
+  };
+  static List<String>? syllablesForSubmittedChoice(GermanTask task,String? answer) =>
+      task.competencyId==GermanCompetencyId.syllableSegmentation && answer!=null &&
+          task.choices.contains(answer) && !task.accepts(answer) ? _syllables[answer] : null;
+
   static GermanRuleChoiceError? classify(GermanTask task, String answer) {
     if (!appliesTo(task) || task.accepts(answer) || !task.choices.contains(answer)) return null;
     if (isGrammar(task)) {
@@ -103,6 +127,35 @@ class GermanRuleChoiceWorkbook {
       final index=choices.indexOf(answer);
       final errors=_grammarDistractors[task.id];
       return errors!=null && index>=0 && index<errors.length ? errors[index] : null;
+    }
+    if(isFoundational(task)) {
+      switch(task.competencyId) {
+        case GermanCompetencyId.letterSoundMatch:
+          return GermanRuleChoiceError.letterCaseCue;
+        case GermanCompetencyId.vowelConsonantRecognition:
+          return const ['A','E','I','O','U','Ä','Ö','Ü'].contains(answer)
+              ? GermanRuleChoiceError.selectedVowel : GermanRuleChoiceError.selectedConsonant;
+        case GermanCompetencyId.alphabeticalOrder:
+          // All three original words have distinct first letters.
+          return GermanRuleChoiceError.alphabetLater;
+        case GermanCompetencyId.syllableSegmentation:
+          final selected=_syllables[answer];
+          final expected=_syllables[task.acceptedAnswers.single];
+          if(selected==null || expected==null || selected.length==expected.length)return null;
+          return selected.length<expected.length
+              ? GermanRuleChoiceError.syllablesTooFew : GermanRuleChoiceError.syllablesTooMany;
+        case GermanCompetencyId.wordBuilding:
+          final expected=task.acceptedAnswers.single.toLowerCase();
+          final actual=answer.toLowerCase();
+          final sortedExpected=expected.split('')..sort();
+          final sortedActual=actual.split('')..sort();
+          if(sortedExpected.join()==sortedActual.join()) return GermanRuleChoiceError.buildOrder;
+          if(expected.length==actual.length && expected.substring(1)==actual.substring(1))return GermanRuleChoiceError.buildStart;
+          if(expected.length==actual.length && expected[0]==actual[0] &&
+              expected[expected.length-1]==actual[actual.length-1])return GermanRuleChoiceError.buildMiddle;
+          return GermanRuleChoiceError.buildSeveral;
+        default:return null;
+      }
     }
     if (isMorphology(task)) {
       final wrongChoices=task.choices.where((value)=>!task.accepts(value)).toList();
@@ -437,6 +490,46 @@ class GermanRuleChoiceWorkbook {
       'Diese Verbform passt zu „du“ oder „er, sie, es“.',
       'Prüfe das Fürwort, das tatsächlich vor der Lücke steht.',
       'Sprich die Form mit dem angegebenen Fürwort. Vergleiche auch andere Personenformen und achte auf die Veränderung des Wortstamms.'),
+    GermanRuleChoiceError.letterCaseCue => (
+      'Deine Wahl passt nicht zu den kleinen Buchstaben.',
+      'Vergleiche die kleinen Buchstaben mit der Form des Großbuchstabens.',
+      'Sprich den Laut der kleinen Buchstaben selbst, und prüfe, welcher Großbuchstabe zu demselben Lautzeichen gehört.'),
+    GermanRuleChoiceError.selectedVowel => (
+      'Der gewählte Buchstabe ist ein Selbstlautbuchstabe.',
+      'Prüfe, welche Buchstabenart gefragt ist.',
+      'Sprich den Buchstaben als Laut. Vergleiche ihn mit der gelernten Gruppe der Selbstlautbuchstaben; prüfe, welche Buchstabenart gefragt ist.'),
+    GermanRuleChoiceError.selectedConsonant => (
+      'Der gewählte Buchstabe ist ein Mitlautbuchstabe.',
+      'Achte darauf, welche Buchstabenart gesucht wird.',
+      'Sprich den Laut, nicht den Buchstabennamen. Prüfe, welche der drei Möglichkeiten ein Selbstlautbuchstabe ist.'),
+    GermanRuleChoiceError.alphabetLater => (
+      'Dein Wort beginnt mit einem Buchstaben, der im ABC später steht als ein anderer.',
+      'Vergleiche nur die Anfangsbuchstaben der drei Wörter.',
+      'Sprich das ABC langsam in seiner Reihenfolge. Achte darauf, welcher Anfangsbuchstabe der drei Wörter zuerst vorkommt.'),
+    GermanRuleChoiceError.syllablesTooFew => (
+      'Dein gewähltes Wort hat weniger Sprechsilben als gesucht.',
+      'Sprich das gewählte Wort langsam und klatsche bei jeder Sprechsilbe.',
+      'Klatsche bei jedem Wort einmal pro Sprechsilbe. Vergleiche die Anzahl mit der im Arbeitsauftrag geforderten Anzahl.'),
+    GermanRuleChoiceError.syllablesTooMany => (
+      'Dein gewähltes Wort hat mehr Sprechsilben als gesucht.',
+      'Sprich dein Wort in Sprechsilben und zähle mit.',
+      'Klatsche die Wörter in ihren Sprechsilben. Prüfe, welches Wort genau so viele Sprechsilben hat wie gefordert.'),
+    GermanRuleChoiceError.buildStart => (
+      'Deine Wortwahl unterscheidet sich am Anfang vom ersten Baustein.',
+      'Sprich den ersten Baustein langsam und beginne damit.',
+      'Lies alle Bausteine von links nach rechts. Verbinde ihre Laute, ohne den ersten Baustein auszutauschen.'),
+    GermanRuleChoiceError.buildMiddle => (
+      'In deiner Wortwahl passt ein mittlerer Baustein nicht.',
+      'Vergleiche die geschriebenen Bausteine in der Mitte.',
+      'Sprich jeden Baustein langsam. Verbinde sie in der vorgegebenen Reihenfolge und achte besonders auf den mittleren Laut.'),
+    GermanRuleChoiceError.buildOrder => (
+      'Die Buchstaben stehen in deiner Wahl in einer anderen Reihenfolge.',
+      'Lies die Bausteine einzeln von links nach rechts.',
+      'Verbinde die Bausteine nacheinander. Prüfe, dass kein Baustein an eine andere Stelle rutscht.'),
+    GermanRuleChoiceError.buildSeveral => (
+      'Deine Wortwahl passt nicht vollständig zu den Bausteinen.',
+      'Vergleiche Anfang, Mitte und Ende mit den Bausteinen.',
+      'Sprich alle vorgegebenen Bausteine langsam und verbinde sie. Prüfe danach, ob dein gewähltes Wort wirklich alle geschriebenen Bausteine enthält.'),
     null => null,
   };
 }

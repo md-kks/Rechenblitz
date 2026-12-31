@@ -872,6 +872,7 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
   }
 
   Widget _buildRuleChoiceSource(BuildContext context) {
+    if (GermanRuleChoiceWorkbook.isFoundational(_task)) return _buildFoundationalChoiceSource(context);
     final spans = _task.singleGrammarSourceSpans;
     if (spans != null) return _buildSingleGrammarSource(context, spans);
     final theme = Theme.of(context);
@@ -950,6 +951,76 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
                   style:theme.textTheme.titleLarge?.copyWith(height:1.5),
                   softWrap:true,overflow:TextOverflow.visible),
               ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildFoundationalChoiceSource(BuildContext context) {
+    final theme=Theme.of(context);
+    final scheme=theme.colorScheme;
+    final competency=_task.competencyId;
+    // The ABC prompt is just the very same three words. Present them once,
+    // in the existing neutral presented-choice order, never as a duplicated
+    // possibly already alphabetical source list.
+    if(competency==GermanCompetencyId.alphabeticalOrder)return const SizedBox.shrink();
+    final building=competency==GermanCompetencyId.wordBuilding;
+    final letterCue=competency==GermanCompetencyId.letterSoundMatch;
+    final syllable=competency==GermanCompetencyId.syllableSegmentation;
+    final parts=widget.supportEnabled
+        ? GermanRuleChoiceWorkbook.syllablesForSubmittedChoice(_task,_lastRuleChoiceAnswer) : null;
+    return Card(
+      key:const ValueKey('german-foundational-choice-source'),
+      margin:EdgeInsets.zero,
+      color:scheme.surface,
+      elevation:0,
+      shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(8),
+        side:BorderSide(color:scheme.outlineVariant)),
+      child:Padding(
+        padding:const EdgeInsets.all(14),
+        child:Column(
+          crossAxisAlignment:CrossAxisAlignment.stretch,
+          children:[
+            Text(building?'Wortbausteine':letterCue?'Kleine Buchstaben':syllable?'Sprechsilben':'Buchstaben',
+              style:theme.textTheme.titleMedium),
+            const SizedBox(height:8),
+            if(building)
+              Wrap(alignment:WrapAlignment.center,spacing:6,runSpacing:6,children:[
+                for(final piece in _task.prompt.split(' · '))
+                  DecoratedBox(
+                    decoration:BoxDecoration(border:Border.all(color:scheme.outlineVariant),
+                      borderRadius:BorderRadius.circular(4)),
+                    child:Padding(padding:const EdgeInsets.symmetric(horizontal:10,vertical:6),
+                      child:Text(piece,style:theme.textTheme.headlineSmall,
+                        softWrap:true,overflow:TextOverflow.visible)),
+                  ),
+              ])
+            else
+              Text(_task.prompt,key:const ValueKey('german-foundational-cue'),
+                style:letterCue?theme.textTheme.displaySmall:theme.textTheme.titleLarge?.copyWith(height:1.4),
+                textAlign:letterCue?TextAlign.center:TextAlign.start,
+                softWrap:true,overflow:TextOverflow.visible),
+            if(building)...[
+              const SizedBox(height:12),
+              Text('Mein Wort',style:theme.textTheme.titleMedium),
+              const SizedBox(height:4),
+              Container(
+                decoration:BoxDecoration(border:Border(bottom:BorderSide(color:scheme.outline))),
+                padding:const EdgeInsets.only(bottom:6),
+                child:Text(_lastRuleChoiceAnswer??'___',
+                  key:const ValueKey('german-foundational-word-line'),
+                  textAlign:TextAlign.center,style:theme.textTheme.titleLarge,
+                  softWrap:true,overflow:TextOverflow.visible),
+              ),
+            ],
+            if(parts!=null)...[
+              const SizedBox(height:12),
+              Text('Sprechprobe zu deiner Wahl',style:theme.textTheme.titleMedium),
+              const SizedBox(height:6),
+              _SyllableBowStrip(parts:parts,
+                semanticsLabel:'Sprechprobe zum gewählten Wort: ${parts.join(', ')}'),
             ],
           ],
         ),
@@ -1626,6 +1697,8 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
       final scheme = theme.colorScheme;
       final punctuation = _task.competencyId == GermanCompetencyId.sentencePunctuation;
       final reading = _task.competencyId == GermanCompetencyId.wordRecognition;
+      final letters = _task.competencyId == GermanCompetencyId.letterSoundMatch ||
+          _task.competencyId == GermanCompetencyId.vowelConsonantRecognition;
       final article = _task.competencyId == GermanCompetencyId.nounArticle;
       Widget option(MapEntry<int,String> entry) {
         final selected = _lastRuleChoiceAnswer == entry.value;
@@ -1640,7 +1713,7 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
                 side: WidgetStatePropertyAll(BorderSide(
                   color: selected ? scheme.onPrimaryContainer : scheme.outline,
                   width: selected ? 2 : 1)),
-                textStyle: punctuation || reading || article ? WidgetStatePropertyAll(theme.textTheme.headlineSmall) : null,
+                textStyle: punctuation || reading || article || letters ? WidgetStatePropertyAll(theme.textTheme.headlineSmall) : null,
               ),
               onPressed: () => _submit(entry.value),
               child: Text(entry.value, softWrap: true, overflow: TextOverflow.visible,
@@ -1661,9 +1734,9 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text('Meine Auswahl', style: theme.textTheme.titleMedium),
+              Text(_task.competencyId == GermanCompetencyId.alphabeticalOrder ? 'Wörter im ABC' : 'Meine Auswahl', style: theme.textTheme.titleMedium),
               const SizedBox(height: 8),
-              if (punctuation || article)
+              if (punctuation || article || letters)
                 Wrap(spacing: 8, runSpacing: 8, alignment: WrapAlignment.center,
                   children: choices.asMap().entries.map(option).toList())
               else
@@ -2642,18 +2715,19 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
   }
 }
 
-/// Shows the child's chosen chunks, not the target syllable count or solution.
-/// A bow is purely a segmentation aid; incorrect choices look exactly the same.
+/// Shows chosen chunks, or a clearly labelled post-submission probe of the
+/// student's selected wrong word. Never shows the target count or solution.
 class _SyllableBowStrip extends StatelessWidget {
-  const _SyllableBowStrip({required this.parts});
+  const _SyllableBowStrip({required this.parts, this.semanticsLabel});
 
   final List<String> parts;
+  final String? semanticsLabel;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Semantics(
-      label: 'Deine gewählten Sprechsilben: ${parts.join(', ')}',
+      label: semanticsLabel ?? 'Deine gewählten Sprechsilben: ${parts.join(', ')}',
       excludeSemantics: true,
       child: Wrap(
         key: const ValueKey('german-syllable-bows'),
