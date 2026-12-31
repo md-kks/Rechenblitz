@@ -122,13 +122,21 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Baue hier den richtig gesetzten Satz.'), findsOneWidget);
-    await tester.tap(find.widgetWithText(FilledButton, 'Mia sagt: „'));
-    await tester.tap(find.widgetWithText(FilledButton, 'Ich komme gleich'));
-    await tester.tap(find.widgetWithText(FilledButton, '.“'));
-    await tester.pump();
-
+    expect(find.text('Setze die fehlenden Zeichen ein.'), findsOneWidget);
+    expect(find.text('Mia sagt ___ Ich komme gleich ___'), findsOneWidget);
+    for (final label in <String>[': „', '.“']) {
+      final choice = find.widgetWithText(OutlinedButton, label);
+      await tester.ensureVisible(choice);
+      await tester.pumpAndSettle();
+      await tester.tap(choice);
+      await tester.pumpAndSettle();
+    }
     expect(find.text('Mia sagt: „Ich komme gleich.“'), findsOneWidget);
-    expect(find.textContaining('Satz- und Zeichenbausteine:'), findsOneWidget);
+    final submit = find.byKey(const ValueKey('german-word-builder-submit'));
+    await tester.ensureVisible(submit);
+    await tester.pumpAndSettle();
+    await tester.tap(submit);
+    await tester.pumpAndSettle();
+    expect(find.text('Runde geschafft'), findsWidgets);
   });
 }

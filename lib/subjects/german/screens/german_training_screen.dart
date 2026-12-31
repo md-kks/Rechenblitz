@@ -9,6 +9,7 @@ import '../german_answer_feedback.dart';
 import '../german_choice_presentation.dart';
 import '../german_competency.dart';
 import '../german_compound_error.dart';
+import '../german_direct_speech_template.dart';
 import '../german_competency_catalog.dart';
 import '../german_learning_domain.dart';
 import '../german_mistake_kind.dart';
@@ -71,6 +72,7 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
   GermanMistakeKind? _firstMistakeKind;
   GermanMistakeKind? _lastMistakeKind;
   GermanCompoundError? _lastCompoundError;
+  GermanDirectSpeechError? _lastDirectSpeechError;
   bool _completed = false;
   bool _usedReadAloudForCurrentTask = false;
   GermanSessionResult? _completedResult;
@@ -126,6 +128,8 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
       _lastCompoundError = GermanCompoundAnalysis.appliesTo(widget.tasks[_index])
           ? draft.currentCompoundError
           : null;
+      _lastDirectSpeechError = GermanDirectSpeechTemplate.forTask(widget.tasks[_index]) != null
+          ? draft.currentDirectSpeechError : null;
       _usedReadAloudForCurrentTask = draft.currentReadAloudUsed;
       _results.addAll(draft.completedResults);
       final currentTask = widget.tasks[_index];
@@ -190,6 +194,7 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
         currentFirstMistakeKind: _firstMistakeKind,
         currentLastMistakeKind: _lastMistakeKind,
         currentCompoundError: _lastCompoundError,
+        currentDirectSpeechError: _lastDirectSpeechError,
         currentAnswer: _task.interaction == GermanTaskInteraction.typedText
             ? _answerController.text
             : '',
@@ -271,11 +276,14 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
     if (!correct) {
       final mistakeKind = GermanAnswerFeedback.kindForIncorrect(_task, answer);
       final compoundError = GermanCompoundAnalysis.classify(_task, _orderedWords);
+      final directSpeechError = GermanDirectSpeechTemplate.forTask(_task)
+          ?.classify(_task, _orderedWords);
       setState(() {
         _incorrectAttempts += 1;
         _firstMistakeKind ??= mistakeKind;
         _lastMistakeKind = mistakeKind;
         _lastCompoundError = compoundError;
+        _lastDirectSpeechError = directSpeechError;
         _feedback = widget.supportEnabled
             ? switch (compoundError) {
                 GermanCompoundError.incomplete =>
@@ -333,6 +341,7 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
       _firstMistakeKind = null;
       _lastMistakeKind = null;
       _lastCompoundError = null;
+      _lastDirectSpeechError = null;
       _usedReadAloudForCurrentTask = false;
       _feedback = null;
       _answerController.clear();
@@ -731,11 +740,13 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
             _task,
             mistakeKind: _lastMistakeKind,
             compoundError: _lastCompoundError,
+            directSpeechError: _lastDirectSpeechError,
           )
         : GermanSupportCatalog.firstHintForTask(
             _task,
             mistakeKind: _lastMistakeKind,
             compoundError: _lastCompoundError,
+            directSpeechError: _lastDirectSpeechError,
           );
     final foundation = _incorrectAttempts >= 3
         ? GermanSupportCatalog.foundationalHintForTask(
@@ -1052,6 +1063,11 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
   Widget _buildWordBuilder(BuildContext context) {
     final blankBase = _task.spellingBlankBase;
     if (blankBase != null) return _buildSpellingBlank(context, blankBase);
+    final speech = GermanDirectSpeechTemplate.forTask(_task);
+    final selection = speech?.selection(_orderedWords);
+    if (speech != null && selection != null) {
+      return _buildSpeechInsertion(context, speech, selection.first, selection.last);
+    }
 
     final isDirectSpeech =
         _task.competencyId == GermanCompetencyId.directSpeechPunctuation;
@@ -1182,6 +1198,159 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
               child: FilledButton(
                 key: const ValueKey('german-word-builder-submit'),
                 onPressed: builtWord.isEmpty ? null : () => _submit(builtWord),
+                child: const Text('Prüfen'),
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  Widget _buildSpeechInsertion(
+    BuildContext context,
+    GermanDirectSpeechTemplate template,
+    String? first,
+    String? last,
+  ) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    void change(String? opening, String? ending) {
+      setState(() {
+        _orderedWords
+          ..clear()
+          ..addAll(template.assemble(opening, ending));
+        _feedback = null;
+      });
+      _emitDraft();
+    }
+
+    Widget markerGroup({
+      required String title,
+      required List<String> options,
+      required String? selected,
+      required bool opening,
+    }) {
+      // The order is the existing seeded presentation order, not the
+      // answer key. A mark signifies the learner's own selection only.
+      final presented = _presentedChoices().where(options.contains);
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          Text(title, style: theme.textTheme.titleMedium),
+          const SizedBox(height: 6),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: presented.map((chunk) {
+              final chosen = selected == chunk;
+              final label = opening ? template.openingLabel(chunk) : chunk;
+              return MergeSemantics(
+                child: Semantics(
+                  selected: chosen,
+                  child: OutlinedButton(
+                    key: ValueKey('german-speech-choice-${template.beforeSpeech ? (opening ? 'start' : 'end') : 'after'}-${options.indexOf(chunk)}'),
+                    style: OutlinedButton.styleFrom(
+                      backgroundColor: chosen ? scheme.primaryContainer : scheme.surface,
+                      foregroundColor: chosen ? scheme.onPrimaryContainer : scheme.onSurface,
+                      side: BorderSide(color: scheme.outline, width: chosen ? 2 : 1),
+                      minimumSize: const Size(48, 48),
+                      alignment: AlignmentDirectional.centerStart,
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                      textStyle: theme.textTheme.titleLarge,
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
+                    ),
+                    onPressed: () {
+                      if (opening) {
+                        change(chosen ? null : chunk, last);
+                      } else {
+                        change(first, chosen ? null : chunk);
+                      }
+                    },
+                    child: Text(label, softWrap: true, overflow: TextOverflow.visible),
+                  ),
+                ),
+              );
+            }).toList(),
+          ),
+        ],
+      );
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        Card(
+          key: const ValueKey('german-speech-insertion-sheet'),
+          margin: EdgeInsets.zero,
+          color: scheme.surface,
+          elevation: 0,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(8),
+            side: BorderSide(color: scheme.outlineVariant),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.all(14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                Text('Setze die fehlenden Zeichen ein.', style: theme.textTheme.titleMedium),
+                const SizedBox(height: 8),
+                Container(
+                  constraints: const BoxConstraints(minHeight: 48),
+                  alignment: AlignmentDirectional.centerStart,
+                  padding: const EdgeInsets.symmetric(vertical: 8),
+                  decoration: BoxDecoration(
+                    border: Border(bottom: BorderSide(color: scheme.outline, width: 2)),
+                  ),
+                  child: Text(
+                    template.preview(first, last),
+                    key: const ValueKey('german-word-builder-result'),
+                    style: theme.textTheme.titleLarge?.copyWith(height: 1.4),
+                    softWrap: true,
+                    overflow: TextOverflow.visible,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: 12),
+        if (template.beforeSpeech) ...<Widget>[
+          markerGroup(
+            title: '1. Vor der wörtlichen Rede',
+            options: template.openingChunks,
+            selected: first,
+            opening: true,
+          ),
+          const SizedBox(height: 12),
+        ],
+        markerGroup(
+          title: template.beforeSpeech
+              ? '2. Am Ende der wörtlichen Rede'
+              : 'Am Ende der Rede und beim Begleitsatz',
+          options: template.closingChunks,
+          selected: last,
+          opening: false,
+        ),
+        const SizedBox(height: 12),
+        Row(
+          children: <Widget>[
+            Expanded(
+              child: OutlinedButton(
+                onPressed: first == null && last == null
+                    ? null
+                    : () => change(null, null),
+                child: const Text('Auswahl löschen'),
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: FilledButton(
+                key: const ValueKey('german-word-builder-submit'),
+                onPressed: first == null && last == null
+                    ? null
+                    : () => _submit(_orderedWords.join()),
                 child: const Text('Prüfen'),
               ),
             ),
