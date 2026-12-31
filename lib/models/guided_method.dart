@@ -5139,9 +5139,6 @@ class GuidedMethodFactory {
       final numbers = _numbers(key);
       final trials = numbers.length >= 2 ? numbers[numbers.length - 2] : null;
       final hits = numbers.isNotEmpty ? numbers.last : null;
-      final percent = trials == null || hits == null || trials == 0
-          ? null
-          : (hits * 100 / trials).round();
       return GuidedMethodGuide(
         methodKey: 'probability:relative-frequency',
         methodLabel: 'Beobachtete Häufigkeit auf 100 beziehen',
@@ -5155,9 +5152,7 @@ class GuidedMethodFactory {
           ),
           GuidedMethodStep(
             title: 'Auf 100 übertragen',
-            instruction: percent == null
-                ? 'Rechne den Anteil auf 100 Versuche um.'
-                : 'Auf 100 bezogen sind das $percent von 100, also $percent %.',
+            instruction: 'Rechne den Anteil auf 100 Versuche um. Liegt der Wert zwischen ganzen Zahlen, runde am Ende auf ganze Prozent.',
           ),
         ],
       );

@@ -1,3 +1,4 @@
+import 'relative_frequency_given.dart';
 import 'measure_fraction_given.dart';
 import 'arithmetic_strategy.dart';
 import 'math_fact.dart';
@@ -387,9 +388,30 @@ class ErrorClassifier {
     List<String>? measureFractionChoices,
     int? observedMeasureChoice,
     int? observedMeasureMarkedCount,
+    int? observedRelativePercent,
+    List<String>? relativeFrequencyChoices,
   }) {
     if (actual == expected) return null;
     final parts = taskKey.split(':');
+
+    final frequency=RelativeFrequencyGiven.fromTaskKey(taskKey);
+    if(frequency!=null){
+      final selected=observedRelativePercent ??
+        (relativeFrequencyChoices!=null&&actual>=0&&actual<relativeFrequencyChoices.length
+          ? int.tryParse(relativeFrequencyChoices[actual].replaceAll('%','').trim()):null);
+      if(selected!=null){
+        final exact=frequency.hits*100/frequency.trials;
+        if(selected==frequency.hits)
+          return 'Deine Zahl passt zur beobachteten Trefferanzahl. Gesucht ist der Anteil von 100, nicht die absolute Anzahl.';
+        if(exact!=exact.roundToDouble()&&selected==exact.floor()&&selected!=exact.round())
+          return 'Dein Anteil liegt knapp unter dem passend gerundeten Wert. Prüfe, wie du ab einer halben Einheit auf ganze Prozent rundest.';
+        if(selected==frequency.trials)
+          return 'Deine Zahl passt zur Anzahl aller Versuche. Setze zuerst die Treffer zur gesamten Versuchsanzahl in Beziehung.';
+        return selected<exact
+            ? 'Dein markierter Anteil ist noch zu klein. Vergleiche die Treffer mit allen Versuchen und übertrage das Verhältnis auf 100.'
+            : 'Dein markierter Anteil ist noch zu groß. Vergleiche die Treffer mit allen Versuchen und übertrage das Verhältnis auf 100.';
+      }
+    }
 
     final measure=MeasureFractionGiven.fromTaskKey(taskKey);
     if(measure!=null){

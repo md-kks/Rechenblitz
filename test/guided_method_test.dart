@@ -422,7 +422,8 @@ void main() {
     );
 
     expect(guide.methodKey, 'probability:relative-frequency');
-    expect(guide.steps.last.instruction, contains('28 %'));
+    expect(guide.steps.last.instruction, contains('runde am Ende auf ganze Prozent'));
+    expect(guide.steps.map((s)=>s.instruction).join(' '),isNot(contains('28 %')));
     expect(guide.steps.last.instruction, isNot(contains('27 %')));
   });
 

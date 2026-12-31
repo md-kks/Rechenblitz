@@ -1,3 +1,5 @@
+import '../models/relative_frequency_given.dart';
+import 'workbook_frequency.dart';
 import '../models/measure_fraction_given.dart';
 import 'workbook_measure_fraction.dart';
 import '../models/cube_net.dart';
@@ -50,6 +52,10 @@ class WorkbookTaskStimulus {
       );
     }
     if (retainedFieldsOnly) return null;
+    final frequency=RelativeFrequencyGiven.fromTaskKey(taskKey);
+    if(frequency!=null&&activeTouch!=TouchInteractionKind.probabilityRelativeHundredGrid){
+      return WorkbookObservedFrequency(key:const ValueKey('workbook-given-relative-frequency'),given:frequency);
+    }
     final measure=MeasureFractionGiven.fromTaskKey(taskKey);
     if(measure!=null && activeTouch!=TouchInteractionKind.fractionMeasure){
       return WorkbookMeasureFraction(key:const ValueKey('workbook-given-measure-fraction'),given:measure);

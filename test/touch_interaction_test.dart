@@ -2076,7 +2076,7 @@ void main() {
     expect(compare?.kind, TouchInteractionKind.probabilityExperimentComparison);
     expect(compare?.dataValues, const <int>[30, 18, 12]);
     expect(relative?.kind, TouchInteractionKind.probabilityRelativeHundredGrid);
-    expect(relative?.dataValues, const <int>[40, 11, 28]);
+    expect(relative?.dataValues, const <int>[40, 11]);
   });
 
   testWidgets('observed experiment compares frequencies without predicting', (tester) async {

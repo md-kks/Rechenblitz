@@ -410,14 +410,13 @@ class TouchInteractionPlan {
       if (parts.length == 5) {
         final trials = int.tryParse(parts[3]);
         final hits = int.tryParse(parts[4]);
-        if (trials != null && hits != null && trials > 0 && hits >= 0 && hits <= trials) {
-          final percent = (hits * 100 / trials).round();
+        if (trials != null && hits != null && trials > 0 && trials <= 100 && hits >= 0 && hits <= trials) {
           return TouchInteractionPlan(
             taskKey: taskKey,
             kind: TouchInteractionKind.probabilityRelativeHundredGrid,
             instruction:
                 'Übertrage den beobachteten Anteil auf 100 Kästchen. Markiere ungefähr so viele Kästchen wie der Prozentanteil.',
-            dataValues: <int>[trials, hits, percent],
+            dataValues: <int>[trials, hits],
             answerChoices: choices,
             expectedAnswer: answer,
           );

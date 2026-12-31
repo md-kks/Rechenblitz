@@ -1,3 +1,5 @@
+import '../models/relative_frequency_given.dart';
+import 'workbook_frequency.dart';
 import '../models/measure_fraction_given.dart';
 import 'workbook_measure_fraction.dart';
 import 'dart:math' as math;
@@ -2367,42 +2369,22 @@ class _ObservedFrequencyAid extends StatelessWidget {
 
 class _RelativeFrequencyAid extends StatelessWidget {
   const _RelativeFrequencyAid({required this.trials, required this.hits});
-  final int trials;
-  final int hits;
-
+  final int trials,hits;
   @override
-  Widget build(BuildContext context) => Column(
-        key: const ValueKey('help-probability-relative'),
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const _AidLabel(
-            title: 'Anteil auf 100 übertragen',
-            text: 'Behalte zuerst den beobachteten Anteil bei. Gesucht ist dieselbe Relation mit 100 als Grundmenge.',
-          ),
-          const SizedBox(height: 12),
-          Center(
-            child: Text('$hits / $trials   =   ? / 100', style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900)),
-          ),
-          const SizedBox(height: 12),
-          Wrap(
-            key: const ValueKey('help-relative-hundred-grid'),
-            spacing: 2,
-            runSpacing: 2,
-            children: [
-              for (var i = 0; i < 100; i++)
-                Container(
-                  width: 8,
-                  height: 8,
-                  decoration: BoxDecoration(
-                    border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
-                  ),
-                ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          const Text('Fülle gedanklich genau so viele von 100 Feldern, dass der Anteil gleich bleibt.', style: TextStyle(fontWeight: FontWeight.w800)),
-        ],
-      );
+  Widget build(BuildContext context)=>Column(
+    key:const ValueKey('help-probability-relative'),
+    crossAxisAlignment:CrossAxisAlignment.start,children:[
+      const _AidLabel(title:'Anteil auf 100 übertragen',
+        text:'Teile die Trefferzahl durch alle Versuche. Übertrage das Verhältnis auf 100 Felder. Runde erst am Ende auf ganze Prozent.'),
+      const SizedBox(height:8),
+      Center(child:Text(RelativeFrequencyGiven(trials,hits).relation,
+        textAlign:TextAlign.center,style:const TextStyle(fontWeight:FontWeight.w900,fontSize:20))),
+      const SizedBox(height:8),
+      const WorkbookFrequencyGrid(key:ValueKey('help-relative-hundred-grid'),
+        cellCount:100,filledCount:0,maximumWidth:120,cellKeyPrefix:'help-relative-cell'),
+      const Text('Zehn Reihen mit je zehn Feldern. Markiere selbst den passenden Anteil.',
+        style:TextStyle(fontWeight:FontWeight.w700)),
+    ]);
 }
 
 class _TokenGroup extends StatelessWidget {

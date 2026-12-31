@@ -202,7 +202,7 @@ class _RemediationScreenState extends State<RemediationScreen> {
     unawaited(_persistSession());
   }
 
-  Future<void> _answer(int answer, {int? clockHour, int? clockMinute, int? partSize, int? markedCount,int? measureChoice,int? measureMarkedCount}) async {
+  Future<void> _answer(int answer, {int? clockHour, int? clockMinute, int? partSize, int? markedCount,int? measureChoice,int? measureMarkedCount,int? relativePercent}) async {
     if (locked || submitting || finishing) return;
     final answeredIndex = index;
     final answeredTask = current;
@@ -252,6 +252,8 @@ class _RemediationScreenState extends State<RemediationScreen> {
                 measureFractionChoices:answeredTask.choices,
                 observedMeasureChoice:measureChoice,
                 observedMeasureMarkedCount:measureMarkedCount,
+                observedRelativePercent:relativePercent,
+                relativeFrequencyChoices:answeredTask.choices,
               ) ?? widget.pattern.firstResponseHint
             : 'Nutze den Hinweis und probiere es noch einmal.';
         showHint = true;
@@ -478,6 +480,7 @@ class _RemediationScreenState extends State<RemediationScreen> {
                 onClockAnswer: (answer, hour, minute) => _answer(answer, clockHour: hour, clockMinute: minute),
                 onFractionAnswer: (answer, size, count) => _answer(answer, partSize: size, markedCount: count),
                 onFractionMeasureAnswer:(answer,count,choice)=>_answer(answer,measureMarkedCount:count,measureChoice:choice),
+                onRelativeFrequencyAnswer:(answer,percent)=>_answer(answer,relativePercent:percent),
               ),
               const SizedBox(height: 6),
               TextButton.icon(

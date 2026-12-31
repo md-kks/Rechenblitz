@@ -1,3 +1,5 @@
+import '../models/relative_frequency_given.dart';
+import 'workbook_frequency.dart';
 import '../models/measure_fraction_given.dart';
 import 'workbook_measure_fraction.dart';
 import 'dart:math' as math;
@@ -32,6 +34,7 @@ class TouchAnswerInteraction extends StatefulWidget {
     this.onProcessStepAttempt,
     this.onFractionAnswer,
     this.onFractionMeasureAnswer,
+    this.onRelativeFrequencyAnswer,
     this.onClockAnswer,
     this.locked = false,
   });
@@ -43,6 +46,7 @@ class TouchAnswerInteraction extends StatefulWidget {
   /// integer answer still follows the exact existing assessment path.
   final void Function(int answer, int partSize, int markedCount)? onFractionAnswer;
   final void Function(int answer,int markedCount,int selectedChoice)? onFractionMeasureAnswer;
+  final void Function(int answer,int observedPercent)? onRelativeFrequencyAnswer;
   final void Function(int answer, int hour, int minute)? onClockAnswer;
   final bool locked;
 
@@ -5137,18 +5141,7 @@ class _TouchAnswerInteractionState extends State<TouchAnswerInteraction> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(
-          '$hits von $trials Versuchen waren Rot.',
-          textAlign: TextAlign.center,
-          style: const TextStyle(fontWeight: FontWeight.w800),
-        ),
-        const SizedBox(height: 8),
-        LinearProgressIndicator(
-          key: const ValueKey('touch-relative-source-share'),
-          value: trials == 0 ? 0 : hits / trials,
-          minHeight: 12,
-          borderRadius: BorderRadius.circular(6),
-        ),
+        WorkbookObservedFrequency(given:RelativeFrequencyGiven(trials,hits)),
         const SizedBox(height: 12),
         Text(
           'Auf 100 übertragen: $selectedRelativePercent von 100',
@@ -5157,41 +5150,10 @@ class _TouchAnswerInteractionState extends State<TouchAnswerInteraction> {
           style: Theme.of(context).textTheme.titleMedium,
         ),
         const SizedBox(height: 8),
-        AspectRatio(
-          aspectRatio: 1,
-          child: GridView.builder(
-            key: const ValueKey('touch-relative-grid'),
-            physics: const NeverScrollableScrollPhysics(),
-            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: 10,
-              mainAxisSpacing: 2,
-              crossAxisSpacing: 2,
-            ),
-            itemCount: 100,
-            itemBuilder: (context, index) {
-              final filled = index < selectedRelativePercent;
-              return InkWell(
-                key: ValueKey('touch-relative-cell-$index'),
-                onTap: widget.locked
-                    ? null
-                    : () => setState(() => selectedRelativePercent = index + 1),
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: filled
-                        ? Theme.of(context).colorScheme.primaryContainer
-                        : Theme.of(context).colorScheme.surfaceContainerHighest,
-                    border: Border.all(
-                      color: filled
-                          ? Theme.of(context).colorScheme.primary
-                          : Theme.of(context).colorScheme.outlineVariant,
-                      width: filled ? 1.5 : 0.7,
-                    ),
-                    borderRadius: BorderRadius.circular(2),
-                  ),
-                ),
-              );
-            },
-          ),
+        WorkbookFrequencyGrid(key:const ValueKey('touch-relative-grid'),
+          cellCount:100,filledCount:selectedRelativePercent,maximumWidth:250,
+          cellKeyPrefix:'touch-relative-cell',
+          onSelect:widget.locked?null:(value)=>setState(()=>selectedRelativePercent=value),
         ),
         Slider(
           key: const ValueKey('touch-relative-slider'),
@@ -5210,13 +5172,13 @@ class _TouchAnswerInteractionState extends State<TouchAnswerInteraction> {
               ? null
               : () {
                   final exact = choices.indexOf('$selectedRelativePercent %');
-                  if (exact >= 0) {
-                    widget.onAnswer(exact);
-                    return;
+                  final expected=widget.plan.expectedAnswer??0;
+                  final scored=exact>=0?exact:(choices.length<=1?-1:(expected==0?1:0));
+                  if(widget.onRelativeFrequencyAnswer!=null){
+                    widget.onRelativeFrequencyAnswer!(scored,selectedRelativePercent);
+                  }else{
+                    widget.onAnswer(scored);
                   }
-                  final expected = widget.plan.expectedAnswer ?? 0;
-                  final wrong = choices.length <= 1 ? -1 : (expected == 0 ? 1 : 0);
-                  widget.onAnswer(wrong);
                 },
           icon: const Icon(Icons.grid_on_rounded),
           label: const Text('100er-Feld prüfen'),
