@@ -199,6 +199,11 @@ void main() {
   testWidgets(
     'audio token selection auto-plays, replays and corrects by touch',
     (tester) async {
+      tester.view.physicalSize = const Size(800, 1400);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
       final task = GermanListeningTouchTaskCatalog.tasks.firstWhere(
         (task) => task.id == 'g1-listen-mark-park',
       );
@@ -223,30 +228,48 @@ void main() {
       final replay = find.byKey(const ValueKey('german-listening-replay'));
       expect(replay, findsOneWidget);
       await tester.tap(replay);
-      await tester.pump();
+      await tester.pumpAndSettle();
       expect(replayed, contains(task.spokenText));
 
       final redBall = find.widgetWithText(OutlinedButton, 'roter Ball');
       final blueBucket = find.widgetWithText(OutlinedButton, 'blauer Eimer');
       await tester.ensureVisible(redBall);
-      await tester.tap(redBall);
+      await tester.tap(redBall.hitTestable());
+      await tester.pumpAndSettle();
       await tester.ensureVisible(blueBucket);
-      await tester.tap(blueBucket);
+      await tester.tap(blueBucket.hitTestable());
+      await tester.pumpAndSettle();
+      for (final selected in [redBall, blueBucket]) {
+        final label = tester.widget<Text>(find.descendant(
+          of: selected, matching: find.byType(Text),
+        ));
+        expect(label.style?.decoration, TextDecoration.underline);
+      }
       final submit = find.byKey(const ValueKey('german-token-submit'));
       await tester.ensureVisible(submit);
-      await tester.tap(submit);
-      await tester.pump();
+      await tester.pumpAndSettle();
+      expect(submit.hitTestable(), findsOneWidget);
+      expect(tester.widget<FilledButton>(submit).onPressed, isNotNull);
+      await tester.tap(submit.hitTestable());
+      await tester.pumpAndSettle();
       expect(completed, isNull);
+      expect(find.text('Prüfe, was wirklich gesagt wurde und zur Frage passt: Eine Information fehlt noch, andere passen nicht.'), findsOneWidget);
 
       await tester.ensureVisible(blueBucket);
-      await tester.tap(blueBucket);
+      await tester.tap(blueBucket.hitTestable());
+      await tester.pumpAndSettle();
       final yellowBlanket = find.widgetWithText(OutlinedButton, 'gelbe Decke');
       await tester.ensureVisible(yellowBlanket);
-      await tester.tap(yellowBlanket);
+      await tester.tap(yellowBlanket.hitTestable());
+      await tester.pumpAndSettle();
       await tester.ensureVisible(submit);
-      await tester.tap(submit);
-      await tester.pump();
+      await tester.pumpAndSettle();
+      expect(submit.hitTestable(), findsOneWidget);
+      expect(tester.widget<FilledButton>(submit).onPressed, isNotNull);
+      await tester.tap(submit.hitTestable());
+      await tester.pumpAndSettle();
       expect(completed, isNotNull);
+      expect(completed?.taskResults.single.incorrectAttempts, 1);
       expect(find.text('Runde geschafft'), findsWidgets);
     },
   );
