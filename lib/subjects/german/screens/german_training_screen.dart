@@ -872,12 +872,19 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
   }
 
   Widget _buildRuleChoiceSource(BuildContext context) {
+    final spans = _task.singleGrammarSourceSpans;
+    if (spans != null) return _buildSingleGrammarSource(context, spans);
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final punctuation = _task.competencyId == GermanCompetencyId.sentencePunctuation;
     final spelling = _task.competencyId == GermanCompetencyId.spellingStrategies;
     final picture = _task.competencyId == GermanCompetencyId.wordRecognition && _task.prompt.startsWith('Bild:');
     final lexical = GermanRuleChoiceWorkbook.isLexical(_task);
+    final tenseGap = _task.competencyId == GermanCompetencyId.verbTenses &&
+        _task.prompt.contains('___') && _task.prompt.indexOf('___') == _task.prompt.lastIndexOf('___');
+    final display = punctuation ? '${_task.prompt}${_lastRuleChoiceAnswer ?? " ___"}'
+        : tenseGap && _lastRuleChoiceAnswer != null
+            ? _task.prompt.replaceFirst('___', _lastRuleChoiceAnswer!) : _task.prompt;
     return Card(
       key: const ValueKey('german-rule-choice-source'),
       margin: EdgeInsets.zero,
@@ -895,7 +902,7 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
               style: theme.textTheme.titleMedium),
             const SizedBox(height: 8),
             Container(
-              decoration: punctuation
+              decoration: punctuation || tenseGap
                   ? BoxDecoration(border: Border(bottom: BorderSide(color: scheme.outline)))
                   : null,
               padding: const EdgeInsets.only(bottom: 6),
@@ -913,12 +920,75 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
                         ),
                       ),
                     )
-                  : Text(punctuation ? '${_task.prompt}${_lastRuleChoiceAnswer ?? " ___"}' : _task.prompt,
+                  : Text(display,
                       key: const ValueKey('german-rule-choice-line'),
                       style: theme.textTheme.titleLarge?.copyWith(height: 1.5),
                       softWrap: true, overflow: TextOverflow.visible),
             ),
           ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildSingleGrammarSource(BuildContext context, List<GermanSourceMarkingSpan> spans) {
+    final theme=Theme.of(context);
+    final scheme=theme.colorScheme;
+    final presented=_presentedChoices();
+    return Card(
+      key: const ValueKey('german-single-grammar-workbook'),
+      margin: EdgeInsets.zero,
+      color: scheme.surface,
+      elevation: 0,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8),
+        side: BorderSide(color: scheme.outlineVariant)),
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text('Satz',style:theme.textTheme.titleMedium),
+            const SizedBox(height:8),
+            Wrap(
+              crossAxisAlignment:WrapCrossAlignment.center,
+              spacing:5,runSpacing:6,
+              children: [
+                for(final span in spans)
+                  if(span.text.trim().isNotEmpty)
+                    if(span.choiceIndex==null)
+                      Text(span.text.trim(),style:theme.textTheme.titleLarge?.copyWith(height:1.4),
+                        softWrap:true,overflow:TextOverflow.visible)
+                    else
+                      _singleGrammarChoice(context,span,presented),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _singleGrammarChoice(BuildContext context, GermanSourceMarkingSpan span, List<String> presented) {
+    final theme=Theme.of(context);
+    final scheme=theme.colorScheme;
+    final value=_task.choices[span.choiceIndex!];
+    final selected=_lastRuleChoiceAnswer==value;
+    // Keep source order while retaining the original presented-choice keys.
+    return MergeSemantics(
+      child: Semantics(
+        selected:selected,
+        child: FilledButton.tonal(
+          key:ValueKey('german-choice-${_task.id}-${presented.indexOf(value)}'),
+          style:_workbookChoiceStyle(context).copyWith(
+            backgroundColor:WidgetStatePropertyAll(selected ? scheme.primaryContainer:scheme.surface),
+            foregroundColor:WidgetStatePropertyAll(selected ? scheme.onPrimaryContainer:scheme.onSurface),
+            side:WidgetStatePropertyAll(BorderSide(
+              color:selected ? scheme.onPrimaryContainer:scheme.outline,width:selected?2:1)),
+            textStyle:WidgetStatePropertyAll(theme.textTheme.titleLarge?.copyWith(height:1.4)),
+          ),
+          onPressed:()=>_submit(value),
+          child:Text(span.text,softWrap:true,overflow:TextOverflow.visible,
+            style:TextStyle(decoration:selected?TextDecoration.underline:TextDecoration.none)),
         ),
       ),
     );
@@ -1523,6 +1593,7 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
   );
 
   Widget _buildChoices() {
+    if (GermanRuleChoiceWorkbook.isGrammar(_task) && _task.singleGrammarSourceSpans != null) return const SizedBox.shrink();
     final choices = _presentedChoices();
     if (GermanRuleChoiceWorkbook.appliesTo(_task)) {
       final theme = Theme.of(context);

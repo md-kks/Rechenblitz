@@ -208,6 +208,22 @@ class GermanTask {
             competencyId != GermanCompetencyId.textInformation) ||
         requiresSpeech || accessiblePrompt != null || usesInlinePassageMarking ||
         choices.length < 2 || choices.toSet().length != choices.length) return null;
+    return _projectChoiceSourceSpans();
+  }
+
+  /// In a single-choice grammar exercise, touch the actual original phrase if
+  /// all choices are uniquely contiguous. Detached predicate parts keep a
+  /// separate choice area instead of inventing contiguous source text.
+  List<GermanSourceMarkingSpan>? get singleGrammarSourceSpans {
+    if (interaction != GermanTaskInteraction.singleChoice ||
+        (competencyId != GermanCompetencyId.subjectPredicate &&
+            competencyId != GermanCompetencyId.sentenceConstituents) ||
+        requiresSpeech || accessiblePrompt != null ||
+        choices.length < 2 || choices.toSet().length != choices.length) return null;
+    return _projectChoiceSourceSpans();
+  }
+
+  List<GermanSourceMarkingSpan>? _projectChoiceSourceSpans() {
     final lower = prompt.toLowerCase();
     if (lower.length != prompt.length) return null;
     final word = RegExp(r'[A-Za-zÄÖÜäöüß0-9]');
