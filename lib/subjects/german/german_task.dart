@@ -217,7 +217,9 @@ class GermanTask {
   List<GermanSourceMarkingSpan>? get singleGrammarSourceSpans {
     if (interaction != GermanTaskInteraction.singleChoice ||
         (competencyId != GermanCompetencyId.subjectPredicate &&
-            competencyId != GermanCompetencyId.sentenceConstituents) ||
+            competencyId != GermanCompetencyId.sentenceConstituents &&
+            competencyId != GermanCompetencyId.adjectiveRecognition &&
+            competencyId != GermanCompetencyId.verbRecognition) ||
         requiresSpeech || accessiblePrompt != null ||
         choices.length < 2 || choices.toSet().length != choices.length) return null;
     return _projectChoiceSourceSpans();

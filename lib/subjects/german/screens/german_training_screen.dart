@@ -880,11 +880,16 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
     final spelling = _task.competencyId == GermanCompetencyId.spellingStrategies;
     final picture = _task.competencyId == GermanCompetencyId.wordRecognition && _task.prompt.startsWith('Bild:');
     final lexical = GermanRuleChoiceWorkbook.isLexical(_task);
-    final tenseGap = _task.competencyId == GermanCompetencyId.verbTenses &&
-        _task.prompt.contains('___') && _task.prompt.indexOf('___') == _task.prompt.lastIndexOf('___');
+    final article = _task.competencyId == GermanCompetencyId.nounArticle;
+    final plural = _task.competencyId == GermanCompetencyId.singularPlural;
+    final inflection = _task.competencyId == GermanCompetencyId.verbInflection;
+    final sourceParts = inflection ? _task.prompt.split(' · ') : [_task.prompt];
+    final sourceSentence = sourceParts.first;
+    final gap = (article || inflection || _task.competencyId == GermanCompetencyId.verbTenses) &&
+        sourceSentence.contains('___') && sourceSentence.indexOf('___') == sourceSentence.lastIndexOf('___');
     final display = punctuation ? '${_task.prompt}${_lastRuleChoiceAnswer ?? " ___"}'
-        : tenseGap && _lastRuleChoiceAnswer != null
-            ? _task.prompt.replaceFirst('___', _lastRuleChoiceAnswer!) : _task.prompt;
+        : gap && _lastRuleChoiceAnswer != null
+            ? sourceSentence.replaceFirst('___', _lastRuleChoiceAnswer!) : sourceSentence;
     return Card(
       key: const ValueKey('german-rule-choice-source'),
       margin: EdgeInsets.zero,
@@ -898,11 +903,12 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(picture ? 'Bild' : spelling ? 'Wörter prüfen' :
+                article ? 'Nomen mit Artikel' : plural ? 'Einzahl' :
                 lexical ? (_task.competencyId == GermanCompetencyId.wordFamilies ? 'Wortfamilie' : 'Wortbausteine') : 'Satz',
               style: theme.textTheme.titleMedium),
             const SizedBox(height: 8),
             Container(
-              decoration: punctuation || tenseGap
+              decoration: punctuation || gap
                   ? BoxDecoration(border: Border(bottom: BorderSide(color: scheme.outline)))
                   : null,
               padding: const EdgeInsets.only(bottom: 6),
@@ -922,9 +928,29 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
                     )
                   : Text(display,
                       key: const ValueKey('german-rule-choice-line'),
+                      textAlign: article ? TextAlign.center : TextAlign.start,
                       style: theme.textTheme.titleLarge?.copyWith(height: 1.5),
                       softWrap: true, overflow: TextOverflow.visible),
             ),
+            if (inflection && sourceParts.length > 1) ...[
+              const SizedBox(height:8),
+              for (final part in sourceParts.skip(1))
+                Text(part, style: theme.textTheme.titleMedium,
+                    softWrap:true,overflow:TextOverflow.visible),
+            ],
+            if (plural) ...[
+              const SizedBox(height:12),
+              Text('Meine Mehrzahl',style:theme.textTheme.titleMedium),
+              const SizedBox(height:4),
+              Container(
+                decoration: BoxDecoration(border:Border(bottom:BorderSide(color:scheme.outline))),
+                padding: const EdgeInsets.only(bottom:6),
+                child: Text(_lastRuleChoiceAnswer ?? '___',
+                  key:const ValueKey('german-morphology-plural-line'),
+                  style:theme.textTheme.titleLarge?.copyWith(height:1.5),
+                  softWrap:true,overflow:TextOverflow.visible),
+              ),
+            ],
           ],
         ),
       ),
@@ -1593,13 +1619,14 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
   );
 
   Widget _buildChoices() {
-    if (GermanRuleChoiceWorkbook.isGrammar(_task) && _task.singleGrammarSourceSpans != null) return const SizedBox.shrink();
+    if (GermanRuleChoiceWorkbook.appliesTo(_task) && _task.singleGrammarSourceSpans != null) return const SizedBox.shrink();
     final choices = _presentedChoices();
     if (GermanRuleChoiceWorkbook.appliesTo(_task)) {
       final theme = Theme.of(context);
       final scheme = theme.colorScheme;
       final punctuation = _task.competencyId == GermanCompetencyId.sentencePunctuation;
       final reading = _task.competencyId == GermanCompetencyId.wordRecognition;
+      final article = _task.competencyId == GermanCompetencyId.nounArticle;
       Widget option(MapEntry<int,String> entry) {
         final selected = _lastRuleChoiceAnswer == entry.value;
         return MergeSemantics(
@@ -1613,7 +1640,7 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
                 side: WidgetStatePropertyAll(BorderSide(
                   color: selected ? scheme.onPrimaryContainer : scheme.outline,
                   width: selected ? 2 : 1)),
-                textStyle: punctuation || reading ? WidgetStatePropertyAll(theme.textTheme.headlineSmall) : null,
+                textStyle: punctuation || reading || article ? WidgetStatePropertyAll(theme.textTheme.headlineSmall) : null,
               ),
               onPressed: () => _submit(entry.value),
               child: Text(entry.value, softWrap: true, overflow: TextOverflow.visible,
@@ -1636,7 +1663,7 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
             children: [
               Text('Meine Auswahl', style: theme.textTheme.titleMedium),
               const SizedBox(height: 8),
-              if (punctuation)
+              if (punctuation || article)
                 Wrap(spacing: 8, runSpacing: 8, alignment: WrapAlignment.center,
                   children: choices.asMap().entries.map(option).toList())
               else

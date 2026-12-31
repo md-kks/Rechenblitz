@@ -63,7 +63,7 @@ void main() {
     ]) {
       await tester.pumpWidget(_app(task: task, speak: (_) async {}));
       final prompt = find.descendant(
-        of: find.byKey(const ValueKey('german-workbook-prompt')),
+        of: find.byKey(ValueKey(task == short ? 'german-rule-choice-source' : 'german-workbook-prompt')),
         matching: find.text(task.prompt),
       );
       expect(prompt, findsOneWidget);
@@ -116,14 +116,29 @@ void main() {
       ),
     );
 
-    await tester.tap(find.widgetWithText(FilledButton, 'die'));
-    await tester.pump();
-    expect(find.textContaining('Vergleiche deine Auswahl'), findsOneWidget);
+    final wrong = find.widgetWithText(FilledButton, 'die');
+    await tester.ensureVisible(wrong);
+    await tester.pumpAndSettle();
+    expect(wrong.hitTestable(), findsOneWidget);
+    await tester.tap(wrong.hitTestable());
+    await tester.pumpAndSettle();
+    expect(find.text('die Baum'), findsOneWidget);
+    expect(find.text('Noch nicht. Deine Wahl ist die weibliche Artikelform in der Einzahl.'), findsOneWidget);
+    final hint = find.text('Lies Artikel und Nomen als gemeinsame Wortgruppe.');
+    if (hint.evaluate().isEmpty) {
+      await tester.scrollUntilVisible(hint, 100, scrollable: find.byType(Scrollable).first);
+    }
+    await tester.ensureVisible(hint);
+    await tester.pumpAndSettle();
+    expect(hint.hitTestable(), findsOneWidget);
     expect(find.text('Denkhinweis'), findsOneWidget);
-    expect(find.textContaining('der, die und das'), findsOneWidget);
 
-    await tester.tap(find.widgetWithText(FilledButton, 'der'));
-    await tester.pump();
+    final correct = find.widgetWithText(FilledButton, 'der');
+    await tester.ensureVisible(correct);
+    await tester.pumpAndSettle();
+    expect(correct.hitTestable(), findsOneWidget);
+    await tester.tap(correct.hitTestable());
+    await tester.pumpAndSettle();
     expect(find.text('Runde geschafft'), findsWidgets);
     expect(completed, isNotNull);
     expect(completed!.taskResults.single.correctFirstTry, isFalse);
@@ -666,8 +681,12 @@ void main() {
       ),
     );
 
-    await tester.tap(find.widgetWithText(FilledButton, 'der'));
-    await tester.pump();
+    final correctArticle = find.widgetWithText(FilledButton, 'der');
+    await tester.ensureVisible(correctArticle);
+    await tester.pumpAndSettle();
+    expect(correctArticle.hitTestable(), findsOneWidget);
+    await tester.tap(correctArticle.hitTestable());
+    await tester.pumpAndSettle();
     expect(spoken, hasLength(1));
     expect(spoken.single, contains('direkt richtig'));
     expect(spoken.single, contains('Nomen und Artikel erkennen'));
@@ -696,10 +715,18 @@ void main() {
       ),
     );
 
-    await tester.tap(find.widgetWithText(FilledButton, 'die'));
-    await tester.pump();
-    await tester.tap(find.widgetWithText(FilledButton, 'der'));
-    await tester.pump();
+    final wrongArticle = find.widgetWithText(FilledButton, 'die');
+    await tester.ensureVisible(wrongArticle);
+    await tester.pumpAndSettle();
+    expect(wrongArticle.hitTestable(), findsOneWidget);
+    await tester.tap(wrongArticle.hitTestable());
+    await tester.pumpAndSettle();
+    final correctArticle = find.widgetWithText(FilledButton, 'der');
+    await tester.ensureVisible(correctArticle);
+    await tester.pumpAndSettle();
+    expect(correctArticle.hitTestable(), findsOneWidget);
+    await tester.tap(correctArticle.hitTestable());
+    await tester.pumpAndSettle();
 
     expect(find.textContaining('Tipp:'), findsOneWidget);
     expect(find.textContaining('der, die oder das'), findsOneWidget);
@@ -737,8 +764,12 @@ void main() {
 
     await tester.tap(find.text('Start'));
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(FilledButton, 'der'));
-    await tester.pump();
+    final correctArticle = find.widgetWithText(FilledButton, 'der');
+    await tester.ensureVisible(correctArticle);
+    await tester.pumpAndSettle();
+    expect(correctArticle.hitTestable(), findsOneWidget);
+    await tester.tap(correctArticle.hitTestable());
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('german-round-done')));
     await tester.pumpAndSettle();
 

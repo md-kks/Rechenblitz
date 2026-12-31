@@ -13,6 +13,8 @@ enum GermanRuleChoiceError {
   grammarSubject, grammarPredicate, grammarTime, grammarPlace, grammarDirection,
   grammarMeans, grammarObject, grammarManner, grammarCircumstances,
   tensePresent, tensePast, tenseFuture, tenseInfinitive, tenseAgreement, tenseAuxiliary, tenseSimplePast,
+  articleMasculine, articleFeminine, articleNeuter, pluralDifferentNoun,
+  wordNoun, wordVerb, wordManner, personIch, personDu, personThirdOrIhr, personBaseOrPlural, personDuOrThird,
 
 }
 
@@ -34,6 +36,9 @@ class GermanRuleChoiceWorkbook {
         GermanCompetencyId.subjectPredicate,
         GermanCompetencyId.sentenceConstituents,
         GermanCompetencyId.verbTenses,
+        GermanCompetencyId.nounArticle, GermanCompetencyId.singularPlural,
+        GermanCompetencyId.adjectiveRecognition, GermanCompetencyId.verbRecognition,
+        GermanCompetencyId.verbInflection,
       ].contains(task.competencyId);
 
   static bool isLexical(GermanTask task) => appliesTo(task) &&
@@ -75,6 +80,22 @@ class GermanRuleChoiceWorkbook {
     'g3-tense-recognize': [GermanRuleChoiceError.tensePresent,GermanRuleChoiceError.tenseFuture],
   };
 
+  static bool isMorphology(GermanTask task) => appliesTo(task) &&
+      const <GermanCompetencyId>[
+        GermanCompetencyId.nounArticle, GermanCompetencyId.singularPlural,
+        GermanCompetencyId.adjectiveRecognition, GermanCompetencyId.verbRecognition,
+        GermanCompetencyId.verbInflection,
+      ].contains(task.competencyId);
+
+  static const _inflectionDistractors = <String,List<GermanRuleChoiceError>>{
+    'g2-verb-inflect-go': [GermanRuleChoiceError.personIch,GermanRuleChoiceError.personThirdOrIhr],
+    'g2-verb-inflect-play-he': [GermanRuleChoiceError.personIch,GermanRuleChoiceError.personBaseOrPlural],
+    'g2-verb-inflect-jump-we': [GermanRuleChoiceError.personIch,GermanRuleChoiceError.personThirdOrIhr],
+    'g2-verb-inflect-paint-you': [GermanRuleChoiceError.personIch,GermanRuleChoiceError.personThirdOrIhr],
+    'g2-verb-inflect-read': [GermanRuleChoiceError.personDuOrThird,GermanRuleChoiceError.personBaseOrPlural],
+    'g2-verb-inflect-play': [GermanRuleChoiceError.personThirdOrIhr,GermanRuleChoiceError.personDu],
+  };
+
   static GermanRuleChoiceError? classify(GermanTask task, String answer) {
     if (!appliesTo(task) || task.accepts(answer) || !task.choices.contains(answer)) return null;
     if (isGrammar(task)) {
@@ -82,6 +103,33 @@ class GermanRuleChoiceWorkbook {
       final index=choices.indexOf(answer);
       final errors=_grammarDistractors[task.id];
       return errors!=null && index>=0 && index<errors.length ? errors[index] : null;
+    }
+    if (isMorphology(task)) {
+      final wrongChoices=task.choices.where((value)=>!task.accepts(value)).toList();
+      final index=wrongChoices.indexOf(answer);
+      switch(task.competencyId) {
+        case GermanCompetencyId.nounArticle:
+          return switch(answer) {
+            'der'=>GermanRuleChoiceError.articleMasculine,
+            'die'=>GermanRuleChoiceError.articleFeminine,
+            'das'=>GermanRuleChoiceError.articleNeuter,
+            _=>null,
+          };
+        case GermanCompetencyId.singularPlural:
+          // Each authored distractor really is the plural of a different noun.
+          // It does not show how the child would form the requested plural.
+          return GermanRuleChoiceError.pluralDifferentNoun;
+        case GermanCompetencyId.adjectiveRecognition:
+          return index==0 ? GermanRuleChoiceError.wordNoun : GermanRuleChoiceError.wordVerb;
+        case GermanCompetencyId.verbRecognition:
+          if(index==0)return GermanRuleChoiceError.wordNoun;
+          return const ['g2-verb-jumps','g2-verb-laughs','g2-verb-runs'].contains(task.id)
+              ? GermanRuleChoiceError.wordManner : GermanRuleChoiceError.wordNoun;
+        case GermanCompetencyId.verbInflection:
+          final types=_inflectionDistractors[task.id];
+          return types!=null && index>=0 && index<types.length ? types[index] : null;
+        default:return null;
+      }
     }
     switch(task.competencyId) {
       case GermanCompetencyId.wordRecognition:
@@ -341,6 +389,54 @@ class GermanRuleChoiceWorkbook {
       'Deine Wahl ist eine einfache Vergangenheitsform.',
       'Im Satz steht bereits ein Hilfsverb. Prüfe, welche Verbform es ergänzt.',
       'Unterscheide eine einzelne gebeugte Vergangenheitsform vom Perfekt aus Hilfsverb und zweitem Verbteil.'),
+    GermanRuleChoiceError.articleMasculine => (
+      'Deine Wahl ist die männliche Artikelform in der Einzahl.',
+      'Sprich den gewählten Artikel zusammen mit dem Nomen.',
+      'Vergleiche, wie die drei möglichen bestimmten Artikel mit dem Nomen in seiner Grundform klingen. Denke an die Form, die du im Alltag zu diesem Wort verwendest.'),
+    GermanRuleChoiceError.articleFeminine => (
+      'Deine Wahl ist die weibliche Artikelform in der Einzahl.',
+      'Lies Artikel und Nomen als gemeinsame Wortgruppe.',
+      'Prüfe den bestimmten Artikel beim einzelnen Gegenstand. Verwechsle ihn nicht mit der Artikelform bei mehreren Gegenständen.'),
+    GermanRuleChoiceError.articleNeuter => (
+      'Deine Wahl ist die sächliche Artikelform in der Einzahl.',
+      'Sprich das Nomen mit jedem möglichen bestimmten Artikel.',
+      'Überlege, welche Artikel-Nomen-Verbindung du in einem einfachen Satz verwenden würdest, wenn du von einem einzelnen Gegenstand sprichst.'),
+    GermanRuleChoiceError.pluralDifferentNoun => (
+      'Deine Wahl ist die Mehrzahl eines anderen Nomens.',
+      'Vergleiche die Bedeutung von Einzahl und Mehrzahl. Gemeint sein müssen dieselben Dinge.',
+      'Stell dir den einzelnen Gegenstand und mehrere davon vor. Prüfe den Wortstamm und ob die gewählte Mehrzahl wirklich dasselbe Nomen bezeichnet.'),
+    GermanRuleChoiceError.wordNoun => (
+      'Das gewählte Wort ist ein Nomen oder ein Name.',
+      'Überlege, ob das Wort etwas benennt oder etwas über die Handlung bzw. Eigenschaft aussagt.',
+      'Versuche die Artikelprobe beim Nomen. Vergleiche dann, welche Wortart der Arbeitsauftrag tatsächlich sucht.'),
+    GermanRuleChoiceError.wordVerb => (
+      'Das gewählte Wort ist ein Verb.',
+      'Diese Form sagt, was geschieht. Gesucht ist eine Eigenschaft beim Nomen.',
+      'Verwende die Verbprobe: Ändere ich und du und beobachte die Wortform. Prüfe danach, welches andere Wort das Nomen genauer beschreibt.'),
+    GermanRuleChoiceError.wordManner => (
+      'Deine Wahl beschreibt, wie die Handlung geschieht.',
+      'Unterscheide die Handlung selbst von ihrer Art und Weise.',
+      'Stelle zuerst die Frage, was jemand tut. Prüfe anschließend mit der Ich-du-Probe, welches Wort seine Form verändert.'),
+    GermanRuleChoiceError.personIch => (
+      'Diese Verbform passt zur Person „ich“.',
+      'Lies, wer im vorgegebenen Satz handelt.',
+      'Sprich die Grundform mit verschiedenen Personen. Vergleiche die Verbendungen mit der Person, die im Satz steht.'),
+    GermanRuleChoiceError.personDu => (
+      'Diese Verbform passt zur Person „du“.',
+      'Prüfe, welche Person im Lückensatz genannt wird.',
+      'Sprich die Verbformen für eine und mehrere handelnde Personen langsam. Vergleiche, welche Endung mit der Person im Satz zusammenpasst.'),
+    GermanRuleChoiceError.personThirdOrIhr => (
+      'Diese Verbform passt zum Beispiel zu „er, sie, es“ oder „ihr“.',
+      'Lies das Fürwort im Satz noch einmal.',
+      'Setze das vorgegebene Fürwort vor die verschiedenen Verbformen und sprich jede Wortgruppe langsam. Prüfe, welche Person und Endung zusammenpassen.'),
+    GermanRuleChoiceError.personBaseOrPlural => (
+      'Deine Wahl ist die Grundform oder eine dazu gleichlautende Mehrzahlform.',
+      'Prüfe, ob im Satz eine oder mehrere Personen handeln.',
+      'Vergleiche die Grundform mit den gebeugten Formen. Stelle das im Satz genannte Fürwort vor jede Möglichkeit und achte auf die Endung.'),
+    GermanRuleChoiceError.personDuOrThird => (
+      'Diese Verbform passt zu „du“ oder „er, sie, es“.',
+      'Prüfe das Fürwort, das tatsächlich vor der Lücke steht.',
+      'Sprich die Form mit dem angegebenen Fürwort. Vergleiche auch andere Personenformen und achte auf die Veränderung des Wortstamms.'),
     null => null,
   };
 }
