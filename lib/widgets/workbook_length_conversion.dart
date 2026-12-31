@@ -76,16 +76,26 @@ class WorkbookEuroReference extends StatelessWidget {
       const Text('Eine Referenzmünze: 1 €',style:TextStyle(fontWeight:FontWeight.w800)),
       const SizedBox(height:6),
       LayoutBuilder(builder:(context,constraints){
-        final columns=constraints.maxWidth<210?2:constraints.maxWidth<400||MediaQuery.textScalerOf(context).scale(14)>22?3:5;
-        final width=constraints.maxWidth/columns;
-        return Wrap(children:[for(var i=0;i<10;i++)SizedBox(width:width,child:Padding(
-          padding:const EdgeInsets.all(3),child:Center(child:Container(
-          key:ValueKey('workbook-euro-ten-cent-$i'),
-          width:math.min(width-6,90.0),height:math.min(width-6,90.0),alignment:Alignment.center,padding:const EdgeInsets.all(4),
-          decoration:BoxDecoration(shape:BoxShape.circle,color:colors.tertiaryContainer,
-            border:Border.all(color:colors.outline)),
-          child:const Text('10\nct',textAlign:TextAlign.center,style:TextStyle(fontWeight:FontWeight.w700)),
-        )))) ]);
+        final largeText=MediaQuery.textScalerOf(context).scale(14)>22;
+        // Two groups of five, either two horizontal rows or two vertical
+        // columns when the full-size coin labels need more room.
+        final columns=largeText||constraints.maxWidth<270?2:5;
+        final diameter=math.min(constraints.maxWidth/columns-6,largeText?90.0:64.0);
+        return Column(children:[
+          for(var row=0;row<10~/columns;row++)
+            Row(mainAxisAlignment:MainAxisAlignment.center,children:[
+              for(var col=0;col<columns;col++)Padding(
+                padding:const EdgeInsets.all(3),child:Container(
+                key:ValueKey('workbook-euro-ten-cent-${row*columns+col}'),
+                width:diameter,height:diameter,alignment:Alignment.center,
+                padding:const EdgeInsets.all(4),
+                decoration:BoxDecoration(shape:BoxShape.circle,color:colors.tertiaryContainer,
+                  border:Border.all(color:colors.outline)),
+                child:const Text('10\nct',textAlign:TextAlign.center,
+                  style:TextStyle(fontWeight:FontWeight.w700)),
+              )),
+            ]),
+        ]);
       }),
       const Text('Zehn 10-Cent-Münzen haben denselben Wert wie eine 1-Euro-Münze.'),
       const Text('Nutze diese Beziehung für den gegebenen Geldbetrag. Berechne die gesuchte Zahl selbst.'),
