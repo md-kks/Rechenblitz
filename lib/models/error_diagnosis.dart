@@ -423,6 +423,35 @@ class ErrorClassifier {
       }
     }
 
+    final measureIndex = parts.indexOf('measure');
+    if (measureIndex >= 0 && parts.length > measureIndex + 4 &&
+        (parts[measureIndex + 1] == 'add' || parts[measureIndex + 1] == 'subtract')) {
+      final first = int.tryParse(parts[measureIndex + 3]);
+      final second = int.tryParse(parts[measureIndex + 4]);
+      final subtract = parts[measureIndex + 1] == 'subtract';
+      if (first != null && second != null &&
+          expected == (subtract ? first - second : first + second)) {
+        if (actual == (subtract ? first + second : (first - second).abs())) {
+          return subtract
+              ? 'Prüfe die Rechenrichtung: Beim Abschneiden wird das Seil kürzer, nicht länger.'
+              : 'Prüfe die Rechenrichtung: Beim Aneinanderlegen wird die gesamte Strecke länger.';
+        }
+        if (actual == first) {
+          return subtract
+              ? 'Du hast noch die ganze Seillänge. Gehe um das abgeschnittene Stück zurück.'
+              : 'Du hast erst die erste Länge. Lege auch das zweite Stück ohne Lücke an.';
+        }
+        if (actual == second) {
+          return subtract
+              ? 'Diese Zahl passt zum abgeschnittenen Stück. Gesucht ist aber der Rest des Seils.'
+              : 'Du hast nur die zweite Länge. Gesucht sind beide Stücke zusammen.';
+        }
+        return actual < expected
+            ? 'Dein Endpunkt liegt noch zu weit links. Prüfe den Abstand auf dem Zentimeter-Lineal.'
+            : 'Dein Endpunkt liegt zu weit rechts. Prüfe den Abstand auf dem Zentimeter-Lineal.';
+      }
+    }
+
     final isSmallNeighbor = taskKey.startsWith('neighbor:');
     final isLargeNeighbor = taskKey.startsWith('large:neighbor:');
     if (isSmallNeighbor || isLargeNeighbor) {

@@ -8,6 +8,7 @@ import 'number_answer_pad.dart';
 import 'number_bond_frame.dart';
 import 'place_value_workbook_table.dart';
 import 'workbook_number_line.dart';
+import 'workbook_length_ruler.dart';
 import 'workbook_number_wall.dart';
 import 'workbook_rectangle.dart';
 
@@ -4026,7 +4027,6 @@ class _TouchAnswerInteractionState extends State<TouchAnswerInteraction> {
     final first = values.isNotEmpty ? values[0] : 0;
     final second = values.length > 1 ? values[1] : 0;
     final subtraction = widget.plan.dataOperation == 'subtract';
-    final span = widget.plan.maxValue - widget.plan.minValue;
     final expected = widget.plan.expectedAnswer ?? 0;
 
     return Column(
@@ -4041,7 +4041,7 @@ class _TouchAnswerInteractionState extends State<TouchAnswerInteraction> {
               children: [
                 Text(
                   subtraction
-                      ? 'Ganzes Seil: $first cm · abgeschnitten: $second cm'
+                      ? '1. Ganzes Seil: $first cm · 2. abgeschnitten: $second cm'
                       : '1. Stück: $first cm · 2. Stück: $second cm',
                   textAlign: TextAlign.center,
                   style: const TextStyle(fontWeight: FontWeight.w800),
@@ -4066,23 +4066,14 @@ class _TouchAnswerInteractionState extends State<TouchAnswerInteraction> {
                 fontWeight: FontWeight.w900,
               ),
         ),
-        Slider(
-          key: const ValueKey('touch-length-ruler-slider'),
-          value: selectedValue.toDouble(),
-          min: widget.plan.minValue.toDouble(),
-          max: widget.plan.maxValue.toDouble(),
-          divisions: span > 0 ? span : null,
-          label: '$selectedValue cm',
+        WorkbookLengthRuler(
+          firstLength: first,
+          secondLength: second,
+          maxValue: widget.plan.maxValue,
+          selectedValue: selectedValue,
           onChanged: widget.locked
               ? null
               : (value) => setState(() => selectedValue = value.round()),
-        ),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Text('${widget.plan.minValue} cm'),
-            Text('${widget.plan.maxValue} cm'),
-          ],
         ),
         const SizedBox(height: 8),
         FilledButton.tonalIcon(

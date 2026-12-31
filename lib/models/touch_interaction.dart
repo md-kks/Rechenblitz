@@ -963,7 +963,8 @@ class TouchInteractionPlan {
         final subtraction = taskKey.startsWith('measure:subtract:');
         if (first != null && second != null && first >= 0 && second >= 0) {
           final rulerMax = subtraction ? first : first + second;
-          if (rulerMax > 0 && rulerMax <= 30) {
+          if (rulerMax > 0 && rulerMax <= 30 &&
+              (!subtraction || second <= first)) {
             return TouchInteractionPlan(
               taskKey: taskKey,
               kind: TouchInteractionKind.lengthRulerOperation,
@@ -971,8 +972,10 @@ class TouchInteractionPlan {
                   ? 'Stelle auf dem Zentimeter-Lineal ein, wo das Seil nach dem Abschneiden endet.'
                   : 'Lege die beiden Längen gedanklich aneinander und stelle den gemeinsamen Endpunkt auf dem Zentimeter-Lineal ein.',
               minValue: 0,
-              maxValue: rulerMax,
-              startValue: subtraction ? first : first,
+              // A real ruler has its own fixed scale, not a scale ending
+              // at the correct answer (which would reveal the solution).
+              maxValue: 30,
+              startValue: first,
               dataValues: <int>[first, second],
               dataOperation: subtraction ? 'subtract' : 'add',
               expectedAnswer: answer,

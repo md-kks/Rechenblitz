@@ -6523,10 +6523,11 @@ void main() {
     expect(add?.kind, TouchInteractionKind.lengthRulerOperation);
     expect(add?.dataValues, <int>[7, 5]);
     expect(add?.startValue, 7);
-    expect(add?.maxValue, 12);
+    expect(add?.maxValue, 30); // Fixed physical ruler, not the solution.
     expect(subtract?.kind, TouchInteractionKind.lengthRulerOperation);
     expect(subtract?.dataOperation, 'subtract');
     expect(subtract?.startValue, 12);
+    expect(subtract?.maxValue, 30);
     expect(dmToCm?.kind, TouchInteractionKind.unitConversionMachine);
     expect(dmToCm?.dataLabels, <String>['dm', 'cm']);
     expect(dmToCm?.dataValues, <int>[4, 10]);

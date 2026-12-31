@@ -9,6 +9,7 @@ import '../models/number_wall_relation.dart';
 import 'place_value_workbook_table.dart';
 import 'workbook_number_wall.dart';
 import 'workbook_rectangle.dart';
+import 'workbook_length_ruler.dart';
 
 class LearningVisualAid extends StatelessWidget {
   const LearningVisualAid({
@@ -779,7 +780,18 @@ class LearningVisualAid extends StatelessWidget {
               : 'Beide Stücke haben dieselbe Einheit und werden ohne Lücke aneinandergelegt.',
         ),
         const SizedBox(height: 12),
-        if (subtraction) ...[
+        if (first >= 0 && second >= 0 &&
+            (subtraction ? first <= 30 && second <= first : first + second <= 30)) ...[
+          WorkbookLengthRuler(
+            key: ValueKey(subtraction ? 'help-measure-whole' : 'help-measure-parts'),
+            firstLength: first,
+            secondLength: second,
+          ),
+          const SizedBox(height: 8),
+          Text(subtraction ? '1. Ganzes: $first cm · 2. Schnitt: $second cm' : '1. Stück: $first cm · 2. Stück: $second cm'),
+          Text(subtraction ? '$first − $second = ? cm' : '$first + $second = ? cm'),
+          Text(subtraction ? 'Rest: ? cm' : 'zusammen: ? cm'),
+        ] else if (subtraction) ...[
           Container(
             key: const ValueKey('help-measure-whole'),
             height: 26,
