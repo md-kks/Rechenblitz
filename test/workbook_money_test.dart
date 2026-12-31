@@ -167,10 +167,26 @@ void main(){
       await tap(submit);expect(find.textContaining(message),findsOneWidget);
       await tap(submit);
       await tap(find.byKey(const ValueKey('help-show-visual')));
-      expect(find.text('zusammen: ? €'),findsOneWidget);
-      expect(find.byType(WorkbookMoneyGivens), findsOneWidget);
+      final relation = find.text('zusammen: ? €');
+      expect(relation,findsOneWidget);
       expect(find.descendant(of:find.byType(LearningVisualAid),matching:find.byType(WorkbookMoneyGivens)),findsNothing);
       expect(find.text('12 €'),findsNothing);
+      // The training ListView lazily unmounts the original task panel when
+      // scrolled down to its helper. Verify both reachable viewports.
+      final list = find.descendant(of:find.byType(StructuredTrainingScreen),
+          matching:find.byType(Scrollable)).first;
+      final position = tester.state<ScrollableState>(list).position;
+      position.jumpTo(position.minScrollExtent);
+      await tester.pumpAndSettle();
+      final givensFinder = find.byType(WorkbookMoneyGivens);
+      expect(givensFinder, findsOneWidget);
+      expect(tester.widget<WorkbookMoneyGivens>(givensFinder).givens.map((g)=>g.euros),[7,5]);
+      expect(find.text('12 €'),findsNothing);
+      await tester.scrollUntilVisible(relation,220,scrollable:list);
+      await tester.pumpAndSettle();
+      expect(relation.hitTestable(),findsOneWidget);
+      expect(find.descendant(of:find.byType(LearningVisualAid),matching:givensFinder),findsNothing);
+      await tester.scrollUntilVisible(reset,220,scrollable:list);
       await tap(reset);await add([10,2]);expect(tester.widget<Text>(total).data,'12 €');
       await tap(submit);await tester.pump(const Duration(milliseconds:650));await tester.pumpAndSettle();
       expect(find.text('zusammen: ? €'),findsNothing);
