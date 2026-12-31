@@ -16,13 +16,12 @@ class GermanCompoundAnalysis {
     GermanTask task,
     List<String> submitted,
   ) {
-    if (!appliesTo(task) ||
-        submitted.isEmpty ||
-        task.accepts(submitted.join()) ||
-        task.acceptedAnswers.length != 1 ||
-        task.choices.length > 8) {
-      return null;
-    }
+    if (!appliesTo(task)) return null;
+    return classifyParts(task, submitted);
+  }
+
+  static List<String>? uniqueParts(GermanTask task) {
+    if (task.acceptedAnswers.length != 1 || task.choices.length > 8) return null;
     // Only classify against a unique authored segmentation. Different
     // valid segmentations or unknown pieces are not guessed.
     final target = task.acceptedAnswers.single;
@@ -45,8 +44,13 @@ class GermanCompoundAnalysis {
     }
 
     search(target, task.choices, const <String>[]);
-    if (decompositions.length != 1) return null;
-    final expected = decompositions.single;
+    return decompositions.length == 1 ? decompositions.single : null;
+  }
+
+  static GermanCompoundError? classifyParts(GermanTask task, List<String> submitted) {
+    if (submitted.isEmpty || task.accepts(submitted.join())) return null;
+    final expected = uniqueParts(task);
+    if (expected == null) return null;
     final remaining = <String>[...expected];
     for (final part in submitted) {
       if (!remaining.remove(part)) return GermanCompoundError.otherParts;

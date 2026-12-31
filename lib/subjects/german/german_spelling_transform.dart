@@ -1,7 +1,7 @@
 import 'german_competency.dart';
 import 'german_task.dart';
 
-enum GermanSpellingTransformKind { consonantLink, umlaut, nounEnding, voicedS, longVowel, pluralUmlaut, pluralEnding }
+enum GermanSpellingTransformKind { consonantLink, umlaut, nounEnding, voicedS, longVowel, pluralUmlaut, pluralEnding, backConsonant }
 enum GermanSpellingTransformError { incomplete, sequence, wrongChoice }
 
 /// These authored exercises already supply a source word. The projection
@@ -60,6 +60,10 @@ class GermanSpellingTransform {
       'g2-plural-children-build' => ('Ein Kind', 'viele', 'Mehrzahl', GermanSpellingTransformKind.pluralEnding),
       'g2-plural-books-build' => ('Ein Buch', 'viele', 'Mehrzahl', GermanSpellingTransformKind.pluralUmlaut),
       'g2-plural-mice-build' => ('Eine Maus', 'viele', 'Mehrzahl', GermanSpellingTransformKind.pluralUmlaut),
+      'g4-spell-trip-build' => ('Fahrten', 'die', 'Nomen', GermanSpellingTransformKind.backConsonant),
+      'g4-spell-forest-build' => ('Wälder', 'ein', 'Einzahl', GermanSpellingTransformKind.backConsonant),
+      'g4-spell-day-root-build' => ('Tage', 'ein', 'Einzahl', GermanSpellingTransformKind.backConsonant),
+      'g4-spell-wheel-build' => ('Räder', 'ein', 'Einzahl', GermanSpellingTransformKind.backConsonant),
       _ => null,
     };
     if (spec == null) return null;

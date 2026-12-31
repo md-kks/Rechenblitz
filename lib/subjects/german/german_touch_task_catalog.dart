@@ -194,7 +194,7 @@ class GermanTouchTaskCatalog {
       id: 'g4-spell-trip-build',
       competencyId: GermanCompetencyId.spellingStrategies,
       recommendedFromGrade: GradeLevel.fourth,
-      instruction: 'Nutze „fahren“ als verwandtes Wort und baue das Nomen.',
+      instruction: 'Nutze „fahren“ als verwandtes Wort und „Fahrten“ zum Prüfen des letzten Buchstabens. Baue das Nomen.',
       prompt: 'die …',
       interaction: GermanTaskInteraction.wordBuilder,
       acceptedAnswers: <String>['Fahrt'],
