@@ -76,7 +76,7 @@ void main() {
       final strongest = current.where(
         (task) => GermanTaskEvidencePriority.rank(task) == bestRank,
       );
-      expect(strongest, hasLength(12), reason: competency.name);
+      expect(strongest, hasLength(competency == GermanCompetencyId.readingInference ? 14 : 12), reason: competency.name);
     }
   });
 

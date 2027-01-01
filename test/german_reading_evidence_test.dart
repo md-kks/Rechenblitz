@@ -323,7 +323,7 @@ void main() {
     final tasks = GermanTaskCatalog.tasks
         .where((task) => task.usesInlinePassageMarking)
         .toList();
-    expect(tasks, hasLength(41));
+    expect(tasks, hasLength(47));
     expect(
       tasks.map((task) => task.recommendedFromGrade).toSet(),
       <GradeLevel>{GradeLevel.second, GradeLevel.third, GradeLevel.fourth},

@@ -126,7 +126,7 @@ void main(){
     history.add(evidence(fresh.id,latest.add(const Duration(days:3))));
     history.add(evidence(fresh.id,latest.add(const Duration(days:3,hours:1))));
     expect(focus().patterns.single.cleanEvidenceCount,1);
-    // Pool exhaustion is not permission to resolve with familiar passages.
+    // Repeated familiar passages still cannot resolve the focus.
     expect(focus().isEmpty,isFalse);
   });
 
