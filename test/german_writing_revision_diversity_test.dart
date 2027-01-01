@@ -57,7 +57,7 @@ void main() {
   });
 
   test(
-    'upper-primary writing competencies have twelve connection and fifteen revision tasks',
+    'upper-primary writing competencies have twelve connection and eighteen revision tasks',
     () {
       for (final competency in <GermanCompetencyId>[
         GermanCompetencyId.sentenceConnections,
@@ -66,7 +66,7 @@ void main() {
         final productive = GermanTaskCatalog.forCompetency(
           competency,
         ).where((task) => task.interaction == GermanTaskInteraction.typedText);
-        expect(productive, hasLength(competency==GermanCompetencyId.textRevision?15:12), reason: competency.name);
+        expect(productive, hasLength(competency==GermanCompetencyId.textRevision?18:12), reason: competency.name);
       }
     },
   );

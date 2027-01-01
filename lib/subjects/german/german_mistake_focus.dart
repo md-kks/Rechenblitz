@@ -21,6 +21,7 @@ class GermanMistakeFocusPattern {
     this.guidedTaskIds = const <String>{},
     this.scaffoldExposureTaskIds = const <String>{},
     this.revisionGoal,
+    this.recordedExposureTaskIds=const <String>{},
   });
 
   final GermanMistakeKind kind;
@@ -34,15 +35,21 @@ class GermanMistakeFocusPattern {
   final Set<String> scaffoldExposureTaskIds;
   // Transient scope derived from the authored revision goal; no stored subtype.
   final GermanRevisionEvidenceGoal? revisionGoal;
+  // All recorded source exposures for the stricter sequence-revision policy.
+  final Set<String> recordedExposureTaskIds;
   bool get precisionRevision => revisionGoal==GermanRevisionEvidenceGoal.precision;
   bool get repetitionRevision => revisionGoal==GermanRevisionEvidenceGoal.repetition;
+  bool get sequenceRevision => revisionGoal==GermanRevisionEvidenceGoal.sequence;
   String get label => precisionRevision ? 'genauere Wortwahl anwenden'
-      : repetitionRevision ? 'Wiederholungen mit passenden Fürwörtern vermeiden' : kind.label;
+      : repetitionRevision ? 'Wiederholungen mit passenden Fürwörtern vermeiden'
+      : sequenceRevision ? 'Zeitfolge im Text verständlich ausdrücken' : kind.label;
   String get tip => precisionRevision
       ? 'Ersetze nur die verlangte ungenaue Formulierung und erhalte die Aussage.'
       : repetitionRevision
           ? 'Prüfe, auf wen oder was sich das Fürwort bezieht, und erhalte alle Aussagen.'
-          : kind.tip;
+          : sequenceRevision
+              ? 'Ordne die Handlungen gedanklich und prüfe, ob die verlangten Zeitwörter zu den jeweiligen Schritten passen.'
+              : kind.tip;
 
   bool get needsGuidedPractice =>
       cleanEvidenceCount == 0 && guidedEvidenceCount == 0;
@@ -102,6 +109,7 @@ class GermanMistakeFocus {
         ...pattern.evidenceTaskIds,
         if (_structuredIndependent(pattern.competencyId,task,revisionGoal:pattern.revisionGoal))
           ...pattern.scaffoldExposureTaskIds,
+        if (pattern.sequenceRevision) ...pattern.recordedExposureTaskIds,
       };
       final source=_structuredKey(pattern.competencyId,task,revisionGoal:pattern.revisionGoal);
       return !priorIds.any((id){
@@ -462,6 +470,32 @@ class GermanMistakeFocusAnalyzer {
       final related = GermanMistakeFocus._relatedCompetencies(entry.key.kind);
       final scaffoldExposureTaskIds = <String>{};
       final firstExposureBySource = <String,DateTime>{};
+      final recordedExposureTaskIds = <String>{};
+      final earliestRecordedSource = <String,DateTime>{};
+      final earliestRecordedCount = <String,int>{};
+      final strictUnseen = entry.key.revisionGoal==GermanRevisionEvidenceGoal.sequence;
+      if (strictUnseen) {
+        // Use the entire available history, not merely the 21-day error
+        // window. Any recorded earlier exposure to this source disqualifies
+        // unseen transfer, regardless of help, answer or format.
+        for(final session in sessions){
+          if(session.finishedAt.isAfter(reference))continue;
+          for(final result in session.taskResults){
+            if(result.competencyId!=entry.key.competency)continue;
+            final task=GermanTaskCatalog.byId(result.taskId);
+            if(task==null || !GermanMistakeFocus._structuredApplies(entry.key.competency,task,revisionGoal:entry.key.revisionGoal))continue;
+            recordedExposureTaskIds.add(result.taskId);
+            final source=sourceKey(task);
+            final previous=earliestRecordedSource[source];
+            if(previous==null || session.finishedAt.isBefore(previous)){
+              earliestRecordedSource[source]=session.finishedAt;
+              earliestRecordedCount[source]=1;
+            }else if(session.finishedAt.isAtSameMomentAs(previous)){
+              earliestRecordedCount[source]=(earliestRecordedCount[source]??0)+1;
+            }
+          }
+        }
+      }
       if (usesSources) {
         // Exposure is not success: early, incorrect, or read-aloud-supported
         // marking still shows the text. Record it independently of the 12h
@@ -504,7 +538,13 @@ class GermanMistakeFocusAnalyzer {
               guidedTaskIds.add(result.taskId);
             }else if(GermanMistakeFocus._structuredIndependent(entry.key.competency,task,revisionGoal:entry.key.revisionGoal)){
               final exposure=firstExposureBySource[source];
-              if(exposure==null || exposure.isAfter(session.finishedAt))cleanTaskIds.add(result.taskId);
+              final firstRecorded=earliestRecordedSource[source];
+              final unseenAtAnswer=!strictUnseen ||
+                  (firstRecorded!=null && firstRecorded.isAtSameMomentAs(session.finishedAt) &&
+                      earliestRecordedCount[source]==1);
+              if(unseenAtAnswer && (exposure==null || exposure.isAfter(session.finishedAt))) {
+                cleanTaskIds.add(result.taskId);
+              }
             }
             continue;
           }
@@ -560,6 +600,7 @@ class GermanMistakeFocusAnalyzer {
           scaffoldExposureTaskIds: Set<String>.unmodifiable(scaffoldExposureTaskIds),
           guidedTaskIds: Set<String>.unmodifiable(guidedTaskIds),
           revisionGoal:entry.key.revisionGoal,
+          recordedExposureTaskIds:Set<String>.unmodifiable(recordedExposureTaskIds),
         ),
       );
     }

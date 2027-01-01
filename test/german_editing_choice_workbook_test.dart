@@ -24,12 +24,12 @@ Future<void> tap(WidgetTester tester,Finder finder)async {
   expect(rect.isEmpty,isFalse);await tester.tapAt(rect.center);await tester.pumpAndSettle();
 }
 void main(){
-  test('22 editing choices retain catalog answers and classify all 44 distractors',(){
+  test('24 editing choices retain catalog answers and classify all 48 distractors',(){
     final all=GermanTaskCatalog.tasks.where(GermanRuleChoiceWorkbook.isEditingWorkbook).toList();
-    expect(all,hasLength(22));
+    expect(all,hasLength(24));
     expect(all.where((t)=>t.competencyId==GermanCompetencyId.dictionarySkills),hasLength(8));
     expect(all.where((t)=>t.competencyId==GermanCompetencyId.sentenceConnections),hasLength(6));
-    expect(all.where((t)=>t.competencyId==GermanCompetencyId.textRevision),hasLength(8));
+    expect(all.where((t)=>t.competencyId==GermanCompetencyId.textRevision),hasLength(10));
     for(final exercise in all){
       expect(exercise.isWellFormed,isTrue,reason:exercise.id);
       expect(exercise.acceptedAnswers.length,1);

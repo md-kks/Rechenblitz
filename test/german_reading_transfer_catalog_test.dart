@@ -49,8 +49,8 @@ void main(){
     expect(all,hasLength(18));
     final ids=all.map((t)=>t.id).toSet();
     final originals=GermanTaskCatalog.tasks.where((t)=>!ids.contains(t.id)).toList();
-    expect(originals,hasLength(837));
-    final beforeV40=originals.where((t)=>!t.id.startsWith('g4-revision-repeat-'));
+    expect(originals,hasLength(842));
+    final beforeV40=originals.where((t)=>!t.id.startsWith('g4-revision-repeat-')&&!t.id.startsWith('g4-revision-time-'));
     expect(beforeV40,hasLength(832));
     expect(all.map((t)=>t.prompt).toSet(),hasLength(18));
     expect(all.map((t)=>t.prompt).toSet().intersection(originals.map((t)=>t.prompt).toSet()),isEmpty);
