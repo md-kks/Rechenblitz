@@ -3906,6 +3906,190 @@ void main() {
       );
     },
   );
+  testWidgets('upper ten bridge actual stopped at intermediate ten preview', (
+    tester,
+  ) async {
+    screen(tester);
+    final controller = AppController();
+    await controller.load();
+    controller.gradeLevel = GradeLevel.second;
+    controller.numberRange = NumberRangeLevel.hundred;
+    const exercise = CurriculumExercise(
+      mode: TrainingMode.practice,
+      prompt: '47 + 38 = ?',
+      answer: 85,
+      hint: 'Nutze den nächsten Zehner.',
+      key: 'plus:47:38',
+      maxAnswerValue: 100,
+    );
+    await tester.pumpWidget(
+      RepaintBoundary(
+        key: screenshotKey,
+        child: MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: theme(LearningSubject.mathematics),
+          home: CurriculumTrainingScreen(
+            controller: controller,
+            mode: TrainingMode.mixed,
+            targetTasks: 2,
+            exerciseGenerator: _FixedCurriculumExercise(exercise),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final list = find
+        .descendant(
+          of: find.byKey(const ValueKey('curriculum-training-scroll')),
+          matching: find.byType(Scrollable),
+        )
+        .first;
+    for (final target in [
+      for (final digit in ['5', '0'])
+        find.descendant(
+          of: find.byKey(const ValueKey('number-pad-grid')),
+          matching: find.text(digit),
+        ),
+      find.byKey(const ValueKey('number-pad-submit')),
+    ]) {
+      if (target.evaluate().isEmpty) {
+        tester.state<ScrollableState>(list).position.jumpTo(0);
+        await tester.pumpAndSettle();
+        if (target.evaluate().isEmpty)
+          await tester.scrollUntilVisible(target, 150, scrollable: list);
+      }
+      await tester.ensureVisible(target);
+      await tester.pumpAndSettle();
+      expect(target.hitTestable(), findsOneWidget);
+      await tester.tap(target);
+      await tester.pumpAndSettle();
+    }
+    await tester.pump(const Duration(milliseconds: 650));
+    await tester.pumpAndSettle();
+    tester.state<ScrollableState>(list).position.jumpTo(0);
+    await tester.pumpAndSettle();
+    expect(
+      find.textContaining('Der Zehner ist nur der Zwischenstopp'),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const ValueKey('workbook-ten-bridge-ticks')),
+      findsOneWidget,
+    );
+    expect(tester.takeException(), isNull);
+    await expectLater(
+      find.byKey(screenshotKey),
+      matchesGoldenFile('goldens/dot-zehnerbruecke-grosser-zahlenraum.png'),
+    );
+  });
+  testWidgets(
+    'independent precise wording revision chosen by planner preview',
+    (tester) async {
+      screen(tester);
+      final at = DateTime(2027, 1, 1, 9);
+      final now = at.add(const Duration(days: 5));
+      GermanSessionResult evidence(
+        String id,
+        DateTime moment, {
+        bool correct = false,
+      }) {
+        final task = GermanTaskCatalog.tasks.firstWhere((t) => t.id == id);
+        return GermanSessionResult(
+          gradeLevel: GradeLevel.fourth,
+          startedAt: moment.subtract(const Duration(minutes: 1)),
+          finishedAt: moment,
+          taskResults: [
+            GermanTaskResult(
+              taskId: id,
+              competencyId: task.competencyId,
+              correctFirstTry: correct,
+              incorrectAttempts: correct ? 0 : 1,
+              responseMs: 1000,
+              usedReadAloud: false,
+              firstMistakeKind: correct ? null : GermanMistakeKind.textRevision,
+            ),
+          ],
+        );
+      }
+
+      final history = [
+        evidence('g4-revision-precise', at),
+        evidence('g4-revision-dog-ran', at.add(const Duration(days: 1))),
+        evidence(
+          'g4-revision-specific-verb',
+          at.add(const Duration(days: 2)),
+          correct: true,
+        ),
+      ];
+      final selected = GermanPracticePlanner.buildCompetencyRound(
+        gradeLevel: GradeLevel.fourth,
+        competencyId: GermanCompetencyId.textRevision,
+        history: history,
+        taskCount: 4,
+        now: now,
+      ).first;
+      debugPrint('DOT_PRECISE_REVISION_PREVIEW_TASK ${selected.id}');
+      expect(selected.interaction, GermanTaskInteraction.typedText);
+      await tester.pumpWidget(
+        RepaintBoundary(
+          key: screenshotKey,
+          child: MaterialApp(
+            debugShowCheckedModeBanner: false,
+            theme: theme(LearningSubject.german),
+            home: GermanTrainingScreen(
+              gradeLevel: GradeLevel.fourth,
+              tasks: [selected],
+              speak: (_) async {},
+              now: () => now,
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text(selected.instruction), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      await expectLater(
+        find.byKey(screenshotKey),
+        matchesGoldenFile(
+          'goldens/dot-genaue-wortwahl-eigene-ueberarbeitung.png',
+        ),
+      );
+    },
+  );
+  testWidgets('upper bridge compact ordinary keypad preview', (tester) async {
+    screen(tester);
+    tester.view.physicalSize = const Size(320, 568);
+    final controller = AppController();
+    await controller.load();
+    controller.gradeLevel = GradeLevel.second;
+    controller.numberRange = NumberRangeLevel.hundred;
+    controller.facts = [MathFact(a: 47, b: 38, operation: MathOperation.plus)];
+    await tester.pumpWidget(
+      RepaintBoundary(
+        key: screenshotKey,
+        child: MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: theme(LearningSubject.mathematics),
+          home: TrainingScreen(
+            controller: controller,
+            mode: TrainingMode.practice,
+            targetTasks: 1,
+            reviewEmphasis: true,
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final submit = find.byKey(const ValueKey('number-pad-submit'));
+    expect(submit.hitTestable(), findsOneWidget);
+    expect(tester.getRect(submit).bottom, lessThanOrEqualTo(568));
+    expect(find.byTooltip('Ich brauche Hilfe'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await expectLater(
+      find.byKey(screenshotKey),
+      matchesGoldenFile('goldens/dot-zehnerbruecke-100-kompakt.png'),
+    );
+  });
 }
 
 class _FixedCurriculumExercise extends CurriculumExerciseGenerator {
