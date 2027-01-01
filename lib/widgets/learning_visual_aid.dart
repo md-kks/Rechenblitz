@@ -1868,7 +1868,7 @@ class LearningVisualAid extends StatelessWidget {
     if(given==null)return const SizedBox.shrink();
     return Column(key:const ValueKey('help-mental-chunks'),
       crossAxisAlignment:CrossAxisAlignment.stretch,children:[
-        const _AidLabel(title:'Zweiten Operanden nach Stellenwerten zerlegen',
+        const _AidLabel(title:'Zweite Zahl nach Stellenwerten zerlegen',
           text:'Beginne mit dem größten Stellenwertblock. Rechne die Zwischenwerte selbst, bis alle Blöcke verarbeitet sind.'),
         const SizedBox(height:8),
         WorkbookMentalPath(given:given,showChunks:true),

@@ -5974,12 +5974,12 @@ class GuidedMethodFactory {
         methodKey: 'mental:placeChunks',
         methodLabel: 'Halbschriftlich in Stellenwertblöcken rechnen',
         nudge:
-            'Zerlege den zweiten Operanden nach Stellenwerten und beginne mit dem größten Block.',
+            'Zerlege den zweiten Zahl nach Stellenwerten und beginne mit dem größten Block.',
         steps: [
           GuidedMethodStep(
             title: 'Größten Block wählen',
             instruction:
-                'Beginne mit dem größten Stellenwertblock des zweiten Operanden.',
+                'Beginne mit dem größten Stellenwertblock der zweiten Zahl.',
           ),
         ],
       );
@@ -5991,12 +5991,12 @@ class GuidedMethodFactory {
         methodKey: 'mental:placeChunks',
         methodLabel: 'Halbschriftlich in Stellenwertblöcken rechnen',
         nudge:
-            'Zerlege den zweiten Operanden nach Stellenwerten und beginne mit dem größten Block.',
+            'Zerlege den zweiten Zahl nach Stellenwerten und beginne mit dem größten Block.',
         steps: [
           GuidedMethodStep(
             title: 'Größten Block wählen',
             instruction:
-                'Beginne mit dem größten Stellenwertblock des zweiten Operanden.',
+                'Beginne mit dem größten Stellenwertblock des zweiten Zahl.',
           ),
         ],
       );

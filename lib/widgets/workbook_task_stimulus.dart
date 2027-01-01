@@ -94,7 +94,7 @@ class WorkbookTaskStimulus {
     }
     final mental=MentalChunksGiven.fromTaskKey(taskKey);
     if(mental!=null&&activeTouch!=TouchInteractionKind.mentalChunkPath){
-      return WorkbookMentalPath(key:const ValueKey('workbook-given-mental-path'),given:mental);
+      return WorkbookMentalPath(key:const ValueKey('workbook-given-mental-path'),given:mental,showEquation:false);
     }
     final length=UnitConversionGiven.fromTaskKey(taskKey);
     if(length!=null&&activeTouch!=TouchInteractionKind.unitConversionMachine){

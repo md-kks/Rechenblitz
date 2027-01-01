@@ -153,9 +153,12 @@ void main(){
        await tap(find.byKey(const ValueKey('number-pad-submit')));
        await tester.pump(const Duration(milliseconds:650));await tester.pumpAndSettle();
      }
+     expect(find.text('347 + 26 = ?'),findsOneWidget);
      if(wrongOrder){await chunk(6);await feedback('größten noch offenen Stellenwertblock');}
      await chunk(20);
-     if(!wrongOrder){await partial(369);await feedback('Der Block 20 stimmt. Prüfe die Zwischenrechnung');}
+     expect(find.text('347 + 20 = ?'),findsOneWidget);
+     if(!wrongOrder){await partial(369);await feedback('Der Block 20 stimmt. Prüfe die Zwischenrechnung');
+       expect(find.textContaining('Du hast 369 gewählt.'),findsOneWidget);}
      await partial(367);await chunk(6);await finalAnswer(373);
      await chunk(30);await partial(452);await chunk(5);await finalAnswer(447);
      expect(find.text('Runde geschafft!'),findsOneWidget);

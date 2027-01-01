@@ -2002,7 +2002,7 @@ class _TouchAnswerInteractionState extends State<TouchAnswerInteraction> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           const SizedBox(height: 8),
-          Text(
+          if(mental==null)Text(
             '$equation = ?',
             key: const ValueKey('touch-mental-step-equation'),
             textAlign: TextAlign.center,
@@ -2033,7 +2033,7 @@ class _TouchAnswerInteractionState extends State<TouchAnswerInteraction> {
                           if (!correct) {
                             setState(() {
                               mentalStepFeedback =
-                                  mental!=null?'Der Block $chunk stimmt. Prüfe die Zwischenrechnung: Rechne nur diesen Block zum bisherigen Wert ${currentAddSubValue()} ${subtraction?'weg':'dazu'}.':
+                                  mental!=null?'Der Block $chunk stimmt. Prüfe die Zwischenrechnung: Du hast $candidate gewählt. Rechne nur diesen Block zum bisherigen Wert ${currentAddSubValue()} ${subtraction?'weg':'dazu'}.':
                                   'Der Block $chunk ist richtig gewählt. Prüfe nur die Rechnung $equation noch einmal.';
                             });
                             return;
@@ -2065,7 +2065,8 @@ class _TouchAnswerInteractionState extends State<TouchAnswerInteraction> {
           child: Padding(
             padding: const EdgeInsets.all(10),
             child: mental!=null?WorkbookMentalPath(given:mental,chosen:mentalSelectedChunks,
-              results:mentalStepResults,firstChunkChecked:firstChunkChecked):Wrap(
+              results:mentalStepResults,firstChunkChecked:firstChunkChecked,showEquation:false,
+              activeIndex:mentalActiveChunk==null?null:processedCount):Wrap(
               alignment: WrapAlignment.center,
               crossAxisAlignment: WrapCrossAlignment.center,
               spacing: 6,
@@ -2140,7 +2141,7 @@ class _TouchAnswerInteractionState extends State<TouchAnswerInteraction> {
                           if (!correct) {
                             setState(() {
                               mentalStepFeedback =
-                                  mental!=null&&value==wholeOperand?'Du hast den ganzen zweiten Operanden gewählt. Zerlege ihn zuerst in einzelne Stellenwertblöcke.':
+                                  mental!=null&&value==wholeOperand?'Du hast die ganze zweite Zahl gewählt. Zerlege ihn zuerst in einzelne Stellenwertblöcke.':
                                   'Dieser Block kommt noch nicht an die Reihe. Beginne mit dem größten noch offenen Stellenwertblock.';
                             });
                             return;
