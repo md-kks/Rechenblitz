@@ -3,6 +3,8 @@ import 'german_competency_catalog.dart';
 import 'german_mistake_focus.dart';
 import 'german_progress.dart';
 import 'german_session.dart';
+import 'german_task_catalog.dart';
+import 'german_revision_evidence_goal.dart';
 
 enum GermanLearningTrend {
   improving,
@@ -68,6 +70,10 @@ class GermanLearningInsightAnalyzer {
       final trend = _trend(entry.competencyId, sessions);
       final trendText = _trendText(trend);
       if (pattern != null) {
+        final noFreshSequenceWriting=pattern.sequenceRevision &&
+            !GermanTaskCatalog.forCompetency(entry.competencyId).any((task)=>
+                GermanRevisionEvidence.isProductive(pattern.revisionGoal,task) &&
+                GermanMistakeFocus.isFreshFor(pattern,task));
         if (pattern.needsGuidedPractice) {
           insights.add(
             GermanLearningInsight(
@@ -78,12 +84,18 @@ class GermanLearningInsightAnalyzer {
                   ? 'Bei unterschiedlichen Aufgaben zur genaueren Wortwahl gab es Fehlversuche. Wortblitz übt diesen Lernschritt gezielt.'
                   : pattern.repetitionRevision
                       ? 'Bei unterschiedlichen Aufgaben zur Vermeidung von Wiederholungen gab es Fehlversuche. Wortblitz übt diesen Lernschritt gezielt.'
-                      : 'Bei mehreren unterschiedlichen Aufgaben zeigte sich dieselbe Stolperstelle. Wortblitz übt diesen Lernschritt deshalb gezielt und mit frischen Aufgaben.',
+                      : pattern.sequenceRevision
+                          ? 'Bei unterschiedlichen Aufgaben zur verständlichen Zeitfolge gab es Fehlversuche. Wortblitz übt diesen Lernschritt gezielt.'
+                          : 'Bei mehreren unterschiedlichen Aufgaben zeigte sich dieselbe Stolperstelle. Wortblitz übt diesen Lernschritt deshalb gezielt und mit frischen Aufgaben.',
               nextStep: pattern.precisionRevision
                   ? 'Als Nächstes: eine passende Wahl- oder Schreibübung zur genaueren Formulierung.'
                   : pattern.repetitionRevision
                       ? 'Als Nächstes: eine passende Wahl- oder Schreibübung zum eindeutigen Fürwortbezug.'
-                      : 'Als Nächstes: eine passende, stärker geführte Übung und danach eine neue selbstständige Aufgabe.',
+                      : pattern.sequenceRevision
+                          ? (noFreshSequenceWriting
+                              ? 'Als Nächstes: vorhandene Texte weiter üben. Für neue Bestätigungsbelege fehlen bislang noch nicht im Verlauf bearbeitete Texte.'
+                              : 'Als Nächstes: die zeitliche Abfolge mit einer Wahl- oder Schreibaufgabe verdeutlichen.')
+                          : 'Als Nächstes: eine passende, stärker geführte Übung und danach eine neue selbstständige Aufgabe.',
               trend: trend,
               trendText: trendText,
               adultSupport: 'Unterstützung: ${pattern.tip}',
@@ -102,7 +114,11 @@ class GermanLearningInsightAnalyzer {
                   ? 'Als Nächstes: einen neuen Text mit dem vorgegebenen genaueren Wort selbst überarbeiten.'
                   : pattern.repetitionRevision
                       ? 'Als Nächstes: einen neuen Text mit dem vorgegebenen Fürwort selbst überarbeiten.'
-                      : 'Als Nächstes: eine neue Aufgabe, in der das Gelernte ohne direkte Vorgabe angewendet wird.',
+                      : pattern.sequenceRevision
+                          ? (noFreshSequenceWriting
+                              ? 'Als Nächstes: vorhandene Texte weiter üben; für neue Bestätigung fehlen bisher nicht im Verlauf bearbeitete Texte.'
+                              : 'Als Nächstes: einen bisher nicht im Verlauf bearbeiteten Text mit den vorgegebenen Zeitwörtern selbst überarbeiten.')
+                          : 'Als Nächstes: eine neue Aufgabe, in der das Gelernte ohne direkte Vorgabe angewendet wird.',
               trend: trend,
               trendText: trendText,
               adultSupport:
