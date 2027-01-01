@@ -4090,6 +4090,155 @@ void main() {
       matchesGoldenFile('goldens/dot-zehnerbruecke-100-kompakt.png'),
     );
   });
+  testWidgets('remaining direct hundred actual only tens error preview', (
+    tester,
+  ) async {
+    screen(tester);
+    final controller = AppController();
+    await controller.load();
+    controller.gradeLevel = GradeLevel.second;
+    controller.numberRange = NumberRangeLevel.hundred;
+    const exercise = CurriculumExercise(
+      mode: TrainingMode.practice,
+      prompt: '42 + 35 = ?',
+      answer: 77,
+      hint: 'Rechne Zehner und Einer.',
+      key: 'plus:42:35',
+      maxAnswerValue: 100,
+    );
+    await tester.pumpWidget(
+      RepaintBoundary(
+        key: screenshotKey,
+        child: MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: theme(LearningSubject.mathematics),
+          home: CurriculumTrainingScreen(
+            controller: controller,
+            mode: TrainingMode.mixed,
+            targetTasks: 2,
+            exerciseGenerator: _FixedCurriculumExercise(exercise),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final list = find
+        .descendant(
+          of: find.byKey(const ValueKey('curriculum-training-scroll')),
+          matching: find.byType(Scrollable),
+        )
+        .first;
+    for (final target in [
+      for (final digit in ['7', '2'])
+        find.descendant(
+          of: find.byKey(const ValueKey('number-pad-grid')),
+          matching: find.text(digit),
+        ),
+      find.byKey(const ValueKey('number-pad-submit')),
+    ]) {
+      if (target.evaluate().isEmpty) {
+        tester.state<ScrollableState>(list).position.jumpTo(0);
+        await tester.pumpAndSettle();
+        if (target.evaluate().isEmpty)
+          await tester.scrollUntilVisible(target, 150, scrollable: list);
+      }
+      await tester.ensureVisible(target);
+      await tester.pumpAndSettle();
+      expect(target.hitTestable(), findsOneWidget);
+      await tester.tap(target);
+      await tester.pumpAndSettle();
+    }
+    await tester.pump(const Duration(milliseconds: 650));
+    await tester.pumpAndSettle();
+    tester.state<ScrollableState>(list).position.jumpTo(0);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Das passt nur zu den Zehnern'), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('workbook-direct-first-10')),
+      findsOneWidget,
+    );
+    expect(tester.takeException(), isNull);
+    await expectLater(
+      find.byKey(screenshotKey),
+      matchesGoldenFile('goldens/dot-stellenwert-nur-zehner.png'),
+    );
+  });
+  testWidgets('independent pronoun revision chosen by planner preview', (
+    tester,
+  ) async {
+    screen(tester);
+    final at = DateTime(2027, 1, 1, 9);
+    final now = at.add(const Duration(days: 5));
+    GermanSessionResult evidence(
+      String id,
+      DateTime moment, {
+      bool correct = false,
+    }) {
+      final task = GermanTaskCatalog.tasks.firstWhere((t) => t.id == id);
+      return GermanSessionResult(
+        gradeLevel: GradeLevel.fourth,
+        startedAt: moment.subtract(const Duration(minutes: 1)),
+        finishedAt: moment,
+        taskResults: [
+          GermanTaskResult(
+            taskId: id,
+            competencyId: task.competencyId,
+            correctFirstTry: correct,
+            incorrectAttempts: correct ? 0 : 1,
+            responseMs: 1000,
+            usedReadAloud: false,
+            firstMistakeKind: correct ? null : GermanMistakeKind.textRevision,
+          ),
+        ],
+      );
+    }
+
+    final history = [
+      evidence('g4-revision-repetition', at),
+      evidence('g4-revision-bird-pronoun', at.add(const Duration(days: 1))),
+      evidence(
+        'g4-revision-repeat-boat',
+        at.add(const Duration(days: 2)),
+        correct: true,
+      ),
+      evidence(
+        'g4-revision-repeat-gardener',
+        at.add(const Duration(days: 2, hours: 1)),
+        correct: true,
+      ),
+    ];
+    final selected = GermanPracticePlanner.buildCompetencyRound(
+      gradeLevel: GradeLevel.fourth,
+      competencyId: GermanCompetencyId.textRevision,
+      history: history,
+      taskCount: 4,
+      now: now,
+    ).first;
+    debugPrint('DOT_PRONOUN_REVISION_PREVIEW_TASK ${selected.id}');
+    expect(selected.interaction, GermanTaskInteraction.typedText);
+    await tester.pumpWidget(
+      RepaintBoundary(
+        key: screenshotKey,
+        child: MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: theme(LearningSubject.german),
+          home: GermanTrainingScreen(
+            gradeLevel: GradeLevel.fourth,
+            tasks: [selected],
+            speak: (_) async {},
+            now: () => now,
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text(selected.instruction), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await expectLater(
+      find.byKey(screenshotKey),
+      matchesGoldenFile('goldens/dot-fuerwort-eigene-ueberarbeitung.png'),
+    );
+  });
 }
 
 class _FixedCurriculumExercise extends CurriculumExerciseGenerator {
