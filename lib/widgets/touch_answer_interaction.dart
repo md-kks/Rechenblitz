@@ -3231,30 +3231,22 @@ class _TouchAnswerInteractionState extends State<TouchAnswerInteraction> {
           spacing: 6,
           runSpacing: 4,
           children: [
-            ChoiceChip(
-              key: const ValueKey('touch-written-regroup-0'),
-              selected: selectedWrittenRegroup == 0,
-              label: Text(addition ? 'nicht bündeln' : 'nicht entbündeln'),
-              visualDensity: VisualDensity.compact,
-              onSelected: widget.locked
-                  ? null
-                  : (_) => setState(() {
-                        selectedWrittenRegroup = 0;
-                        writtenStepFeedback = '';
-                      }),
-            ),
-            ChoiceChip(
-              key: const ValueKey('touch-written-regroup-1'),
-              selected: selectedWrittenRegroup == 1,
-              label: Text(actionLabel),
-              visualDensity: VisualDensity.compact,
-              onSelected: widget.locked
-                  ? null
-                  : (_) => setState(() {
-                        selectedWrittenRegroup = 1;
-                        writtenStepFeedback = '';
-                      }),
-            ),
+            for(final choice in [0,1])
+              Semantics(selected:selectedWrittenRegroup==choice,child:OutlinedButton(
+                key:ValueKey('touch-written-regroup-$choice'),
+                style:OutlinedButton.styleFrom(
+                  minimumSize:const Size(48,48),
+                  padding:const EdgeInsets.symmetric(horizontal:10,vertical:8),
+                  backgroundColor:selectedWrittenRegroup==choice
+                    ?Theme.of(context).colorScheme.secondaryContainer:null,
+                ),
+                onPressed:widget.locked?null:()=>setState((){
+                  selectedWrittenRegroup=choice;
+                  writtenStepFeedback='';
+                }),
+                child:Text(choice==1?actionLabel:addition?'nicht bündeln':'nicht entbündeln',
+                  textAlign:TextAlign.center,softWrap:true),
+              )),
           ],
         ),
         if (writtenStepFeedback.isNotEmpty) ...[
