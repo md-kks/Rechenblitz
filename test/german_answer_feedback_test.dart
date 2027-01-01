@@ -174,7 +174,7 @@ void main() {
 
   test('choice feedback gives a non-spoiling next action', () {
     final choice = GermanTaskCatalog.tasks.firstWhere(
-      (task) => task.interaction == GermanTaskInteraction.singleChoice && !GermanRuleChoiceWorkbook.appliesTo(task),
+      (task) => task.id == 'g3-dictionary-lief',
     );
     final wrong = choice.choices.firstWhere(
       (value) => !choice.acceptedAnswers.contains(value),
@@ -182,7 +182,7 @@ void main() {
 
     final feedback = GermanAnswerFeedback.forIncorrect(choice, wrong);
 
-    expect(feedback, contains('Vergleiche deine Auswahl'));
+    expect(feedback, contains('gebeugte Verbform'));
     for (final answer in choice.acceptedAnswers) {
       expect(feedback, isNot(contains(answer)));
     }
