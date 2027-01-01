@@ -49,7 +49,14 @@ void main(){
    expect(BodyPropertyGiven.fromTaskKey('body:cube-net:faces'),isNull);
    expect(BodyPropertyGiven.fromTaskKey('volume:3:2:4'),isNull);
    final quader=WorkbookBodyFaceGeometry.forBody('Quader',const Size(250,190));
-   expect(quader.map((f)=>f.path.getBounds().size).toSet().length,3);
+   final sizes=quader.map((f)=>f.path.getBounds().size).toList();
+   expect(sizes,hasLength(6));
+   for(final (index,width,height) in [(0,52.0,38.0),(2,52.0,26.0),(4,38.0,26.0)]){
+     for(final i in [index,index+1]){
+       expect(sizes[i].width,closeTo(width,.001));
+       expect(sizes[i].height,closeTo(height,.001));
+     }
+   }
  });
  for(final key in ['body:Würfel:Kanten','body:Quader:Flächen','body:Kugel:Flächen','body:Kegel:Flächen','body:Pyramide:Ecken']){
    testWidgets('320/200 distinct, reachable targets $key',(tester)async{
