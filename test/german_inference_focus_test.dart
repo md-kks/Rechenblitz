@@ -19,7 +19,13 @@ GermanTask task(String id)=>GermanTaskCatalog.tasks.firstWhere((t)=>t.id==id);
 const sheetKey=ValueKey('german-rule-choice-workbook');
 Finder option(String text)=>find.widgetWithText(FilledButton,text);
 Future<void> reveal(WidgetTester tester, Finder finder) async {
-  if(finder.evaluate().isEmpty)await tester.scrollUntilVisible(finder,100,scrollable:find.byType(Scrollable).first);
+  if(finder.evaluate().isEmpty){
+    // A previous hint may have scrolled below the lazy-built answer cards.
+    final position=tester.state<ScrollableState>(find.byType(Scrollable).first).position;
+    position.jumpTo(position.minScrollExtent);
+    await tester.pumpAndSettle();
+    if(finder.evaluate().isEmpty)await tester.scrollUntilVisible(finder,100,scrollable:find.byType(Scrollable).first);
+  }
   await tester.ensureVisible(finder);await tester.pumpAndSettle();
 }
 Future<void> tap(WidgetTester tester,Finder finder)async {
