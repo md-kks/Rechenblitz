@@ -114,7 +114,7 @@ void main(){
    tester.view.physicalSize=const Size(412,915);await tester.pumpAndSettle();
    expect(find.byKey(const ValueKey('workbook-given-ten-bridge')),findsOneWidget);
    tester.view.physicalSize=const Size(320,568);await tester.pumpAndSettle();
-   final help=find.text('Ich brauche Hilfe');await tester.ensureVisible(help);await tester.pumpAndSettle();expect(help.hitTestable(),findsOneWidget);
+   final help=find.byKey(const ValueKey('training-compact-bridge-help'));expect(find.byTooltip('Ich brauche Hilfe'),findsOneWidget);await tester.ensureVisible(help);await tester.pumpAndSettle();expect(help.hitTestable(),findsOneWidget);
    await tester.tap(help);await tester.pumpAndSettle();
    final visual=find.byKey(const ValueKey('help-show-visual'));
    if(visual.evaluate().isNotEmpty){await tester.ensureVisible(visual);await tester.pumpAndSettle();await tester.tap(visual);await tester.pumpAndSettle();}
