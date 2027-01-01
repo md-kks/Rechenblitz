@@ -136,7 +136,14 @@ void main(){
     await reveal(tester,find.text(secondHint));
     expect(find.text(secondHint),findsOneWidget);
     await tap(tester,option(exercise.acceptedAnswers.single));
-    await tap(tester,option(next.choices[1]));
+    final wrongTime=next.choices.firstWhere((value)=>!next.accepts(value));
+    expect(wrongTime,'um sieben Uhr');
+    await tap(tester,option(wrongTime));
+    expect(draft?.currentFirstMistakeKind,kind);
+    expect(draft?.currentRuleChoiceAnswer,wrongTime);
+    final timeHint=GermanRuleChoiceWorkbook.guidance(GermanRuleChoiceError.detailOtherEvent)!.$2;
+    await reveal(tester,find.text(timeHint));
+    expect(find.text(timeHint),findsOneWidget);
     await tap(tester,option(next.acceptedAnswers.single));
     expect(completed?.taskResults.first.incorrectAttempts,2);
     expect(completed?.taskResults.map((r)=>r.firstMistakeKind),[kind,kind]);
