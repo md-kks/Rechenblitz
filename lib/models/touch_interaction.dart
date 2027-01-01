@@ -1026,7 +1026,7 @@ class TouchInteractionPlan {
       if(body!=null&&body.count==answer)return TouchInteractionPlan(
         taskKey:taskKey,kind:TouchInteractionKind.bodyPropertySelector,
         instruction:body.property=='Flächen'?'Tippe im Flächenmodell jede Fläche genau einmal an.':
-          'Tippe am Körper jede ${body.property} genau einmal an. Rückwärtige Kanten sind gestrichelt.',
+          'Tippe am Körper jede ${body.singular} genau einmal an. Rückwärtige Kanten sind gestrichelt.',
         geometryShape:body.body,dataOperation:body.property,correctSelectionIndexes:List<int>.generate(body.count,(i)=>i),expectedAnswer:answer,
       );
     }

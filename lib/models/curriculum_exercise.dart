@@ -1,4 +1,5 @@
 import 'estimation_given.dart';
+import 'body_property_given.dart';
 // ignore_for_file: prefer_interpolation_to_compose_strings
 
 import 'dart:math';
@@ -2412,7 +2413,7 @@ class CurriculumExerciseGenerator {
     final answer = [corners[index], edges[index], faces[index]][kind];
     return CurriculumExercise(
       mode: TrainingMode.geometryBodies,
-      prompt: 'Wie viele $property hat ein ' + bodies[index] + '?',
+      prompt: BodyPropertyGiven(bodies[index],property).prompt,
       answer: answer,
       hint: 'Stelle dir den Körper vor und zähle systematisch.',
       key: 'body:' + bodies[index] + ':$property',

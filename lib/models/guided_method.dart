@@ -5052,7 +5052,7 @@ class GuidedMethodFactory {
           title: '$property am Körper finden',
           instruction: body.isEmpty
               ? 'Stelle dir den Körper vor und markiere gedanklich nur die gesuchte Eigenschaft.'
-              : 'Stelle dir einen $body vor und betrachte nur seine $property.',
+              : 'Stelle dir den Körper $body vor und betrachte nur seine $property.',
         ),
         GuidedMethodStep(
           title: 'Systematisch zählen',

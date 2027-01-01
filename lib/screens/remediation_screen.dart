@@ -1,4 +1,5 @@
 import '../models/length_conversion_given.dart';
+import '../models/body_property_given.dart';
 import '../models/mental_chunks_given.dart';
 import '../models/estimation_given.dart';
 import '../widgets/workbook_estimation_sheet.dart';
@@ -161,7 +162,7 @@ class _RemediationScreenState extends State<RemediationScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       if (resetViewport) _resetViewportToStart();
-      unawaited(widget.controller.speak(FactFamilyGiven.openPrompt(current.sourceTaskKey,EstimationGiven.openPrompt(current.sourceTaskKey,current.prompt))));
+      unawaited(widget.controller.speak(FactFamilyGiven.openPrompt(current.sourceTaskKey,BodyPropertyGiven.openPrompt(current.sourceTaskKey,EstimationGiven.openPrompt(current.sourceTaskKey,current.prompt)))));
     });
   }
 
@@ -430,7 +431,7 @@ class _RemediationScreenState extends State<RemediationScreen> {
             WorkbookTaskPanel(
               children: [
                 WorkbookTaskPrompt(
-                  prompt: FactFamilyGiven.openPrompt(current.sourceTaskKey,GeometryCandidate.clarifyPrompt(current.sourceTaskKey,EstimationGiven.openPrompt(current.sourceTaskKey,current.prompt))),
+                  prompt: FactFamilyGiven.openPrompt(current.sourceTaskKey,GeometryCandidate.clarifyPrompt(current.sourceTaskKey,BodyPropertyGiven.openPrompt(current.sourceTaskKey,EstimationGiven.openPrompt(current.sourceTaskKey,current.prompt)))),
                   shortStyle: const TextStyle(fontSize: 30, height: 1.3, fontWeight: FontWeight.w800),
                 ),
                 if (stimulus != null) ...[

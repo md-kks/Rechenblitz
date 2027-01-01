@@ -6253,7 +6253,7 @@ class _TouchAnswerInteractionState extends State<TouchAnswerInteraction> {
         Text(
           bodyNoFeatureClaim
               ? 'Du meinst: keine $property.'
-              : '${selectedBodyFeatures.length} $property markiert',
+              : BodyPropertyGiven(body,property).markedLabel(selectedBodyFeatures.length),
           key: const ValueKey('touch-body-selection-status'),
           textAlign: TextAlign.center,
         ),

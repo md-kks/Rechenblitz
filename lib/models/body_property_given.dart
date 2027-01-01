@@ -9,6 +9,10 @@ class BodyPropertyGiven{
   };
   static const properties=['Ecken','Kanten','Flächen'];
   int get count=>counts[body]![properties.indexOf(property)];
+  String get singular=>switch(property){'Ecken'=>'Ecke','Kanten'=>'Kante',_=>'Fläche'};
+  String markedLabel(int n)=>'$n ${n==1?singular:property} markiert';
+  String get prompt=>'Wie viele $property hat ${body=='Kugel'||body=='Pyramide'?'eine':'ein'} $body?';
+  static String openPrompt(String key,String original)=>fromTaskKey(key)?.prompt??original;
   static BodyPropertyGiven? fromTaskKey(String key){
     if(key.startsWith('remediation:')){
       final i=key.indexOf(':',key.indexOf(':')+1);
