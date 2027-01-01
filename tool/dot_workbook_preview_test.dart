@@ -1,4 +1,11 @@
 import 'dart:io';
+import 'package:rechenblitz/models/body_property_given.dart';
+import 'package:rechenblitz/widgets/workbook_body_property.dart';
+import 'package:rechenblitz/subjects/german/german_practice_planner.dart';
+import 'package:rechenblitz/subjects/german/german_task.dart';
+import 'package:rechenblitz/subjects/german/german_session.dart';
+import 'package:rechenblitz/subjects/german/german_mistake_kind.dart';
+import 'package:rechenblitz/subjects/german/german_competency.dart';
 import 'package:rechenblitz/subjects/german/widgets/german_workbook_picture.dart';
 import 'dart:typed_data';
 import 'package:flutter/material.dart';
@@ -2998,6 +3005,190 @@ void main() {
     await expectLater(
       find.byKey(screenshotKey),
       matchesGoldenFile('goldens/dot-woerterbuch-leitwort.png'),
+    );
+  });
+  testWidgets(
+    'planned inference clue practice after two observed errors preview',
+    (tester) async {
+      screen(tester);
+      final now = DateTime(2027, 1, 1, 12);
+      final history = <GermanSessionResult>[];
+      for (final (id, daysAgo) in [
+        ('g3-inference-raincoat', 2),
+        ('g3-inference-lunchbox', 1),
+      ]) {
+        final time = now.subtract(Duration(days: daysAgo));
+        history.add(
+          GermanSessionResult(
+            gradeLevel: GradeLevel.third,
+            startedAt: time.subtract(const Duration(minutes: 1)),
+            finishedAt: time,
+            taskResults: [
+              GermanTaskResult(
+                taskId: id,
+                competencyId: GermanCompetencyId.readingInference,
+                correctFirstTry: false,
+                incorrectAttempts: 1,
+                responseMs: 1000,
+                usedReadAloud: false,
+                firstMistakeKind: GermanMistakeKind.readingInferenceEvidence,
+              ),
+            ],
+          ),
+        );
+      }
+      final tasks = GermanPracticePlanner.buildCompetencyRound(
+        gradeLevel: GradeLevel.third,
+        competencyId: GermanCompetencyId.readingInference,
+        history: history,
+        taskCount: 4,
+        now: now,
+      );
+      final selected = tasks.first;
+      expect(selected.interaction, GermanTaskInteraction.tokenSelection);
+      expect([
+        'g3-inference-raincoat',
+        'g3-inference-lunchbox',
+      ], isNot(contains(selected.id)));
+      debugPrint('DOT_INFERENCE_PREVIEW_TASK ${selected.id}');
+      await tester.pumpWidget(
+        RepaintBoundary(
+          key: screenshotKey,
+          child: MaterialApp(
+            debugShowCheckedModeBanner: false,
+            theme: theme(LearningSubject.german),
+            home: GermanTrainingScreen(
+              gradeLevel: GradeLevel.third,
+              tasks: [selected],
+              speak: (_) async {},
+              now: () => now,
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text(selected.instruction), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      await expectLater(
+        find.byKey(screenshotKey),
+        matchesGoldenFile('goldens/dot-inferenz-foerderaufgabe.png'),
+      );
+    },
+  );
+  testWidgets('full body corner workbook partial selection preview', (
+    tester,
+  ) async {
+    screen(tester);
+    final controller = AppController();
+    await controller.load();
+    controller.gradeLevel = GradeLevel.third;
+    controller.numberRange = NumberRangeLevel.thousand;
+    const exercise = CurriculumExercise(
+      mode: TrainingMode.geometryBodies,
+      prompt: 'Wie viele Ecken hat ein Würfel?',
+      answer: 8,
+      hint: 'Zähle systematisch.',
+      key: 'body:Würfel:Ecken',
+      maxAnswerValue: 20,
+    );
+    await tester.pumpWidget(
+      RepaintBoundary(
+        key: screenshotKey,
+        child: MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: theme(LearningSubject.mathematics),
+          home: CurriculumTrainingScreen(
+            controller: controller,
+            mode: exercise.mode,
+            targetTasks: 2,
+            exerciseGenerator: _FixedCurriculumExercise(exercise),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final list = find
+        .descendant(
+          of: find.byKey(const ValueKey('curriculum-training-scroll')),
+          matching: find.byType(Scrollable),
+        )
+        .first;
+    for (final id in ['touch-body-feature-0', 'touch-body-submit']) {
+      final target = find.byKey(ValueKey(id));
+      tester.state<ScrollableState>(list).position.jumpTo(0);
+      await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(target, 150, scrollable: list);
+      await tester.ensureVisible(target);
+      await tester.pumpAndSettle();
+      expect(target.hitTestable(), findsOneWidget);
+      await tester.tap(target);
+      await tester.pumpAndSettle();
+    }
+    tester.state<ScrollableState>(list).position.jumpTo(0);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('erst einen Teil'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await expectLater(
+      find.byKey(screenshotKey),
+      matchesGoldenFile('goldens/dot-koerper-ecken-fehler.png'),
+    );
+  });
+
+  testWidgets('six actual detached body surface models visual review', (
+    tester,
+  ) async {
+    screen(tester);
+    const bodies = [
+      'Würfel',
+      'Quader',
+      'Zylinder',
+      'Kegel',
+      'Pyramide',
+      'Kugel',
+    ];
+    await tester.pumpWidget(
+      RepaintBoundary(
+        key: screenshotKey,
+        child: MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: theme(LearningSubject.mathematics),
+          home: Scaffold(
+            appBar: AppBar(title: const Text('Körper – Flächenmodelle')),
+            body: Padding(
+              padding: const EdgeInsets.all(8),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                children: [
+                  for (var index = 0; index < bodies.length; index += 2)
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        for (final body in bodies.skip(index).take(2))
+                          Expanded(
+                            child: Padding(
+                              padding: const EdgeInsets.all(4),
+                              child: WorkbookBodyProperty(
+                                given: BodyPropertyGiven.fromTaskKey(
+                                  'body:$body:Flächen',
+                                )!,
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byType(WorkbookBodyProperty), findsNWidgets(6));
+    expect(tester.takeException(), isNull);
+    await expectLater(
+      find.byKey(screenshotKey),
+      matchesGoldenFile('goldens/dot-koerper-flaechen-uebersicht.png'),
     );
   });
 }
