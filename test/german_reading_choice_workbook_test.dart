@@ -4,6 +4,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rechenblitz/core/grade_level.dart';
 import 'package:rechenblitz/subjects/german/german_competency.dart';
+import 'package:rechenblitz/subjects/german/german_coded_sequence_presentation.dart';
 import 'package:rechenblitz/subjects/german/german_round_draft.dart';
 import 'package:rechenblitz/subjects/german/german_rule_choice_workbook.dart';
 import 'package:rechenblitz/subjects/german/german_session.dart';
@@ -121,13 +122,13 @@ void main(){
     for(final row in exercise.prompt.split(' · ')){
       expect(find.descendant(of:source,matching:find.text(row.substring(row.indexOf(' ')+1))),findsOneWidget);
     }
-    await tap(tester,option(exercise.choices[1]));
-    expect(tester.widget<Text>(line).data,exercise.choices[1]);
+    await tap(tester,option(GermanCodedSequencePresentation.displayChoice(exercise.id,exercise.choices[1])));
+    expect(tester.widget<Text>(line).data,'D – C – B – A');
     expect(find.text('Noch nicht. Der Beginn dieser Reihenfolge passt nicht zum geforderten Ablauf.'),findsOneWidget);
-    await tap(tester,option(exercise.choices[2]));
-    expect(tester.widget<Text>(line).data,exercise.choices[2]);
+    await tap(tester,option(GermanCodedSequencePresentation.displayChoice(exercise.id,exercise.choices[2])));
+    expect(tester.widget<Text>(line).data,'B – A – C – D');
     expect(find.text('Noch nicht. In dieser Reihenfolge fehlen vor einem späteren Schritt nötige Voraussetzungen.'),findsOneWidget);
-    await tap(tester,option(exercise.acceptedAnswers.single));
+    await tap(tester,option(GermanCodedSequencePresentation.displayChoice(exercise.id,exercise.acceptedAnswers.single)));
     expect(completed?.taskResults.single.incorrectAttempts,2);
   });
 

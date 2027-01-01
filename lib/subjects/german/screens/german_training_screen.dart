@@ -8,6 +8,7 @@ import '../../../models/active_response_timer.dart';
 import '../german_answer_feedback.dart';
 import '../german_choice_presentation.dart';
 import '../german_competency.dart';
+import '../german_coded_sequence_presentation.dart';
 import '../german_compound_error.dart';
 import '../german_basic_word_workbook.dart';
 import '../german_alphabetical_workbook.dart';
@@ -983,7 +984,7 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
   Widget _buildCodedSequenceSource(BuildContext context) {
     final theme=Theme.of(context);
     final scheme=theme.colorScheme;
-    final rows=GermanRuleChoiceWorkbook.sequenceSourceRows(_task);
+    final rows=GermanCodedSequencePresentation.displayRows(_task.id,_task.prompt);
     return Card(
       key:const ValueKey('german-coded-sequence-source'),
       margin:EdgeInsets.zero,
@@ -1023,7 +1024,7 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
             Container(
               decoration:BoxDecoration(border:Border(bottom:BorderSide(color:scheme.outline))),
               padding:const EdgeInsets.only(bottom:6),
-              child:Text(_lastRuleChoiceAnswer??'___',
+              child:Text(GermanCodedSequencePresentation.displayChoice(_task.id,_lastRuleChoiceAnswer??'___'),
                 key:const ValueKey('german-coded-sequence-line'),
                 style:theme.textTheme.titleLarge,
                 softWrap:true,overflow:TextOverflow.visible),
@@ -1792,7 +1793,7 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
                 textStyle: punctuation || reading || article || letters ? WidgetStatePropertyAll(theme.textTheme.headlineSmall) : null,
               ),
               onPressed: () => _submit(entry.value),
-              child: Text(entry.value, softWrap: true, overflow: TextOverflow.visible,
+              child: Text(GermanCodedSequencePresentation.displayChoice(_task.id,entry.value), softWrap: true, overflow: TextOverflow.visible,
                 style: TextStyle(decoration: selected ? TextDecoration.underline : TextDecoration.none)),
             ),
           ),

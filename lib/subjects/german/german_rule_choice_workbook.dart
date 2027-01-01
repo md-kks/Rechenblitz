@@ -1,4 +1,5 @@
 import 'german_competency.dart';
+import 'german_coded_sequence_presentation.dart';
 import 'german_task.dart';
 
 /// Describes the actually chosen distractor, not a diagnosis of a child.
@@ -227,13 +228,11 @@ class GermanRuleChoiceWorkbook {
 
   static bool hasCodedSequence(GermanTask task) =>
       isReadingWorkbook(task) && task.competencyId==GermanCompetencyId.textSequence &&
-      (task.id=='g4-sequence-plant' || task.id=='g4-sequence-library');
+      GermanCodedSequencePresentation.appliesTo(task.id);
 
   static List<String> sequenceSourceRows(GermanTask task) {
-    final parts=task.prompt.split(' · ');
-    if(!hasCodedSequence(task) || parts.length!=4)return parts;
-    // Fixed neutral source order, independent of the child's answer.
-    return [parts[1],parts[0],parts[3],parts[2]];
+    if(!hasCodedSequence(task))return task.prompt.split(' · ');
+    return GermanCodedSequencePresentation.rawRows(task.id,task.prompt);
   }
 
   static GermanRuleChoiceError? classify(GermanTask task, String answer) {

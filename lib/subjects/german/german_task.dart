@@ -1,5 +1,6 @@
 import '../../core/grade_level.dart';
 import 'german_competency.dart';
+import 'german_coded_sequence_presentation.dart';
 
 enum GermanSentencePairError { incomplete, multiple, sentenceType, punctuation, both }
 
@@ -59,7 +60,7 @@ class GermanTask {
       .where((choice) => choice != spellingBlankBase)
       .toList(growable: false);
 
-  String get promptForSpeech => accessiblePrompt ?? prompt;
+  String get promptForSpeech => accessiblePrompt ?? GermanCodedSequencePresentation.speechPrompt(id,prompt);
 
   bool get requiresSpeech => spokenText?.trim().isNotEmpty ?? false;
 

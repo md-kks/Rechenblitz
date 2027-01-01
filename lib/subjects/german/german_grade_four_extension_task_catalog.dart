@@ -189,7 +189,7 @@ class GermanGradeFourExtensionTaskCatalog {
       id: 'g4-sequence-plant',
       competencyId: GermanCompetencyId.textSequence,
       recommendedFromGrade: GradeLevel.fourth,
-      instruction: 'Welche Reihenfolge ergibt einen sinnvollen Ablauf? Die Nummern sind Kennzeichen der Schritte.',
+      instruction: 'Welche Reihenfolge ergibt einen sinnvollen Ablauf? Die Buchstaben sind Kennzeichen der Schritte.',
       prompt:
           '1 Erde in den Topf füllen · 2 Samen einsetzen · 3 vorsichtig gießen · 4 Topf ans Licht stellen',
       interaction: GermanTaskInteraction.singleChoice,
