@@ -99,6 +99,29 @@ void main(){
      expect(guide.steps.last.choices[guide.steps.last.correctChoice!],'6');
    }
  });
+ testWidgets('Short ordinary phone keeps keypad and explicit open figure, larger phone shows neutral figure',(tester)async{
+   tester.view.devicePixelRatio=1;tester.view.physicalSize=const Size(320,568);
+   addTearDown(tester.view.resetPhysicalSize);addTearDown(tester.view.resetDevicePixelRatio);
+   final controller=AppController();await controller.load();controller.gradeLevel=GradeLevel.first;controller.numberRange=NumberRangeLevel.twenty;
+   controller.facts=[MathFact(a:8,b:7,operation:MathOperation.plus)];
+   await tester.pumpWidget(MaterialApp(home:TrainingScreen(controller:controller,mode:TrainingMode.practice,targetTasks:1,reviewEmphasis:true)));
+   await tester.pumpAndSettle();
+   expect(find.byKey(const ValueKey('workbook-given-ten-bridge')),findsNothing);
+   final submit=find.byKey(const ValueKey('number-pad-submit'));expect(submit.hitTestable(),findsOneWidget);
+   expect(tester.getRect(submit).bottom,lessThanOrEqualTo(568));
+   final list=find.descendant(of:find.byKey(const ValueKey('training-scroll')),matching:find.byType(Scrollable)).first;
+   expect(tester.state<ScrollableState>(list).position.maxScrollExtent,0);
+   tester.view.physicalSize=const Size(412,915);await tester.pumpAndSettle();
+   expect(find.byKey(const ValueKey('workbook-given-ten-bridge')),findsOneWidget);
+   tester.view.physicalSize=const Size(320,568);await tester.pumpAndSettle();
+   final help=find.text('Ich brauche Hilfe');await tester.ensureVisible(help);await tester.pumpAndSettle();expect(help.hitTestable(),findsOneWidget);
+   await tester.tap(help);await tester.pumpAndSettle();
+   final visual=find.byKey(const ValueKey('help-show-visual'));
+   if(visual.evaluate().isNotEmpty){await tester.ensureVisible(visual);await tester.pumpAndSettle();await tester.tap(visual);await tester.pumpAndSettle();}
+   final aid=find.byKey(const ValueKey('help-ten-bridge-open'));
+   expect(aid,findsOneWidget);expect(find.descendant(of:aid,matching:find.byKey(const ValueKey('workbook-ten-bridge-ticks'))),findsOneWidget);
+   expect(find.text('10 + ? = ?'),findsOneWidget);
+ });
  testWidgets('Targeted actual independent bridge and remainder choices',(tester)async{
    tester.view.physicalSize=const Size(412,915);tester.view.devicePixelRatio=1;
    addTearDown(tester.view.resetPhysicalSize);addTearDown(tester.view.resetDevicePixelRatio);
