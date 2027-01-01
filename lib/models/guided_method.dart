@@ -7,6 +7,7 @@ import 'mental_chunks_given.dart';
 import 'ten_bridge_given.dart';
 import 'direct_hundred_given.dart';
 import 'basic_groups_given.dart';
+import 'story_difference_given.dart';
 import 'german_number_words.dart';
 import 'learning_methods.dart';
 import 'math_fact.dart';
@@ -3448,6 +3449,14 @@ class GuidedMethodFactory {
   }
 
   static GuidedMethodGuide _wordProblem(String key) {
+    final comparison=StoryDifferenceGiven.fromTaskKey(key);
+    if(comparison!=null)return GuidedMethodGuide(methodKey:'wordProblem:meaning',methodLabel:'Mengen vergleichen',
+      nudge:'Vergleiche die beiden Mengen. Wird die gemeinsame Menge oder der Unterschied gesucht?',steps:[
+        const GuidedMethodStep(title:'Gefragte Größe',instruction:'Lies die Frage: Um wie viele mehr?'),
+        const GuidedMethodStep(title:'Rechenart bestimmen',instruction:'Vergleiche die beiden bekannten Mengen.',question:'Welche Rechnung passt zum Unterschied?',choices:['Plus (+)','Minus (−)'],correctChoice:1,evidenceKey:'storyOperation',evidenceCompetency:MicroCompetencyId.wordProblemOperation),
+        GuidedMethodStep(title:'Eigene Rechnung',instruction:'Bestimme selbst, wie viel von ${comparison.second} bis ${comparison.first} fehlt.'),
+      ]);
+
     final operation = key.startsWith('story:+:')
         ? 'Plus'
         : key.startsWith('story:-:')

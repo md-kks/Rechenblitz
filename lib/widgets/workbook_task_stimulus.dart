@@ -11,6 +11,8 @@ import '../models/mental_chunks_given.dart';
 import '../models/ten_bridge_given.dart';
 import '../models/direct_hundred_given.dart';
 import '../models/basic_groups_given.dart';
+import '../models/story_difference_given.dart';
+import 'workbook_story_difference.dart';
 import 'workbook_basic_groups.dart';
 import 'workbook_direct_hundred.dart';
 import '../models/training.dart';
@@ -93,6 +95,8 @@ class WorkbookTaskStimulus {
     if(plain!=null)return WorkbookDirectHundred(key:const ValueKey('workbook-given-direct-hundred'),given:plain);
     final basic=arithmeticMode!=null&&BasicGroupsGiven.supportsMode(arithmeticMode)?BasicGroupsGiven.fromTaskKey(taskKey):null;
     if(basic!=null&&activeTouch!=TouchInteractionKind.equalGroupsBuilder&&activeTouch!=TouchInteractionKind.divisionGroupsBuilder)return WorkbookBasicGroups(key:const ValueKey('workbook-given-basic-groups'),given:basic);
+    final comparison=StoryDifferenceGiven.fromTaskKey(taskKey);
+    if(comparison!=null)return WorkbookStoryDifference(key:const ValueKey('workbook-given-story-difference'),given:comparison);
     if (retainedFieldsOnly) return null;
     final cuboid=VolumeCuboidGiven.fromTaskKey(taskKey);
     if(cuboid!=null&&activeTouch!=TouchInteractionKind.volumeLayerBuilder){

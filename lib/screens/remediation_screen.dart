@@ -1,3 +1,4 @@
+import '../widgets/workbook_story_difference.dart';
 import '../models/length_conversion_given.dart';
 import '../models/multiplicative_parts_given.dart';
 import '../models/direct_regroup_given.dart';
@@ -481,7 +482,7 @@ class _RemediationScreenState extends State<RemediationScreen> {
                 expected: current.answer,
                 methodKey: _guide.methodKey,
                 moneyGivensVisible: stimulus is WorkbookMoneyGivens,
-                tenBridgeGivenVisible:stimulus is WorkbookTenBridge||stimulus is WorkbookDirectHundred||stimulus is WorkbookBasicGroups,
+                tenBridgeGivenVisible:stimulus is WorkbookTenBridge||stimulus is WorkbookDirectHundred||stimulus is WorkbookBasicGroups||stimulus is WorkbookStoryDifference,
                 estimationGivensVisible:EstimationGiven.forRoundingTask(current.sourceTaskKey)!=null &&
                   (stimulus is WorkbookEstimationSheet||(useTouchInput&&_touchInteraction?.kind==TouchInteractionKind.estimationRounding)),
                 experimentGivensVisible:ExperimentComparisonGiven.fromTaskKey(current.sourceTaskKey)!=null &&

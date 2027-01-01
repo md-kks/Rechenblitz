@@ -10,6 +10,8 @@ import '../models/mental_chunks_given.dart';
 import '../models/ten_bridge_given.dart';
 import '../models/direct_hundred_given.dart';
 import '../models/basic_groups_given.dart';
+import '../models/story_difference_given.dart';
+import 'workbook_story_difference.dart';
 import 'workbook_basic_groups.dart';
 import 'workbook_direct_hundred.dart';
 import 'workbook_ten_bridge.dart';
@@ -102,7 +104,8 @@ class LearningVisualAid extends StatelessWidget {
         methodKey: methodKey,
       );
     }
-    if (BasicGroupsGiven.fromTaskKey(taskKey)!=null ||
+    if (StoryDifferenceGiven.fromTaskKey(taskKey)!=null ||
+        BasicGroupsGiven.fromTaskKey(taskKey)!=null ||
         DirectHundredGiven.fromTaskKey(taskKey)!=null ||
         TenBridgeGiven.fromTaskKey(taskKey)!=null ||
         MentalChunksGiven.fromDirectTaskKey(taskKey)!=null ||
@@ -276,7 +279,13 @@ class LearningVisualAid extends StatelessWidget {
     final tenBridge=TenBridgeGiven.fromTaskKey(taskKey);
     final plain=DirectHundredGiven.fromTaskKey(taskKey);
     final basic=BasicGroupsGiven.fromTaskKey(taskKey);
-    final extendedChild = basic!=null&&expected==basic.result
+    final comparison=StoryDifferenceGiven.fromTaskKey(taskKey);
+    final extendedChild = comparison!=null
+        ? Column(key:const ValueKey('help-story-difference'),crossAxisAlignment:CrossAxisAlignment.stretch,children:[
+            const _AidLabel(title:'Mengen vergleichen',text:'Beide Klassen haben gesammelt. Gesucht ist nur der Unterschied, nicht die Gesamtmenge.'),
+            const SizedBox(height:8),WorkbookStoryDifference(given:comparison,showGivens:!tenBridgeGivenVisible,showHelp:true),
+          ])
+        : basic!=null&&expected==basic.result
         ? Column(key:ValueKey(basic.divide?'help-division-inverse':'help-basic-multiplication'),crossAxisAlignment:CrossAxisAlignment.stretch,children:[
             _AidLabel(title:basic.divide?'Gleichmäßig verteilen':'Punktefeld',text:basic.divide?'Verteile die gegebene Menge und prüfe mit der offenen Malaufgabe.':'Zähle die Reihen und die Punkte je Reihe getrennt.'),
             const SizedBox(height:8),WorkbookBasicGroups(given:basic,showGivens:!tenBridgeGivenVisible,showHelp:true),

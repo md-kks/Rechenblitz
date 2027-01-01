@@ -1,3 +1,5 @@
+import '../models/story_difference_given.dart';
+import '../widgets/workbook_story_difference.dart';
 import '../models/length_conversion_given.dart';
 import '../models/fact_family_given.dart';
 import '../widgets/workbook_fact_family.dart';
@@ -770,6 +772,9 @@ class _StructuredTrainingScreenState extends State<StructuredTrainingScreen>
                     if (!(_checkpointsComplete&&useTouchInput&&(_touchInteraction?.kind==TouchInteractionKind.equalGroupsBuilder||_touchInteraction?.kind==TouchInteractionKind.divisionGroupsBuilder))) ...[
                       SizedBox(height:visualGap),WorkbookDoubleHalf(given:pair,showFields:_checkpointsComplete),
                     ],
+                  if (StoryDifferenceGiven.fromTaskKey(current.key) case final comparison?) ...[
+                    SizedBox(height:visualGap),WorkbookStoryDifference(key:const ValueKey('workbook-given-story-difference'),given:comparison),
+                  ],
                   if (FactFamilyGiven.fromTaskKey(current.key) case final family?)
                     if (!(_checkpointsComplete&&useTouchInput&&_touchInteraction?.kind==TouchInteractionKind.inverseFamilyMachine)) ...[
                       SizedBox(height:visualGap),WorkbookFactFamily(given:family),
@@ -833,6 +838,7 @@ class _StructuredTrainingScreenState extends State<StructuredTrainingScreen>
                   taskKey: current.key,
                   expected: current.answer,
                   moneyGivensVisible: MoneyGiven.fromTaskKey(current.key) != null,
+                  tenBridgeGivenVisible:StoryDifferenceGiven.fromTaskKey(current.key)!=null,
                   onStepAttempt: (step, correct) =>
                       widget.controller.recordGuidedStepAttempt(
                         mode: widget.mode,

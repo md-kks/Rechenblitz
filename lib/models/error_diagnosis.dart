@@ -5,6 +5,7 @@ import 'mental_chunks_given.dart';
 import 'ten_bridge_given.dart';
 import 'direct_hundred_given.dart';
 import 'basic_groups_given.dart';
+import 'story_difference_given.dart';
 import 'estimation_given.dart';
 import 'rounding_given.dart';
 import 'fact_family_given.dart';
@@ -427,6 +428,8 @@ class ErrorClassifier {
   }) {
     if (actual == expected) return null;
     final parts = taskKey.split(':');
+    final comparison=StoryDifferenceGiven.fromTaskKey(taskKey);
+    if(comparison!=null&&mode==TrainingMode.wordProblems&&expected==comparison.first-comparison.second)return comparison.answerHint(actual);
     final basic=BasicGroupsGiven.fromTaskKey(taskKey);
     if(basic!=null&&BasicGroupsGiven.supportsMode(mode)&&expected==basic.result)return basic.answerHint(actual);
     final plain=DirectHundredGiven.fromTaskKey(taskKey);
