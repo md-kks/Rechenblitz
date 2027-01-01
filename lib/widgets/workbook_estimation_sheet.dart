@@ -7,11 +7,13 @@ import 'workbook_rounding_line.dart';
 /// numbers are open until the learner has actually chosen them.
 class WorkbookEstimationSheet extends StatelessWidget{
   const WorkbookEstimationSheet({super.key,required this.given,this.selectedA,this.selectedB,
-    this.onA,this.onB,this.interactive=false});
+    this.onA,this.onB,this.interactive=false,this.proposal});
   final EstimationGiven given;
   final int? selectedA,selectedB;
   final ValueChanged<int>? onA,onB;
   final bool interactive;
+  /// Explicitly proposed value, never a judgment or computed answer.
+  final int? proposal;
   @override
   Widget build(BuildContext context){
     final colors=Theme.of(context).colorScheme;
@@ -45,6 +47,9 @@ class WorkbookEstimationSheet extends StatelessWidget{
         const SizedBox(height:6),
         Text('${selectedA??'?'} + ${selectedB??'?'} = ?',key:const ValueKey('workbook-estimation-open-sum'),
           textAlign:TextAlign.center,style:const TextStyle(fontWeight:FontWeight.w800)),
+        if(proposal!=null)Text('Vorschlag: ${EstimationGiven.format(proposal!)}',
+          key:const ValueKey('workbook-plausibility-proposal'),textAlign:TextAlign.center,
+          style:const TextStyle(fontWeight:FontWeight.w700)),
       ]);
     });
   }

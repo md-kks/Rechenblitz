@@ -1067,9 +1067,9 @@ class _CurriculumTrainingScreenState extends State<CurriculumTrainingScreen>
                   if (!(_checkpointsComplete&&useTouchInput&&_touchInteraction?.kind==TouchInteractionKind.roundingNumberLine)) ...[
                     SizedBox(height:visualGap),WorkbookRoundingLine(given:rounding),
                   ],
-                if (EstimationGiven.fromTaskKey(current.key) case final estimation?)
+                if (EstimationGiven.forRoundingTask(current.key) case final estimation?)
                   if (!(_checkpointsComplete&&useTouchInput&&_touchInteraction?.kind==TouchInteractionKind.estimationRounding)) ...[
-                    SizedBox(height:visualGap),WorkbookEstimationSheet(given:estimation),
+                    SizedBox(height:visualGap),WorkbookEstimationSheet(given:estimation,proposal:PlausibilityGiven.fromTaskKey(current.key)?.candidate),
                   ],
                 if (UnitConversionGiven.fromTaskKey(current.key) case final length?)
                   if (!(_checkpointsComplete&&useTouchInput&&_touchInteraction?.kind==TouchInteractionKind.unitConversionMachine)) ...[
@@ -1134,7 +1134,7 @@ class _CurriculumTrainingScreenState extends State<CurriculumTrainingScreen>
                 expected: current.answer,
                   bagGivensVisible:ProbabilityBagGiven.fromTaskKey(current.key)!=null,
                   experimentGivensVisible:ExperimentComparisonGiven.fromTaskKey(current.key)!=null,
-                  estimationGivensVisible:EstimationGiven.fromTaskKey(current.key)!=null,
+                  estimationGivensVisible:EstimationGiven.forRoundingTask(current.key)!=null,
                 onStepAttempt: (step, correct) {
                   return widget.controller.recordGuidedStepAttempt(
                     mode: _generationMode,

@@ -7327,17 +7327,17 @@ void main() {
       ),
     );
 
-    await tester.tap(find.byKey(const ValueKey('touch-estimate-a-400')));
-    await tester.tap(find.byKey(const ValueKey('touch-estimate-b-300')));
+    await _tapVisibleWorkbookControl(tester,find.byKey(const ValueKey('touch-estimate-a-400')));
+    await _tapVisibleWorkbookControl(tester,find.byKey(const ValueKey('touch-estimate-b-300')));
     await tester.pump();
-    await tester.tap(find.byKey(const ValueKey('touch-estimate-result-1')));
+    await _tapVisibleWorkbookControl(tester,find.byKey(const ValueKey('touch-estimate-result-1')));
     expect(answer, isNot(1), reason: 'Ein richtig geratenes Urteil darf falsches Runden nicht verdecken.');
 
     answer = -1;
-    await tester.tap(find.byKey(const ValueKey('touch-estimate-a-500')));
+    await _tapVisibleWorkbookControl(tester,find.byKey(const ValueKey('touch-estimate-a-500')));
     await tester.pump();
     expect(find.textContaining('Überschlag: 500 + 300 = 800'), findsOneWidget);
-    await tester.tap(find.byKey(const ValueKey('touch-estimate-result-1')));
+    await _tapVisibleWorkbookControl(tester,find.byKey(const ValueKey('touch-estimate-result-1')));
     expect(answer, 1);
   });
 
@@ -7413,10 +7413,13 @@ void main() {
     await tester.pump();
     expect(find.byKey(const ValueKey('touch-estimate-status')), findsNothing);
     final estimateCheckpoint = find.widgetWithText(FilledButton, '800');
-    expect(estimateCheckpoint, findsOneWidget);
-    await tester.tap(estimateCheckpoint);
+    final list=find.byType(Scrollable).first;
+    if(estimateCheckpoint.evaluate().isEmpty)await tester.scrollUntilVisible(estimateCheckpoint,200,scrollable:list);
+    await _tapVisibleWorkbookControl(tester,estimateCheckpoint);
     await tester.pump(const Duration(milliseconds: 400));
-    expect(find.byKey(const ValueKey('touch-estimate-status')), findsOneWidget);
+    final status=find.byKey(const ValueKey('touch-estimate-status'));
+    if(status.evaluate().isEmpty)await tester.scrollUntilVisible(status,200,scrollable:list);
+    expect(status, findsOneWidget);
     expect(
       find.byKey(const ValueKey('touch-estimate-reference-checked')),
       findsOneWidget,

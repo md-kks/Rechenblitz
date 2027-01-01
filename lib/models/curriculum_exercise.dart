@@ -1478,7 +1478,7 @@ class CurriculumExerciseGenerator {
     return CurriculumExercise(
       mode: TrainingMode.estimation,
       prompt:
-          '$a + $b soll $candidate ergeben.\nIst dieses Ergebnis nach einem Überschlag plausibel?',
+          PlausibilityGiven(EstimationGiven(a,b,place),candidate).prompt,
       answer: plausible ? 0 : 1,
       hint:
           'Runde beide Ausgangszahlen grob. Vergleiche dann die Größenordnung mit $candidate.',

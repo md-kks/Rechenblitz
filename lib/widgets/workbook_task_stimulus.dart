@@ -86,9 +86,9 @@ class WorkbookTaskStimulus {
     if(rounding!=null&&activeTouch!=TouchInteractionKind.roundingNumberLine){
       return WorkbookRoundingLine(key:const ValueKey('workbook-given-rounding'),given:rounding);
     }
-    final estimation=EstimationGiven.fromTaskKey(taskKey);
+    final estimation=EstimationGiven.forRoundingTask(taskKey);
     if(estimation!=null&&activeTouch!=TouchInteractionKind.estimationRounding){
-      return WorkbookEstimationSheet(key:const ValueKey('workbook-given-estimation'),given:estimation);
+      return WorkbookEstimationSheet(key:const ValueKey('workbook-given-estimation'),given:estimation,proposal:PlausibilityGiven.fromTaskKey(taskKey)?.candidate);
     }
     final length=UnitConversionGiven.fromTaskKey(taskKey);
     if(length!=null&&activeTouch!=TouchInteractionKind.unitConversionMachine){

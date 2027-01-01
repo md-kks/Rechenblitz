@@ -6360,7 +6360,7 @@ class GuidedMethodFactory {
               title: 'Vorschlag vergleichen',
               instruction: candidate == null
                   ? 'Vergleiche das vorgeschlagene Ergebnis mit dem Referenz-Überschlag.'
-                  : 'Vergleiche $candidate mit dem Referenz-Überschlag $estimate.',
+                  : 'Vergleiche $candidate mit deinem Referenz-Überschlag.',
             ),
             const GuidedMethodStep(
               title: 'Plausibilität entscheiden',

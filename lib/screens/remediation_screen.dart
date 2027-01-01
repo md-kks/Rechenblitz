@@ -80,7 +80,7 @@ class _RemediationScreenState extends State<RemediationScreen> {
         cubeNetGiven:current.cubeNetGiven,
     // This screen has no independent inverse-operation checkpoint for a
     // numerical family task. Never pretend that the operation was checked.
-    targetCompetency: FactFamilyGiven.fromTaskKey(current.sourceTaskKey)!=null
+    targetCompetency: FactFamilyGiven.fromTaskKey(current.sourceTaskKey)!=null||PlausibilityGiven.fromTaskKey(current.sourceTaskKey)!=null
       ? null : current.effectiveTargetCompetency,
   );
 
@@ -453,7 +453,7 @@ class _RemediationScreenState extends State<RemediationScreen> {
                 expected: current.answer,
                 methodKey: _guide.methodKey,
                 moneyGivensVisible: stimulus is WorkbookMoneyGivens,
-                estimationGivensVisible:EstimationGiven.fromTaskKey(current.sourceTaskKey)!=null &&
+                estimationGivensVisible:EstimationGiven.forRoundingTask(current.sourceTaskKey)!=null &&
                   (stimulus is WorkbookEstimationSheet||(useTouchInput&&_touchInteraction?.kind==TouchInteractionKind.estimationRounding)),
                 experimentGivensVisible:ExperimentComparisonGiven.fromTaskKey(current.sourceTaskKey)!=null &&
                   (stimulus is WorkbookExperimentTally || (useTouchInput&&_touchInteraction?.kind==TouchInteractionKind.probabilityExperimentComparison)),

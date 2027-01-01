@@ -4693,7 +4693,7 @@ class _TouchAnswerInteractionState extends State<TouchAnswerInteraction> {
     final place = values[2];
     final roundedA = values[3];
     final roundedB = values[4];
-    final estimation=EstimationGiven.fromTaskKey(widget.plan.taskKey);
+    final estimation=EstimationGiven.forRoundingTask(widget.plan.taskKey);
 
     List<int> candidates(int value) {
       final lower = (value ~/ place) * place;
@@ -4742,6 +4742,7 @@ class _TouchAnswerInteractionState extends State<TouchAnswerInteraction> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (skipEstimate) ...[
+          if(estimation!=null)WorkbookEstimationSheet(given:estimation,proposal:candidate),
           Chip(
             key: const ValueKey('touch-estimate-reference-checked'),
             avatar: const Icon(Icons.check_rounded, size: 18),
@@ -4751,7 +4752,7 @@ class _TouchAnswerInteractionState extends State<TouchAnswerInteraction> {
           ),
         ] else if(estimation!=null)
           WorkbookEstimationSheet(given:estimation,selectedA:selectedEstimateA,selectedB:selectedEstimateB,
-            interactive:true,
+            interactive:true,proposal:candidate,
             onA:widget.locked?null:(n)=>setState(()=>selectedEstimateA=n),
             onB:widget.locked?null:(n)=>setState(()=>selectedEstimateB=n))
         else ...[

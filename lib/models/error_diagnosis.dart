@@ -449,6 +449,26 @@ class ErrorClassifier {
       return 'Prüfe die gewählte Beziehung und rechne den Zahlenwert noch einmal. Die Größe selbst bleibt unverändert.';
     }
 
+    final plausibility=PlausibilityGiven.fromTaskKey(taskKey);
+    if(plausibility!=null){
+      final sums=plausibility.summands;
+      if(observedEstimationA!=null&&observedEstimationB!=null){
+        final wrongA=observedEstimationA!=sums.rounded(sums.a);
+        final wrongB=observedEstimationB!=sums.rounded(sums.b);
+        if(wrongA||wrongB){
+          return wrongA&&wrongB?'Prüfe beide Rundungswerte, bevor du den Vorschlag beurteilst.':
+            wrongA?'Dein erster Rundungswert passt noch nicht. Vergleiche seine Lage zur Mitte, bevor du den Vorschlag beurteilst.':
+              'Dein zweiter Rundungswert passt noch nicht. Vergleiche seine Lage zur Mitte, bevor du den Vorschlag beurteilst.';
+        }
+      }
+      final choice=observedEstimationChoice??actual;
+      final options=estimationChoices??const ['plausibel','nicht plausibel'];
+      if(choice>=0&&choice<options.length&&options[choice]=='plausibel'){
+        return 'Du hast den Vorschlag akzeptiert. Vergleiche seinen Abstand zu deinem Überschlag: Ist er für diese Rundungsstelle nicht zu groß?';
+      }
+      return 'Du hast den Vorschlag abgelehnt. Ein Überschlag darf vom genauen Ergebnis abweichen. Prüfe, wie groß die Abweichung im Verhältnis zur Rundungsstelle ist.';
+    }
+
     final estimate=EstimationGiven.fromTaskKey(taskKey);
     if(estimate!=null){
       if(observedEstimationA!=null&&observedEstimationB!=null){

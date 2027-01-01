@@ -2117,38 +2117,19 @@ class LearningVisualAid extends StatelessWidget {
   }
 
   Widget _plausibilityAid() {
-    final numbers = _numbers(taskKey);
-    if (numbers.length < 4) return const SizedBox.shrink();
-    final a = numbers[numbers.length - 4];
-    final b = numbers[numbers.length - 3];
-    final candidate = numbers[numbers.length - 2];
-    final place = numbers.last;
-    final roundedA = ((a + place ~/ 2) ~/ place) * place;
-    final roundedB = ((b + place ~/ 2) ~/ place) * place;
-    final estimate = roundedA + roundedB;
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const _AidLabel(
-          title: 'Überschlag',
-          text: 'Vergleiche nur die Größenordnung – nicht jeden einzelnen Rechenschritt.',
-        ),
-        const SizedBox(height: 12),
-        Text(
-          '$a ≈ $roundedA   und   $b ≈ $roundedB',
-          style: const TextStyle(fontWeight: FontWeight.w800),
-        ),
-        const SizedBox(height: 6),
-        Text(
-          'Überschlag: $roundedA + $roundedB ≈ $estimate',
-          style: const TextStyle(fontWeight: FontWeight.w800),
-        ),
-        const SizedBox(height: 6),
-        Text(
-          'Vorgeschlagenes Ergebnis: $candidate',
-          style: const TextStyle(fontWeight: FontWeight.w900),
-        ),
+    final given=PlausibilityGiven.fromTaskKey(taskKey);
+    if(given==null)return const SizedBox.shrink();
+    return Column(key:const ValueKey('help-plausibility-open'),
+      crossAxisAlignment:CrossAxisAlignment.stretch,children:[
+        _AidLabel(title:'Vorschlag mit Überschlag prüfen',
+          text:'Runde beide Zahlen auf ${given.summands.placeLabel}. Addiere die beiden Rundungswerte selbst und vergleiche mit dem Vorschlag.'),
+        if(!estimationGivensVisible)...[
+          const SizedBox(height:8),WorkbookEstimationSheet(given:given.summands,proposal:given.candidate),
+        ]else ...[
+          const Text('? + ? = ?',textAlign:TextAlign.center,style:TextStyle(fontWeight:FontWeight.w800)),
+          Text('Vorschlag: ${EstimationGiven.format(given.candidate)}',textAlign:TextAlign.center),
+        ],
+        const Text('Ein Überschlag ist eine grobe Kontrolle, kein Beweis für das genaue Ergebnis.'),
       ],
     );
   }
