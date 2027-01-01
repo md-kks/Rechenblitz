@@ -73,10 +73,18 @@ void main(){
    final controller=AppController();await controller.load();controller.gradeLevel=GradeLevel.second;controller.numberRange=NumberRangeLevel.hundred;
    await tester.pumpWidget(MaterialApp(home:AssessmentScreen(controller:controller,generator:_FixedAssessment())));
    await tester.pumpAndSettle();
+   expect(find.byKey(const ValueKey('touch-story-difference-bars')),findsOneWidget);
+   final fallback=find.byKey(const ValueKey('assessment-touch-switch-classic'));
+   final list=find.descendant(of:find.byKey(const ValueKey('assessment-scroll-0')),matching:find.byType(Scrollable)).first;
+   if(fallback.evaluate().isEmpty)await tester.scrollUntilVisible(fallback,200,scrollable:list);
+   await tester.ensureVisible(fallback);await tester.pumpAndSettle();expect(fallback.hitTestable(),findsOneWidget);
+   await tester.tap(fallback);await tester.pumpAndSettle();
+   tester.state<ScrollableState>(list).position.jumpTo(0);await tester.pumpAndSettle();
    final model=tester.widget<WorkbookStoryDifference>(find.byKey(const ValueKey('workbook-given-story-difference')));
    expect(model.given.first,42);expect(model.given.second,26);expect(model.showHelp,isFalse);
    for(final digit in ['1','6']){
      final f=find.descendant(of:find.byKey(const ValueKey('number-pad-grid')),matching:find.text(digit));
+     if(f.evaluate().isEmpty)await tester.scrollUntilVisible(f,200,scrollable:list);
      await tester.ensureVisible(f);await tester.pumpAndSettle();expect(f.hitTestable(),findsOneWidget);await tester.tap(f);await tester.pump();
    }
    final submit=find.byKey(const ValueKey('number-pad-submit'));await tester.ensureVisible(submit);await tester.pumpAndSettle();await tester.tap(submit);
@@ -99,8 +107,8 @@ void main(){
    expect(find.byKey(const ValueKey('workbook-story-bar-first')),findsOneWidget);
    expect(find.text('26 + ? = 42'),findsOneWidget);
  });
- for(final addedAmounts in [true,false]){
-   testWidgets('Actual ${addedAmounts?'addedAmounts at ten':'copied known amount'} and independent subtraction',(tester)async{
+ for(final error in ['sum','given','near']){
+   testWidgets('Actual $error error and independent comparison',(tester)async{
      tester.view.physicalSize=const Size(412,915);tester.view.devicePixelRatio=1;
      addTearDown(tester.view.resetPhysicalSize);addTearDown(tester.view.resetDevicePixelRatio);
      final controller=AppController();await controller.load();controller.gradeLevel=GradeLevel.third;controller.numberRange=NumberRangeLevel.hundred;
@@ -111,12 +119,34 @@ void main(){
        if(f.evaluate().isEmpty){tester.state<ScrollableState>(list).position.jumpTo(0);await tester.pumpAndSettle();if(f.evaluate().isEmpty)await tester.scrollUntilVisible(f,200,scrollable:list);}
        await tester.ensureVisible(f);await tester.pumpAndSettle();expect(f.hitTestable(),findsOneWidget);await tester.tap(f);await tester.pumpAndSettle();
      }
+     final slider=find.byKey(const ValueKey('touch-story-difference-slider'));
      Future<void> answer(int n)async{
-       for(final digit in '$n'.split(''))await tap(find.descendant(of:find.byKey(const ValueKey('number-pad-grid')),matching:find.text(digit)));
-       await tap(find.byKey(const ValueKey('number-pad-submit')));await tester.pump(const Duration(milliseconds:650));await tester.pumpAndSettle();
+       if(slider.evaluate().isEmpty){
+         tester.state<ScrollableState>(list).position.jumpTo(0);await tester.pumpAndSettle();
+       }
+       if(slider.evaluate().isNotEmpty){
+         await tester.ensureVisible(slider);await tester.pumpAndSettle();expect(slider.hitTestable(),findsOneWidget);
+         final r=tester.getRect(slider);final initial=tester.widget<Slider>(slider);
+         double x=r.left+20+(r.width-40)*(n-initial.min)/(initial.max-initial.min);
+         for(var i=0;i<8;i++){
+           await tester.tapAt(Offset(x.clamp(r.left+1,r.right-1).toDouble(),r.center.dy));await tester.pumpAndSettle();
+           final current=tester.widget<Slider>(slider).value;
+           if(current.round()==n)break;
+           x+=(n-current)*(r.width-40)/(initial.max-initial.min);
+         }
+         expect(tester.widget<Slider>(slider).value,n);
+         await tap(find.byKey(const ValueKey('touch-story-difference-submit')));
+       }else{
+         for(final digit in '$n'.split(''))await tap(find.descendant(of:find.byKey(const ValueKey('number-pad-grid')),matching:find.text(digit)));
+         await tap(find.byKey(const ValueKey('number-pad-submit')));
+       }
+       await tester.pump(const Duration(milliseconds:650));await tester.pumpAndSettle();
      }
-     await answer(addedAmounts?68:42);
-     final f=find.textContaining(addedAmounts?'Das ist die gemeinsame Menge':'Das ist eine gegebene Menge');
+     expect(find.byKey(const ValueKey('touch-story-difference-bars')),findsOneWidget);
+     expect(find.byKey(const ValueKey('workbook-given-story-difference')),findsNothing);
+     if(error=='sum')await tap(find.byKey(const ValueKey('touch-switch-keypad')));
+     await answer(error=='sum'?68:error=='given'?42:15);
+     final f=find.textContaining(error=='sum'?'Das ist die gemeinsame Menge':error=='given'?'Das ist eine gegebene Menge':'Zähle jeden Schritt genau einmal');
      if(f.evaluate().isEmpty)await tester.scrollUntilVisible(f,-150,scrollable:list);
      await tester.ensureVisible(f);await tester.pumpAndSettle();expect(f.hitTestable(),findsOneWidget);
      await answer(16);await answer(17);

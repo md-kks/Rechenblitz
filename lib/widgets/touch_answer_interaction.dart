@@ -1,3 +1,5 @@
+import '../models/story_difference_given.dart';
+import 'workbook_story_difference.dart';
 import '../models/length_conversion_given.dart';
 import '../models/multiplicative_parts_given.dart';
 import '../models/basic_groups_given.dart';
@@ -588,47 +590,11 @@ class _TouchAnswerInteractionState extends State<TouchAnswerInteraction> {
     final second = values[1];
     final span = math.max(1, widget.plan.maxValue - widget.plan.minValue);
 
-    Widget amountBar(String label, int value, double width) => Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              '$label: $value',
-              style: const TextStyle(fontWeight: FontWeight.w800),
-            ),
-            const SizedBox(height: 4),
-            Container(
-              height: 22,
-              width: width,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(
-                  color: Theme.of(context).colorScheme.primary,
-                  width: 2,
-                ),
-                color: Theme.of(context).colorScheme.primaryContainer,
-              ),
-            ),
-          ],
-        );
-
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        LayoutBuilder(
-          builder: (context, constraints) {
-            final width = math.max(120.0, math.min(420.0, constraints.maxWidth));
-            final secondWidth = first == 0 ? width : width * second / first;
-            return Column(
-              key: const ValueKey('touch-story-difference-bars'),
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                amountBar('Erste Klasse', first, width),
-                const SizedBox(height: 10),
-                amountBar('Zweite Klasse', second, secondWidth),
-              ],
-            );
-          },
-        ),
+        WorkbookStoryDifference(key:const ValueKey('touch-story-difference-bars'),
+          given:StoryDifferenceGiven(first,second)),
         const SizedBox(height: 14),
         Text(
           'Unterschied: $selectedValue',

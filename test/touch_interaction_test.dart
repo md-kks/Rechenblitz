@@ -7641,9 +7641,14 @@ void main() {
       240,
       scrollable: find.byType(Scrollable).first,
     );
+    await tester.ensureVisible(fallback);
+    await tester.pumpAndSettle();
+    expect(fallback.hitTestable(),findsOneWidget);
     await tester.tap(fallback);
     await tester.pump();
     expect(find.byType(NumberAnswerPad), findsOneWidget);
+    expect(find.byKey(const ValueKey('workbook-given-story-difference')),findsOneWidget);
+    expect(find.byKey(const ValueKey('touch-story-difference-bars')),findsNothing);
     expect(find.byKey(const ValueKey('touch-switch-interaction')), findsOneWidget);
   });
 

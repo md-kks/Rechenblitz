@@ -1097,7 +1097,8 @@ class _CurriculumTrainingScreenState extends State<CurriculumTrainingScreen>
                   if (!(_checkpointsComplete&&useTouchInput&&_touchInteraction?.kind==TouchInteractionKind.estimationRounding)) ...[
                     SizedBox(height:visualGap),WorkbookEstimationSheet(given:estimation,proposal:PlausibilityGiven.fromTaskKey(current.key)?.candidate),
                   ],
-                if(StoryDifferenceGiven.fromTaskKey(current.key) case final comparison?) ...[
+                if(StoryDifferenceGiven.fromTaskKey(current.key) case final comparison?)
+                  if(!(_checkpointsComplete&&useTouchInput&&_touchInteraction?.kind==TouchInteractionKind.storyDifferenceGap)) ...[
                   SizedBox(height:visualGap),WorkbookStoryDifference(key:const ValueKey('workbook-given-story-difference'),given:comparison),
                 ],
                 if(BasicGroupsGiven.supportsMode(_generationMode))
