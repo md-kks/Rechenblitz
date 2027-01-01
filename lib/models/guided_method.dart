@@ -6119,12 +6119,12 @@ class GuidedMethodFactory {
         GuidedMethodStep(
           title: 'Zweiten Summanden passend zerlegen',
           instruction:
-              'Von $b nutzt du zuerst $gap für den Weg bis $anchor. Danach bleiben $rest übrig.',
+              'Nutze deine gefundene Ergänzung für den Weg bis $anchor. Ziehe sie von $b ab und bestimme den Rest selbst.',
         ),
         GuidedMethodStep(
           title: 'Rechenweg fertigstellen',
           instruction:
-              'Der günstige Weg beginnt deshalb mit $a + $gap und rechnet anschließend den Rest $rest weiter.',
+              'Setze deinen ersten Sprung und den übrigen Rest in den Rechenweg ein. Beide Sprünge zusammen müssen $b ergeben.',
         ),
       ],
     );

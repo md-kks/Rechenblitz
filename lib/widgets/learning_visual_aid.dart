@@ -1,4 +1,6 @@
 import '../models/length_conversion_given.dart';
+import '../models/strategy_anchor_given.dart';
+import 'workbook_strategy_jump.dart';
 import '../models/body_property_given.dart';
 import 'workbook_body_property.dart';
 import '../models/mental_chunks_given.dart';
@@ -1391,38 +1393,13 @@ class LearningVisualAid extends StatelessWidget {
   }
 
   Widget _strategyProcessAid() {
-    final numbers = _numbers(taskKey);
-    if (numbers.length < 3) return const SizedBox.shrink();
-    final a = numbers[numbers.length - 3];
-    final b = numbers[numbers.length - 2];
-    final anchor = numbers.last;
-    final first = anchor - a;
-    final rest = b - first;
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const _AidLabel(
-          title: 'Rechenvorteil sichtbar machen',
-          text: 'Zuerst zur runden Zielzahl, danach nur noch den Rest.',
-        ),
-        const SizedBox(height: 12),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          children: [
-            Chip(label: Text('$a')),
-            const Icon(Icons.add_rounded, size: 18),
-            Chip(label: Text('$first')),
-            const Icon(Icons.arrow_forward_rounded, size: 18),
-            Chip(label: Text('$anchor')),
-            if (rest > 0) ...[
-              const Icon(Icons.add_rounded, size: 18),
-              Chip(label: Text('$rest')),
-            ],
-          ],
-        ),
+    final given=StrategyAnchorGiven.fromTaskKey(taskKey);
+    if(given==null)return const SizedBox.shrink();
+    return Column(key:const ValueKey('help-strategy-anchor-open'),
+      crossAxisAlignment:CrossAxisAlignment.stretch,children:[
+        const _AidLabel(title:'Rechenvorteil sichtbar machen',
+          text:'Vergleiche Start und glatte Zielzahl. Bestimme zuerst die fehlende Strecke und dann selbst den Rest.'),
+        const SizedBox(height:8),WorkbookStrategyJump(given:given),
       ],
     );
   }

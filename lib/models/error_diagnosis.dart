@@ -1,4 +1,5 @@
 import 'length_conversion_given.dart';
+import 'strategy_anchor_given.dart';
 import 'body_property_given.dart';
 import 'mental_chunks_given.dart';
 import 'estimation_given.dart';
@@ -404,6 +405,8 @@ class ErrorClassifier {
     bool? observedDiceNone,
     Set<int>? observedBodyIndexes,
     bool? observedBodyNone,
+    int? observedStrategyJump,
+    List<String>? strategyChoices,
     int? observedVolumeLayers,
     int? observedVolumeNumber,
     List<int>? observedDoubleHalfGroups,
@@ -509,6 +512,21 @@ class ErrorClassifier {
         return 'Dein Ergebnis passt noch nicht zur verlangten Rundungsstelle. Die Stellen rechts davon müssen null sein.';
       }
       return 'Suche die beiden direkt benachbarten glatten Werte zur gegebenen Zahl und vergleiche ihre Abstände.';
+    }
+
+    final strategy=StrategyAnchorGiven.fromTaskKey(taskKey);
+    if(strategy!=null){
+      int? jump=observedStrategyJump;
+      if(jump==null&&strategyChoices!=null&&actual>=0&&actual<strategyChoices.length){
+        final parts=strategyChoices[actual].split('+').map((p)=>int.tryParse(p.trim())).toList();
+        if(parts.length==3)jump=parts[1];
+        else return 'Zerlege die zweite Zahl ausdrücklich in zwei Sprünge. Der zweite darf 0 sein.';
+      }
+      if(jump!=null){
+        if(jump<strategy.gap)return 'Dein erster Sprung landet noch vor der glatten Zielzahl. Prüfe, wie viel Strecke noch fehlt.';
+        if(jump>strategy.gap)return 'Dein erster Sprung geht über die glatte Zielzahl hinaus. Wähle nur so viel, wie bis dorthin fehlt.';
+      }
+      return 'Prüfe, ob der erste Sprung die Zielzahl erreicht und beide Sprünge zusammen die zweite Zahl ergeben.';
     }
 
     final mental=MentalChunksGiven.fromTaskKey(taskKey);

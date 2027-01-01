@@ -1,4 +1,5 @@
 import '../models/length_conversion_given.dart';
+import '../models/strategy_anchor_given.dart';
 import '../models/body_property_given.dart';
 import '../models/estimation_given.dart';
 import '../models/fact_family_given.dart';
@@ -262,7 +263,7 @@ class _AssessmentScreenState extends State<AssessmentScreen> {
             WorkbookTaskPanel(
               children: [
                 WorkbookTaskPrompt(
-                  prompt: FactFamilyGiven.openPrompt(current.taskKey,EstimationGiven.openPrompt(current.taskKey,GeometryCandidate.clarifyPrompt(current.taskKey,BodyPropertyGiven.openPrompt(current.taskKey,current.prompt)))),
+                  prompt: FactFamilyGiven.openPrompt(current.taskKey,EstimationGiven.openPrompt(current.taskKey,GeometryCandidate.clarifyPrompt(current.taskKey,BodyPropertyGiven.openPrompt(current.taskKey,StrategyAnchorGiven.openPrompt(current.taskKey,current.prompt))))),
                   shortStyle: Theme.of(context).textTheme.headlineMedium!,
                 ),
                 if (stimulus != null) ...[

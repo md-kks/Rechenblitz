@@ -1,4 +1,6 @@
 import '../models/length_conversion_given.dart';
+import '../models/strategy_anchor_given.dart';
+import 'workbook_strategy_jump.dart';
 import '../models/body_property_given.dart';
 import 'workbook_body_property.dart';
 import '../models/mental_chunks_given.dart';
@@ -58,6 +60,7 @@ class TouchAnswerInteraction extends StatefulWidget {
     this.onRelativeFrequencyAnswer,
     this.onDiceOutcomeAnswer,
     this.onBodyPropertyAnswer,
+    this.onStrategyJumpAnswer,
     this.onVolumeAnswer,
     this.onDoubleHalfAnswer,
     this.onFactFamilyAnswer,
@@ -77,6 +80,7 @@ class TouchAnswerInteraction extends StatefulWidget {
   final void Function(int answer,int observedPercent)? onRelativeFrequencyAnswer;
   final void Function(int answer,Set<int> markedIndexes,bool noOutcome)? onDiceOutcomeAnswer;
   final void Function(int answer,Set<int> markedIndexes,bool noFeature)? onBodyPropertyAnswer;
+  final void Function(int answer,int selectedJump)? onStrategyJumpAnswer;
   final void Function(int answer,int builtLayers,int enteredNumber)? onVolumeAnswer;
   final void Function(int answer,List<int> groups)? onDoubleHalfAnswer;
   final void Function(int answer,bool operationCorrect,int enteredNumber)? onFactFamilyAnswer;
@@ -2209,22 +2213,9 @@ class _TouchAnswerInteractionState extends State<TouchAnswerInteraction> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Card(
-          key: const ValueKey('touch-strategy-anchor'),
-          margin: EdgeInsets.zero,
-          child: Padding(
-            padding: const EdgeInsets.all(12),
-            child: Row(
-              children: [
-                Chip(label: Text('$start')),
-                const Expanded(child: Divider(thickness: 2)),
-                const Icon(Icons.arrow_forward_rounded),
-                const Expanded(child: Divider(thickness: 2)),
-                Chip(label: Text('$anchor')),
-              ],
-            ),
-          ),
-        ),
+        WorkbookStrategyJump(key:const ValueKey('touch-strategy-anchor'),
+          given:StrategyAnchorGiven.fromTaskKey(widget.plan.taskKey)??StrategyAnchorGiven(start,second,anchor,'Zielzahl'),
+          selectedJump:selectedStrategyJump),
         const SizedBox(height: 10),
         const Text(
           'Wie groß soll der erste Sprung sein?',
@@ -2238,35 +2229,24 @@ class _TouchAnswerInteractionState extends State<TouchAnswerInteraction> {
           runSpacing: 8,
           children: [
             for (final candidate in candidates)
-              ChoiceChip(
-                key: ValueKey('touch-strategy-jump-$candidate'),
-                selected: selectedStrategyJump == candidate,
-                label: Text('+$candidate'),
-                onSelected: widget.locked
-                    ? null
-                    : (_) => setState(() => selectedStrategyJump = candidate),
-              ),
+              Semantics(selected:selectedStrategyJump==candidate,child:OutlinedButton(
+                key:ValueKey('touch-strategy-jump-$candidate'),
+                style:OutlinedButton.styleFrom(backgroundColor:selectedStrategyJump==candidate?Theme.of(context).colorScheme.secondaryContainer:null),
+                onPressed:widget.locked?null:()=>setState(()=>selectedStrategyJump=candidate),
+                child:Text('+$candidate'))),
           ],
         ),
-        if (selectedStrategyJump != null) ...[
-          const SizedBox(height: 8),
-          Text(
-            '$start + ${selectedStrategyJump!} = ${start + selectedStrategyJump!}; '
-            'vom zweiten Summanden bleiben ${second - selectedStrategyJump!}.',
-            key: const ValueKey('touch-strategy-status'),
-            textAlign: TextAlign.center,
-          ),
-        ],
         const SizedBox(height: 6),
         FilledButton(
           key: const ValueKey('touch-strategy-submit'),
           onPressed: widget.locked || selectedStrategyJump == null
               ? null
-              : () => widget.onAnswer(
-                    selectedStrategyJump == gap
-                        ? expected
-                        : _wrongAnswer(expected, expected),
-                  ),
+              : () {
+                  final answer=selectedStrategyJump==gap?expected:_wrongAnswer(expected,expected);
+                  final callback=widget.onStrategyJumpAnswer;
+                  if(callback!=null)callback(answer,selectedStrategyJump!);
+                  else widget.onAnswer(answer);
+                },
           child: const Text('Rechenweg prüfen'),
         ),
       ],

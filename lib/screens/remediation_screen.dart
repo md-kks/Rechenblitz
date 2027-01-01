@@ -1,4 +1,5 @@
 import '../models/length_conversion_given.dart';
+import '../models/strategy_anchor_given.dart';
 import '../models/body_property_given.dart';
 import '../models/mental_chunks_given.dart';
 import '../models/estimation_given.dart';
@@ -162,7 +163,7 @@ class _RemediationScreenState extends State<RemediationScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       if (resetViewport) _resetViewportToStart();
-      unawaited(widget.controller.speak(FactFamilyGiven.openPrompt(current.sourceTaskKey,BodyPropertyGiven.openPrompt(current.sourceTaskKey,EstimationGiven.openPrompt(current.sourceTaskKey,current.prompt)))));
+      unawaited(widget.controller.speak(FactFamilyGiven.openPrompt(current.sourceTaskKey,BodyPropertyGiven.openPrompt(current.sourceTaskKey,EstimationGiven.openPrompt(current.sourceTaskKey,StrategyAnchorGiven.openPrompt(current.sourceTaskKey,current.prompt))))));
     });
   }
 
@@ -216,7 +217,7 @@ class _RemediationScreenState extends State<RemediationScreen> {
     unawaited(_persistSession());
   }
 
-  Future<void> _answer(int answer, {int? clockHour, int? clockMinute, int? partSize, int? markedCount,int? measureChoice,int? measureMarkedCount,int? relativePercent,Set<int>? diceIndexes,bool? diceNone,Set<int>? bodyIndexes,bool? bodyNone,int? volumeLayers,int? volumeNumber,List<int>? doubleHalfGroups,bool? familyOperationCorrect,int? familyNumber,String? lengthRelation,int? lengthNumber,int? estimationA,int? estimationB,int? estimationChoice}) async {
+  Future<void> _answer(int answer, {int? clockHour, int? clockMinute, int? partSize, int? markedCount,int? measureChoice,int? measureMarkedCount,int? relativePercent,Set<int>? diceIndexes,bool? diceNone,Set<int>? bodyIndexes,bool? bodyNone,int? strategyJump,int? volumeLayers,int? volumeNumber,List<int>? doubleHalfGroups,bool? familyOperationCorrect,int? familyNumber,String? lengthRelation,int? lengthNumber,int? estimationA,int? estimationB,int? estimationChoice}) async {
     if (locked || submitting || finishing) return;
     final answeredIndex = index;
     final answeredTask = current;
@@ -269,6 +270,7 @@ class _RemediationScreenState extends State<RemediationScreen> {
                 observedRelativePercent:relativePercent,
                     observedDiceIndexes:diceIndexes,observedDiceNone:diceNone,
                     observedBodyIndexes:bodyIndexes,observedBodyNone:bodyNone,
+                    observedStrategyJump:strategyJump,strategyChoices:answeredTask.choices,
                     observedVolumeLayers:volumeLayers,observedVolumeNumber:volumeNumber,
                     observedDoubleHalfGroups:doubleHalfGroups,
                     observedFamilyOperationCorrect:familyOperationCorrect,observedFamilyNumber:familyNumber,
@@ -431,7 +433,7 @@ class _RemediationScreenState extends State<RemediationScreen> {
             WorkbookTaskPanel(
               children: [
                 WorkbookTaskPrompt(
-                  prompt: FactFamilyGiven.openPrompt(current.sourceTaskKey,GeometryCandidate.clarifyPrompt(current.sourceTaskKey,BodyPropertyGiven.openPrompt(current.sourceTaskKey,EstimationGiven.openPrompt(current.sourceTaskKey,current.prompt)))),
+                  prompt: FactFamilyGiven.openPrompt(current.sourceTaskKey,GeometryCandidate.clarifyPrompt(current.sourceTaskKey,BodyPropertyGiven.openPrompt(current.sourceTaskKey,EstimationGiven.openPrompt(current.sourceTaskKey,StrategyAnchorGiven.openPrompt(current.sourceTaskKey,current.prompt))))),
                   shortStyle: const TextStyle(fontSize: 30, height: 1.3, fontWeight: FontWeight.w800),
                 ),
                 if (stimulus != null) ...[
@@ -513,6 +515,7 @@ class _RemediationScreenState extends State<RemediationScreen> {
                 onRelativeFrequencyAnswer:(answer,percent)=>_answer(answer,relativePercent:percent),
                   onDiceOutcomeAnswer:(answer,indexes,none)=>_answer(answer,diceIndexes:indexes,diceNone:none),
                   onBodyPropertyAnswer:(answer,indexes,none)=>_answer(answer,bodyIndexes:indexes,bodyNone:none),
+                  onStrategyJumpAnswer:(answer,jump)=>_answer(answer,strategyJump:jump),
                   onVolumeAnswer:(answer,layers,number)=>_answer(answer,volumeLayers:layers,volumeNumber:number),
                   onDoubleHalfAnswer:(answer,groups)=>_answer(answer,doubleHalfGroups:groups),
                   onFactFamilyAnswer:(answer,operationCorrect,number)=>_answer(answer,familyOperationCorrect:operationCorrect,familyNumber:number),

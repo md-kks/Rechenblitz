@@ -1,4 +1,6 @@
 import '../models/length_conversion_given.dart';
+import '../models/strategy_anchor_given.dart';
+import '../widgets/workbook_strategy_jump.dart';
 import '../models/body_property_given.dart';
 import '../widgets/workbook_body_property.dart';
 import '../models/mental_chunks_given.dart';
@@ -267,7 +269,7 @@ class _CurriculumTrainingScreenState extends State<CurriculumTrainingScreen>
       if (resumeResolvedTask) {
         unawaited(_continueResolvedSession());
       } else {
-        unawaited(widget.controller.speak(BodyPropertyGiven.openPrompt(current.key,EstimationGiven.openPrompt(current.key,current.prompt))));
+        unawaited(widget.controller.speak(BodyPropertyGiven.openPrompt(current.key,EstimationGiven.openPrompt(current.key,StrategyAnchorGiven.openPrompt(current.key,current.prompt)))));
       }
     });
     if (widget.timeLimit != null) {
@@ -390,7 +392,7 @@ class _CurriculumTrainingScreenState extends State<CurriculumTrainingScreen>
       feedback = '';
     });
     await _persistSession();
-    unawaited(widget.controller.speak(BodyPropertyGiven.openPrompt(current.key,EstimationGiven.openPrompt(current.key,current.prompt))));
+    unawaited(widget.controller.speak(BodyPropertyGiven.openPrompt(current.key,EstimationGiven.openPrompt(current.key,StrategyAnchorGiven.openPrompt(current.key,current.prompt)))));
   }
 
   void _showManualHelp() {
@@ -674,7 +676,7 @@ class _CurriculumTrainingScreenState extends State<CurriculumTrainingScreen>
     await _persistSession();
   }
 
-  Future<void> _answer(int answer, {int? fractionPartSize, int? fractionMarkedCount,int? measureChoice,int? measureMarkedCount,int? relativePercent,Set<int>? diceIndexes,bool? diceNone,Set<int>? bodyIndexes,bool? bodyNone,int? volumeLayers,int? volumeNumber,String? lengthRelation,int? lengthNumber,int? estimationA,int? estimationB,int? estimationChoice}) async {
+  Future<void> _answer(int answer, {int? fractionPartSize, int? fractionMarkedCount,int? measureChoice,int? measureMarkedCount,int? relativePercent,Set<int>? diceIndexes,bool? diceNone,Set<int>? bodyIndexes,bool? bodyNone,int? strategyJump,int? volumeLayers,int? volumeNumber,String? lengthRelation,int? lengthNumber,int? estimationA,int? estimationB,int? estimationChoice}) async {
     if (locked || finishing || !_checkpointsComplete) return;
     final response = responseTimer.elapsed();
     final diagnosedPattern = answer == current.answer
@@ -729,6 +731,7 @@ class _CurriculumTrainingScreenState extends State<CurriculumTrainingScreen>
                     observedRelativePercent:relativePercent,
                     observedDiceIndexes:diceIndexes,observedDiceNone:diceNone,
                     observedBodyIndexes:bodyIndexes,observedBodyNone:bodyNone,
+                    observedStrategyJump:strategyJump,strategyChoices:current.choices,
                     observedVolumeLayers:volumeLayers,observedVolumeNumber:volumeNumber,
                     relativeFrequencyChoices:current.choices,
                     probabilityBagChoices:current.choices,
@@ -805,7 +808,7 @@ class _CurriculumTrainingScreenState extends State<CurriculumTrainingScreen>
     });
     await _persistSession();
     WidgetsBinding.instance.addPostFrameCallback(
-      (_) => widget.controller.speak(BodyPropertyGiven.openPrompt(current.key,EstimationGiven.openPrompt(current.key,current.prompt))),
+      (_) => widget.controller.speak(BodyPropertyGiven.openPrompt(current.key,EstimationGiven.openPrompt(current.key,StrategyAnchorGiven.openPrompt(current.key,current.prompt)))),
     );
   }
 
@@ -1007,7 +1010,7 @@ class _CurriculumTrainingScreenState extends State<CurriculumTrainingScreen>
                   children: [
                     Expanded(
                       child: WorkbookTaskPrompt(
-                        prompt: GeometryCandidate.clarifyPrompt(current.key,BodyPropertyGiven.openPrompt(current.key,EstimationGiven.openPrompt(current.key,current.prompt))),
+                        prompt: GeometryCandidate.clarifyPrompt(current.key,BodyPropertyGiven.openPrompt(current.key,EstimationGiven.openPrompt(current.key,StrategyAnchorGiven.openPrompt(current.key,current.prompt)))),
                         shortStyle: TextStyle(
                           fontSize: promptFontSize,
                           height: 1.3,
@@ -1018,7 +1021,7 @@ class _CurriculumTrainingScreenState extends State<CurriculumTrainingScreen>
                     IconButton(
                       tooltip: 'Aufgabe vorlesen',
                       onPressed: () =>
-                          widget.controller.speakOnDemand(BodyPropertyGiven.openPrompt(current.key,EstimationGiven.openPrompt(current.key,current.prompt))),
+                          widget.controller.speakOnDemand(BodyPropertyGiven.openPrompt(current.key,EstimationGiven.openPrompt(current.key,StrategyAnchorGiven.openPrompt(current.key,current.prompt)))),
                       icon: const Icon(Icons.volume_up_outlined),
                     ),
                   ],
@@ -1087,6 +1090,10 @@ class _CurriculumTrainingScreenState extends State<CurriculumTrainingScreen>
                 if (BodyPropertyGiven.fromTaskKey(current.key) case final body?)
                   if (!(_checkpointsComplete&&useTouchInput&&_touchInteraction?.kind==TouchInteractionKind.bodyPropertySelector)) ...[
                     SizedBox(height:visualGap),WorkbookBodyProperty(given:body),
+                  ],
+                if (StrategyAnchorGiven.fromTaskKey(current.key) case final strategy?)
+                  if (!(_checkpointsComplete&&useTouchInput&&_touchInteraction?.kind==TouchInteractionKind.strategyAnchorJump)) ...[
+                    SizedBox(height:visualGap),WorkbookStrategyJump(given:strategy),
                   ],
                 if (UnitConversionGiven.fromTaskKey(current.key) case final length?)
                   if (!(_checkpointsComplete&&useTouchInput&&_touchInteraction?.kind==TouchInteractionKind.unitConversionMachine)) ...[
@@ -1208,6 +1215,7 @@ class _CurriculumTrainingScreenState extends State<CurriculumTrainingScreen>
                   onRelativeFrequencyAnswer:(answer,percent)=>_answer(answer,relativePercent:percent),
                   onDiceOutcomeAnswer:(answer,indexes,none)=>_answer(answer,diceIndexes:indexes,diceNone:none),
                   onBodyPropertyAnswer:(answer,indexes,none)=>_answer(answer,bodyIndexes:indexes,bodyNone:none),
+                  onStrategyJumpAnswer:(answer,jump)=>_answer(answer,strategyJump:jump),
                   onVolumeAnswer:(answer,layers,number)=>_answer(answer,volumeLayers:layers,volumeNumber:number),
                   onLengthConversionAnswer:(answer,relation,number)=>_answer(answer,lengthRelation:relation,lengthNumber:number),
                   onEstimationAnswer:(answer,a,b,choice)=>_answer(answer,estimationA:a,estimationB:b,estimationChoice:choice),
@@ -1272,6 +1280,7 @@ class _CurriculumTrainingScreenState extends State<CurriculumTrainingScreen>
                   onRelativeFrequencyAnswer:(answer,percent)=>_answer(answer,relativePercent:percent),
                   onDiceOutcomeAnswer:(answer,indexes,none)=>_answer(answer,diceIndexes:indexes,diceNone:none),
                   onBodyPropertyAnswer:(answer,indexes,none)=>_answer(answer,bodyIndexes:indexes,bodyNone:none),
+                  onStrategyJumpAnswer:(answer,jump)=>_answer(answer,strategyJump:jump),
                   onVolumeAnswer:(answer,layers,number)=>_answer(answer,volumeLayers:layers,volumeNumber:number),
                   onLengthConversionAnswer:(answer,relation,number)=>_answer(answer,lengthRelation:relation,lengthNumber:number),
                   onEstimationAnswer:(answer,a,b,choice)=>_answer(answer,estimationA:a,estimationB:b,estimationChoice:choice),

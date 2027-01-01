@@ -1,4 +1,6 @@
 import '../models/length_conversion_given.dart';
+import '../models/strategy_anchor_given.dart';
+import 'workbook_strategy_jump.dart';
 import '../models/body_property_given.dart';
 import 'workbook_body_property.dart';
 import '../models/mental_chunks_given.dart';
@@ -101,6 +103,10 @@ class WorkbookTaskStimulus {
     final body=BodyPropertyGiven.fromTaskKey(taskKey);
     if(body!=null&&activeTouch!=TouchInteractionKind.bodyPropertySelector){
       return WorkbookBodyProperty(key:const ValueKey('workbook-given-body-property'),given:body);
+    }
+    final strategy=StrategyAnchorGiven.fromTaskKey(taskKey);
+    if(strategy!=null&&activeTouch!=TouchInteractionKind.strategyAnchorJump){
+      return WorkbookStrategyJump(key:const ValueKey('workbook-given-strategy'),given:strategy);
     }
     final length=UnitConversionGiven.fromTaskKey(taskKey);
     if(length!=null&&activeTouch!=TouchInteractionKind.unitConversionMachine){

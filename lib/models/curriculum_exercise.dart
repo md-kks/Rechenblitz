@@ -1,4 +1,5 @@
 import 'estimation_given.dart';
+import 'strategy_anchor_given.dart';
 import 'body_property_given.dart';
 // ignore_for_file: prefer_interpolation_to_compose_strings
 
@@ -1360,7 +1361,7 @@ class CurriculumExerciseGenerator {
     return CurriculumExercise(
       mode: TrainingMode.mentalStrategies,
       prompt:
-          '$a + $b\nWelcher Rechenweg erreicht zuerst den glatten $label $anchor?',
+          StrategyAnchorGiven(a,b,anchor,label).prompt,
       answer: alternatives.indexOf(correct),
       hint:
           'Suche zuerst genau die Ergänzung von $a bis $anchor. Danach bleibt der Rest.',

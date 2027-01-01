@@ -1,4 +1,5 @@
 import 'length_conversion_given.dart';
+import 'strategy_anchor_given.dart';
 import 'body_property_given.dart';
 import 'estimation_given.dart';
 import 'rounding_given.dart';
@@ -1449,7 +1450,7 @@ class TouchInteractionPlan {
             taskKey: taskKey,
             kind: TouchInteractionKind.strategyAnchorJump,
             instruction:
-                'Finde zuerst den passenden Sprung zur glatten Zielzahl. Erst danach bleibt der Rest des zweiten Summanden übrig.',
+                'Wähle den ersten Sprung zur glatten Zielzahl. Prüfe danach, wie viel von der zweiten Zahl übrig bleibt.',
             dataValues: <int>[a, b, anchor, gap, rest],
             answerChoices: choices ?? const <String>[],
             expectedAnswer: answer,
