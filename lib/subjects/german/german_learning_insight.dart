@@ -5,6 +5,7 @@ import 'german_progress.dart';
 import 'german_session.dart';
 import 'german_task_catalog.dart';
 import 'german_revision_evidence_goal.dart';
+import 'german_listening_detail_evidence.dart';
 
 enum GermanLearningTrend {
   improving,
@@ -74,6 +75,10 @@ class GermanLearningInsightAnalyzer {
             !GermanTaskCatalog.forCompetency(entry.competencyId).any((task)=>
                 GermanRevisionEvidence.isProductive(pattern.revisionGoal,task) &&
                 GermanMistakeFocus.isFreshFor(pattern,task));
+        final noFreshListeningMarking=pattern.listeningDetail &&
+            !GermanTaskCatalog.forCompetency(entry.competencyId).any((task)=>
+                GermanListeningDetailEvidence.isFullMarking(task) &&
+                GermanMistakeFocus.isFreshFor(pattern,task));
         if (pattern.needsGuidedPractice) {
           insights.add(
             GermanLearningInsight(
@@ -98,7 +103,9 @@ class GermanLearningInsightAnalyzer {
                               ? 'Als Nächstes: vorhandene Texte weiter üben. Für neue Bestätigungsbelege fehlen bislang noch nicht im Verlauf bearbeitete Texte.'
                               : 'Als Nächstes: die zeitliche Abfolge mit einer Wahl- oder Schreibaufgabe verdeutlichen.')
                           : pattern.listeningDetail
-                              ? 'Als Nächstes: eine Hörfrage zu einer einzelnen Angabe. Der Hörtext darf wiederholt werden.'
+                              ? (noFreshListeningMarking
+                                  ? 'Als Nächstes: vorhandene Hörtexte weiter üben; neue Bestätigungsbelege brauchen noch nicht im Verlauf bearbeitete Texte.'
+                                  : 'Als Nächstes: eine Hörfrage zu einer einzelnen Angabe. Der Hörtext darf wiederholt werden.')
                               : 'Als Nächstes: eine passende, stärker geführte Übung und danach eine neue selbstständige Aufgabe.',
               trend: trend,
               trendText: trendText,
@@ -114,7 +121,9 @@ class GermanLearningInsightAnalyzer {
               explanation: pattern.revisionGoal!=null
                   ? 'Eine passende Übung gelang selbstständig. Jetzt prüft Wortblitz die schriftliche Anwendung an weiteren Texten.'
                   : pattern.listeningDetail
-                      ? 'Eine passende Hörfrage gelang beim ersten Antwortversuch. Jetzt prüft Wortblitz die Zuordnung mehrerer Angaben in weiteren Hörtexten.'
+                      ? (noFreshListeningMarking
+                          ? 'Eine passende Hörfrage gelang beim ersten Antwortversuch. Weitere neue Bestätigungsbelege fehlen noch.'
+                          : 'Eine passende Hörfrage gelang beim ersten Antwortversuch. Jetzt prüft Wortblitz die Zuordnung mehrerer Angaben in noch nicht im Verlauf bearbeiteten Hörtexten.')
                       : 'Eine passende Übung gelang bereits selbstständig. Jetzt prüft Wortblitz, ob der Lernschritt auch in einer neuen Aufgabe sicher angewendet wird.',
               nextStep: pattern.precisionRevision
                   ? 'Als Nächstes: einen neuen Text mit dem vorgegebenen genaueren Wort selbst überarbeiten.'
@@ -125,7 +134,9 @@ class GermanLearningInsightAnalyzer {
                               ? 'Als Nächstes: vorhandene Texte weiter üben; für neue Bestätigung fehlen bisher nicht im Verlauf bearbeitete Texte.'
                               : 'Als Nächstes: einen bisher nicht im Verlauf bearbeiteten Text mit den vorgegebenen Zeitwörtern selbst überarbeiten.')
                           : pattern.listeningDetail
-                              ? 'Als Nächstes: zwei passende Angaben in einem anderen Hörtext selbst markieren. Wiederholtes Anhören bleibt erlaubt.'
+                              ? (noFreshListeningMarking
+                                  ? 'Als Nächstes: vorhandene Hörtexte weiter üben. Für neue Bestätigungsbelege fehlen noch nicht im Verlauf bearbeitete Hörtexte. Wiederholtes Anhören bleibt erlaubt.'
+                                  : 'Als Nächstes: zwei passende Angaben in einem bisher nicht im Verlauf bearbeiteten Hörtext selbst markieren. Wiederholtes Anhören bleibt erlaubt.')
                               : 'Als Nächstes: eine neue Aufgabe, in der das Gelernte ohne direkte Vorgabe angewendet wird.',
               trend: trend,
               trendText: trendText,
