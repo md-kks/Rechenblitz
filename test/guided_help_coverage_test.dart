@@ -807,8 +807,10 @@ void main() {
       methodKey: 'mental:placeChunks',
     ))));
     expect(find.byKey(const ValueKey('help-mental-chunks')), findsOneWidget);
-    expect(find.text('30'), findsOneWidget);
-    expect(find.text('6'), findsOneWidget);
+    expect(find.text('36 = 30 + 6'), findsOneWidget);
+    expect(find.text('47 + 30 = ?'), findsOneWidget);
+    expect(find.text('? + 6 = ?'), findsOneWidget);
+    expect(find.text('77'), findsNothing);
     expect(find.text('83'), findsNothing);
   });
 

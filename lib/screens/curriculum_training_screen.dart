@@ -1,4 +1,6 @@
 import '../models/length_conversion_given.dart';
+import '../models/mental_chunks_given.dart';
+import '../widgets/workbook_mental_path.dart';
 import '../models/estimation_given.dart';
 import '../widgets/workbook_estimation_sheet.dart';
 import '../models/rounding_given.dart';
@@ -537,6 +539,7 @@ class _CurriculumTrainingScreenState extends State<CurriculumTrainingScreen>
   }
 
   MicroCompetencyId? get _arithmeticProcessCompetency {
+    if(MentalChunksGiven.fromTaskKey(current.key)!=null)return MicroCompetencyId.mentalStrategy;
     final targeted = widget.targetCompetency;
     if (targeted != null &&
         MicroCompetencyCatalog.arithmeticFamilyForCompetency(targeted) !=
@@ -555,7 +558,10 @@ class _CurriculumTrainingScreenState extends State<CurriculumTrainingScreen>
   void _recordTouchProcessStep(TouchProcessStepAttempt attempt) {
     final competencyId = _arithmeticProcessCompetency;
     if (competencyId == null) return;
-    if (!attempt.correct) hadCheckpointError = true;
+    if (!attempt.correct) {
+      hadCheckpointError = true;
+      if(MentalChunksGiven.fromTaskKey(current.key)!=null)unawaited(_persistSession());
+    }
     unawaited(
       widget.controller.recordIndependentStepAttempt(
         mode: _generationMode,
@@ -1070,6 +1076,10 @@ class _CurriculumTrainingScreenState extends State<CurriculumTrainingScreen>
                 if (EstimationGiven.forRoundingTask(current.key) case final estimation?)
                   if (!(_checkpointsComplete&&useTouchInput&&_touchInteraction?.kind==TouchInteractionKind.estimationRounding)) ...[
                     SizedBox(height:visualGap),WorkbookEstimationSheet(given:estimation,proposal:PlausibilityGiven.fromTaskKey(current.key)?.candidate),
+                  ],
+                if (MentalChunksGiven.fromTaskKey(current.key) case final mental?)
+                  if (!(_checkpointsComplete&&useTouchInput&&_touchInteraction?.kind==TouchInteractionKind.mentalChunkPath)) ...[
+                    SizedBox(height:visualGap),WorkbookMentalPath(given:mental),
                   ],
                 if (UnitConversionGiven.fromTaskKey(current.key) case final length?)
                   if (!(_checkpointsComplete&&useTouchInput&&_touchInteraction?.kind==TouchInteractionKind.unitConversionMachine)) ...[

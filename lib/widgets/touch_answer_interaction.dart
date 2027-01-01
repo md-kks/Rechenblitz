@@ -1,4 +1,6 @@
 import '../models/length_conversion_given.dart';
+import '../models/mental_chunks_given.dart';
+import 'workbook_mental_path.dart';
 import '../models/estimation_given.dart';
 import 'workbook_estimation_sheet.dart';
 import '../models/rounding_given.dart';
@@ -267,6 +269,10 @@ class _TouchAnswerInteractionState extends State<TouchAnswerInteraction> {
     mentalPendingChunk = null;
     mentalPendingResult = null;
     mentalStepFeedback = '';
+    if(MentalChunksGiven.fromTaskKey(widget.plan.taskKey)!=null&&
+        (widget.plan.dataOperation?.endsWith(':skip-first')??false)&&widget.plan.dataValues.length>2){
+      mentalActiveChunk=widget.plan.dataValues[2];mentalSelectedChunks.add(mentalActiveChunk!);
+    }
     selectedStrategyJump = null;
     selectedLawTerms.clear();
     selectedLawOrder.clear();
@@ -1666,7 +1672,9 @@ class _TouchAnswerInteractionState extends State<TouchAnswerInteraction> {
     final division = rawOperation.startsWith('divide');
     final subtraction = rawOperation.startsWith('-');
     final operation = subtraction ? '−' : '+';
-    final skipFirst = rawOperation.endsWith(':skip-first');
+    final mental= MentalChunksGiven.fromTaskKey(widget.plan.taskKey);
+    final firstChunkChecked=mental!=null&&rawOperation.endsWith(':skip-first');
+    final skipFirst = rawOperation.endsWith(':skip-first')&&mental==null;
     final verifiedChunks = skipFirst && allChunks.isNotEmpty
         ? <int>[allChunks.first]
         : const <int>[];
@@ -2025,6 +2033,7 @@ class _TouchAnswerInteractionState extends State<TouchAnswerInteraction> {
                           if (!correct) {
                             setState(() {
                               mentalStepFeedback =
+                                  mental!=null?'Der Block $chunk stimmt. Prüfe die Zwischenrechnung: Rechne nur diesen Block zum bisherigen Wert ${currentAddSubValue()} ${subtraction?'weg':'dazu'}.':
                                   'Der Block $chunk ist richtig gewählt. Prüfe nur die Rechnung $equation noch einmal.';
                             });
                             return;
@@ -2055,7 +2064,8 @@ class _TouchAnswerInteractionState extends State<TouchAnswerInteraction> {
           margin: EdgeInsets.zero,
           child: Padding(
             padding: const EdgeInsets.all(10),
-            child: Wrap(
+            child: mental!=null?WorkbookMentalPath(given:mental,chosen:mentalSelectedChunks,
+              results:mentalStepResults,firstChunkChecked:firstChunkChecked):Wrap(
               alignment: WrapAlignment.center,
               crossAxisAlignment: WrapCrossAlignment.center,
               spacing: 6,
@@ -2130,6 +2140,7 @@ class _TouchAnswerInteractionState extends State<TouchAnswerInteraction> {
                           if (!correct) {
                             setState(() {
                               mentalStepFeedback =
+                                  mental!=null&&value==wholeOperand?'Du hast den ganzen zweiten Operanden gewählt. Zerlege ihn zuerst in einzelne Stellenwertblöcke.':
                                   'Dieser Block kommt noch nicht an die Reihe. Beginne mit dem größten noch offenen Stellenwertblock.';
                             });
                             return;
@@ -2153,6 +2164,9 @@ class _TouchAnswerInteractionState extends State<TouchAnswerInteraction> {
                     mentalSelectedChunks.clear();
                     mentalStepResults.clear();
                     mentalActiveChunk = null;
+                    if(firstChunkChecked&&allChunks.isNotEmpty){
+                      mentalActiveChunk=allChunks.first;mentalSelectedChunks.add(allChunks.first);
+                    }
                     mentalStepFeedback = '';
                   }),
             icon: const Icon(Icons.replay_rounded),

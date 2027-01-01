@@ -1,4 +1,6 @@
 import '../models/length_conversion_given.dart';
+import '../models/mental_chunks_given.dart';
+import 'workbook_mental_path.dart';
 import '../models/estimation_given.dart';
 import 'workbook_estimation_sheet.dart';
 import '../models/rounding_given.dart';
@@ -89,6 +91,10 @@ class WorkbookTaskStimulus {
     final estimation=EstimationGiven.forRoundingTask(taskKey);
     if(estimation!=null&&activeTouch!=TouchInteractionKind.estimationRounding){
       return WorkbookEstimationSheet(key:const ValueKey('workbook-given-estimation'),given:estimation,proposal:PlausibilityGiven.fromTaskKey(taskKey)?.candidate);
+    }
+    final mental=MentalChunksGiven.fromTaskKey(taskKey);
+    if(mental!=null&&activeTouch!=TouchInteractionKind.mentalChunkPath){
+      return WorkbookMentalPath(key:const ValueKey('workbook-given-mental-path'),given:mental);
     }
     final length=UnitConversionGiven.fromTaskKey(taskKey);
     if(length!=null&&activeTouch!=TouchInteractionKind.unitConversionMachine){

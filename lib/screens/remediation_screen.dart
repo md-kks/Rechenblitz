@@ -1,4 +1,5 @@
 import '../models/length_conversion_given.dart';
+import '../models/mental_chunks_given.dart';
 import '../models/estimation_given.dart';
 import '../widgets/workbook_estimation_sheet.dart';
 import '../models/fact_family_given.dart';
@@ -80,7 +81,7 @@ class _RemediationScreenState extends State<RemediationScreen> {
         cubeNetGiven:current.cubeNetGiven,
     // This screen has no independent inverse-operation checkpoint for a
     // numerical family task. Never pretend that the operation was checked.
-    targetCompetency: FactFamilyGiven.fromTaskKey(current.sourceTaskKey)!=null||PlausibilityGiven.fromTaskKey(current.sourceTaskKey)!=null
+    targetCompetency: FactFamilyGiven.fromTaskKey(current.sourceTaskKey)!=null||PlausibilityGiven.fromTaskKey(current.sourceTaskKey)!=null||MentalChunksGiven.fromTaskKey(current.sourceTaskKey)!=null
       ? null : current.effectiveTargetCompetency,
   );
 

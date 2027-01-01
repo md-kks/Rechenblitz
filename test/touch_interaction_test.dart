@@ -5280,7 +5280,7 @@ void main() {
       );
       await tester.pump();
 
-      await tester.tap(find.byKey(const ValueKey('touch-mental-chunk-40')));
+      await _tapVisibleWorkbookControl(tester,find.byKey(const ValueKey('touch-mental-chunk-40')));
       await tester.pump();
       expect(
         find.byKey(const ValueKey('touch-mental-step-feedback')),
@@ -5293,29 +5293,29 @@ void main() {
       expect(attempts.last.stepKey, 'placeValueChunkOrder');
       expect(attempts.last.correct, isFalse);
 
-      await tester.tap(find.byKey(const ValueKey('touch-mental-chunk-200')));
+      await _tapVisibleWorkbookControl(tester,find.byKey(const ValueKey('touch-mental-chunk-200')));
       await tester.pump();
-      expect(find.text('583 + 200 = ?'), findsOneWidget);
-      await tester.tap(find.byKey(const ValueKey('touch-mental-step-783')));
+      expect(tester.widget<Text>(find.byKey(const ValueKey('touch-mental-step-equation'))).data,'583 + 200 = ?');
+      await _tapVisibleWorkbookControl(tester,find.byKey(const ValueKey('touch-mental-step-783')));
       await tester.pump();
       expect(attempts.last.stepKey, 'firstPlaceValueAddition');
       expect(attempts.last.correct, isTrue);
 
-      await tester.tap(find.byKey(const ValueKey('touch-mental-chunk-40')));
+      await _tapVisibleWorkbookControl(tester,find.byKey(const ValueKey('touch-mental-chunk-40')));
       await tester.pump();
-      expect(find.text('783 + 40 = ?'), findsOneWidget);
-      await tester.tap(find.byKey(const ValueKey('touch-mental-step-823')));
+      expect(tester.widget<Text>(find.byKey(const ValueKey('touch-mental-step-equation'))).data,'783 + 40 = ?');
+      await _tapVisibleWorkbookControl(tester,find.byKey(const ValueKey('touch-mental-step-823')));
       await tester.pump();
       expect(attempts.last.stepKey, 'nextPlaceValueAddition');
 
-      await tester.tap(find.byKey(const ValueKey('touch-mental-chunk-7')));
+      await _tapVisibleWorkbookControl(tester,find.byKey(const ValueKey('touch-mental-chunk-7')));
       await tester.pump();
       expect(
         find.byKey(const ValueKey('touch-mental-result-pad')),
         findsOneWidget,
       );
       for (final label in <String>['8', '3', '0', 'OK']) {
-        await tester.tap(find.widgetWithText(FilledButton, label));
+        await _tapVisibleWorkbookControl(tester,find.widgetWithText(FilledButton,label));
         await tester.pump();
       }
       expect(answer, 830);

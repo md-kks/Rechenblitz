@@ -1,4 +1,6 @@
 import '../models/length_conversion_given.dart';
+import '../models/mental_chunks_given.dart';
+import 'workbook_mental_path.dart';
 import '../models/estimation_given.dart';
 import 'workbook_estimation_sheet.dart';
 import '../models/rounding_given.dart';
@@ -1862,44 +1864,14 @@ class LearningVisualAid extends StatelessWidget {
   }
 
   Widget _mentalStrategyAid(BuildContext context) {
-    final parts = taskKey.split(':');
-    final a = parts.length >= 4 ? int.tryParse(parts[2]) : null;
-    final b = parts.length >= 4 ? int.tryParse(parts[3]) : null;
-    final op = parts.length >= 2 ? parts[1] : '';
-    if (a == null || b == null || (op != '+' && op != '-')) return const SizedBox.shrink();
-    var place = 1;
-    while (place * 10 <= b) {
-      place *= 10;
-    }
-    final chunk = (b ~/ place) * place;
-    final rest = b - chunk;
-    return Column(
-      key: const ValueKey('help-mental-chunks'),
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        _AidLabel(
-          title: 'Zweiten Operanden nach Stellenwerten zerlegen',
-          text: 'Rechne nicht alles auf einmal. Beginne mit dem größten Stellenwertblock und nimm den Rest erst danach.',
-        ),
-        const SizedBox(height: 12),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          children: [
-            Chip(label: Text('$a')),
-            Text(op, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900)),
-            Chip(label: Text('$chunk')),
-            const Icon(Icons.arrow_forward_rounded),
-            const Chip(label: Text('?')),
-            if (rest > 0) ...[
-              Text(op, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900)),
-              Chip(label: Text('$rest')),
-              const Icon(Icons.arrow_forward_rounded),
-              const Chip(label: Text('?')),
-            ],
-          ],
-        ),
+    final given=MentalChunksGiven.fromTaskKey(taskKey);
+    if(given==null)return const SizedBox.shrink();
+    return Column(key:const ValueKey('help-mental-chunks'),
+      crossAxisAlignment:CrossAxisAlignment.stretch,children:[
+        const _AidLabel(title:'Zweiten Operanden nach Stellenwerten zerlegen',
+          text:'Beginne mit dem größten Stellenwertblock. Rechne die Zwischenwerte selbst, bis alle Blöcke verarbeitet sind.'),
+        const SizedBox(height:8),
+        WorkbookMentalPath(given:given,showChunks:true),
       ],
     );
   }

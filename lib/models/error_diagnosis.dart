@@ -1,4 +1,5 @@
 import 'length_conversion_given.dart';
+import 'mental_chunks_given.dart';
 import 'estimation_given.dart';
 import 'rounding_given.dart';
 import 'fact_family_given.dart';
@@ -505,6 +506,15 @@ class ErrorClassifier {
         return 'Dein Ergebnis passt noch nicht zur verlangten Rundungsstelle. Die Stellen rechts davon müssen null sein.';
       }
       return 'Suche die beiden direkt benachbarten glatten Werte zur gegebenen Zahl und vergleiche ihre Abstände.';
+    }
+
+    final mental=MentalChunksGiven.fromTaskKey(taskKey);
+    if(mental!=null){
+      if(actual==mental.start)return 'Deine Zahl entspricht noch dem Startwert. Rechne die gewählten Stellenwertblöcke dazu oder weg.';
+      if(mental.chunks.length>1&&actual==(mental.subtract?mental.start-mental.chunks.first:mental.start+mental.chunks.first)){
+        return 'Deine Zahl passt zum ersten Stellenwertschritt. Prüfe, welche Blöcke danach noch offen sind.';
+      }
+      return 'Prüfe den letzten Stellenwertschritt: Rechne vom bisherigen Zwischenwert nur den noch offenen Block.';
     }
 
     final family=FactFamilyGiven.fromTaskKey(taskKey);

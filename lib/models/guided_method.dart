@@ -6017,7 +6017,6 @@ class GuidedMethodFactory {
     final choices = values.take(4).map((value) => '$value').toList()
       ..sort((x, y) => int.parse(x).compareTo(int.parse(y)));
     final addition = parts[1] == '+';
-    final firstPartial = addition ? a + chunk : a - chunk;
 
     return GuidedMethodGuide(
       methodKey: 'mental:placeChunks',
@@ -6040,15 +6039,15 @@ class GuidedMethodFactory {
         GuidedMethodStep(
           title: 'Ersten Block rechnen',
           instruction: addition
-              ? '$a + $chunk = $firstPartial.'
-              : '$a − $chunk = $firstPartial.',
+              ? '$a + $chunk = ?. Berechne den ersten Zwischenwert selbst.'
+              : '$a − $chunk = ?. Berechne den ersten Zwischenwert selbst.',
         ),
         GuidedMethodStep(
           title: 'Rest weiterrechnen',
           instruction: rest > 0
               ? addition
-                  ? 'Danach bleiben von $b noch $rest: $firstPartial + $rest = $expected.'
-                  : 'Danach bleiben von $b noch $rest: $firstPartial − $rest = $expected.'
+                  ? 'Danach bleiben von $b noch $rest. Addiere die übrigen Stellenwertblöcke nacheinander zum eigenen Zwischenwert.'
+                  : 'Danach bleiben von $b noch $rest. Ziehe die übrigen Stellenwertblöcke nacheinander vom eigenen Zwischenwert ab.'
               : 'Es bleibt kein weiterer Stellenwertblock übrig.',
         ),
       ],
