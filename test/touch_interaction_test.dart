@@ -4667,7 +4667,7 @@ void main() {
       await tester.pump();
 
       expect(
-        find.textContaining('1 Hunderter → 10 Zehner · dann 1 Zehner → 10 Einer'),
+        find.textContaining('1 Hunderter in 10 Zehner · dann 1 Zehner in 10 Einer'),
         findsOneWidget,
       );
       await tester.tap(find.byKey(const ValueKey('touch-written-digit-5')));
