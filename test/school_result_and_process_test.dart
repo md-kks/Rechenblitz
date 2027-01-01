@@ -13,6 +13,7 @@ import 'package:rechenblitz/models/teacher_assignment_result.dart';
 import 'package:rechenblitz/models/training.dart';
 import 'package:rechenblitz/services/app_controller.dart';
 import 'package:rechenblitz/widgets/learning_visual_aid.dart';
+import 'package:rechenblitz/widgets/workbook_estimation_sheet.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
@@ -352,7 +353,19 @@ void main() {
     expect(find.text('Vorgegebene Rechnung prüfen'), findsOneWidget);
 
     await pumpAid('process:plausibility:34:28:92:10');
-    expect(find.text('Überschlag'), findsOneWidget);
+    final aid=find.byKey(const ValueKey('help-plausibility-open'));
+    expect(aid,findsOneWidget);
+    final sheet=tester.widget<WorkbookEstimationSheet>(
+      find.descendant(of:aid,matching:find.byType(WorkbookEstimationSheet)),
+    );
+    expect([sheet.given.a,sheet.given.b,sheet.given.place,sheet.proposal],[34,28,10,92]);
+    expect(sheet.selectedA,isNull);
+    expect(sheet.selectedB,isNull);
+    expect(find.descendant(of:aid,matching:find.text('Gerundet: ?')),findsNWidgets(2));
+    expect(find.descendant(of:aid,matching:find.text('? + ? = ?')),findsOneWidget);
+    expect(find.descendant(of:aid,matching:find.text('Vorschlag: 92')),findsOneWidget);
+    expect(find.descendant(of:aid,matching:find.text('Überschlag: 30 + 30 ≈ 60')),findsNothing);
+    expect(find.descendant(of:aid,matching:find.text('60')),findsNothing);
 
     await pumpAid('process:representation:place:407');
     expect(find.text('Stellenwerttafel'), findsOneWidget);
