@@ -61,7 +61,7 @@ void main() {
     const width = int.fromEnvironment('DOT_GERMAN_WIDTH', defaultValue: 320);
     const percent = int.fromEnvironment('DOT_GERMAN_TEXT_PERCENT', defaultValue: 200);
     const offset = int.fromEnvironment('DOT_GERMAN_OFFSET', defaultValue: 0);
-    const limit = int.fromEnvironment('DOT_GERMAN_LIMIT', defaultValue: 832);
+    const limit = int.fromEnvironment('DOT_GERMAN_LIMIT', defaultValue: 850);
     final tasks = GermanTaskCatalog.tasks.skip(offset).take(limit).toList();
     expect(tasks, isNotEmpty);
     tester.view.physicalSize = Size(width.toDouble(), width == 320 ? 640 : 915);

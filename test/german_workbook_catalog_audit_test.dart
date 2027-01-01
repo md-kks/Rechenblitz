@@ -66,7 +66,7 @@ String layoutFamily(GermanTask task) {
 void main() {
   test('every catalog row has a well-formed answer and explicit rendering family', () {
     final tasks = GermanTaskCatalog.tasks;
-    expect(tasks, hasLength(832));
+    expect(tasks, hasLength(850));
     expect(tasks.map((task) => task.id).toSet(), hasLength(tasks.length));
     final families = <String, int>{};
     final gradeCounts = <String, int>{};
@@ -103,17 +103,17 @@ void main() {
       }
     }
     expect(gradeCounts, <String, int>{
-      'first': 188, 'second': 194, 'third': 214, 'fourth': 236,
+      'first': 188, 'second': 206, 'third': 220, 'fourth': 236,
     });
     expect(interactions,<String,int>{
-      'singleChoice':208,'listeningChoice':58,'wordOrder':120,
-      'typedText':48,'wordBuilder':134,'tokenSelection':264,
+      'singleChoice':220,'listeningChoice':58,'wordOrder':120,
+      'typedText':48,'wordBuilder':134,'tokenSelection':270,
     });
     expect(families, <String, int>{
-      'editingChoiceWorkbook': 20, 'readingChoiceWorkbook': 34, 'foundationalChoiceWorkbook': 30, 'morphologyChoiceWorkbook': 30, 'grammarChoiceWorkbook': 24, 'ruleChoiceWorkbook': 26, 'lexicalChoiceWorkbook': 44, 'listeningChoiceWorkbook': 58, 'listeningOrderWorkbook': 36, 'sequenceWorkbook': 24, 'sentenceOrderWorkbook': 24, 'alphabeticalWorkbook': 36,
+      'editingChoiceWorkbook': 20, 'readingChoiceWorkbook': 46, 'foundationalChoiceWorkbook': 30, 'morphologyChoiceWorkbook': 30, 'grammarChoiceWorkbook': 24, 'ruleChoiceWorkbook': 26, 'lexicalChoiceWorkbook': 44, 'listeningChoiceWorkbook': 58, 'listeningOrderWorkbook': 36, 'sequenceWorkbook': 24, 'sentenceOrderWorkbook': 24, 'alphabeticalWorkbook': 36,
       'writingWorkbook': 48, 'spellingBlank': 13, 'spellingTransform': 11,
       'verbGap': 36, 'pluralTransform': 12, 'basicWord': 14, 'compound': 24,
-      'inlineGrammar': 23, 'inlinePassage': 41, 'syllable': 12,
+      'inlineGrammar': 23, 'inlinePassage': 47, 'syllable': 12,
       'directSpeech': 12, 'inlineSentence': 12, 'wordFamilies': 36,
       'inlineWordClass': 36, 'inlineLetters': 12, 'sentencePair': 24, 'listeningMarking': 48, 'sourceMarking': 29, 'separateEvidence': 2, 'separateGrammar': 1,
     });

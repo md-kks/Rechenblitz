@@ -173,6 +173,18 @@ class GermanRuleChoiceWorkbook {
 
   // The distractor order is the original catalog order, not the shuffled UI.
   static const _readingDistractors=<String,List<GermanRuleChoiceError>>{
+    'g2-transfer-parcel': [GermanRuleChoiceError.detailOtherEvent, GermanRuleChoiceError.detailAbsentTime],
+    'g2-transfer-puppet': [GermanRuleChoiceError.detailWrongPerson, GermanRuleChoiceError.detailOtherPersonEvent],
+    'g2-transfer-seed-box': [GermanRuleChoiceError.detailPlace, GermanRuleChoiceError.detailPlace],
+    'g2-transfer-pottery': [GermanRuleChoiceError.detailLater, GermanRuleChoiceError.detailThing],
+    'g2-transfer-radio': [GermanRuleChoiceError.detailOtherEvent, GermanRuleChoiceError.detailAbsentTime],
+    'g2-transfer-market': [GermanRuleChoiceError.detailThing, GermanRuleChoiceError.detailThing],
+    'g2-transfer-ice-rink': [GermanRuleChoiceError.detailWrongPerson, GermanRuleChoiceError.detailOtherPersonEvent],
+    'g2-transfer-observatory': [GermanRuleChoiceError.detailPlace, GermanRuleChoiceError.detailPlace],
+    'g3-transfer-inference-spill': [GermanRuleChoiceError.inferenceConflict, GermanRuleChoiceError.inferenceUnsupported],
+    'g3-transfer-inference-bird-nest': [GermanRuleChoiceError.inferenceConflict, GermanRuleChoiceError.inferenceUnsupported],
+    'g3-transfer-inference-picnic-wind': [GermanRuleChoiceError.inferenceConflict, GermanRuleChoiceError.inferenceUnsupported],
+    'g3-transfer-inference-frozen-pond': [GermanRuleChoiceError.inferenceConflict, GermanRuleChoiceError.inferenceUnsupported],
     'g1-sentence-understand-cat': [GermanRuleChoiceError.detailPlace,GermanRuleChoiceError.detailPlace],
     'g1-sentence-understand-lina': [GermanRuleChoiceError.detailPlace,GermanRuleChoiceError.detailPlace],
     'g1-sentence-understand-tom': [GermanRuleChoiceError.detailThing,GermanRuleChoiceError.detailThing],
