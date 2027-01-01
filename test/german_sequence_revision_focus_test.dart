@@ -30,7 +30,8 @@ Future<void> reveal(WidgetTester tester, Finder finder) async {
     final position=tester.state<ScrollableState>(find.byType(Scrollable).first).position;
     position.jumpTo(position.minScrollExtent);
     await tester.pumpAndSettle();
-    if(finder.evaluate().isEmpty)await tester.scrollUntilVisible(finder,100,scrollable:find.byType(Scrollable).first);
+    if(finder.evaluate().isEmpty)await tester.scrollUntilVisible(finder,240,
+        maxScrolls:120,scrollable:find.byType(Scrollable).first);
   }
   await tester.ensureVisible(finder);await tester.pumpAndSettle();
 }
@@ -174,6 +175,10 @@ void main(){
     expect(find.text(firstHint),findsOneWidget);
     await tap(tester,option(first.choices[2]));
     expect(draft?.currentRuleChoiceAnswer,first.choices[2]);
+    expect(draft?.incorrectAttempts,2);
+    expect(GermanRuleChoiceWorkbook.classify(first,first.choices[2]),GermanRuleChoiceError.revisionFragments);
+    await reveal(tester,find.text('Noch nicht. Deine Wahl besteht nur aus Stichwörtern statt vollständigen Sätzen.'));
+    expect(find.text('Noch nicht. Deine Wahl besteht nur aus Stichwörtern statt vollständigen Sätzen.'),findsOneWidget);
     final secondHint=GermanRuleChoiceWorkbook.guidance(GermanRuleChoiceError.revisionFragments)!.$3;
     await reveal(tester,find.text(secondHint));
     final paragraph=tester.renderObject<RenderParagraph>(find.text(secondHint));
