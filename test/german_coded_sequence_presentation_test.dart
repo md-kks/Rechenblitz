@@ -165,6 +165,8 @@ void main(){
     expect(spoken.single,isNot(contains('1 Erde')));
     await tap(tester,option('C – A – D – B'));
     await tap(tester,option(library.choices[1]));
+    await reveal(tester,find.text(GermanAnswerFeedback.retry));
+    expect(find.text(GermanAnswerFeedback.retry),findsOneWidget);
     expect(find.text('Denkhinweis'),findsNothing);
     await tap(tester,option(library.acceptedAnswers.single));
     await tap(tester,option(independent.acceptedAnswers.single));
