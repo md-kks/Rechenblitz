@@ -48,6 +48,12 @@ void main(){
    }
    expect(BodyPropertyGiven.fromTaskKey('body:cube-net:faces'),isNull);
    expect(BodyPropertyGiven.fromTaskKey('volume:3:2:4'),isNull);
+   expect(BodyPropertyGiven('Kugel','Ecken').prompt,'Wie viele Ecken hat eine Kugel?');
+   expect(BodyPropertyGiven('Pyramide','Flächen').prompt,'Wie viele Flächen hat eine Pyramide?');
+   expect(BodyPropertyGiven('Würfel','Ecken').markedLabel(1),'1 Ecke markiert');
+   expect(BodyPropertyGiven('Würfel','Ecken').markedLabel(2),'2 Ecken markiert');
+   expect(BodyPropertyGiven('Zylinder','Kanten').markedLabel(1),'1 Kante markiert');
+   expect(BodyPropertyGiven('Kegel','Flächen').markedLabel(1),'1 Fläche markiert');
    for(final name in ['Würfel','Quader']){
      final corners=WorkbookBodyGeometry.cornerPoints(name,const Size(250,190));
      final width=(corners[1]-corners[0]).distance,height=(corners[3]-corners[0]).distance;
@@ -142,7 +148,10 @@ void main(){
      }
      Future<void> mark(int i)=>tap(find.byKey(ValueKey('touch-body-feature-$i')));
      final submit=find.byKey(const ValueKey('touch-body-submit'));
-     if(none)await tap(find.byKey(const ValueKey('touch-body-none')));else await mark(0);
+     if(none)await tap(find.byKey(const ValueKey('touch-body-none')));else {
+       await mark(0);
+       expect(find.text('1 Ecke markiert'),findsOneWidget);
+     }
      await tap(submit);
      tester.state<ScrollableState>(list).position.jumpTo(0);await tester.pumpAndSettle();
      final feedback=find.textContaining(message);

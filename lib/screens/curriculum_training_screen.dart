@@ -267,7 +267,7 @@ class _CurriculumTrainingScreenState extends State<CurriculumTrainingScreen>
       if (resumeResolvedTask) {
         unawaited(_continueResolvedSession());
       } else {
-        unawaited(widget.controller.speak(EstimationGiven.openPrompt(current.key,current.prompt)));
+        unawaited(widget.controller.speak(BodyPropertyGiven.openPrompt(current.key,EstimationGiven.openPrompt(current.key,current.prompt))));
       }
     });
     if (widget.timeLimit != null) {
@@ -390,7 +390,7 @@ class _CurriculumTrainingScreenState extends State<CurriculumTrainingScreen>
       feedback = '';
     });
     await _persistSession();
-    unawaited(widget.controller.speak(EstimationGiven.openPrompt(current.key,current.prompt)));
+    unawaited(widget.controller.speak(BodyPropertyGiven.openPrompt(current.key,EstimationGiven.openPrompt(current.key,current.prompt))));
   }
 
   void _showManualHelp() {
@@ -805,7 +805,7 @@ class _CurriculumTrainingScreenState extends State<CurriculumTrainingScreen>
     });
     await _persistSession();
     WidgetsBinding.instance.addPostFrameCallback(
-      (_) => widget.controller.speak(EstimationGiven.openPrompt(current.key,current.prompt)),
+      (_) => widget.controller.speak(BodyPropertyGiven.openPrompt(current.key,EstimationGiven.openPrompt(current.key,current.prompt))),
     );
   }
 
@@ -1007,7 +1007,7 @@ class _CurriculumTrainingScreenState extends State<CurriculumTrainingScreen>
                   children: [
                     Expanded(
                       child: WorkbookTaskPrompt(
-                        prompt: GeometryCandidate.clarifyPrompt(current.key,EstimationGiven.openPrompt(current.key,current.prompt)),
+                        prompt: GeometryCandidate.clarifyPrompt(current.key,BodyPropertyGiven.openPrompt(current.key,EstimationGiven.openPrompt(current.key,current.prompt))),
                         shortStyle: TextStyle(
                           fontSize: promptFontSize,
                           height: 1.3,
@@ -1018,7 +1018,7 @@ class _CurriculumTrainingScreenState extends State<CurriculumTrainingScreen>
                     IconButton(
                       tooltip: 'Aufgabe vorlesen',
                       onPressed: () =>
-                          widget.controller.speakOnDemand(EstimationGiven.openPrompt(current.key,current.prompt)),
+                          widget.controller.speakOnDemand(BodyPropertyGiven.openPrompt(current.key,EstimationGiven.openPrompt(current.key,current.prompt))),
                       icon: const Icon(Icons.volume_up_outlined),
                     ),
                   ],

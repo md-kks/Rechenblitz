@@ -434,7 +434,7 @@ class WorkbookBodyProperty extends StatelessWidget{
               left:positions[i].dx-diameter(i)/2,top:positions[i].dy-diameter(i)/2,
               width:diameter(i),height:diameter(i),
               child:Semantics(button:true,selected:selected.contains(i),
-                label:'${given.property} ${i+1}',child:GestureDetector(
+                label:'${given.singular} ${i+1}',child:GestureDetector(
                   key:ValueKey('touch-body-feature-$i'),behavior:HitTestBehavior.opaque,
                   onTap:onToggle==null?null:()=>onToggle!(i),child:const SizedBox.expand()))),
           ]),
