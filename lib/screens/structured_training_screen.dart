@@ -772,7 +772,8 @@ class _StructuredTrainingScreenState extends State<StructuredTrainingScreen>
                     if (!(_checkpointsComplete&&useTouchInput&&(_touchInteraction?.kind==TouchInteractionKind.equalGroupsBuilder||_touchInteraction?.kind==TouchInteractionKind.divisionGroupsBuilder))) ...[
                       SizedBox(height:visualGap),WorkbookDoubleHalf(given:pair,showFields:_checkpointsComplete),
                     ],
-                  if (StoryDifferenceGiven.fromTaskKey(current.key) case final comparison?) ...[
+                  if (StoryDifferenceGiven.fromTaskKey(current.key) case final comparison?)
+                    if(!(_checkpointsComplete&&useTouchInput&&_touchInteraction?.kind==TouchInteractionKind.storyDifferenceGap)) ...[
                     SizedBox(height:visualGap),WorkbookStoryDifference(key:const ValueKey('workbook-given-story-difference'),given:comparison),
                   ],
                   if (FactFamilyGiven.fromTaskKey(current.key) case final family?)

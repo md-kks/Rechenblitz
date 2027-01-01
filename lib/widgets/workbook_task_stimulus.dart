@@ -96,7 +96,7 @@ class WorkbookTaskStimulus {
     final basic=arithmeticMode!=null&&BasicGroupsGiven.supportsMode(arithmeticMode)?BasicGroupsGiven.fromTaskKey(taskKey):null;
     if(basic!=null&&activeTouch!=TouchInteractionKind.equalGroupsBuilder&&activeTouch!=TouchInteractionKind.divisionGroupsBuilder)return WorkbookBasicGroups(key:const ValueKey('workbook-given-basic-groups'),given:basic);
     final comparison=StoryDifferenceGiven.fromTaskKey(taskKey);
-    if(comparison!=null)return WorkbookStoryDifference(key:const ValueKey('workbook-given-story-difference'),given:comparison);
+    if(comparison!=null&&activeTouch!=TouchInteractionKind.storyDifferenceGap)return WorkbookStoryDifference(key:const ValueKey('workbook-given-story-difference'),given:comparison);
     if (retainedFieldsOnly) return null;
     final cuboid=VolumeCuboidGiven.fromTaskKey(taskKey);
     if(cuboid!=null&&activeTouch!=TouchInteractionKind.volumeLayerBuilder){

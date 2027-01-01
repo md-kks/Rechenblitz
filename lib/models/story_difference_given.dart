@@ -17,6 +17,7 @@ class StoryDifferenceGiven{
   String answerHint(int actual){
     if(actual==first+second)return 'Du hast $actual gewählt. Das ist die gemeinsame Menge beider Klassen. Gesucht ist nur der Unterschied.';
     if(actual==first||actual==second)return 'Du hast $actual gewählt. Das ist eine gegebene Menge. Vergleiche beide Mengen und bestimme den Unterschied.';
+    if((actual-(first-second)).abs()==1)return 'Du hast $actual gewählt. Prüfe den Abstand noch einmal: Zähle jeden Schritt genau einmal.';
     return 'Du hast $actual gewählt. Vergleiche die beiden Mengen am gemeinsamen Start. Wie viel fehlt der kürzeren bis zur längeren?';
   }
 }
