@@ -1,3 +1,5 @@
+import '../models/story_reverse_given.dart';
+import '../widgets/workbook_story_reverse.dart';
 import '../models/story_difference_given.dart';
 import '../widgets/workbook_story_difference.dart';
 import '../models/length_conversion_given.dart';
@@ -690,7 +692,7 @@ class _CurriculumTrainingScreenState extends State<CurriculumTrainingScreen>
     await _persistSession();
   }
 
-  Future<void> _answer(int answer, {int? fractionPartSize, int? fractionMarkedCount,int? measureChoice,int? measureMarkedCount,int? relativePercent,Set<int>? diceIndexes,bool? diceNone,Set<int>? bodyIndexes,bool? bodyNone,int? strategyJump,int? volumeLayers,int? volumeNumber,String? lengthRelation,int? lengthNumber,int? estimationA,int? estimationB,int? estimationChoice}) async {
+  Future<void> _answer(int answer, {int? fractionPartSize, int? fractionMarkedCount,int? measureChoice,int? measureMarkedCount,int? relativePercent,Set<int>? diceIndexes,bool? diceNone,Set<int>? bodyIndexes,bool? bodyNone,int? strategyJump,int? volumeLayers,int? volumeNumber,String? lengthRelation,int? lengthNumber,int? estimationA,int? estimationB,int? estimationChoice,bool? familyOperationCorrect,int? familyNumber}) async {
     if (locked || finishing || !_checkpointsComplete) return;
     final response = responseTimer.elapsed();
     final diagnosedPattern = answer == current.answer
@@ -746,6 +748,7 @@ class _CurriculumTrainingScreenState extends State<CurriculumTrainingScreen>
                     observedDiceIndexes:diceIndexes,observedDiceNone:diceNone,
                     observedBodyIndexes:bodyIndexes,observedBodyNone:bodyNone,
                     observedStrategyJump:strategyJump,strategyChoices:current.choices,
+                    observedFamilyOperationCorrect:familyOperationCorrect,observedFamilyNumber:familyNumber,
                     observedVolumeLayers:volumeLayers,observedVolumeNumber:volumeNumber,
                     relativeFrequencyChoices:current.choices,
                     probabilityBagChoices:current.choices,
@@ -1097,6 +1100,10 @@ class _CurriculumTrainingScreenState extends State<CurriculumTrainingScreen>
                   if (!(_checkpointsComplete&&useTouchInput&&_touchInteraction?.kind==TouchInteractionKind.estimationRounding)) ...[
                     SizedBox(height:visualGap),WorkbookEstimationSheet(given:estimation,proposal:PlausibilityGiven.fromTaskKey(current.key)?.candidate),
                   ],
+                  if(StoryReverseGiven.fromTaskKey(current.key) case final reverse?)
+                    if(!(_checkpointsComplete&&useTouchInput&&_touchInteraction?.kind==TouchInteractionKind.inverseFamilyMachine)) ...[
+                      SizedBox(height:visualGap),WorkbookStoryReverse(key:const ValueKey('workbook-given-story-reverse'),given:reverse),
+                    ],
                 if(StoryDifferenceGiven.fromTaskKey(current.key) case final comparison?)
                   if(!(_checkpointsComplete&&useTouchInput&&_touchInteraction?.kind==TouchInteractionKind.storyDifferenceGap)) ...[
                   SizedBox(height:visualGap),WorkbookStoryDifference(key:const ValueKey('workbook-given-story-difference'),given:comparison),
@@ -1198,7 +1205,7 @@ class _CurriculumTrainingScreenState extends State<CurriculumTrainingScreen>
                   bagGivensVisible:ProbabilityBagGiven.fromTaskKey(current.key)!=null,
                   experimentGivensVisible:ExperimentComparisonGiven.fromTaskKey(current.key)!=null,
                   estimationGivensVisible:EstimationGiven.forRoundingTask(current.key)!=null,
-                  tenBridgeGivenVisible:StoryDifferenceGiven.fromTaskKey(current.key)!=null||(TenBridgeGiven.supportsMode(_generationMode)&&(TenBridgeGiven.fromTaskKey(current.key)!=null||DirectHundredGiven.fromTaskKey(current.key)!=null))||(BasicGroupsGiven.supportsMode(_generationMode)&&BasicGroupsGiven.fromTaskKey(current.key)!=null&&_touchInteraction?.kind!=TouchInteractionKind.equalGroupsBuilder),
+                  tenBridgeGivenVisible:StoryReverseGiven.fromTaskKey(current.key)!=null||StoryDifferenceGiven.fromTaskKey(current.key)!=null||(TenBridgeGiven.supportsMode(_generationMode)&&(TenBridgeGiven.fromTaskKey(current.key)!=null||DirectHundredGiven.fromTaskKey(current.key)!=null))||(BasicGroupsGiven.supportsMode(_generationMode)&&BasicGroupsGiven.fromTaskKey(current.key)!=null&&_touchInteraction?.kind!=TouchInteractionKind.equalGroupsBuilder),
                 onStepAttempt: (step, correct) {
                   return widget.controller.recordGuidedStepAttempt(
                     mode: _generationMode,
@@ -1258,6 +1265,7 @@ class _CurriculumTrainingScreenState extends State<CurriculumTrainingScreen>
                   onStrategyJumpAnswer:(answer,jump)=>_answer(answer,strategyJump:jump),
                   onVolumeAnswer:(answer,layers,number)=>_answer(answer,volumeLayers:layers,volumeNumber:number),
                   onLengthConversionAnswer:(answer,relation,number)=>_answer(answer,lengthRelation:relation,lengthNumber:number),
+                  onFactFamilyAnswer:StoryReverseGiven.fromTaskKey(current.key)!=null?(answer,operationCorrect,number)=>_answer(answer,familyOperationCorrect:operationCorrect,familyNumber:number):null,
                   onEstimationAnswer:(answer,a,b,choice)=>_answer(answer,estimationA:a,estimationB:b,estimationChoice:choice),
                 ),
                 const SizedBox(height: 6),
@@ -1323,6 +1331,7 @@ class _CurriculumTrainingScreenState extends State<CurriculumTrainingScreen>
                   onStrategyJumpAnswer:(answer,jump)=>_answer(answer,strategyJump:jump),
                   onVolumeAnswer:(answer,layers,number)=>_answer(answer,volumeLayers:layers,volumeNumber:number),
                   onLengthConversionAnswer:(answer,relation,number)=>_answer(answer,lengthRelation:relation,lengthNumber:number),
+                  onFactFamilyAnswer:StoryReverseGiven.fromTaskKey(current.key)!=null?(answer,operationCorrect,number)=>_answer(answer,familyOperationCorrect:operationCorrect,familyNumber:number):null,
                   onEstimationAnswer:(answer,a,b,choice)=>_answer(answer,estimationA:a,estimationB:b,estimationChoice:choice),
                   ),
                   const SizedBox(height: 6),

@@ -1,3 +1,5 @@
+import '../models/story_reverse_given.dart';
+import '../widgets/workbook_story_reverse.dart';
 import '../models/story_difference_given.dart';
 import '../widgets/workbook_story_difference.dart';
 import '../models/length_conversion_given.dart';
@@ -772,6 +774,10 @@ class _StructuredTrainingScreenState extends State<StructuredTrainingScreen>
                     if (!(_checkpointsComplete&&useTouchInput&&(_touchInteraction?.kind==TouchInteractionKind.equalGroupsBuilder||_touchInteraction?.kind==TouchInteractionKind.divisionGroupsBuilder))) ...[
                       SizedBox(height:visualGap),WorkbookDoubleHalf(given:pair,showFields:_checkpointsComplete),
                     ],
+                  if(StoryReverseGiven.fromTaskKey(current.key) case final reverse?)
+                    if(!(_checkpointsComplete&&useTouchInput&&_touchInteraction?.kind==TouchInteractionKind.inverseFamilyMachine)) ...[
+                      SizedBox(height:visualGap),WorkbookStoryReverse(key:const ValueKey('workbook-given-story-reverse'),given:reverse),
+                    ],
                   if (StoryDifferenceGiven.fromTaskKey(current.key) case final comparison?)
                     if(!(_checkpointsComplete&&useTouchInput&&_touchInteraction?.kind==TouchInteractionKind.storyDifferenceGap)) ...[
                     SizedBox(height:visualGap),WorkbookStoryDifference(key:const ValueKey('workbook-given-story-difference'),given:comparison),
@@ -839,7 +845,7 @@ class _StructuredTrainingScreenState extends State<StructuredTrainingScreen>
                   taskKey: current.key,
                   expected: current.answer,
                   moneyGivensVisible: MoneyGiven.fromTaskKey(current.key) != null,
-                  tenBridgeGivenVisible:StoryDifferenceGiven.fromTaskKey(current.key)!=null,
+                  tenBridgeGivenVisible:StoryReverseGiven.fromTaskKey(current.key)!=null||StoryDifferenceGiven.fromTaskKey(current.key)!=null,
                   onStepAttempt: (step, correct) =>
                       widget.controller.recordGuidedStepAttempt(
                         mode: widget.mode,

@@ -11,6 +11,8 @@ import '../models/ten_bridge_given.dart';
 import '../models/direct_hundred_given.dart';
 import '../models/basic_groups_given.dart';
 import '../models/story_difference_given.dart';
+import '../models/story_reverse_given.dart';
+import 'workbook_story_reverse.dart';
 import 'workbook_story_difference.dart';
 import 'workbook_basic_groups.dart';
 import 'workbook_direct_hundred.dart';
@@ -104,7 +106,8 @@ class LearningVisualAid extends StatelessWidget {
         methodKey: methodKey,
       );
     }
-    if (StoryDifferenceGiven.fromTaskKey(taskKey)!=null ||
+    if (StoryReverseGiven.fromTaskKey(taskKey)!=null ||
+        StoryDifferenceGiven.fromTaskKey(taskKey)!=null ||
         BasicGroupsGiven.fromTaskKey(taskKey)!=null ||
         DirectHundredGiven.fromTaskKey(taskKey)!=null ||
         TenBridgeGiven.fromTaskKey(taskKey)!=null ||
@@ -280,7 +283,13 @@ class LearningVisualAid extends StatelessWidget {
     final plain=DirectHundredGiven.fromTaskKey(taskKey);
     final basic=BasicGroupsGiven.fromTaskKey(taskKey);
     final comparison=StoryDifferenceGiven.fromTaskKey(taskKey);
-    final extendedChild = comparison!=null
+    final reverse=StoryReverseGiven.fromTaskKey(taskKey);
+    final extendedChild = reverse!=null
+        ? Column(key:const ValueKey('help-story-reverse'),crossAxisAlignment:CrossAxisAlignment.stretch,children:[
+            const _AidLabel(title:'Rückwärts denken',text:'Bekannt sind die verschenkten und die übrigen Sticker. Gesucht ist die Menge davor.'),
+            const SizedBox(height:8),WorkbookStoryReverse(given:reverse,showGivens:!tenBridgeGivenVisible,showHelp:true),
+          ])
+        : comparison!=null
         ? Column(key:const ValueKey('help-story-difference'),crossAxisAlignment:CrossAxisAlignment.stretch,children:[
             const _AidLabel(title:'Mengen vergleichen',text:'Beide Klassen haben gesammelt. Gesucht ist nur der Unterschied, nicht die Gesamtmenge.'),
             const SizedBox(height:8),WorkbookStoryDifference(given:comparison,showGivens:!tenBridgeGivenVisible,showHelp:true),

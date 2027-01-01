@@ -1,3 +1,5 @@
+import '../models/story_reverse_given.dart';
+import 'workbook_story_reverse.dart';
 import '../models/story_difference_given.dart';
 import 'workbook_story_difference.dart';
 import '../models/length_conversion_given.dart';
@@ -1107,6 +1109,7 @@ class _TouchAnswerInteractionState extends State<TouchAnswerInteraction> {
     final operationCorrect = skipOperation || selectedInverseOperation == 1;
     final expected = widget.plan.expectedAnswer ?? start;
     final family=FactFamilyGiven.fromTaskKey(widget.plan.taskKey);
+    final reverse=StoryReverseGiven.fromTaskKey(widget.plan.taskKey);
 
     Widget valueChip(String label, {Key? key}) => Container(
           key: key,
@@ -1128,7 +1131,9 @@ class _TouchAnswerInteractionState extends State<TouchAnswerInteraction> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if(family!=null)
+        if(reverse!=null)
+          WorkbookStoryReverse(key:const ValueKey('touch-family-forward'),given:reverse)
+        else if(family!=null)
           WorkbookFactFamily(key:const ValueKey('touch-family-forward'),given:family)
         else ...[
         const Text(
@@ -1216,7 +1221,7 @@ class _TouchAnswerInteractionState extends State<TouchAnswerInteraction> {
                 : (value) {
                     final answer=operationCorrect?value:_wrongAnswer(value,expected);
                     final callback=widget.onFactFamilyAnswer;
-                    if(callback!=null&&family!=null)callback(answer,operationCorrect,value);
+                    if(callback!=null&&(family!=null||reverse!=null))callback(answer,operationCorrect,value);
                     else widget.onAnswer(answer);
                   },
           ),

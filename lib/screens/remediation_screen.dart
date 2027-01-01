@@ -1,3 +1,4 @@
+import '../widgets/workbook_story_reverse.dart';
 import '../widgets/workbook_story_difference.dart';
 import '../models/length_conversion_given.dart';
 import '../models/multiplicative_parts_given.dart';
@@ -482,7 +483,7 @@ class _RemediationScreenState extends State<RemediationScreen> {
                 expected: current.answer,
                 methodKey: _guide.methodKey,
                 moneyGivensVisible: stimulus is WorkbookMoneyGivens,
-                tenBridgeGivenVisible:stimulus is WorkbookTenBridge||stimulus is WorkbookDirectHundred||stimulus is WorkbookBasicGroups||stimulus is WorkbookStoryDifference||(useTouchInput&&_touchInteraction?.kind==TouchInteractionKind.storyDifferenceGap),
+                tenBridgeGivenVisible:stimulus is WorkbookTenBridge||stimulus is WorkbookDirectHundred||stimulus is WorkbookBasicGroups||stimulus is WorkbookStoryDifference||stimulus is WorkbookStoryReverse||(useTouchInput&&(_touchInteraction?.kind==TouchInteractionKind.storyDifferenceGap||(_touchInteraction?.kind==TouchInteractionKind.inverseFamilyMachine&&current.sourceTaskKey.startsWith('story:transfer:reverse:')))),
                 estimationGivensVisible:EstimationGiven.forRoundingTask(current.sourceTaskKey)!=null &&
                   (stimulus is WorkbookEstimationSheet||(useTouchInput&&_touchInteraction?.kind==TouchInteractionKind.estimationRounding)),
                 experimentGivensVisible:ExperimentComparisonGiven.fromTaskKey(current.sourceTaskKey)!=null &&

@@ -8,6 +8,7 @@ import 'ten_bridge_given.dart';
 import 'direct_hundred_given.dart';
 import 'basic_groups_given.dart';
 import 'story_difference_given.dart';
+import 'story_reverse_given.dart';
 import 'german_number_words.dart';
 import 'learning_methods.dart';
 import 'math_fact.dart';
@@ -3449,6 +3450,13 @@ class GuidedMethodFactory {
   }
 
   static GuidedMethodGuide _wordProblem(String key) {
+    final reverse=StoryReverseGiven.fromTaskKey(key);
+    if(reverse!=null)return GuidedMethodGuide(methodKey:'wordProblem:meaning',methodLabel:'Rückwärts denken',nudge:'Gesucht ist die Menge vor dem Verschenken, nicht die Menge danach.',steps:[
+      const GuidedMethodStep(title:'Veränderung erkennen',instruction:'Was ist in der Geschichte passiert? Was ist danach noch da?'),
+      const GuidedMethodStep(title:'Rückwärts rechnen',instruction:'Mache die Veränderung rückgängig.',question:'Welche Rechenart macht das Weggeben rückgängig?',choices:['Plus (+)','Minus (−)'],correctChoice:0,evidenceKey:'storyOperation',evidenceCompetency:MicroCompetencyId.wordProblemOperation),
+      GuidedMethodStep(title:'Eigene Probe',instruction:'Setze deine Anfangsmenge ein. Bleiben nach den ${reverse.removed} verschenkten Stickern wirklich ${reverse.rest} übrig?'),
+    ]);
+
     final comparison=StoryDifferenceGiven.fromTaskKey(key);
     if(comparison!=null)return GuidedMethodGuide(methodKey:'wordProblem:meaning',methodLabel:'Mengen vergleichen',
       nudge:'Vergleiche die beiden Mengen. Wird die gemeinsame Menge oder der Unterschied gesucht?',steps:[

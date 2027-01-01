@@ -6,6 +6,7 @@ import 'ten_bridge_given.dart';
 import 'direct_hundred_given.dart';
 import 'basic_groups_given.dart';
 import 'story_difference_given.dart';
+import 'story_reverse_given.dart';
 import 'estimation_given.dart';
 import 'rounding_given.dart';
 import 'fact_family_given.dart';
@@ -428,6 +429,8 @@ class ErrorClassifier {
   }) {
     if (actual == expected) return null;
     final parts = taskKey.split(':');
+    final reverse=StoryReverseGiven.fromTaskKey(taskKey);
+    if(reverse!=null&&mode==TrainingMode.wordProblems)return reverse.answerHint(observedFamilyNumber??actual,operationCorrect:observedFamilyOperationCorrect);
     final comparison=StoryDifferenceGiven.fromTaskKey(taskKey);
     if(comparison!=null&&mode==TrainingMode.wordProblems&&expected==comparison.first-comparison.second)return comparison.answerHint(actual);
     final basic=BasicGroupsGiven.fromTaskKey(taskKey);
