@@ -196,7 +196,12 @@ class GermanAnswerFeedback {
     if (task.acceptedAnswers.isEmpty) return null;
     switch (task.interaction) {
       case GermanTaskInteraction.singleChoice:
-        if (GermanRuleChoiceWorkbook.classify(task, answer) != null) {
+        final ruleError = GermanRuleChoiceWorkbook.classify(task, answer);
+        if (ruleError == GermanRuleChoiceError.inferenceConflict ||
+            ruleError == GermanRuleChoiceError.inferenceUnsupported) {
+          return GermanMistakeKind.readingInferenceEvidence;
+        }
+        if (ruleError != null) {
           if (task.competencyId == GermanCompetencyId.spellingStrategies) return GermanMistakeKind.spelling;
           if (task.competencyId == GermanCompetencyId.alphabeticalOrder ||
               GermanRuleChoiceWorkbook.isDictionaryOrder(task) ||

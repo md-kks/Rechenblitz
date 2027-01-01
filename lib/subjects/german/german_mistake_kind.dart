@@ -20,6 +20,7 @@ enum GermanMistakeKind {
   directSpeechPunctuation,
   sentenceConnection,
   textRevision,
+  readingInferenceEvidence,
 }
 
 extension GermanMistakeKindLabels on GermanMistakeKind {
@@ -47,6 +48,7 @@ extension GermanMistakeKindLabels on GermanMistakeKind {
       'Zeichensetzung der wörtlichen Rede',
     GermanMistakeKind.sentenceConnection => 'Sätze richtig verbinden',
     GermanMistakeKind.textRevision => 'Text gezielt überarbeiten',
+    GermanMistakeKind.readingInferenceEvidence => 'Schlussfolgerung mit Texthinweisen begründen',
   };
 
   String get tip => switch (this) {
@@ -92,5 +94,7 @@ extension GermanMistakeKindLabels on GermanMistakeKind {
       'Prüfe Verbindungswort, Satzstellung und Komma in drei getrennten Schritten.',
     GermanMistakeKind.textRevision =>
       'Ändere nur das verlangte Problem: Wiederholung, Wortwahl oder Reihenfolge.',
+    GermanMistakeKind.readingInferenceEvidence =>
+      'Finde mehrere Hinweise im Text und prüfe, ob sie gemeinsam deine Vermutung stützen.',
   };
 }
