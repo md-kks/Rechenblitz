@@ -14,6 +14,8 @@ class GermanMistakeFocusPattern {
     required this.evidenceTaskIds,
     required this.cleanEvidenceCount,
     required this.guidedEvidenceCount,
+    this.guidedTaskIds = const <String>{},
+    this.scaffoldExposureTaskIds = const <String>{},
   });
 
   final GermanMistakeKind kind;
@@ -23,6 +25,8 @@ class GermanMistakeFocusPattern {
   final Set<String> evidenceTaskIds;
   final int cleanEvidenceCount;
   final int guidedEvidenceCount;
+  final Set<String> guidedTaskIds;
+  final Set<String> scaffoldExposureTaskIds;
 
   bool get needsGuidedPractice =>
       cleanEvidenceCount == 0 && guidedEvidenceCount == 0;
@@ -36,10 +40,30 @@ class GermanMistakeFocus {
 
   bool get isEmpty => patterns.isEmpty;
 
+  // Several literal-detail marking tasks intentionally reuse a passage from
+  // a choice task. A different ID is not a fresh passage in that case.
+  static bool isFreshFor(GermanMistakeFocusPattern pattern, GermanTask task) {
+    if (pattern.evidenceTaskIds.contains(task.id)) return false;
+    if (pattern.kind != GermanMistakeKind.readingDetailEvidence) return true;
+    final priorIds = <String>{
+      ...pattern.evidenceTaskIds,
+      if (task.interaction == GermanTaskInteraction.singleChoice)
+        ...pattern.scaffoldExposureTaskIds,
+    };
+    return !priorIds.any((id) => GermanTaskCatalog.byId(id)?.prompt == task.prompt);
+  }
+
+  static GermanCompetencyId? readingEvidenceCompetency(GermanMistakeKind kind) =>
+      switch(kind) {
+        GermanMistakeKind.readingInferenceEvidence => GermanCompetencyId.readingInference,
+        GermanMistakeKind.readingDetailEvidence => GermanCompetencyId.textInformation,
+        _ => null,
+      };
+
   bool isGuidedPriority(GermanTask task) {
     for (final pattern in patterns) {
       if (!pattern.needsGuidedPractice) continue;
-      if (pattern.evidenceTaskIds.contains(task.id)) continue;
+      if (!isFreshFor(pattern, task)) continue;
       final matches =
           task.competencyId == pattern.competencyId ||
           _relatedCompetencies(pattern.kind).contains(task.competencyId);
@@ -77,7 +101,9 @@ class GermanMistakeFocus {
       if (_preferredInteraction(pattern.kind, task)) score += 10;
       // A recurring pattern should be checked with fresh evidence rather than
       // by serving the exact task whose answer may now be memorised.
-      if (pattern.evidenceTaskIds.contains(task.id)) score -= 80;
+      if (!isFreshFor(pattern, task)) {
+        score -= pattern.kind == GermanMistakeKind.readingDetailEvidence ? 160 : 80;
+      }
       if (score > best) best = score;
     }
     return best;
@@ -93,8 +119,9 @@ class GermanMistakeFocus {
         GermanMistakeKind.directSpeechPunctuation =>
           task.interaction == GermanTaskInteraction.tokenSelection ||
               task.interaction == GermanTaskInteraction.wordBuilder,
-        GermanMistakeKind.readingInferenceEvidence =>
-          task.competencyId == GermanCompetencyId.readingInference &&
+        GermanMistakeKind.readingInferenceEvidence ||
+        GermanMistakeKind.readingDetailEvidence =>
+          task.competencyId == readingEvidenceCompetency(kind) &&
               task.interaction == GermanTaskInteraction.tokenSelection &&
               !task.requiresSpeech,
         GermanMistakeKind.textRevision =>
@@ -118,8 +145,9 @@ class GermanMistakeFocus {
     GermanMistakeKind kind,
     GermanTask task,
   ) => switch (kind) {
-    GermanMistakeKind.readingInferenceEvidence =>
-      task.competencyId == GermanCompetencyId.readingInference &&
+    GermanMistakeKind.readingInferenceEvidence ||
+    GermanMistakeKind.readingDetailEvidence =>
+      task.competencyId == readingEvidenceCompetency(kind) &&
           task.interaction == GermanTaskInteraction.singleChoice &&
           !task.requiresSpeech,
     GermanMistakeKind.capitalization ||
@@ -200,7 +228,8 @@ class GermanMistakeFocus {
           GermanCompetencyId.sentenceConnections,
           GermanCompetencyId.textRevision,
         },
-        GermanMistakeKind.readingInferenceEvidence => const <GermanCompetencyId>{},
+        GermanMistakeKind.readingInferenceEvidence ||
+        GermanMistakeKind.readingDetailEvidence => const <GermanCompetencyId>{},
         GermanMistakeKind.wordRecognition => <GermanCompetencyId>{
           GermanCompetencyId.wordRecognition,
         },
@@ -294,10 +323,11 @@ class GermanMistakeFocusAnalyzer {
         final kind = result.firstMistakeKind;
         // Reading with read-aloud support cannot diagnose independent decoding.
         if (kind == null || result.usedReadAloud) continue;
-        if (kind == GermanMistakeKind.readingInferenceEvidence) {
+        final readingCompetency = GermanMistakeFocus.readingEvidenceCompetency(kind);
+        if (readingCompetency != null) {
           final task = GermanTaskCatalog.byId(result.taskId);
           if (task == null || task.requiresSpeech ||
-              task.competencyId != GermanCompetencyId.readingInference ||
+              task.competencyId != readingCompetency ||
               result.competencyId != task.competencyId ||
               task.interaction != GermanTaskInteraction.singleChoice ||
               result.incorrectAttempts == 0) continue;
@@ -306,6 +336,9 @@ class GermanMistakeFocusAnalyzer {
         final stat = stats.putIfAbsent(key, _MistakeStats.new);
         stat.count += 1;
         stat.taskIds.add(result.taskId);
+        if (stat.firstAt == null || session.finishedAt.isBefore(stat.firstAt!)) {
+          stat.firstAt = session.finishedAt;
+        }
         if (stat.latestAt == null ||
             session.finishedAt.isAfter(stat.latestAt!)) {
           stat.latestAt = session.finishedAt;
@@ -330,6 +363,28 @@ class GermanMistakeFocusAnalyzer {
       final cleanTaskIds = <String>{};
       final guidedTaskIds = <String>{};
       final related = GermanMistakeFocus._relatedCompetencies(entry.key.kind);
+      final scaffoldExposureTaskIds = <String>{};
+      final firstExposureByPrompt = <String,DateTime>{};
+      if (entry.key.kind == GermanMistakeKind.readingDetailEvidence) {
+        // Exposure is not success: early, incorrect, or read-aloud-supported
+        // marking still shows the text. Record it independently of the 12h
+        // clean-evidence cutoff. Use session timestamps conservatively.
+        for (final session in recent) {
+          if (session.finishedAt.isBefore(stat.firstAt!)) continue;
+          for (final result in session.taskResults) {
+            if (result.competencyId != entry.key.competency) continue;
+            final task = GermanTaskCatalog.byId(result.taskId);
+            if (task == null || task.requiresSpeech ||
+                task.competencyId != entry.key.competency ||
+                task.interaction != GermanTaskInteraction.tokenSelection) continue;
+            scaffoldExposureTaskIds.add(result.taskId);
+            final previous = firstExposureByPrompt[task.prompt];
+            if (previous == null || session.finishedAt.isBefore(previous)) {
+              firstExposureByPrompt[task.prompt] = session.finishedAt;
+            }
+          }
+        }
+      }
       for (final session in recent) {
         if (session.finishedAt.isBefore(confirmationCutoff)) continue;
         for (final result in session.taskResults) {
@@ -338,18 +393,24 @@ class GermanMistakeFocusAnalyzer {
               result.incorrectAttempts == 0 &&
               result.firstMistakeKind == null;
           if (!clean) continue;
-          if (entry.key.kind == GermanMistakeKind.readingInferenceEvidence) {
-            // Marking clues to a supplied conclusion is guided evidence;
-            // independently inferring a conclusion on a fresh passage is transfer.
+          final readingCompetency = GermanMistakeFocus.readingEvidenceCompetency(entry.key.kind);
+          if (readingCompetency != null) {
+            // Marking evidence is targeted practice; a fresh complete answer
+            // to a question about a different passage is transfer.
             if (result.competencyId != entry.key.competency ||
                 stat.taskIds.contains(result.taskId)) continue;
             final task = GermanTaskCatalog.byId(result.taskId);
             if (task == null || task.requiresSpeech ||
-                task.competencyId != GermanCompetencyId.readingInference) continue;
+                task.competencyId != readingCompetency) continue;
+            if (entry.key.kind == GermanMistakeKind.readingDetailEvidence &&
+                stat.taskIds.any((id)=>GermanTaskCatalog.byId(id)?.prompt==task.prompt)) continue;
             if (task.interaction == GermanTaskInteraction.tokenSelection) {
               guidedTaskIds.add(result.taskId);
             } else if (task.interaction == GermanTaskInteraction.singleChoice) {
-              cleanTaskIds.add(result.taskId);
+              final exposure = firstExposureByPrompt[task.prompt];
+              if (exposure == null || exposure.isAfter(session.finishedAt)) {
+                cleanTaskIds.add(result.taskId);
+              }
             }
             continue;
           }
@@ -360,7 +421,13 @@ class GermanMistakeFocusAnalyzer {
           }
         }
       }
-      if (cleanTaskIds.length >= cleanEvidenceToResolve) continue;
+      final cleanEvidenceCount = entry.key.kind == GermanMistakeKind.readingDetailEvidence
+          ? cleanTaskIds.map((id)=>GermanTaskCatalog.byId(id)!.prompt).toSet().length
+          : cleanTaskIds.length;
+      final guidedEvidenceCount = entry.key.kind == GermanMistakeKind.readingDetailEvidence
+          ? guidedTaskIds.map((id)=>GermanTaskCatalog.byId(id)!.prompt).toSet().length
+          : guidedTaskIds.length;
+      if (cleanEvidenceCount >= cleanEvidenceToResolve) continue;
 
       patterns.add(
         GermanMistakeFocusPattern(
@@ -369,8 +436,10 @@ class GermanMistakeFocusAnalyzer {
           count: stat.count,
           latestAt: latestAt,
           evidenceTaskIds: Set<String>.unmodifiable(stat.taskIds),
-          cleanEvidenceCount: cleanTaskIds.length,
-          guidedEvidenceCount: guidedTaskIds.length,
+          cleanEvidenceCount: cleanEvidenceCount,
+          guidedEvidenceCount: guidedEvidenceCount,
+          scaffoldExposureTaskIds: Set<String>.unmodifiable(scaffoldExposureTaskIds),
+          guidedTaskIds: Set<String>.unmodifiable(guidedTaskIds),
         ),
       );
     }
@@ -393,5 +462,6 @@ class GermanMistakeFocusAnalyzer {
 class _MistakeStats {
   int count = 0;
   DateTime? latestAt;
+  DateTime? firstAt;
   final Set<String> taskIds = <String>{};
 }

@@ -6,7 +6,6 @@ import 'german_grade_bridge.dart';
 import 'german_history_scope.dart';
 import 'german_learning_domain.dart';
 import 'german_mistake_focus.dart';
-import 'german_mistake_kind.dart';
 import 'german_progress.dart';
 import 'german_session.dart';
 import 'german_task_catalog.dart';
@@ -682,11 +681,10 @@ class _GermanRankingContext {
           task.recommendedFromGrade == bridge.bridgeTaskGrade;
       final isDueFollowUp =
           _taskFollowUpPriority(task.id) <= 1 && _taskFollowUpIsDue(task);
-      final isInferenceFocus = task.competencyId == GermanCompetencyId.readingInference &&
-          mistakeFocus.patterns.any((pattern) =>
-              pattern.kind == GermanMistakeKind.readingInferenceEvidence &&
-              !pattern.evidenceTaskIds.contains(task.id));
-      (isBridgeTask || isDueFollowUp || isInferenceFocus ? priority : ramp).add(task);
+      final isReadingEvidenceFocus = mistakeFocus.patterns.any((pattern) =>
+          GermanMistakeFocus.readingEvidenceCompetency(pattern.kind) == task.competencyId &&
+          GermanMistakeFocus.isFreshFor(pattern, task));
+      (isBridgeTask || isDueFollowUp || isReadingEvidenceFocus ? priority : ramp).add(task);
     }
 
     priority.sort(compare);

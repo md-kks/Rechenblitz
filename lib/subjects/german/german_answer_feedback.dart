@@ -201,6 +201,9 @@ class GermanAnswerFeedback {
             ruleError == GermanRuleChoiceError.inferenceUnsupported) {
           return GermanMistakeKind.readingInferenceEvidence;
         }
+        if (ruleError != null && task.competencyId == GermanCompetencyId.textInformation) {
+          return GermanMistakeKind.readingDetailEvidence;
+        }
         if (ruleError != null) {
           if (task.competencyId == GermanCompetencyId.spellingStrategies) return GermanMistakeKind.spelling;
           if (task.competencyId == GermanCompetencyId.alphabeticalOrder ||
