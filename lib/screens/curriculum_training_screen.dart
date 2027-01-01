@@ -8,6 +8,8 @@ import '../models/body_property_given.dart';
 import '../widgets/workbook_body_property.dart';
 import '../models/mental_chunks_given.dart';
 import '../models/ten_bridge_given.dart';
+import '../models/direct_hundred_given.dart';
+import '../widgets/workbook_direct_hundred.dart';
 import '../widgets/workbook_ten_bridge.dart';
 import '../widgets/workbook_mental_path.dart';
 import '../models/estimation_given.dart';
@@ -1091,6 +1093,10 @@ class _CurriculumTrainingScreenState extends State<CurriculumTrainingScreen>
                   if (!(_checkpointsComplete&&useTouchInput&&_touchInteraction?.kind==TouchInteractionKind.estimationRounding)) ...[
                     SizedBox(height:visualGap),WorkbookEstimationSheet(given:estimation,proposal:PlausibilityGiven.fromTaskKey(current.key)?.candidate),
                   ],
+                if(DirectHundredGiven.supportsMode(_generationMode))
+                  if(DirectHundredGiven.fromTaskKey(current.key) case final plain?) ...[
+                    SizedBox(height:visualGap),WorkbookDirectHundred(key:const ValueKey('workbook-given-direct-hundred'),given:plain),
+                  ],
                 if(TenBridgeGiven.supportsMode(_generationMode))
                   if(TenBridgeGiven.fromTaskKey(current.key) case final bridge?) ...[
                     SizedBox(height:visualGap),WorkbookTenBridge(key:const ValueKey('workbook-given-ten-bridge'),given:bridge),
@@ -1179,7 +1185,7 @@ class _CurriculumTrainingScreenState extends State<CurriculumTrainingScreen>
                   bagGivensVisible:ProbabilityBagGiven.fromTaskKey(current.key)!=null,
                   experimentGivensVisible:ExperimentComparisonGiven.fromTaskKey(current.key)!=null,
                   estimationGivensVisible:EstimationGiven.forRoundingTask(current.key)!=null,
-                  tenBridgeGivenVisible:TenBridgeGiven.supportsMode(_generationMode)&&TenBridgeGiven.fromTaskKey(current.key)!=null,
+                  tenBridgeGivenVisible:TenBridgeGiven.supportsMode(_generationMode)&&(TenBridgeGiven.fromTaskKey(current.key)!=null||DirectHundredGiven.fromTaskKey(current.key)!=null),
                 onStepAttempt: (step, correct) {
                   return widget.controller.recordGuidedStepAttempt(
                     mode: _generationMode,

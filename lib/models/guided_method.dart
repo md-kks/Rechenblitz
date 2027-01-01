@@ -5,6 +5,7 @@ import 'arithmetic_strategy.dart';
 import 'direct_regroup_given.dart';
 import 'mental_chunks_given.dart';
 import 'ten_bridge_given.dart';
+import 'direct_hundred_given.dart';
 import 'german_number_words.dart';
 import 'learning_methods.dart';
 import 'math_fact.dart';
@@ -1991,18 +1992,18 @@ class GuidedMethodFactory {
     return GuidedMethodGuide(
       methodKey: 'addition:toFullTen',
       methodLabel: 'Zum vollen Zehner',
-      nudge: '$a + $b landet genau auf dem vollen Zehner $result.',
+      nudge: DirectHundredGiven.fromTaskKey(fact.key)!=null?'Ergänze $a um $b. Bestimme den vollen Zehner selbst.':'$a + $b landet genau auf dem vollen Zehner $result.',
       steps: [
         GuidedMethodStep(
           title: 'Bis zum vollen Zehner',
-          instruction: 'Von $a fehlt genau $b bis $result.',
-          question: 'Wie viel fehlt von $a bis $result?',
+          instruction: DirectHundredGiven.fromTaskKey(fact.key)!=null?'Beginne bei $a und ergänze die zweite Zahl.':'Von $a fehlt genau $b bis $result.',
+          question: DirectHundredGiven.fromTaskKey(fact.key)!=null?'Wie viel wird zu $a addiert?':'Wie viel fehlt von $a bis $result?',
           choices: choices,
           correctChoice: choices.indexOf('$b'),
         ),
         GuidedMethodStep(
           title: 'Ergebnis prüfen',
-          instruction: '$a + $b = $result. Ein weiterer Rechenschritt ist nicht nötig.',
+          instruction: DirectHundredGiven.fromTaskKey(fact.key)!=null?'Bestimme den erreichten Zehner selbst.':'$a + $b = $result. Ein weiterer Rechenschritt ist nicht nötig.',
         ),
       ],
     );
@@ -2157,7 +2158,7 @@ class GuidedMethodFactory {
         ),
         GuidedMethodStep(
           title: 'Direkt abziehen',
-          instruction: '$a − $b = $result.',
+          instruction: DirectHundredGiven.fromTaskKey(fact.key)!=null?'Rechne $a − $b selbst.':'$a − $b = $result.',
           question: 'Wie lautet das Ergebnis?',
           choices: resultChoices,
           correctChoice: resultChoices.indexOf('$result'),
@@ -2210,7 +2211,7 @@ class GuidedMethodFactory {
           instruction: TenBridgeGiven.fromTaskKey(fact.key)!=null
               ? (index==0?(wholeTens>0?'Rechne ${fact.a} − $wholeTens.':'Rechne von ${fact.a} zuerst bis zum Zehner.'):
                   after%10==0&&index+1<parts.length?'Gehe von deinem Zwischenwert zuerst bis zum Zehner.':'Ziehe deinen noch offenen Teil vom Zwischenwert ab.')
-              : 'Rechne jetzt $before − $part.',
+              : DirectHundredGiven.fromTaskKey(fact.key)!=null&&index>0?'Ziehe den nächsten Teil von deinem Zwischenwert ab.':'Rechne jetzt $before − $part.',
           question: 'Wo landest du?',
           choices: choices,
           correctChoice: choices.indexOf('$after'),
@@ -2291,7 +2292,7 @@ class GuidedMethodFactory {
     steps.add(
       GuidedMethodStep(
         title: 'Sprünge zusammenzählen',
-        instruction: TenBridgeGiven.fromTaskKey(fact.key)!=null
+        instruction: (TenBridgeGiven.fromTaskKey(fact.key)!=null||DirectHundredGiven.fromTaskKey(fact.key)!=null)
             ? 'Addiere deine selbst berechneten Sprünge.'
             : '${jumps.join(' + ')} = $result.',
         question: 'Wie groß ist der Unterschied insgesamt?',
@@ -2343,7 +2344,7 @@ class GuidedMethodFactory {
         ),
         GuidedMethodStep(
           title: 'Direkt rechnen',
-          instruction: '$a − $b = $result.',
+          instruction: DirectHundredGiven.fromTaskKey(fact.key)!=null?'Rechne $a − $b selbst.':'$a − $b = $result.',
           question: 'Wie lautet das Ergebnis?',
           choices: resultChoices,
           correctChoice: resultChoices.indexOf('$result'),

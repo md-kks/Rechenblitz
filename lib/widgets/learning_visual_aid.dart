@@ -8,6 +8,8 @@ import '../models/body_property_given.dart';
 import 'workbook_body_property.dart';
 import '../models/mental_chunks_given.dart';
 import '../models/ten_bridge_given.dart';
+import '../models/direct_hundred_given.dart';
+import 'workbook_direct_hundred.dart';
 import 'workbook_ten_bridge.dart';
 import 'workbook_mental_path.dart';
 import '../models/estimation_given.dart';
@@ -98,7 +100,8 @@ class LearningVisualAid extends StatelessWidget {
         methodKey: methodKey,
       );
     }
-    if (TenBridgeGiven.fromTaskKey(taskKey)!=null ||
+    if (DirectHundredGiven.fromTaskKey(taskKey)!=null ||
+        TenBridgeGiven.fromTaskKey(taskKey)!=null ||
         MentalChunksGiven.fromDirectTaskKey(taskKey)!=null ||
         DirectRegroupGiven.fromTaskKey(taskKey)!=null ||
         MultiplicativePartsGiven.fromTaskKey(taskKey)!=null ||
@@ -268,7 +271,13 @@ class LearningVisualAid extends StatelessWidget {
     final regroup=DirectRegroupGiven.fromTaskKey(taskKey);
     final direct= MentalChunksGiven.fromDirectTaskKey(taskKey);
     final tenBridge=TenBridgeGiven.fromTaskKey(taskKey);
-    final extendedChild = tenBridge!=null&&expected==tenBridge.result&&methodKey!='numberFriends:decomposition'
+    final plain=DirectHundredGiven.fromTaskKey(taskKey);
+    final extendedChild = plain!=null&&expected==plain.result&&methodKey!='numberFriends:decomposition'
+        ? Column(key:const ValueKey('help-direct-hundred-open'),crossAxisAlignment:CrossAxisAlignment.stretch,children:[
+            const _AidLabel(title:'Zehner und Einer',text:'Lies die beiden Zahlen nach Stellenwerten. Rechne den offenen Weg selbst.'),
+            const SizedBox(height:8),WorkbookDirectHundred(given:plain,showGivens:!tenBridgeGivenVisible,showHelp:true,complement:methodKey=='subtraction:complement'),
+          ])
+        : tenBridge!=null&&expected==tenBridge.result&&methodKey!='numberFriends:decomposition'
         ? Column(key:const ValueKey('help-ten-bridge-open'),crossAxisAlignment:CrossAxisAlignment.stretch,children:[
             _AidLabel(title:methodKey=='subtraction:complement'?'Ergänzweg':'Zehner als Zwischenstopp',
               text:methodKey=='subtraction:complement'?'Finde die Sprünge zwischen den bekannten Zahlen.':

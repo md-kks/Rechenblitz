@@ -14,6 +14,8 @@ import '../models/multiplicative_parts_given.dart';
 import '../models/direct_regroup_given.dart';
 import '../models/mental_chunks_given.dart';
 import '../models/ten_bridge_given.dart';
+import '../models/direct_hundred_given.dart';
+import '../widgets/workbook_direct_hundred.dart';
 import '../widgets/workbook_ten_bridge.dart';
 import '../widgets/workbook_multiplicative_path.dart';
 import '../models/micro_competency.dart';
@@ -79,7 +81,7 @@ class _TrainingScreenState extends State<TrainingScreen>
       widget.mode != TrainingMode.blitz &&
       (widget.mode == TrainingMode.numberFriends ||
           _independentArithmeticSteps.isNotEmpty ||
-          (TenBridgeGiven.supportsMode(widget.mode)&&TenBridgeGiven.fromTaskKey(current.key)!=null) ||
+          (TenBridgeGiven.supportsMode(widget.mode)&&(TenBridgeGiven.fromTaskKey(current.key)!=null||DirectHundredGiven.fromTaskKey(current.key)!=null)) ||
           MentalChunksGiven.fromDirectTaskKey(current.key)!=null ||
           current.isMinus ||
           current.isMultiply ||
@@ -992,9 +994,11 @@ class _TrainingScreenState extends State<TrainingScreen>
     // phones. The very same neutral figure is available in explicit visual
     // help, and enlarged accessibility text may scroll as before.
     final bridge=TenBridgeGiven.supportsMode(widget.mode)?TenBridgeGiven.fromTaskKey(current.key):null;
+    final plain=DirectHundredGiven.supportsMode(widget.mode)?DirectHundredGiven.fromTaskKey(current.key):null;
     final showBridgeGiven=bridge!=null&&(screenHeight>=780||MediaQuery.textScalerOf(context).scale(1)>1);
-    final compactBridgeHelp=bridge!=null&&!showBridgeGiven&&!showHelp&&_manualHelpAvailable;
-    final compactBridgeEquation=shortStandardViewport&&bridge?.upperRange==true&&MediaQuery.sizeOf(context).width<=360;
+    final showPlainGiven=plain!=null&&(screenHeight>=780||MediaQuery.textScalerOf(context).scale(1)>1);
+    final compactBridgeHelp=(bridge!=null||plain!=null)&&!showPlainGiven&&!showBridgeGiven&&!showHelp&&_manualHelpAvailable;
+    final compactBridgeEquation=shortStandardViewport&&(bridge?.upperRange==true||(plain!=null&&(plain.a>=10||plain.b>=10)))&&MediaQuery.sizeOf(context).width<=360;
     void revealManualHelp(){
       final starter=_manualHelpLevel;
       if(starter==null)return;
@@ -1146,6 +1150,7 @@ class _TrainingScreenState extends State<TrainingScreen>
                       ),
                     ],
                   ),
+                  if(showPlainGiven)WorkbookDirectHundred(key:const ValueKey('workbook-given-direct-hundred'),given:plain!),
                   if(showBridgeGiven)
                     WorkbookTenBridge(key:const ValueKey('workbook-given-ten-bridge'),given:bridge!),
                   if (MentalChunksGiven.fromDirectTaskKey(current.key) case final direct?)
@@ -1188,7 +1193,7 @@ class _TrainingScreenState extends State<TrainingScreen>
                   SizedBox(height: compactHeight ? 6 : 12),
                   if (showHelp)
                     GuidedMethodPanel(
-                      tenBridgeGivenVisible:showBridgeGiven,
+                      tenBridgeGivenVisible:showBridgeGiven||showPlainGiven,
                       key: ValueKey('guide:${current.key}:$completed'),
                       guide: _guide,
                       alternativeGuides: _guideAlternatives,
