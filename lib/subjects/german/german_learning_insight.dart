@@ -79,14 +79,16 @@ class GermanLearningInsightAnalyzer {
             GermanLearningInsight(
               competencyId: entry.competencyId,
               state: GermanLearningInsightState.needsPractice,
-              title: pattern.revisionGoal!=null ? 'Braucht noch Übung · ${pattern.label}' : 'Braucht noch Übung · $label',
+              title: (pattern.revisionGoal!=null || pattern.listeningDetail) ? 'Braucht noch Übung · ${pattern.label}' : 'Braucht noch Übung · $label',
               explanation: pattern.precisionRevision
                   ? 'Bei unterschiedlichen Aufgaben zur genaueren Wortwahl gab es Fehlversuche. Wortblitz übt diesen Lernschritt gezielt.'
                   : pattern.repetitionRevision
                       ? 'Bei unterschiedlichen Aufgaben zur Vermeidung von Wiederholungen gab es Fehlversuche. Wortblitz übt diesen Lernschritt gezielt.'
                       : pattern.sequenceRevision
                           ? 'Bei unterschiedlichen Aufgaben zur verständlichen Zeitfolge gab es Fehlversuche. Wortblitz übt diesen Lernschritt gezielt.'
-                          : 'Bei mehreren unterschiedlichen Aufgaben zeigte sich dieselbe Stolperstelle. Wortblitz übt diesen Lernschritt deshalb gezielt und mit frischen Aufgaben.',
+                          : pattern.listeningDetail
+                              ? 'Bei unterschiedlichen Hörfragen gab es Fehlversuche. Wortblitz übt gezielt das Zuordnen der gehörten Angaben zur Frage.'
+                              : 'Bei mehreren unterschiedlichen Aufgaben zeigte sich dieselbe Stolperstelle. Wortblitz übt diesen Lernschritt deshalb gezielt und mit frischen Aufgaben.',
               nextStep: pattern.precisionRevision
                   ? 'Als Nächstes: eine passende Wahl- oder Schreibübung zur genaueren Formulierung.'
                   : pattern.repetitionRevision
@@ -95,7 +97,9 @@ class GermanLearningInsightAnalyzer {
                           ? (noFreshSequenceWriting
                               ? 'Als Nächstes: vorhandene Texte weiter üben. Für neue Bestätigungsbelege fehlen bislang noch nicht im Verlauf bearbeitete Texte.'
                               : 'Als Nächstes: die zeitliche Abfolge mit einer Wahl- oder Schreibaufgabe verdeutlichen.')
-                          : 'Als Nächstes: eine passende, stärker geführte Übung und danach eine neue selbstständige Aufgabe.',
+                          : pattern.listeningDetail
+                              ? 'Als Nächstes: eine Hörfrage zu einer einzelnen Angabe. Der Hörtext darf wiederholt werden.'
+                              : 'Als Nächstes: eine passende, stärker geführte Übung und danach eine neue selbstständige Aufgabe.',
               trend: trend,
               trendText: trendText,
               adultSupport: 'Unterstützung: ${pattern.tip}',
@@ -106,10 +110,12 @@ class GermanLearningInsightAnalyzer {
             GermanLearningInsight(
               competencyId: entry.competencyId,
               state: GermanLearningInsightState.transferCheck,
-              title: pattern.revisionGoal!=null ? 'Anwendung wird geprüft · ${pattern.label}' : 'Transfer wird geprüft · $label',
+              title: (pattern.revisionGoal!=null || pattern.listeningDetail) ? 'Anwendung wird geprüft · ${pattern.label}' : 'Transfer wird geprüft · $label',
               explanation: pattern.revisionGoal!=null
                   ? 'Eine passende Übung gelang selbstständig. Jetzt prüft Wortblitz die schriftliche Anwendung an weiteren Texten.'
-                  : 'Eine passende Übung gelang bereits selbstständig. Jetzt prüft Wortblitz, ob der Lernschritt auch in einer neuen Aufgabe sicher angewendet wird.',
+                  : pattern.listeningDetail
+                      ? 'Eine passende Hörfrage gelang beim ersten Antwortversuch. Jetzt prüft Wortblitz die Zuordnung mehrerer Angaben in weiteren Hörtexten.'
+                      : 'Eine passende Übung gelang bereits selbstständig. Jetzt prüft Wortblitz, ob der Lernschritt auch in einer neuen Aufgabe sicher angewendet wird.',
               nextStep: pattern.precisionRevision
                   ? 'Als Nächstes: einen neuen Text mit dem vorgegebenen genaueren Wort selbst überarbeiten.'
                   : pattern.repetitionRevision
@@ -118,7 +124,9 @@ class GermanLearningInsightAnalyzer {
                           ? (noFreshSequenceWriting
                               ? 'Als Nächstes: vorhandene Texte weiter üben; für neue Bestätigung fehlen bisher nicht im Verlauf bearbeitete Texte.'
                               : 'Als Nächstes: einen bisher nicht im Verlauf bearbeiteten Text mit den vorgegebenen Zeitwörtern selbst überarbeiten.')
-                          : 'Als Nächstes: eine neue Aufgabe, in der das Gelernte ohne direkte Vorgabe angewendet wird.',
+                          : pattern.listeningDetail
+                              ? 'Als Nächstes: zwei passende Angaben in einem anderen Hörtext selbst markieren. Wiederholtes Anhören bleibt erlaubt.'
+                              : 'Als Nächstes: eine neue Aufgabe, in der das Gelernte ohne direkte Vorgabe angewendet wird.',
               trend: trend,
               trendText: trendText,
               adultSupport:
