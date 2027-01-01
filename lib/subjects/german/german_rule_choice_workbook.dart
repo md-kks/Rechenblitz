@@ -17,6 +17,10 @@ enum GermanRuleChoiceError {
   wordNoun, wordVerb, wordManner, personIch, personDu, personThirdOrIhr, personBaseOrPlural, personDuOrThird,
   letterCaseCue, selectedVowel, selectedConsonant, alphabetLater, syllablesTooFew, syllablesTooMany,
   buildStart, buildMiddle, buildOrder, buildSeveral,
+  detailPlace, detailThing, detailAction, detailMethod, detailOtherEvent, detailAbsentTime,
+  detailWrongPerson, detailOtherPersonEvent, detailLater, inferenceConflict, inferenceUnsupported,
+  sequenceEarlier, sequenceLater, sequenceAbsent, sequenceFirstDependency, sequenceDependency,
+  mainTopicShift, mainUnsupported,
 
 }
 
@@ -44,6 +48,8 @@ class GermanRuleChoiceWorkbook {
         GermanCompetencyId.letterSoundMatch, GermanCompetencyId.vowelConsonantRecognition,
         GermanCompetencyId.alphabeticalOrder, GermanCompetencyId.syllableSegmentation,
         GermanCompetencyId.wordBuilding,
+        GermanCompetencyId.sentenceComprehension, GermanCompetencyId.textInformation,
+        GermanCompetencyId.readingInference, GermanCompetencyId.textSequence, GermanCompetencyId.textMainIdea,
       ].contains(task.competencyId);
 
   static bool isLexical(GermanTask task) => appliesTo(task) &&
@@ -120,8 +126,69 @@ class GermanRuleChoiceWorkbook {
       task.competencyId==GermanCompetencyId.syllableSegmentation && answer!=null &&
           task.choices.contains(answer) && !task.accepts(answer) ? _syllables[answer] : null;
 
+  static bool isReadingWorkbook(GermanTask task) => appliesTo(task) &&
+      const <GermanCompetencyId>[
+        GermanCompetencyId.sentenceComprehension, GermanCompetencyId.textInformation,
+        GermanCompetencyId.readingInference, GermanCompetencyId.textSequence, GermanCompetencyId.textMainIdea,
+      ].contains(task.competencyId);
+
+  // The distractor order is the original catalog order, not the shuffled UI.
+  static const _readingDistractors=<String,List<GermanRuleChoiceError>>{
+    'g1-sentence-understand-cat': [GermanRuleChoiceError.detailPlace,GermanRuleChoiceError.detailPlace],
+    'g1-sentence-understand-lina': [GermanRuleChoiceError.detailPlace,GermanRuleChoiceError.detailPlace],
+    'g1-sentence-understand-tom': [GermanRuleChoiceError.detailThing,GermanRuleChoiceError.detailThing],
+    'g1-sentence-understand-ball': [GermanRuleChoiceError.detailPlace,GermanRuleChoiceError.detailPlace],
+    'g1-sentence-understand-grandma': [GermanRuleChoiceError.detailThing,GermanRuleChoiceError.detailThing],
+    'g1-sentence-understand-dog': [GermanRuleChoiceError.detailAction,GermanRuleChoiceError.detailAction],
+    'g2-text-info-library': [GermanRuleChoiceError.detailThing,GermanRuleChoiceError.detailThing],
+    'g2-text-info-zoo': [GermanRuleChoiceError.detailLater,GermanRuleChoiceError.detailThing],
+    'g2-text-info-bus': [GermanRuleChoiceError.detailMethod,GermanRuleChoiceError.detailMethod],
+    'g2-text-info-cake': [GermanRuleChoiceError.detailWrongPerson,GermanRuleChoiceError.detailOtherPersonEvent],
+    'g2-text-info-tuesday': [GermanRuleChoiceError.detailOtherEvent,GermanRuleChoiceError.detailAbsentTime],
+    'g2-text-info-school': [GermanRuleChoiceError.detailOtherEvent,GermanRuleChoiceError.detailAbsentTime],
+    'g4-inference-wet-dog': [GermanRuleChoiceError.inferenceUnsupported,GermanRuleChoiceError.inferenceUnsupported],
+    'g4-inference-early-alarm': [GermanRuleChoiceError.inferenceUnsupported,GermanRuleChoiceError.inferenceUnsupported],
+    'g3-inference-sleep': [GermanRuleChoiceError.inferenceConflict,GermanRuleChoiceError.inferenceConflict],
+    'g3-inference-raincoat': [GermanRuleChoiceError.inferenceConflict,GermanRuleChoiceError.inferenceUnsupported],
+    'g3-inference-lunchbox': [GermanRuleChoiceError.inferenceConflict,GermanRuleChoiceError.inferenceUnsupported],
+    'g3-inference-rain': [GermanRuleChoiceError.inferenceConflict,GermanRuleChoiceError.inferenceUnsupported],
+    'g3-inference-birthday': [GermanRuleChoiceError.inferenceUnsupported,GermanRuleChoiceError.inferenceUnsupported],
+    'g3-inference-cold': [GermanRuleChoiceError.inferenceConflict,GermanRuleChoiceError.inferenceUnsupported],
+    'g4-sequence-plant': [GermanRuleChoiceError.sequenceFirstDependency,GermanRuleChoiceError.sequenceDependency],
+    'g4-sequence-library': [GermanRuleChoiceError.sequenceFirstDependency,GermanRuleChoiceError.sequenceDependency],
+    'g3-sequence-bike': [GermanRuleChoiceError.sequenceLater,GermanRuleChoiceError.sequenceLater],
+    'g3-sequence-cocoa': [GermanRuleChoiceError.sequenceEarlier,GermanRuleChoiceError.sequenceAbsent],
+    'g3-sequence-homework': [GermanRuleChoiceError.sequenceEarlier,GermanRuleChoiceError.sequenceEarlier],
+    'g3-sequence-plant': [GermanRuleChoiceError.sequenceLater,GermanRuleChoiceError.sequenceLater],
+    'g3-sequence-salad': [GermanRuleChoiceError.sequenceEarlier,GermanRuleChoiceError.sequenceAbsent],
+    'g3-sequence-library': [GermanRuleChoiceError.sequenceEarlier,GermanRuleChoiceError.sequenceEarlier],
+    'g4-mainidea-water': [GermanRuleChoiceError.mainTopicShift,GermanRuleChoiceError.mainTopicShift],
+    'g4-mainidea-hedgehog': [GermanRuleChoiceError.mainUnsupported,GermanRuleChoiceError.mainUnsupported],
+    'g4-mainidea-reading': [GermanRuleChoiceError.mainUnsupported,GermanRuleChoiceError.mainUnsupported],
+    'g4-mainidea-bees': [GermanRuleChoiceError.mainTopicShift,GermanRuleChoiceError.mainTopicShift],
+    'g4-mainidea-recycling': [GermanRuleChoiceError.mainUnsupported,GermanRuleChoiceError.mainUnsupported],
+    'g4-mainidea-birds': [GermanRuleChoiceError.mainUnsupported,GermanRuleChoiceError.mainUnsupported],
+  };
+
+  static bool hasCodedSequence(GermanTask task) =>
+      isReadingWorkbook(task) && task.competencyId==GermanCompetencyId.textSequence &&
+      (task.id=='g4-sequence-plant' || task.id=='g4-sequence-library');
+
+  static List<String> sequenceSourceRows(GermanTask task) {
+    final parts=task.prompt.split(' · ');
+    if(!hasCodedSequence(task) || parts.length!=4)return parts;
+    // Fixed neutral source order, independent of the child's answer.
+    return [parts[1],parts[0],parts[3],parts[2]];
+  }
+
   static GermanRuleChoiceError? classify(GermanTask task, String answer) {
     if (!appliesTo(task) || task.accepts(answer) || !task.choices.contains(answer)) return null;
+    if(isReadingWorkbook(task)) {
+      final wrong=task.choices.where((value)=>!task.accepts(value)).toList();
+      final index=wrong.indexOf(answer);
+      final errors=_readingDistractors[task.id];
+      return errors!=null && index>=0 && index<errors.length ? errors[index]:null;
+    }
     if (isGrammar(task)) {
       final choices=task.choices.where((value)=>!task.accepts(value)).toList();
       final index=choices.indexOf(answer);
@@ -530,6 +597,78 @@ class GermanRuleChoiceWorkbook {
       'Deine Wortwahl passt nicht vollständig zu den Bausteinen.',
       'Vergleiche Anfang, Mitte und Ende mit den Bausteinen.',
       'Sprich alle vorgegebenen Bausteine langsam und verbinde sie. Prüfe danach, ob dein gewähltes Wort wirklich alle geschriebenen Bausteine enthält.'),
+    GermanRuleChoiceError.detailPlace => (
+      'Diese Ortsangabe steht nicht im Satz.',
+      'Lies den Satz vollständig und achte darauf, wo oder wohin etwas geschieht.',
+      'Stelle die Ortsfrage aus dem Arbeitsauftrag an den Satz. Suche danach die Wortgruppe, die wirklich darauf antwortet.'),
+    GermanRuleChoiceError.detailThing => (
+      'Diese Sache oder dieses Tier wird nicht genannt.',
+      'Prüfe, was im Satz oder Text tatsächlich vorkommt.',
+      'Vergleiche die gewählte Angabe mit dem Text. Lies die Stelle noch einmal und prüfe, ob sie genau die Frage beantwortet.'),
+    GermanRuleChoiceError.detailAction => (
+      'Diese Handlung steht nicht im Satz.',
+      'Lies genau, was die Person oder das Tier im Satz tut.',
+      'Suche das Wort, das die Handlung bezeichnet. Vergleiche seine Bedeutung mit deiner Wahl.'),
+    GermanRuleChoiceError.detailMethod => (
+      'Diese Art der Fortbewegung wird im Text nicht genannt.',
+      'Lies die Frage nach der Art der Fahrt noch einmal.',
+      'Suche im Text die Information, wie die Person unterwegs ist, und vergleiche sie mit deiner Wahl.'),
+    GermanRuleChoiceError.detailOtherEvent => (
+      'Diese Zeit gehört zu einem anderen Ereignis im Text.',
+      'Prüfe, zu welcher Handlung die gewählte Zeit gehört.',
+      'Ordne jede erwähnte Zeit der richtigen Handlung zu. Lies anschließend die Frage erneut.'),
+    GermanRuleChoiceError.detailAbsentTime => (
+      'Diese Zeit wird im Text nicht genannt.',
+      'Suche die Zeitangaben im Text und prüfe sie genau.',
+      'Vergleiche jede erwähnte Zeit mit der dazugehörigen Handlung. Welche Zeit beantwortet die Frage?'),
+    GermanRuleChoiceError.detailWrongPerson => (
+      'Diese Person kommt vor, tut aber etwas anderes.',
+      'Prüfe, welche Handlung zu welcher Person gehört.',
+      'Lies die Sätze einzeln. Frage bei jeder Handlung: Wer tut das? Vergleiche mit der gesuchten Handlung.'),
+    GermanRuleChoiceError.detailOtherPersonEvent => (
+      'Diese Antwort bezieht sich auf ein anderes Ereignis.',
+      'Unterscheide die einzelnen Handlungen im Text.',
+      'Lies die Ereignisse nacheinander. Suche genau die Handlung aus der Frage und prüfe, wer sie ausführt.'),
+    GermanRuleChoiceError.detailLater => (
+      'Diese Angabe steht im Text, kommt aber später.',
+      'Achte auf die Reihenfolge der Ereignisse.',
+      'Lies die Zeit- und Reihenfolgewörter. Prüfe, welche Angabe zu dem im Arbeitsauftrag gefragten Zeitpunkt gehört.'),
+    GermanRuleChoiceError.inferenceConflict => (
+      'Diese Schlussfolgerung passt nicht zu wichtigen Hinweisen im Text.',
+      'Lies die Hinweise und prüfe, ob sie zu deiner Wahl passen.',
+      'Suche mindestens zwei Hinweise. Überlege, welche Schlussfolgerung zu beiden passt, statt nur eine einzelne Vermutung zu wählen.'),
+    GermanRuleChoiceError.inferenceUnsupported => (
+      'Für diese Vermutung fehlen passende Hinweise im Text.',
+      'Überlege, welche Textstelle deine Vermutung stützen würde.',
+      'Lies die Hinweise gemeinsam. Wähle eine Schlussfolgerung, für die tatsächlich mehrere Hinweise sprechen, auch wenn sie nicht wörtlich im Text steht.'),
+    GermanRuleChoiceError.sequenceEarlier => (
+      'Deine Wahl geschieht früher im beschriebenen Ablauf.',
+      'Achte darauf, nach welchem Zeitpunkt oder Schritt gefragt wird.',
+      'Lies die Ereignisse in ihrer Reihenfolge und achte auf Signalwörter. Prüfe, an welcher Stelle die gesuchte Handlung liegt.'),
+    GermanRuleChoiceError.sequenceLater => (
+      'Deine Wahl geschieht später im beschriebenen Ablauf.',
+      'Prüfe, welche Handlung am verlangten Zeitpunkt stattfindet.',
+      'Gehe den Ablauf vom Anfang an durch. Frage bei jedem Schritt, ob er vor oder nach dem gesuchten Zeitpunkt liegt.'),
+    GermanRuleChoiceError.sequenceAbsent => (
+      'Diese Handlung steht nicht im beschriebenen Ablauf.',
+      'Vergleiche deine Wahl mit den tatsächlich beschriebenen Schritten.',
+      'Lies die Ereignisse nacheinander und suche nur eine Handlung, die im Text vorkommt und an die gefragte Stelle passt.'),
+    GermanRuleChoiceError.sequenceFirstDependency => (
+      'Der Beginn dieser Reihenfolge passt nicht zum geforderten Ablauf.',
+      'Prüfe, welcher Schritt zuerst vorbereitet werden muss.',
+      'Lies die vier Schrittbeschreibungen. Überlege, welche Voraussetzungen erfüllt sein müssen, bevor weitere Schritte möglich sind.'),
+    GermanRuleChoiceError.sequenceDependency => (
+      'In dieser Reihenfolge fehlen vor einem späteren Schritt nötige Voraussetzungen.',
+      'Prüfe jeden Schritt zusammen mit dem vorherigen.',
+      'Denke bei jedem Schritt: Was muss bereits passiert sein? Nutze die Kennzeichen nur, um die Reihenfolge einzutragen.'),
+    GermanRuleChoiceError.mainTopicShift => (
+      'Diese Antwort greift ein Wort aus dem Thema auf, aber nicht die Kernaussage.',
+      'Überlege, worum es im gesamten Text geht.',
+      'Fasse den Text in eigenen Worten in einem Satz zusammen. Vergleiche, welche Wahl diesen ganzen Gedanken und nicht bloß ein Stichwort wiedergibt.'),
+    GermanRuleChoiceError.mainUnsupported => (
+      'Diese Aussage wird durch den Text nicht als Hauptgedanke gestützt.',
+      'Prüfe, was der Text insgesamt mitteilen möchte.',
+      'Lies Anfang und Ende zusammen. Unterscheide die wichtigste Aussage von Vermutungen und neuen Behauptungen, die der Text nicht belegt.'),
     null => null,
   };
 }

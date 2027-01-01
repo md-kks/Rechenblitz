@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:rechenblitz/subjects/german/german_answer_feedback.dart';
 import 'package:rechenblitz/subjects/german/german_mistake_kind.dart';
 import 'package:rechenblitz/subjects/german/german_task_catalog.dart';
+import 'package:rechenblitz/subjects/german/german_rule_choice_workbook.dart';
 import 'package:rechenblitz/subjects/german/german_sentence_structure_expansion_task_catalog.dart';
 import 'package:rechenblitz/subjects/german/german_starter_task_catalog.dart';
 import 'package:rechenblitz/subjects/german/german_task.dart';
@@ -172,8 +173,8 @@ void main() {
   });
 
   test('choice feedback gives a non-spoiling next action', () {
-    final choice = GermanStarterTaskCatalog.tasks.firstWhere(
-      (task) => task.id == 'g1-sentence-understand-dog',
+    final choice = GermanTaskCatalog.tasks.firstWhere(
+      (task) => task.interaction == GermanTaskInteraction.singleChoice && !GermanRuleChoiceWorkbook.appliesTo(task),
     );
     final wrong = choice.choices.firstWhere(
       (value) => !choice.acceptedAnswers.contains(value),

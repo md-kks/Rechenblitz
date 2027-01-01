@@ -189,7 +189,7 @@ class GermanGradeFourExtensionTaskCatalog {
       id: 'g4-sequence-plant',
       competencyId: GermanCompetencyId.textSequence,
       recommendedFromGrade: GradeLevel.fourth,
-      instruction: 'Welche Reihenfolge ergibt einen sinnvollen Ablauf?',
+      instruction: 'Welche Reihenfolge ergibt einen sinnvollen Ablauf? Die Nummern sind Kennzeichen der Schritte.',
       prompt:
           '1 Erde in den Topf füllen · 2 Samen einsetzen · 3 vorsichtig gießen · 4 Topf ans Licht stellen',
       interaction: GermanTaskInteraction.singleChoice,
@@ -200,7 +200,7 @@ class GermanGradeFourExtensionTaskCatalog {
       id: 'g4-sequence-library',
       competencyId: GermanCompetencyId.textSequence,
       recommendedFromGrade: GradeLevel.fourth,
-      instruction: 'Welche Reihenfolge passt zu einer Büchereiausleihe?',
+      instruction: 'Du suchst ein Buch mit dem Katalog. Welche Reihenfolge passt zur Ausleihe? Die Buchstaben sind Kennzeichen der Schritte.',
       prompt:
           'A Buch auswählen · B im Katalog suchen · C mit Ausweis ausleihen · D Regalnummer finden',
       interaction: GermanTaskInteraction.singleChoice,
