@@ -65,6 +65,15 @@ void main(){
      expect(tester.takeException(),isNull);
    });
  }
+ testWidgets('Direct division aid without a named method keeps the exact open ledger',(tester)async{
+   await tester.pumpWidget(MaterialApp(home:Scaffold(body:SingleChildScrollView(child:
+     const LearningVisualAid(pattern:ErrorPattern.divisionFact,taskKey:'divide:84:3',expected:28)))));
+   final path=tester.widget<WorkbookMultiplicativePath>(find.byType(WorkbookMultiplicativePath));
+   expect(path.showChunks,isTrue);expect(path.results,isEmpty);
+   expect(find.text('60 ÷ 3 = ?'),findsOneWidget);
+   expect(find.text('24 ÷ 3 = ?'),findsOneWidget);
+   expect(find.text('28'),findsNothing);
+ });
  testWidgets('Actual targeted first product probe still requires its untested placement',(tester)async{
    final controller=AppController();await controller.load();controller.gradeLevel=GradeLevel.third;controller.numberRange=NumberRangeLevel.thousand;
    await tester.pumpWidget(MaterialApp(home:CurriculumTrainingScreen(controller:controller,
