@@ -6,7 +6,6 @@ import 'german_grade_bridge.dart';
 import 'german_history_scope.dart';
 import 'german_learning_domain.dart';
 import 'german_mistake_focus.dart';
-import 'german_mistake_kind.dart';
 import 'german_progress.dart';
 import 'german_session.dart';
 import 'german_task_catalog.dart';
