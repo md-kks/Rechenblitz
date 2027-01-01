@@ -1900,7 +1900,8 @@ class _TouchAnswerInteractionState extends State<TouchAnswerInteraction> {
             children: [
               const SizedBox(height: 8),
               Text(
-                '$equation = $stepExpected. Wo beginnt dieses Teilprodukt?',
+                parts!=null?'Zu welcher Stelle gehört der Ausgangsblock $chunk?':
+                    '$equation = $stepExpected. Zu welcher Stelle gehört der Ausgangsblock $chunk?',
                 key: const ValueKey('touch-mental-product-placement-question'),
                 textAlign: TextAlign.center,
                 style: const TextStyle(fontWeight: FontWeight.w800),
@@ -1964,7 +1965,8 @@ class _TouchAnswerInteractionState extends State<TouchAnswerInteraction> {
             children: [
               const SizedBox(height: 8),
               Text(
-                '$equation = $stepExpected. Wie viel vom Dividend $start bleibt danach noch übrig?',
+                parts!=null?'Wie viel von $start bleibt nach den verteilten Blöcken übrig?':
+                    '$equation = $stepExpected. Wie viel von $start bleibt nach den verteilten Blöcken übrig?',
                 key: const ValueKey('touch-mental-quotient-remainder-question'),
                 textAlign: TextAlign.center,
                 style: const TextStyle(fontWeight: FontWeight.w800),
@@ -1994,7 +1996,7 @@ class _TouchAnswerInteractionState extends State<TouchAnswerInteraction> {
                               if (!correct) {
                                 setState(() {
                                   mentalStepFeedback =
-                                      'Der Teilquotient stimmt. Du hast $candidate als Rest gewählt. Ziehe nur den bereits verteilten Block $chunk vom noch offenen Dividend ab.';
+                                      'Der Teilquotient stimmt. Du hast $candidate als Rest gewählt. Ziehe den verteilten Block $chunk von der noch übrigen Zahl ab.';
                                 });
                                 return;
                               }

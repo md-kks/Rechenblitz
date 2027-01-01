@@ -89,6 +89,9 @@ void main(){
    expect(placement.hitTestable(),findsOneWidget);
    final path=tester.widget<WorkbookMultiplicativePath>(find.descendant(of:find.byKey(const ValueKey('touch-mental-path')),matching:find.byType(WorkbookMultiplicativePath)));
    expect(path.chosen,[40]);expect(path.pendingResult,240);expect(path.results,isEmpty);
+   expect(find.text('Zu welcher Stelle gehört der Ausgangsblock 40?'),findsOneWidget);
+   expect(find.text('40 × 6 = 240'),findsOneWidget);
+   expect(find.textContaining('Wo beginnt dieses Teilprodukt'),findsNothing);
    await tester.tap(placement);await tester.pumpAndSettle();
    expect(tester.widget<WorkbookMultiplicativePath>(find.descendant(of:find.byKey(const ValueKey('touch-mental-path')),matching:find.byType(WorkbookMultiplicativePath))).results,[240]);
  });

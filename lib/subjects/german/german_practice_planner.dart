@@ -401,7 +401,7 @@ class _GermanRankingContext {
     required this.gradeLevel,
     required this.now,
     required this.prioritizeIndependentReading,
-  }) : history = history.toList(growable: false) {
+  }) : history = GermanHistoryScope.chronological(history) {
     for (final session in this.history) {
       for (final result in session.taskResults) {
         final previousCompetency =
@@ -412,7 +412,7 @@ class _GermanRankingContext {
           _latestCompetencyResult[result.competencyId] = result;
         }
         final previous = _lastPracticedTaskAt[result.taskId];
-        if (previous == null || session.finishedAt.isAfter(previous)) {
+        if (previous == null || !session.finishedAt.isBefore(previous)) {
           _lastPracticedTaskAt[result.taskId] = session.finishedAt;
           _latestTaskResult[result.taskId] = result;
         }

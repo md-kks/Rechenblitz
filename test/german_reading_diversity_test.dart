@@ -49,7 +49,7 @@ void main() {
     });
   });
 
-  test('three reading skills now have twelve strongest current tasks', () {
+  test('reading skills have twelve strongest current tasks, sixteen for text information', () {
     final cases = <(GradeLevel, GermanCompetencyId)>[
       (GradeLevel.first, GermanCompetencyId.sentenceComprehension),
       (GradeLevel.second, GermanCompetencyId.textInformation),
@@ -65,7 +65,7 @@ void main() {
       final strongest = current.where(
         (task) => GermanTaskEvidencePriority.rank(task) == bestRank,
       );
-      expect(strongest, hasLength(12), reason: entry.$2.name);
+      expect(strongest, hasLength(entry.$2 == GermanCompetencyId.textInformation ? 16 : 12), reason: entry.$2.name);
     }
   });
 
