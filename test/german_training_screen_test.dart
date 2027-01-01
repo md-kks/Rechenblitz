@@ -63,7 +63,7 @@ void main() {
     ]) {
       await tester.pumpWidget(_app(task: task, speak: (_) async {}));
       final prompt = find.descendant(
-        of: find.byKey(ValueKey(task == short ? 'german-rule-choice-source' : 'german-workbook-prompt')),
+        of: find.byKey(const ValueKey('german-rule-choice-source')),
         matching: find.text(task.prompt),
       );
       expect(prompt, findsOneWidget);

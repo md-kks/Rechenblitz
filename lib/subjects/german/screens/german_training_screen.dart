@@ -872,6 +872,7 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
   }
 
   Widget _buildRuleChoiceSource(BuildContext context) {
+    if(GermanRuleChoiceWorkbook.hasCodedSequence(_task))return _buildCodedSequenceSource(context);
     if (GermanRuleChoiceWorkbook.isFoundational(_task)) return _buildFoundationalChoiceSource(context);
     final spans = _task.singleGrammarSourceSpans;
     if (spans != null) return _buildSingleGrammarSource(context, spans);
@@ -881,6 +882,7 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
     final spelling = _task.competencyId == GermanCompetencyId.spellingStrategies;
     final picture = _task.competencyId == GermanCompetencyId.wordRecognition && _task.prompt.startsWith('Bild:');
     final lexical = GermanRuleChoiceWorkbook.isLexical(_task);
+    final readingWorkbook = GermanRuleChoiceWorkbook.isReadingWorkbook(_task);
     final article = _task.competencyId == GermanCompetencyId.nounArticle;
     final plural = _task.competencyId == GermanCompetencyId.singularPlural;
     final inflection = _task.competencyId == GermanCompetencyId.verbInflection;
@@ -904,7 +906,7 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(picture ? 'Bild' : spelling ? 'Wörter prüfen' :
-                article ? 'Nomen mit Artikel' : plural ? 'Einzahl' :
+                article ? 'Nomen mit Artikel' : plural ? 'Einzahl' : readingWorkbook ? 'Lesetext' :
                 lexical ? (_task.competencyId == GermanCompetencyId.wordFamilies ? 'Wortfamilie' : 'Wortbausteine') : 'Satz',
               style: theme.textTheme.titleMedium),
             const SizedBox(height: 8),
@@ -952,6 +954,60 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
                   softWrap:true,overflow:TextOverflow.visible),
               ),
             ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildCodedSequenceSource(BuildContext context) {
+    final theme=Theme.of(context);
+    final scheme=theme.colorScheme;
+    final rows=GermanRuleChoiceWorkbook.sequenceSourceRows(_task);
+    return Card(
+      key:const ValueKey('german-coded-sequence-source'),
+      margin:EdgeInsets.zero,
+      color:scheme.surface,
+      elevation:0,
+      shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(8),
+        side:BorderSide(color:scheme.outlineVariant)),
+      child:Padding(
+        padding:const EdgeInsets.all(14),
+        child:Column(
+          crossAxisAlignment:CrossAxisAlignment.stretch,
+          children:[
+            Text('Schritte mit Kennzeichen',style:theme.textTheme.titleMedium),
+            const SizedBox(height:8),
+            for(final row in rows)
+              Padding(
+                padding:const EdgeInsets.only(bottom:8),
+                child:Row(
+                  crossAxisAlignment:CrossAxisAlignment.start,
+                  children:[
+                    Container(
+                      decoration:BoxDecoration(border:Border.all(color:scheme.outlineVariant),
+                        borderRadius:BorderRadius.circular(4)),
+                      padding:const EdgeInsets.symmetric(horizontal:8,vertical:4),
+                      child:Text(row.substring(0,row.indexOf(' ')),style:theme.textTheme.titleLarge),
+                    ),
+                    const SizedBox(width:8),
+                    Expanded(child:Text(row.substring(row.indexOf(' ')+1),
+                      style:theme.textTheme.titleLarge?.copyWith(height:1.4),
+                      softWrap:true,overflow:TextOverflow.visible)),
+                  ],
+                ),
+              ),
+            const SizedBox(height:8),
+            Text('Meine Reihenfolge',style:theme.textTheme.titleMedium),
+            const SizedBox(height:4),
+            Container(
+              decoration:BoxDecoration(border:Border(bottom:BorderSide(color:scheme.outline))),
+              padding:const EdgeInsets.only(bottom:6),
+              child:Text(_lastRuleChoiceAnswer??'___',
+                key:const ValueKey('german-coded-sequence-line'),
+                style:theme.textTheme.titleLarge,
+                softWrap:true,overflow:TextOverflow.visible),
+            ),
           ],
         ),
       ),

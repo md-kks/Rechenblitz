@@ -199,6 +199,7 @@ class GermanAnswerFeedback {
         if (GermanRuleChoiceWorkbook.classify(task, answer) != null) {
           if (task.competencyId == GermanCompetencyId.spellingStrategies) return GermanMistakeKind.spelling;
           if (task.competencyId == GermanCompetencyId.alphabeticalOrder) return GermanMistakeKind.alphabeticalOrder;
+          if (task.competencyId == GermanCompetencyId.textSequence) return GermanMistakeKind.textSequence;
           if (task.competencyId == GermanCompetencyId.wordBuilding) return GermanMistakeKind.wordBuilding;
           if (task.competencyId == GermanCompetencyId.compoundWords && answer.contains(' + ')) return GermanMistakeKind.wordBuilding;
           if (task.competencyId == GermanCompetencyId.directSpeechPunctuation) return GermanMistakeKind.directSpeechPunctuation;
