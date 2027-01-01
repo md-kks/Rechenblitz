@@ -98,6 +98,38 @@ void main(){
     expect(focus().isEmpty,isTrue);
   });
 
+  test('early, assisted and failed scaffold exposure cannot masquerade as fresh transfer',(){
+    final first=DateTime(2027,1,1,9);
+    final latest=first.add(const Duration(days:1));
+    final now=latest.add(const Duration(days:4));
+    final history=[
+      evidence('g2-text-info-zoo',first,wrong:true),
+      // Exposed before the second observed mistake, not a clean confirmation.
+      evidence('g2-evidence-cake-family',first.add(const Duration(hours:1)),readAloud:true),
+      evidence('g2-text-info-school',latest,wrong:true),
+      evidence('g2-evidence-bus-school',latest.add(const Duration(minutes:10))),
+      evidence('g2-evidence-library-book',latest.add(const Duration(hours:13)),wrong:true),
+      evidence('g2-read-info-museum',latest.add(const Duration(days:1))),
+    ];
+    GermanMistakeFocus focus()=>GermanMistakeFocusAnalyzer.analyze(history:history,now:now);
+    expect(focus().patterns.single.guidedEvidenceCount,1);
+    expect(focus().patterns.single.scaffoldExposureTaskIds,containsAll([
+      'g2-evidence-cake-family','g2-evidence-bus-school','g2-evidence-library-book',
+    ]));
+    for(final id in ['g2-text-info-cake','g2-text-info-bus','g2-text-info-library']){
+      expect(GermanMistakeFocus.isFreshFor(focus().patterns.single,task(id)),isFalse);
+      history.add(evidence(id,latest.add(const Duration(days:2))));
+    }
+    expect(focus().patterns.single.cleanEvidenceCount,0);
+    final fresh=task('g2-text-info-tuesday');
+    expect(GermanMistakeFocus.isFreshFor(focus().patterns.single,fresh),isTrue);
+    history.add(evidence(fresh.id,latest.add(const Duration(days:3))));
+    history.add(evidence(fresh.id,latest.add(const Duration(days:3,hours:1))));
+    expect(focus().patterns.single.cleanEvidenceCount,1);
+    // Pool exhaustion is not permission to resolve with familiar passages.
+    expect(focus().isEmpty,isFalse);
+  });
+
   testWidgets('actual narrow-screen literal detail wrong choices persist evidence across resume', (tester)async{
     tester.view.physicalSize=const Size(320,640);tester.view.devicePixelRatio=1;
     tester.platformDispatcher.textScaleFactorTestValue=2;

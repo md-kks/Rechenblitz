@@ -15,6 +15,7 @@ class GermanMistakeFocusPattern {
     required this.cleanEvidenceCount,
     required this.guidedEvidenceCount,
     this.guidedTaskIds = const <String>{},
+    this.scaffoldExposureTaskIds = const <String>{},
   });
 
   final GermanMistakeKind kind;
@@ -25,6 +26,7 @@ class GermanMistakeFocusPattern {
   final int cleanEvidenceCount;
   final int guidedEvidenceCount;
   final Set<String> guidedTaskIds;
+  final Set<String> scaffoldExposureTaskIds;
 
   bool get needsGuidedPractice =>
       cleanEvidenceCount == 0 && guidedEvidenceCount == 0;
@@ -46,7 +48,7 @@ class GermanMistakeFocus {
     final priorIds = <String>{
       ...pattern.evidenceTaskIds,
       if (task.interaction == GermanTaskInteraction.singleChoice)
-        ...pattern.guidedTaskIds,
+        ...pattern.scaffoldExposureTaskIds,
     };
     return !priorIds.any((id) => GermanTaskCatalog.byId(id)?.prompt == task.prompt);
   }
@@ -334,6 +336,9 @@ class GermanMistakeFocusAnalyzer {
         final stat = stats.putIfAbsent(key, _MistakeStats.new);
         stat.count += 1;
         stat.taskIds.add(result.taskId);
+        if (stat.firstAt == null || session.finishedAt.isBefore(stat.firstAt!)) {
+          stat.firstAt = session.finishedAt;
+        }
         if (stat.latestAt == null ||
             session.finishedAt.isAfter(stat.latestAt!)) {
           stat.latestAt = session.finishedAt;
@@ -358,6 +363,28 @@ class GermanMistakeFocusAnalyzer {
       final cleanTaskIds = <String>{};
       final guidedTaskIds = <String>{};
       final related = GermanMistakeFocus._relatedCompetencies(entry.key.kind);
+      final scaffoldExposureTaskIds = <String>{};
+      final firstExposureByPrompt = <String,DateTime>{};
+      if (entry.key.kind == GermanMistakeKind.readingDetailEvidence) {
+        // Exposure is not success: early, incorrect, or read-aloud-supported
+        // marking still shows the text. Record it independently of the 12h
+        // clean-evidence cutoff. Use session timestamps conservatively.
+        for (final session in recent) {
+          if (session.finishedAt.isBefore(stat.firstAt!)) continue;
+          for (final result in session.taskResults) {
+            if (result.competencyId != entry.key.competency) continue;
+            final task = GermanTaskCatalog.byId(result.taskId);
+            if (task == null || task.requiresSpeech ||
+                task.competencyId != entry.key.competency ||
+                task.interaction != GermanTaskInteraction.tokenSelection) continue;
+            scaffoldExposureTaskIds.add(result.taskId);
+            final previous = firstExposureByPrompt[task.prompt];
+            if (previous == null || session.finishedAt.isBefore(previous)) {
+              firstExposureByPrompt[task.prompt] = session.finishedAt;
+            }
+          }
+        }
+      }
       for (final session in recent) {
         if (session.finishedAt.isBefore(confirmationCutoff)) continue;
         for (final result in session.taskResults) {
@@ -380,7 +407,10 @@ class GermanMistakeFocusAnalyzer {
             if (task.interaction == GermanTaskInteraction.tokenSelection) {
               guidedTaskIds.add(result.taskId);
             } else if (task.interaction == GermanTaskInteraction.singleChoice) {
-              cleanTaskIds.add(result.taskId);
+              final exposure = firstExposureByPrompt[task.prompt];
+              if (exposure == null || exposure.isAfter(session.finishedAt)) {
+                cleanTaskIds.add(result.taskId);
+              }
             }
             continue;
           }
@@ -391,13 +421,13 @@ class GermanMistakeFocusAnalyzer {
           }
         }
       }
-      if (entry.key.kind == GermanMistakeKind.readingDetailEvidence) {
-        final guidedPrompts = guidedTaskIds.map((id)=>GermanTaskCatalog.byId(id)?.prompt).toSet();
-        // An answer to a passage already used for scaffold practice is not
-        // new-passage transfer, even when its task ID differs.
-        cleanTaskIds.removeWhere((id)=>guidedPrompts.contains(GermanTaskCatalog.byId(id)?.prompt));
-      }
-      if (cleanTaskIds.length >= cleanEvidenceToResolve) continue;
+      final cleanEvidenceCount = entry.key.kind == GermanMistakeKind.readingDetailEvidence
+          ? cleanTaskIds.map((id)=>GermanTaskCatalog.byId(id)!.prompt).toSet().length
+          : cleanTaskIds.length;
+      final guidedEvidenceCount = entry.key.kind == GermanMistakeKind.readingDetailEvidence
+          ? guidedTaskIds.map((id)=>GermanTaskCatalog.byId(id)!.prompt).toSet().length
+          : guidedTaskIds.length;
+      if (cleanEvidenceCount >= cleanEvidenceToResolve) continue;
 
       patterns.add(
         GermanMistakeFocusPattern(
@@ -406,8 +436,9 @@ class GermanMistakeFocusAnalyzer {
           count: stat.count,
           latestAt: latestAt,
           evidenceTaskIds: Set<String>.unmodifiable(stat.taskIds),
-          cleanEvidenceCount: cleanTaskIds.length,
-          guidedEvidenceCount: guidedTaskIds.length,
+          cleanEvidenceCount: cleanEvidenceCount,
+          guidedEvidenceCount: guidedEvidenceCount,
+          scaffoldExposureTaskIds: Set<String>.unmodifiable(scaffoldExposureTaskIds),
           guidedTaskIds: Set<String>.unmodifiable(guidedTaskIds),
         ),
       );
@@ -431,5 +462,6 @@ class GermanMistakeFocusAnalyzer {
 class _MistakeStats {
   int count = 0;
   DateTime? latestAt;
+  DateTime? firstAt;
   final Set<String> taskIds = <String>{};
 }
