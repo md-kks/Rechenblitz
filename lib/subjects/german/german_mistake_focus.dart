@@ -3,6 +3,7 @@ import 'german_history_scope.dart';
 import 'german_mistake_kind.dart';
 import 'german_session.dart';
 import 'german_task.dart';
+import 'german_task_catalog.dart';
 
 class GermanMistakeFocusPattern {
   const GermanMistakeFocusPattern({
@@ -92,6 +93,10 @@ class GermanMistakeFocus {
         GermanMistakeKind.directSpeechPunctuation =>
           task.interaction == GermanTaskInteraction.tokenSelection ||
               task.interaction == GermanTaskInteraction.wordBuilder,
+        GermanMistakeKind.readingInferenceEvidence =>
+          task.competencyId == GermanCompetencyId.readingInference &&
+              task.interaction == GermanTaskInteraction.tokenSelection &&
+              !task.requiresSpeech,
         GermanMistakeKind.textRevision =>
           task.interaction == GermanTaskInteraction.singleChoice ||
               task.interaction == GermanTaskInteraction.tokenSelection ||
@@ -113,6 +118,10 @@ class GermanMistakeFocus {
     GermanMistakeKind kind,
     GermanTask task,
   ) => switch (kind) {
+    GermanMistakeKind.readingInferenceEvidence =>
+      task.competencyId == GermanCompetencyId.readingInference &&
+          task.interaction == GermanTaskInteraction.singleChoice &&
+          !task.requiresSpeech,
     GermanMistakeKind.capitalization ||
     GermanMistakeKind.spelling ||
     GermanMistakeKind.punctuation ||
@@ -191,6 +200,7 @@ class GermanMistakeFocus {
           GermanCompetencyId.sentenceConnections,
           GermanCompetencyId.textRevision,
         },
+        GermanMistakeKind.readingInferenceEvidence => const <GermanCompetencyId>{},
         GermanMistakeKind.wordRecognition => <GermanCompetencyId>{
           GermanCompetencyId.wordRecognition,
         },
@@ -284,6 +294,14 @@ class GermanMistakeFocusAnalyzer {
         final kind = result.firstMistakeKind;
         // Reading with read-aloud support cannot diagnose independent decoding.
         if (kind == null || result.usedReadAloud) continue;
+        if (kind == GermanMistakeKind.readingInferenceEvidence) {
+          final task = GermanTaskCatalog.byId(result.taskId);
+          if (task == null || task.requiresSpeech ||
+              task.competencyId != GermanCompetencyId.readingInference ||
+              result.competencyId != task.competencyId ||
+              task.interaction != GermanTaskInteraction.singleChoice ||
+              result.incorrectAttempts == 0) continue;
+        }
         final key = (kind: kind, competency: result.competencyId);
         final stat = stats.putIfAbsent(key, _MistakeStats.new);
         stat.count += 1;
@@ -320,6 +338,21 @@ class GermanMistakeFocusAnalyzer {
               result.incorrectAttempts == 0 &&
               result.firstMistakeKind == null;
           if (!clean) continue;
+          if (entry.key.kind == GermanMistakeKind.readingInferenceEvidence) {
+            // Marking clues to a supplied conclusion is guided evidence;
+            // independently inferring a conclusion on a fresh passage is transfer.
+            if (result.competencyId != entry.key.competency ||
+                stat.taskIds.contains(result.taskId)) continue;
+            final task = GermanTaskCatalog.byId(result.taskId);
+            if (task == null || task.requiresSpeech ||
+                task.competencyId != GermanCompetencyId.readingInference) continue;
+            if (task.interaction == GermanTaskInteraction.tokenSelection) {
+              guidedTaskIds.add(result.taskId);
+            } else if (task.interaction == GermanTaskInteraction.singleChoice) {
+              cleanTaskIds.add(result.taskId);
+            }
+            continue;
+          }
           if (result.competencyId == entry.key.competency) {
             cleanTaskIds.add(result.taskId);
           } else if (related.contains(result.competencyId)) {

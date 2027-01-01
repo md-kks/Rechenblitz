@@ -266,3 +266,9 @@ Noch 20 Einzelwahlaufgaben: acht Wörterbuch, sechs Satzverbindungen, sechs Text
 ```sh
 flutter test test/german_editing_choice_workbook_test.dart test/german_workbook_catalog_audit_test.dart test/german_rule_choice_workbook_test.dart test/german_answer_feedback_test.dart
 ```
+
+## V33 – wiederkehrende Leseschlussfolgerungen gezielt fördern
+
+- V31 unterscheidet beim unmittelbaren Fehler eine dem Text widersprechende von einer nicht belegten Vermutung, bislang ohne dauerhaften Fehlerbeleg. Nur für diese tatsächlich gewählten Distraktoren der acht Einzelwahl-Inferenzaufgaben wird `readingInferenceEvidence` als erster Fehler gespeichert. Kein Befund aus Einzelantwort, keine neue Kategorie für übrige Lesefehler, keine Auswertung vorlesegestützter Antworten als selbstständige Belege.
+- Der vorhandene Fokus-Analyzer verlangt unverändert zwei verschiedene Fehler-Aufgaben innerhalb von 21 Tagen. Er bevorzugt anschließend frische Inferenz-Markieraufgaben (Belege zu einer vorgegebenen Schlussfolgerung); nach einem selbstständigen, mindestens 12 Stunden späteren Beleg wechselt er auf frische Inferenz-Einzelwahl (eigene Schlussfolgerung). Zwei verschiedene, noch nicht als Fehlerbelege verwendete Einzelwahlaufgaben müssen selbstständig und verzögert gelöst werden. Wiederholung der falschen Originalaufgaben oder bloße Belegmarkierung löst den Fokus nicht auf. Kein Wechsel in unverbundene Kompetenzen. Vorhandenes Spacing und Aufgabenplanung werden genutzt, kein zweites Lernsystem.
+- Neue Prüfung `test/german_inference_focus_test.dart`: konkrete echte Katalog-IDs, einzelne/repetitive bzw. vorgelesene Fehler, unmittelbare und verzögerte Hilfs-/Transferbelege, tatsächlich gerankte Kompetenz-Runde, 320px/200% Fehlwahl, Hinweise, Entwurf/History-Roundtrip und echte Abschlussresultate. Keine Aussage über empirische Lernwirkung. Mac-Flutter-Lauf durch die integrierende Prüfung, keine neue Cloud-SDK-Initialisierung.
