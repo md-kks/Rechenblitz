@@ -160,8 +160,11 @@ class GermanProgressAnalyzer {
     List<GermanSessionResult> sessions,
   ) {
     final matching = <({GermanTaskResult result, DateTime finishedAt})>[];
-    for (final session in sessions) {
-      for (final result in session.taskResults) {
+    // The session completion time alone does not order attempts within a
+    // round. Preserve recorded task order, newest first, with stable session
+    // ties so the recent-five window and spacing do not depend on input order.
+    for (final session in GermanHistoryScope.chronological(sessions).reversed) {
+      for (final result in session.taskResults.reversed) {
         if (result.competencyId == competencyId) {
           matching.add((result: result, finishedAt: session.finishedAt));
         }
@@ -184,7 +187,6 @@ class GermanProgressAnalyzer {
       );
     }
 
-    matching.sort((a, b) => b.finishedAt.compareTo(a.finishedAt));
     final independent = matching
         .where((entry) => !entry.result.usedReadAloud)
         .toList(growable: false);
