@@ -110,9 +110,9 @@ class WorkbookTaskStimulus {
     if(strategy!=null&&activeTouch!=TouchInteractionKind.strategyAnchorJump){
       return WorkbookStrategyJump(key:const ValueKey('workbook-given-strategy'),given:strategy);
     }
-    final parts=MultiplicativePartsGiven.fromTaskKey(taskKey);
-    if(parts!=null&&activeTouch!=TouchInteractionKind.mentalChunkPath){
-      return WorkbookMultiplicativePath(key:const ValueKey('workbook-given-multiplicative-parts'),given:parts,showEquation:false);
+    final multiplicativeParts=MultiplicativePartsGiven.fromTaskKey(taskKey);
+    if(multiplicativeParts!=null&&activeTouch!=TouchInteractionKind.mentalChunkPath){
+      return WorkbookMultiplicativePath(key:const ValueKey('workbook-given-multiplicative-parts'),given:multiplicativeParts,showEquation:false);
     }
     final length=UnitConversionGiven.fromTaskKey(taskKey);
     if(length!=null&&activeTouch!=TouchInteractionKind.unitConversionMachine){
