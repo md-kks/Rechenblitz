@@ -4767,7 +4767,15 @@ void main() {
       );
       await tester.pump();
 
-      expect(find.textContaining('13 Einer'), findsOneWidget);
+      for(var i=0;i<7;i++) {
+        expect(find.byKey(ValueKey('workbook-regroup-top-dot-$i')),findsOneWidget);
+      }
+      for(var i=0;i<6;i++) {
+        expect(find.byKey(ValueKey('workbook-regroup-bottom-dot-$i')),findsOneWidget);
+      }
+      expect(find.byKey(const ValueKey('workbook-regroup-top-dot-7')),findsNothing);
+      expect(find.byKey(const ValueKey('workbook-regroup-bottom-dot-6')),findsNothing);
+      expect(find.textContaining('13 Einer'),findsNothing);
       await tester.tap(find.byKey(const ValueKey('touch-written-digit-3')));
       await tester.tap(find.byKey(const ValueKey('touch-written-regroup-0')));
       await tester.pump();
