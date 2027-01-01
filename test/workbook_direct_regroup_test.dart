@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rechenblitz/models/assessment.dart';
 import 'package:rechenblitz/models/curriculum_exercise.dart';
@@ -82,6 +83,37 @@ void main(){
    }
    expect(tester.takeException(),isNull);
  });
+ for(final key in ['plus:347:286','minus:503:278','written:-:503:278']){
+   testWidgets('320/200 long action text remains fully visible $key',(tester)async{
+     tester.view.physicalSize=const Size(320,640);tester.view.devicePixelRatio=1;
+     tester.platformDispatcher.textScaleFactorTestValue=2;
+     addTearDown(tester.view.resetPhysicalSize);addTearDown(tester.view.resetDevicePixelRatio);
+     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+     final add=key.startsWith('plus');
+     final plan=TouchInteractionPlan.forTask(mode:key.startsWith('written:')?TrainingMode.writtenAddSub:add?TrainingMode.practice:TrainingMode.minus,
+       taskKey:key,answer:add?633:225,maxValue:1000)!;
+     await tester.pumpWidget(MaterialApp(home:Scaffold(body:SingleChildScrollView(child:
+       TouchAnswerInteraction(plan:plan,onAnswer:(_){ })))));
+     final action=find.byKey(const ValueKey('touch-written-regroup-1'));
+     await tester.ensureVisible(action);await tester.pumpAndSettle();
+     expect(action.hitTestable(),findsOneWidget);
+     final text=find.descendant(of:action,matching:find.byType(Text));
+     final paragraph=tester.renderObject<RenderParagraph>(text);
+     final label=paragraph.text.toPlainText();
+     expect(label,add?'10 Einer zu 1 Zehner':'1 Hunderter in 10 Zehner · dann 1 Zehner in 10 Einer');
+     for(int i=0;i<label.length;i++){
+       for(final glyph in paragraph.getBoxesForSelection(TextSelection(baseOffset:i,extentOffset:i+1))){
+         expect(glyph.left,greaterThanOrEqualTo(-1));
+         expect(glyph.right,lessThanOrEqualTo(paragraph.size.width+1));
+         expect(glyph.top,greaterThanOrEqualTo(-1));
+         expect(glyph.bottom,lessThanOrEqualTo(paragraph.size.height+1));
+       }
+     }
+     expect(tester.getSize(action).height,greaterThanOrEqualTo(48));
+     await tester.tap(action);await tester.pumpAndSettle();
+     expect(tester.takeException(),isNull);
+   });
+ }
  testWidgets('Lerncheck alternative Eingabe retains exact blank columns',(tester)async{
    tester.view.physicalSize=const Size(412,915);tester.view.devicePixelRatio=1;
    addTearDown(tester.view.resetPhysicalSize);addTearDown(tester.view.resetDevicePixelRatio);
