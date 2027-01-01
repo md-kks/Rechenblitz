@@ -1290,7 +1290,12 @@ void main() {
     expect(evidence.question, contains('700'));
     expect(evidence.choices[evidence.correctChoice!], '28');
     expect(evidence.instruction, isNot(contains('28')));
-    expect(guide.steps[1].instruction, contains('17'));
+    expect(guide.steps[1].instruction, contains('700'));
+    expect(guide.steps[1].instruction, contains('45'));
+    expect(guide.steps[1].instruction, contains('Rest selbst'));
+    expect(guide.steps[1].instruction, isNot(contains('17')));
+    expect(guide.steps[1].instruction, isNot(contains('28')));
+    expect(guide.steps.last.instruction, isNot(contains('717')));
 
     final independent =
         GuidedMethodFactory.independentWrittenStepsForTask(
