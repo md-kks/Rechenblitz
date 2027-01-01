@@ -1,4 +1,6 @@
 import '../models/length_conversion_given.dart';
+import '../models/multiplicative_parts_given.dart';
+import 'workbook_multiplicative_path.dart';
 import '../models/strategy_anchor_given.dart';
 import 'workbook_strategy_jump.dart';
 import '../models/body_property_given.dart';
@@ -280,6 +282,12 @@ class _TouchAnswerInteractionState extends State<TouchAnswerInteraction> {
     if(MentalChunksGiven.fromTaskKey(widget.plan.taskKey)!=null&&
         (widget.plan.dataOperation?.endsWith(':skip-first')??false)&&widget.plan.dataValues.length>2){
       mentalActiveChunk=widget.plan.dataValues[2];mentalSelectedChunks.add(mentalActiveChunk!);
+    }
+    final parts=MultiplicativePartsGiven.fromTaskKey(widget.plan.taskKey);
+    if(parts!=null&&!parts.placeShift&&(widget.plan.dataOperation?.endsWith(':skip-first')??false)){
+      mentalActiveChunk=parts.chunks.first;mentalSelectedChunks.add(parts.chunks.first);
+      mentalPendingChunk=parts.chunks.first;
+      mentalPendingResult=parts.divide?parts.chunks.first~/parts.factor:parts.chunks.first*parts.factor;
     }
     selectedStrategyJump = null;
     selectedLawTerms.clear();
@@ -1682,7 +1690,9 @@ class _TouchAnswerInteractionState extends State<TouchAnswerInteraction> {
     final operation = subtraction ? '−' : '+';
     final mental= MentalChunksGiven.fromTaskKey(widget.plan.taskKey);
     final firstChunkChecked=mental!=null&&rawOperation.endsWith(':skip-first');
-    final skipFirst = rawOperation.endsWith(':skip-first')&&mental==null;
+    final parts=MultiplicativePartsGiven.fromTaskKey(widget.plan.taskKey);
+    final firstPartChecked=parts!=null&&!parts.placeShift&&rawOperation.endsWith(':skip-first');
+    final skipFirst = rawOperation.endsWith(':skip-first')&&mental==null&&!firstPartChecked;
     final verifiedChunks = skipFirst && allChunks.isNotEmpty
         ? <int>[allChunks.first]
         : const <int>[];
@@ -1791,7 +1801,7 @@ class _TouchAnswerInteractionState extends State<TouchAnswerInteraction> {
             textAlign: TextAlign.center,
             style: Theme.of(context).textTheme.labelLarge,
           ),
-          if ((multiplication || division) &&
+          if (parts==null&&(multiplication || division) &&
               completedPartials().isNotEmpty) ...[
             const SizedBox(height: 8),
             Wrap(
@@ -1920,7 +1930,7 @@ class _TouchAnswerInteractionState extends State<TouchAnswerInteraction> {
                               if (!correct) {
                                 setState(() {
                                   mentalStepFeedback =
-                                      'Das Teilprodukt stimmt. Ordne es jetzt dem Stellenwert des Ausgangsblocks $chunk zu.';
+                                      'Das Teilprodukt stimmt. Du hast die ${_largePlaceLabel(placement)}-Stelle gewählt. Prüfe den Stellenwert des Ausgangsblocks $chunk.';
                                 });
                                 return;
                               }
@@ -1984,7 +1994,7 @@ class _TouchAnswerInteractionState extends State<TouchAnswerInteraction> {
                               if (!correct) {
                                 setState(() {
                                   mentalStepFeedback =
-                                      'Der Teilquotient stimmt. Ziehe nur den bereits verteilten Block $chunk vom noch offenen Dividend ab.';
+                                      'Der Teilquotient stimmt. Du hast $candidate als Rest gewählt. Ziehe nur den bereits verteilten Block $chunk vom noch offenen Dividend ab.';
                                 });
                                 return;
                               }
@@ -2010,7 +2020,7 @@ class _TouchAnswerInteractionState extends State<TouchAnswerInteraction> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           const SizedBox(height: 8),
-          if(mental==null)Text(
+          if(mental==null&&parts==null)Text(
             '$equation = ?',
             key: const ValueKey('touch-mental-step-equation'),
             textAlign: TextAlign.center,
@@ -2042,7 +2052,7 @@ class _TouchAnswerInteractionState extends State<TouchAnswerInteraction> {
                             setState(() {
                               mentalStepFeedback =
                                   mental!=null?'Der Block $chunk stimmt. Prüfe die Zwischenrechnung: Du hast $candidate gewählt. Rechne nur diesen Block zum bisherigen Wert ${currentAddSubValue()} ${subtraction?'weg':'dazu'}.':
-                                  'Der Block $chunk ist richtig gewählt. Prüfe nur die Rechnung $equation noch einmal.';
+                                  parts!=null?'Der Block $chunk ist richtig gewählt. Du hast $candidate gewählt. Prüfe nur die Rechnung $equation noch einmal.':'Der Block $chunk ist richtig gewählt. Prüfe nur die Rechnung $equation noch einmal.';
                             });
                             return;
                           }
@@ -2074,7 +2084,10 @@ class _TouchAnswerInteractionState extends State<TouchAnswerInteraction> {
             padding: const EdgeInsets.all(10),
             child: mental!=null?WorkbookMentalPath(given:mental,chosen:mentalSelectedChunks,
               results:mentalStepResults,firstChunkChecked:firstChunkChecked,showEquation:false,
-              activeIndex:mentalActiveChunk==null?null:processedCount):Wrap(
+              activeIndex:mentalActiveChunk==null?null:processedCount):parts!=null?WorkbookMultiplicativePath(
+                given:parts,chosen:mentalSelectedChunks,results:mentalStepResults,showEquation:false,
+                activeIndex:mentalActiveChunk==null?null:processedCount,pendingResult:mentalPendingResult,
+                checkedBase:skipFirst&&placeShift?(division?parts.base~/parts.factor:parts.base*parts.factor):null):Wrap(
               alignment: WrapAlignment.center,
               crossAxisAlignment: WrapCrossAlignment.center,
               spacing: 6,
@@ -2173,6 +2186,11 @@ class _TouchAnswerInteractionState extends State<TouchAnswerInteraction> {
                     mentalSelectedChunks.clear();
                     mentalStepResults.clear();
                     mentalActiveChunk = null;
+                    mentalPendingChunk=null;mentalPendingResult=null;
+                    if(firstPartChecked&&parts!=null){
+                      mentalActiveChunk=parts.chunks.first;mentalSelectedChunks.add(parts.chunks.first);
+                      mentalPendingChunk=parts.chunks.first;mentalPendingResult=parts.divide?parts.chunks.first~/parts.factor:parts.chunks.first*parts.factor;
+                    }
                     if(firstChunkChecked&&allChunks.isNotEmpty){
                       mentalActiveChunk=allChunks.first;mentalSelectedChunks.add(allChunks.first);
                     }

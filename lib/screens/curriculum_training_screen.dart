@@ -1,4 +1,6 @@
 import '../models/length_conversion_given.dart';
+import '../models/multiplicative_parts_given.dart';
+import '../widgets/workbook_multiplicative_path.dart';
 import '../models/strategy_anchor_given.dart';
 import '../widgets/workbook_strategy_jump.dart';
 import '../models/body_property_given.dart';
@@ -564,7 +566,7 @@ class _CurriculumTrainingScreenState extends State<CurriculumTrainingScreen>
     if (competencyId == null) return;
     if (!attempt.correct) {
       hadCheckpointError = true;
-      if(MentalChunksGiven.fromTaskKey(current.key)!=null)unawaited(_persistSession());
+      if(MentalChunksGiven.fromTaskKey(current.key)!=null||MultiplicativePartsGiven.fromTaskKey(current.key)!=null)unawaited(_persistSession());
     }
     unawaited(
       widget.controller.recordIndependentStepAttempt(
@@ -1094,6 +1096,10 @@ class _CurriculumTrainingScreenState extends State<CurriculumTrainingScreen>
                 if (StrategyAnchorGiven.fromTaskKey(current.key) case final strategy?)
                   if (!(_checkpointsComplete&&useTouchInput&&_touchInteraction?.kind==TouchInteractionKind.strategyAnchorJump)) ...[
                     SizedBox(height:visualGap),WorkbookStrategyJump(given:strategy),
+                  ],
+                if (MultiplicativePartsGiven.fromTaskKey(current.key) case final parts?)
+                  if (!(_checkpointsComplete&&useTouchInput&&_touchInteraction?.kind==TouchInteractionKind.mentalChunkPath)) ...[
+                    SizedBox(height:visualGap),WorkbookMultiplicativePath(given:parts,showEquation:false),
                   ],
                 if (UnitConversionGiven.fromTaskKey(current.key) case final length?)
                   if (!(_checkpointsComplete&&useTouchInput&&_touchInteraction?.kind==TouchInteractionKind.unitConversionMachine)) ...[

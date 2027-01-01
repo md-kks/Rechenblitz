@@ -9,6 +9,9 @@ import '../models/error_diagnosis.dart';
 import '../models/guided_method.dart';
 import '../models/help_preferences.dart';
 import '../models/math_fact.dart';
+import '../models/arithmetic_strategy.dart';
+import '../models/multiplicative_parts_given.dart';
+import '../widgets/workbook_multiplicative_path.dart';
 import '../models/micro_competency.dart';
 import '../models/training.dart';
 import '../models/training_session_progress.dart';
@@ -595,6 +598,17 @@ class _TrainingScreenState extends State<TrainingScreen>
     await _persistSession();
   }
 
+  void _recordMultiplicativeStep(TouchProcessStepAttempt attempt){
+    if(MultiplicativePartsGiven.fromTaskKey(current.key)==null)return;
+    final competency=MicroCompetencyCatalog.competencyForArithmeticFamily(ArithmeticStrategy.familyFor(current));
+    if(competency==null)return;
+    if(!attempt.correct){hadCheckpointError=true;unawaited(_persistSession());}
+    unawaited(widget.controller.recordIndependentStepAttempt(mode:widget.mode,
+      taskKey:'${current.key}:process:${attempt.detailKey}',stepKey:attempt.stepKey,competencyId:competency,
+      correct:attempt.correct,usedHelp:usedHelp||showHelp,helpLevel:helpLevel,methodKey:activeMethodKey,
+      evidenceWeight:attempt.evidenceWeight,numberRangeOverride:widget.numberRangeOverride));
+  }
+
   String get _spokenTask => widget.mode == TrainingMode.numberFriends
       ? '${current.result} ist gleich ${current.a} plus welche Zahl?'
       : '${current.a} ${current.symbol} ${current.b} ist gleich?';
@@ -1102,6 +1116,9 @@ class _TrainingScreenState extends State<TrainingScreen>
                       ),
                     ],
                   ),
+                  if (MultiplicativePartsGiven.fromTaskKey(current.key) case final parts?)
+                    if (!(_checkpointsComplete&&useTouchInput&&_touchInteraction?.kind==TouchInteractionKind.mentalChunkPath))
+                      WorkbookMultiplicativePath(given:parts,showEquation:false),
                   SizedBox(height: largeGap),
                   if (!_checkpointsComplete) ...[
                     const SizedBox(height: 2),
@@ -1196,6 +1213,7 @@ class _TrainingScreenState extends State<TrainingScreen>
                       plan: _touchInteraction!,
                       locked: locked,
                       onAnswer: _answer,
+                      onProcessStepAttempt:_recordMultiplicativeStep,
                     ),
                     const SizedBox(height: 6),
                     TextButton.icon(

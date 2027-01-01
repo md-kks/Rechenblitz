@@ -1830,7 +1830,7 @@ class GuidedMethodFactory {
     steps.add(
       GuidedMethodStep(
         title: 'Teilprodukte zusammenfügen',
-        instruction: 'Füge ${partials.join(' + ')} vollständig zusammen.',
+        instruction: 'Füge deine selbst berechneten Teilprodukte vollständig zusammen.',
         question: 'Wie lautet das Produkt insgesamt?',
         choices: choices,
         correctChoice: choices.indexOf('${fact.result}'),
@@ -1935,7 +1935,7 @@ class GuidedMethodFactory {
     steps.add(
       GuidedMethodStep(
         title: 'Teilquotienten zusammenfügen',
-        instruction: 'Füge ${quotientChunks.join(' + ')} vollständig zusammen.',
+        instruction: 'Füge deine selbst berechneten Teilquotienten vollständig zusammen.',
         question: 'Wie lautet der Quotient insgesamt?',
         choices: choices,
         correctChoice: choices.indexOf('${fact.result}'),

@@ -1,4 +1,6 @@
 import '../models/length_conversion_given.dart';
+import '../models/multiplicative_parts_given.dart';
+import 'workbook_multiplicative_path.dart';
 import '../models/strategy_anchor_given.dart';
 import 'workbook_strategy_jump.dart';
 import '../models/body_property_given.dart';
@@ -363,62 +365,16 @@ class LearningVisualAid extends StatelessWidget {
           footer: '$a ${operation == MathOperation.plus ? '+' : '−'} $b = ${fact.result}',
         );
       case MathOperation.multiply:
-        final factorParts = ArithmeticStrategy.multiplicationParts(fact);
-        final chunks = ArithmeticStrategy.multiplicationOperandChunks(fact);
-        final partials = ArithmeticStrategy.multiplicationPartialProducts(fact);
-        return Column(
-          key: const ValueKey('help-place-value-multiplication'),
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _AidLabel(
-              title: ArithmeticStrategy.familyFor(fact).label,
-              text: 'Zerlege ${factorParts.$1} in Stellenwerte und bilde zu jedem Block ein Teilprodukt mit ${factorParts.$2}.',
-            ),
-            const SizedBox(height: 12),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                for (var index = 0; index < chunks.length; index++)
-                  Chip(label: Text('${chunks[index]} × ${factorParts.$2} = ${partials[index]}')),
-              ],
-            ),
-            if (partials.length > 1) ...[
-              const SizedBox(height: 10),
-              Text(
-                '${partials.join(' + ')} = ${fact.result}',
-                style: const TextStyle(fontWeight: FontWeight.w800),
-              ),
-            ],
-          ],
-        );
       case MathOperation.divide:
-        final dividendChunks = ArithmeticStrategy.divisionDividendChunks(fact);
-        final quotientChunks = ArithmeticStrategy.divisionQuotientChunks(fact);
-        return Column(
-          key: const ValueKey('help-place-value-division'),
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _AidLabel(
-              title: ArithmeticStrategy.familyFor(fact).label,
-              text: 'Zerlege $a in gut durch $b teilbare Blöcke und bestimme die Teilquotienten.',
-            ),
-            const SizedBox(height: 12),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                for (var index = 0; index < dividendChunks.length; index++)
-                  Chip(label: Text('${dividendChunks[index]} ÷ $b = ${quotientChunks[index]}')),
-              ],
-            ),
-            if (quotientChunks.length > 1) ...[
-              const SizedBox(height: 10),
-              Text(
-                '${quotientChunks.join(' + ')} = ${fact.result}',
-                style: const TextStyle(fontWeight: FontWeight.w800),
-              ),
-            ],
+        final given=MultiplicativePartsGiven.fromTaskKey(taskKey);
+        if(given==null)return _placeValueAid(context);
+        return Column(key:ValueKey(given.divide?'help-place-value-division':'help-place-value-multiplication'),
+          crossAxisAlignment:CrossAxisAlignment.stretch,children:[
+            _AidLabel(title:ArithmeticStrategy.familyFor(fact).label,
+              text:given.placeShift?'Rechne die Grundaufgabe selbst und übertrage dann den Stellenwert.':
+                given.divide?'Zerlege die Zahl in gut teilbare Blöcke. Berechne jeden Teilquotienten selbst.':
+                  'Zerlege die größere Zahl in Stellenwertblöcke. Berechne jedes Teilprodukt selbst.'),
+            const SizedBox(height:8),WorkbookMultiplicativePath(given:given,showChunks:true),
           ],
         );
     }

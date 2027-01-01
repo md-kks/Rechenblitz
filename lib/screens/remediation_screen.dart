@@ -1,4 +1,7 @@
 import '../models/length_conversion_given.dart';
+import '../models/multiplicative_parts_given.dart';
+import '../models/math_fact.dart';
+import '../models/arithmetic_strategy.dart';
 import '../models/strategy_anchor_given.dart';
 import '../models/body_property_given.dart';
 import '../models/mental_chunks_given.dart';
@@ -215,6 +218,19 @@ class _RemediationScreenState extends State<RemediationScreen> {
     if (showHint) return;
     setState(() => showHint = true);
     unawaited(_persistSession());
+  }
+
+  void _recordMultiplicativeStep(TouchProcessStepAttempt attempt){
+    final parts=MultiplicativePartsGiven.fromTaskKey(current.sourceTaskKey);
+    if(parts==null)return;
+    final fact=MathFact(a:parts.source,b:parts.factor,operation:parts.divide?MathOperation.divide:MathOperation.multiply);
+    final competency=MicroCompetencyCatalog.competencyForArithmeticFamily(ArithmeticStrategy.familyFor(fact));
+    if(competency==null)return;
+    if(!attempt.correct){wrongOnCurrent++;unawaited(_persistSession());}
+    unawaited(widget.controller.recordIndependentStepAttempt(mode:current.mode,
+      taskKey:'${current.taskKey}:process:${attempt.detailKey}',stepKey:attempt.stepKey,competencyId:competency,
+      correct:attempt.correct,usedHelp:_currentHelpLevel>0,helpLevel:_currentHelpLevel,methodKey:_guide.methodKey,
+      evidenceWeight:attempt.evidenceWeight));
   }
 
   Future<void> _answer(int answer, {int? clockHour, int? clockMinute, int? partSize, int? markedCount,int? measureChoice,int? measureMarkedCount,int? relativePercent,Set<int>? diceIndexes,bool? diceNone,Set<int>? bodyIndexes,bool? bodyNone,int? strategyJump,int? volumeLayers,int? volumeNumber,List<int>? doubleHalfGroups,bool? familyOperationCorrect,int? familyNumber,String? lengthRelation,int? lengthNumber,int? estimationA,int? estimationB,int? estimationChoice}) async {
@@ -509,6 +525,7 @@ class _RemediationScreenState extends State<RemediationScreen> {
                 plan: _touchInteraction!,
                 locked: locked || submitting,
                 onAnswer: _answer,
+                onProcessStepAttempt:_recordMultiplicativeStep,
                 onClockAnswer: (answer, hour, minute) => _answer(answer, clockHour: hour, clockMinute: minute),
                 onFractionAnswer: (answer, size, count) => _answer(answer, partSize: size, markedCount: count),
                 onFractionMeasureAnswer:(answer,count,choice)=>_answer(answer,measureMarkedCount:count,measureChoice:choice),

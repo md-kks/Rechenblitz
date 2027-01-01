@@ -5369,29 +5369,26 @@ void main() {
       (40, 240, 10),
       (7, 42, 1),
     ]) {
-      await tester.tap(find.byKey(ValueKey('touch-mental-chunk-${step.$1}')));
+      await _tapVisibleWorkbookControl(tester,find.byKey(ValueKey('touch-mental-chunk-${step.$1}')));
       await tester.pump();
-      await tester.tap(find.byKey(ValueKey('touch-mental-step-${step.$2}')));
+      await _tapVisibleWorkbookControl(tester,find.byKey(ValueKey('touch-mental-step-${step.$2}')));
       await tester.pump();
       expect(
         find.byKey(const ValueKey('touch-mental-product-placement-question')),
         findsOneWidget,
       );
-      await tester.tap(
-        find.byKey(ValueKey('touch-mental-product-place-${step.$3}')),
-      );
+      await _tapVisibleWorkbookControl(tester,find.byKey(ValueKey('touch-mental-product-place-${step.$3}')));
       await tester.pump();
     }
-    expect(
-      find.byKey(const ValueKey('touch-mental-completed-parts')),
-      findsOneWidget,
-    );
-    expect(find.text('1200'), findsWidgets);
-    expect(find.text('240'), findsWidgets);
-    expect(find.text('42'), findsWidgets);
+    final total=find.byKey(const ValueKey('workbook-part-open-total'));
+    expect(total,findsOneWidget);
+    expect(tester.widget<Text>(total).data,'1200 + 240 + 42 = ?');
+    expect(find.text('200 × 6 = 1200'),findsOneWidget);
+    expect(find.text('40 × 6 = 240'),findsOneWidget);
+    expect(find.text('7 × 6 = 42'),findsOneWidget);
 
     for (final label in <String>['1', '4', '8', '2', 'OK']) {
-      await tester.tap(find.widgetWithText(FilledButton, label));
+      await _tapVisibleWorkbookControl(tester,find.widgetWithText(FilledButton,label));
       await tester.pump();
     }
     expect(answer, 1482);
@@ -5438,15 +5435,15 @@ void main() {
     );
     await tester.pump();
     for (final step in <(int, int, int)>[(240, 60, 8), (8, 2, 0)]) {
-      await tester.tap(find.byKey(ValueKey('touch-mental-chunk-${step.$1}')));
+      await _tapVisibleWorkbookControl(tester,find.byKey(ValueKey('touch-mental-chunk-${step.$1}')));
       await tester.pump();
-      await tester.tap(find.byKey(ValueKey('touch-mental-step-${step.$2}')));
+      await _tapVisibleWorkbookControl(tester,find.byKey(ValueKey('touch-mental-step-${step.$2}')));
       await tester.pump();
       expect(
         find.byKey(const ValueKey('touch-mental-quotient-remainder-question')),
         findsOneWidget,
       );
-      await tester.tap(find.byKey(ValueKey('touch-mental-remainder-${step.$3}')));
+      await _tapVisibleWorkbookControl(tester,find.byKey(ValueKey('touch-mental-remainder-${step.$3}')));
       await tester.pump();
     }
     expect(

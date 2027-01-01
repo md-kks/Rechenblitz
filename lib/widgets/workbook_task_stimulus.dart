@@ -1,4 +1,6 @@
 import '../models/length_conversion_given.dart';
+import '../models/multiplicative_parts_given.dart';
+import 'workbook_multiplicative_path.dart';
 import '../models/strategy_anchor_given.dart';
 import 'workbook_strategy_jump.dart';
 import '../models/body_property_given.dart';
@@ -107,6 +109,10 @@ class WorkbookTaskStimulus {
     final strategy=StrategyAnchorGiven.fromTaskKey(taskKey);
     if(strategy!=null&&activeTouch!=TouchInteractionKind.strategyAnchorJump){
       return WorkbookStrategyJump(key:const ValueKey('workbook-given-strategy'),given:strategy);
+    }
+    final parts=MultiplicativePartsGiven.fromTaskKey(taskKey);
+    if(parts!=null&&activeTouch!=TouchInteractionKind.mentalChunkPath){
+      return WorkbookMultiplicativePath(key:const ValueKey('workbook-given-multiplicative-parts'),given:parts,showEquation:false);
     }
     final length=UnitConversionGiven.fromTaskKey(taskKey);
     if(length!=null&&activeTouch!=TouchInteractionKind.unitConversionMachine){
