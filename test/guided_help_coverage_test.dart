@@ -793,10 +793,17 @@ void main() {
       expected: 4,
       methodKey: 'division:inverseMultiplication',
     ))));
-    expect(find.text('6'), findsOneWidget);
-    expect(find.text('24'), findsOneWidget);
-    expect(find.text('4'), findsNothing);
-    expect(find.text('?'), findsOneWidget);
+    expect(find.byKey(const ValueKey('help-division-inverse')),findsOneWidget);
+    expect(find.text('24 Punkte auf 6 Gruppen verteilen'),findsOneWidget);
+    expect(find.text('6 × ? = 24'),findsOneWidget);
+    for(var r=0;r<3;r++) {
+      expect(find.byKey(ValueKey('workbook-basic-row-$r')),findsOneWidget);
+      for(var c=0;c<10;c++) {
+        expect(find.byKey(ValueKey('workbook-basic-dot-$r-$c')),r*10+c<24?findsOneWidget:findsNothing);
+      }
+    }
+    expect(find.text('4'),findsNothing);
+    expect(find.text('6 × 4 = 24'),findsNothing);
 
     await tester.pumpWidget(const MaterialApp(home: Scaffold(body: LearningVisualAid(
       pattern: ErrorPattern.mentalStrategy,
