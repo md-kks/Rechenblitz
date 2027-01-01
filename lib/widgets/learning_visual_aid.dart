@@ -271,8 +271,9 @@ class LearningVisualAid extends StatelessWidget {
     final extendedChild = tenBridge!=null&&expected==tenBridge.result&&methodKey!='numberFriends:decomposition'
         ? Column(key:const ValueKey('help-ten-bridge-open'),crossAxisAlignment:CrossAxisAlignment.stretch,children:[
             _AidLabel(title:methodKey=='subtraction:complement'?'Ergänzweg':'Zehner als Zwischenstopp',
-              text:methodKey=='subtraction:complement'?'Finde die beiden Sprünge zwischen den bekannten Zahlen.':'Bestimme zuerst den Sprung zum Zehner, dann den Rest. Rechne selbst weiter.'),
-            const SizedBox(height:8),WorkbookTenBridge(given:tenBridge,showHelp:true,complement:methodKey=='subtraction:complement',showLine:!tenBridgeGivenVisible||methodKey=='subtraction:complement'),
+              text:methodKey=='subtraction:complement'?'Finde die Sprünge zwischen den bekannten Zahlen.':
+                methodKey=='subtraction:takeAway'&&tenBridge.upperRange&&tenBridge.b>=10?'Ziehe erst die ganzen Zehner ab. Bestimme dann die übrigen Teilschritte selbst.':'Bestimme zuerst den Sprung zum Zehner, dann den Rest. Rechne selbst weiter.'),
+            const SizedBox(height:8),WorkbookTenBridge(given:tenBridge,showHelp:true,complement:methodKey=='subtraction:complement',takeAway:methodKey=='subtraction:takeAway',showLine:!tenBridgeGivenVisible||methodKey=='subtraction:complement'||(methodKey=='subtraction:takeAway'&&tenBridge.upperRange&&tenBridge.b>=10)),
           ])
         : direct!=null
         ? Column(key:const ValueKey('help-direct-additive-path'),crossAxisAlignment:CrossAxisAlignment.stretch,children:[

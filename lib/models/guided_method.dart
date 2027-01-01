@@ -2208,7 +2208,8 @@ class GuidedMethodFactory {
         GuidedMethodStep(
           title: title,
           instruction: TenBridgeGiven.fromTaskKey(fact.key)!=null
-              ? (index==0?'Rechne von ${fact.a} zuerst bis zum Zehner.':'Ziehe deinen noch offenen Teil vom Zwischenwert ab.')
+              ? (index==0?(wholeTens>0?'Rechne ${fact.a} − $wholeTens.':'Rechne von ${fact.a} zuerst bis zum Zehner.'):
+                  after%10==0&&index+1<parts.length?'Gehe von deinem Zwischenwert zuerst bis zum Zehner.':'Ziehe deinen noch offenen Teil vom Zwischenwert ab.')
               : 'Rechne jetzt $before − $part.',
           question: 'Wo landest du?',
           choices: choices,
@@ -2228,7 +2229,7 @@ class GuidedMethodFactory {
       methodLabel: SubtractionStrategy.takeAway.label,
       nudge:
           TenBridgeGiven.fromTaskKey(fact.key)!=null
-            ? 'Zerlege ${fact.b} selbst in zwei Teile. Nimm zuerst den Teil bis zum Zehner weg.'
+            ? (wholeTens>0?'Ziehe zuerst die ganzen Zehner von ${fact.b} ab. Zerlege danach die übrigen Einer.':'Zerlege ${fact.b} selbst in zwei Teile. Nimm zuerst den Teil bis zum Zehner weg.')
             : 'Zerlege ${fact.b} in gut rechenbare Teile: $decomposition. Nimm jeden Teil nacheinander weg.',
       steps: steps,
     );
@@ -2291,7 +2292,7 @@ class GuidedMethodFactory {
       GuidedMethodStep(
         title: 'Sprünge zusammenzählen',
         instruction: TenBridgeGiven.fromTaskKey(fact.key)!=null
-            ? 'Addiere deine beiden selbst berechneten Sprünge.'
+            ? 'Addiere deine selbst berechneten Sprünge.'
             : '${jumps.join(' + ')} = $result.',
         question: 'Wie groß ist der Unterschied insgesamt?',
         choices: resultChoices,
