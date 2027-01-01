@@ -1,4 +1,5 @@
 import 'length_conversion_given.dart';
+import 'body_property_given.dart';
 import 'mental_chunks_given.dart';
 import 'estimation_given.dart';
 import 'rounding_given.dart';
@@ -401,6 +402,8 @@ class ErrorClassifier {
     int? observedRelativePercent,
     Set<int>? observedDiceIndexes,
     bool? observedDiceNone,
+    Set<int>? observedBodyIndexes,
+    bool? observedBodyNone,
     int? observedVolumeLayers,
     int? observedVolumeNumber,
     List<int>? observedDoubleHalfGroups,
@@ -562,6 +565,20 @@ class ErrorClassifier {
         return 'Die Kantenlängen werden nicht einfach addiert. Zähle erst die Würfel einer Schicht und vervielfache sie.';
       }
       return 'Prüfe zuerst die Würfel in einer Schicht und danach die Anzahl der Schichten.';
+    }
+
+    final body=BodyPropertyGiven.fromTaskKey(taskKey);
+    if(body!=null){
+      if(observedBodyIndexes!=null&&observedBodyIndexes.isEmpty&&observedBodyNone!=true){
+        return 'Du hast noch nichts markiert. Untersuche den Körper oder wähle ausdrücklich, dass er keine ${body.property} hat.';
+      }
+      if(observedBodyNone==true||actual==0){
+        return 'Prüfe deine Behauptung, dass kein Merkmal vorhanden ist. Betrachte auch die hinteren und gekrümmten Teile.';
+      }
+      if(observedBodyIndexes!=null&&observedBodyIndexes.length<body.count){
+        return 'Du hast erst einen Teil der ${body.property} markiert. Prüfe den Körper systematisch, auch hinten.';
+      }
+      return 'Zähle nur die gesuchte Eigenschaft: Ecken, Kanten und Flächen sind verschiedene Merkmale.';
     }
 
     final dice=DiceEventGiven.fromTaskKey(taskKey);

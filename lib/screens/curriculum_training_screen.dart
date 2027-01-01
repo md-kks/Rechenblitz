@@ -1,4 +1,6 @@
 import '../models/length_conversion_given.dart';
+import '../models/body_property_given.dart';
+import '../widgets/workbook_body_property.dart';
 import '../models/mental_chunks_given.dart';
 import '../widgets/workbook_mental_path.dart';
 import '../models/estimation_given.dart';
@@ -672,7 +674,7 @@ class _CurriculumTrainingScreenState extends State<CurriculumTrainingScreen>
     await _persistSession();
   }
 
-  Future<void> _answer(int answer, {int? fractionPartSize, int? fractionMarkedCount,int? measureChoice,int? measureMarkedCount,int? relativePercent,Set<int>? diceIndexes,bool? diceNone,int? volumeLayers,int? volumeNumber,String? lengthRelation,int? lengthNumber,int? estimationA,int? estimationB,int? estimationChoice}) async {
+  Future<void> _answer(int answer, {int? fractionPartSize, int? fractionMarkedCount,int? measureChoice,int? measureMarkedCount,int? relativePercent,Set<int>? diceIndexes,bool? diceNone,Set<int>? bodyIndexes,bool? bodyNone,int? volumeLayers,int? volumeNumber,String? lengthRelation,int? lengthNumber,int? estimationA,int? estimationB,int? estimationChoice}) async {
     if (locked || finishing || !_checkpointsComplete) return;
     final response = responseTimer.elapsed();
     final diagnosedPattern = answer == current.answer
@@ -726,6 +728,7 @@ class _CurriculumTrainingScreenState extends State<CurriculumTrainingScreen>
                     observedMeasureMarkedCount:measureMarkedCount,
                     observedRelativePercent:relativePercent,
                     observedDiceIndexes:diceIndexes,observedDiceNone:diceNone,
+                    observedBodyIndexes:bodyIndexes,observedBodyNone:bodyNone,
                     observedVolumeLayers:volumeLayers,observedVolumeNumber:volumeNumber,
                     relativeFrequencyChoices:current.choices,
                     probabilityBagChoices:current.choices,
@@ -1081,6 +1084,10 @@ class _CurriculumTrainingScreenState extends State<CurriculumTrainingScreen>
                   if (!(_checkpointsComplete&&useTouchInput&&_touchInteraction?.kind==TouchInteractionKind.mentalChunkPath)) ...[
                     SizedBox(height:visualGap),WorkbookMentalPath(given:mental,showEquation:false),
                   ],
+                if (BodyPropertyGiven.fromTaskKey(current.key) case final body?)
+                  if (!(_checkpointsComplete&&useTouchInput&&_touchInteraction?.kind==TouchInteractionKind.bodyPropertySelector)) ...[
+                    SizedBox(height:visualGap),WorkbookBodyProperty(given:body),
+                  ],
                 if (UnitConversionGiven.fromTaskKey(current.key) case final length?)
                   if (!(_checkpointsComplete&&useTouchInput&&_touchInteraction?.kind==TouchInteractionKind.unitConversionMachine)) ...[
                     SizedBox(height:visualGap),WorkbookUnitConversion.forGiven(given:length),
@@ -1200,6 +1207,7 @@ class _CurriculumTrainingScreenState extends State<CurriculumTrainingScreen>
                     measureMarkedCount:count,measureChoice:choice),
                   onRelativeFrequencyAnswer:(answer,percent)=>_answer(answer,relativePercent:percent),
                   onDiceOutcomeAnswer:(answer,indexes,none)=>_answer(answer,diceIndexes:indexes,diceNone:none),
+                  onBodyPropertyAnswer:(answer,indexes,none)=>_answer(answer,bodyIndexes:indexes,bodyNone:none),
                   onVolumeAnswer:(answer,layers,number)=>_answer(answer,volumeLayers:layers,volumeNumber:number),
                   onLengthConversionAnswer:(answer,relation,number)=>_answer(answer,lengthRelation:relation,lengthNumber:number),
                   onEstimationAnswer:(answer,a,b,choice)=>_answer(answer,estimationA:a,estimationB:b,estimationChoice:choice),
@@ -1263,6 +1271,7 @@ class _CurriculumTrainingScreenState extends State<CurriculumTrainingScreen>
                     measureMarkedCount:count,measureChoice:choice),
                   onRelativeFrequencyAnswer:(answer,percent)=>_answer(answer,relativePercent:percent),
                   onDiceOutcomeAnswer:(answer,indexes,none)=>_answer(answer,diceIndexes:indexes,diceNone:none),
+                  onBodyPropertyAnswer:(answer,indexes,none)=>_answer(answer,bodyIndexes:indexes,bodyNone:none),
                   onVolumeAnswer:(answer,layers,number)=>_answer(answer,volumeLayers:layers,volumeNumber:number),
                   onLengthConversionAnswer:(answer,relation,number)=>_answer(answer,lengthRelation:relation,lengthNumber:number),
                   onEstimationAnswer:(answer,a,b,choice)=>_answer(answer,estimationA:a,estimationB:b,estimationChoice:choice),

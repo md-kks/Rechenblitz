@@ -215,7 +215,7 @@ class _RemediationScreenState extends State<RemediationScreen> {
     unawaited(_persistSession());
   }
 
-  Future<void> _answer(int answer, {int? clockHour, int? clockMinute, int? partSize, int? markedCount,int? measureChoice,int? measureMarkedCount,int? relativePercent,Set<int>? diceIndexes,bool? diceNone,int? volumeLayers,int? volumeNumber,List<int>? doubleHalfGroups,bool? familyOperationCorrect,int? familyNumber,String? lengthRelation,int? lengthNumber,int? estimationA,int? estimationB,int? estimationChoice}) async {
+  Future<void> _answer(int answer, {int? clockHour, int? clockMinute, int? partSize, int? markedCount,int? measureChoice,int? measureMarkedCount,int? relativePercent,Set<int>? diceIndexes,bool? diceNone,Set<int>? bodyIndexes,bool? bodyNone,int? volumeLayers,int? volumeNumber,List<int>? doubleHalfGroups,bool? familyOperationCorrect,int? familyNumber,String? lengthRelation,int? lengthNumber,int? estimationA,int? estimationB,int? estimationChoice}) async {
     if (locked || submitting || finishing) return;
     final answeredIndex = index;
     final answeredTask = current;
@@ -267,6 +267,7 @@ class _RemediationScreenState extends State<RemediationScreen> {
                 observedMeasureMarkedCount:measureMarkedCount,
                 observedRelativePercent:relativePercent,
                     observedDiceIndexes:diceIndexes,observedDiceNone:diceNone,
+                    observedBodyIndexes:bodyIndexes,observedBodyNone:bodyNone,
                     observedVolumeLayers:volumeLayers,observedVolumeNumber:volumeNumber,
                     observedDoubleHalfGroups:doubleHalfGroups,
                     observedFamilyOperationCorrect:familyOperationCorrect,observedFamilyNumber:familyNumber,
@@ -510,6 +511,7 @@ class _RemediationScreenState extends State<RemediationScreen> {
                 onFractionMeasureAnswer:(answer,count,choice)=>_answer(answer,measureMarkedCount:count,measureChoice:choice),
                 onRelativeFrequencyAnswer:(answer,percent)=>_answer(answer,relativePercent:percent),
                   onDiceOutcomeAnswer:(answer,indexes,none)=>_answer(answer,diceIndexes:indexes,diceNone:none),
+                  onBodyPropertyAnswer:(answer,indexes,none)=>_answer(answer,bodyIndexes:indexes,bodyNone:none),
                   onVolumeAnswer:(answer,layers,number)=>_answer(answer,volumeLayers:layers,volumeNumber:number),
                   onDoubleHalfAnswer:(answer,groups)=>_answer(answer,doubleHalfGroups:groups),
                   onFactFamilyAnswer:(answer,operationCorrect,number)=>_answer(answer,familyOperationCorrect:operationCorrect,familyNumber:number),

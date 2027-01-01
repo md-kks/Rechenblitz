@@ -5043,15 +5043,6 @@ class GuidedMethodFactory {
     final parts = key.split(':');
     final body = parts.length >= 2 ? parts[1] : '';
     final property = parts.length >= 3 ? parts[2] : '';
-    final counts = <String, Map<String, int>>{
-      'Würfel': const {'Ecken': 8, 'Kanten': 12, 'Flächen': 6},
-      'Quader': const {'Ecken': 8, 'Kanten': 12, 'Flächen': 6},
-      'Kugel': const {'Ecken': 0, 'Kanten': 0, 'Flächen': 1},
-      'Zylinder': const {'Ecken': 0, 'Kanten': 2, 'Flächen': 3},
-      'Kegel': const {'Ecken': 1, 'Kanten': 1, 'Flächen': 2},
-      'Pyramide': const {'Ecken': 5, 'Kanten': 8, 'Flächen': 5},
-    };
-    final count = counts[body]?[property];
     return GuidedMethodGuide(
       methodKey: 'geometryBodies:properties',
       methodLabel: 'Körper systematisch untersuchen',
@@ -5065,9 +5056,7 @@ class GuidedMethodFactory {
         ),
         GuidedMethodStep(
           title: 'Systematisch zählen',
-          instruction: count == null
-              ? 'Zähle jede Stelle genau einmal und kontrolliere anschließend von einer anderen Seite.'
-              : 'Beim $body findest du $count $property.',
+          instruction: 'Zähle jedes Merkmal genau einmal und kontrolliere anschließend auch die hinteren Stellen.'
         ),
       ],
     );

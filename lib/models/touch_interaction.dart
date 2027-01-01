@@ -1,4 +1,5 @@
 import 'length_conversion_given.dart';
+import 'body_property_given.dart';
 import 'estimation_given.dart';
 import 'rounding_given.dart';
 import 'double_half_given.dart';
@@ -1020,36 +1021,14 @@ class TouchInteractionPlan {
       }
     }
 
-    if (mode == TrainingMode.geometryBodies &&
-        taskKey.startsWith('body:') &&
-        !taskKey.startsWith('body:cube-net:')) {
-      final parts = taskKey.split(':');
-      if (parts.length == 3) {
-        final body = parts[1];
-        final property = parts[2];
-        const counts = <String, Map<String, int>>{
-          'Würfel': <String, int>{'Ecken': 8, 'Kanten': 12, 'Flächen': 6},
-          'Quader': <String, int>{'Ecken': 8, 'Kanten': 12, 'Flächen': 6},
-          'Kugel': <String, int>{'Ecken': 0, 'Kanten': 0, 'Flächen': 1},
-          'Zylinder': <String, int>{'Ecken': 0, 'Kanten': 2, 'Flächen': 3},
-          'Kegel': <String, int>{'Ecken': 1, 'Kanten': 1, 'Flächen': 2},
-          'Pyramide': <String, int>{'Ecken': 5, 'Kanten': 8, 'Flächen': 5},
-        };
-        final count = counts[body]?[property];
-        if (count != null && count == answer) {
-          return TouchInteractionPlan(
-            taskKey: taskKey,
-            kind: TouchInteractionKind.bodyPropertySelector,
-            instruction: property == 'Flächen'
-                ? 'Tippe im Flächenmodell jede Fläche genau einmal an.'
-                : 'Tippe am Körper jede $property genau einmal an. Rückwärtige Kanten sind gestrichelt.',
-            geometryShape: body,
-            dataOperation: property,
-            correctSelectionIndexes: List<int>.generate(count, (index) => index),
-            expectedAnswer: answer,
-          );
-        }
-      }
+    if(mode==TrainingMode.geometryBodies){
+      final body=BodyPropertyGiven.fromTaskKey(taskKey);
+      if(body!=null&&body.count==answer)return TouchInteractionPlan(
+        taskKey:taskKey,kind:TouchInteractionKind.bodyPropertySelector,
+        instruction:body.property=='Flächen'?'Tippe im Flächenmodell jede Fläche genau einmal an.':
+          'Tippe am Körper jede ${body.property} genau einmal an. Rückwärtige Kanten sind gestrichelt.',
+        geometryShape:body.body,dataOperation:body.property,correctSelectionIndexes:List<int>.generate(body.count,(i)=>i),expectedAnswer:answer,
+      );
     }
 
     if (mode == TrainingMode.geometryBodies &&

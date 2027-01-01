@@ -1,4 +1,6 @@
 import '../models/length_conversion_given.dart';
+import '../models/body_property_given.dart';
+import 'workbook_body_property.dart';
 import '../models/mental_chunks_given.dart';
 import 'workbook_mental_path.dart';
 import '../models/estimation_given.dart';
@@ -95,6 +97,10 @@ class WorkbookTaskStimulus {
     final mental=MentalChunksGiven.fromTaskKey(taskKey);
     if(mental!=null&&activeTouch!=TouchInteractionKind.mentalChunkPath){
       return WorkbookMentalPath(key:const ValueKey('workbook-given-mental-path'),given:mental,showEquation:false);
+    }
+    final body=BodyPropertyGiven.fromTaskKey(taskKey);
+    if(body!=null&&activeTouch!=TouchInteractionKind.bodyPropertySelector){
+      return WorkbookBodyProperty(key:const ValueKey('workbook-given-body-property'),given:body);
     }
     final length=UnitConversionGiven.fromTaskKey(taskKey);
     if(length!=null&&activeTouch!=TouchInteractionKind.unitConversionMachine){

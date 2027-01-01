@@ -11,6 +11,7 @@ import 'package:rechenblitz/models/structured_exercise.dart';
 import 'package:rechenblitz/models/training.dart';
 import 'package:rechenblitz/theme/app_theme.dart';
 import 'package:rechenblitz/widgets/learning_visual_aid.dart';
+import 'package:rechenblitz/widgets/workbook_body_property.dart';
 import 'package:rechenblitz/widgets/workbook_bar_chart.dart';
 
 void main() {
@@ -290,13 +291,10 @@ void main() {
           findsOneWidget,
           reason: '$body / $property',
         );
-        expect(find.text('Körperansicht'), findsOneWidget);
-        expect(
-          find.text(property == 'Flächen'
-              ? 'Flächen auseinandergelegt'
-              : 'Zweite Ansicht'),
-          findsOneWidget,
-        );
+        final figure=tester.widget<WorkbookBodyProperty>(find.byType(WorkbookBodyProperty));
+        expect([figure.given.body,figure.given.property],[body,property]);
+        expect(figure.selected,isEmpty);expect(figure.interactive,isFalse);
+        expect(find.text('Markiere und zähle selbst. Gesucht: ?'),findsOneWidget);
         expect(tester.takeException(), isNull, reason: '$body / $property');
       }
     }
