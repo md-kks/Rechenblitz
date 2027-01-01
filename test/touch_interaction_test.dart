@@ -3831,11 +3831,22 @@ void main() {
     );
     await tester.pump();
 
-    expect(find.text('Zylinder · Flächenmodell'), findsOneWidget);
+    expect(find.text('Zylinder · getrennte Oberflächen'), findsOneWidget);
+    expect(find.text('Flächen getrennt dargestellt, nicht als Netz.'),findsOneWidget);
+    final targets=<Rect>[];
     for (var index = 0; index < 3; index++) {
-      await tester.tap(find.byKey(ValueKey('touch-body-feature-$index')));
+      final target=find.byKey(ValueKey('touch-body-feature-$index'));
+      await tester.ensureVisible(target);await tester.pumpAndSettle();
+      expect(target.hitTestable(),findsOneWidget);
+      final rect=tester.getRect(target);
+      for(final previous in targets)expect(rect.overlaps(previous),isFalse);
+      targets.add(rect);
+      await tester.tap(target);await tester.pumpAndSettle();
     }
-    await tester.tap(find.byKey(const ValueKey('touch-body-submit')));
+    expect(find.byKey(const ValueKey('touch-body-feature-3')),findsNothing);
+    final submit=find.byKey(const ValueKey('touch-body-submit'));
+    await tester.ensureVisible(submit);await tester.pumpAndSettle();
+    expect(submit.hitTestable(),findsOneWidget);await tester.tap(submit);
     expect(answer, 3);
   });
 

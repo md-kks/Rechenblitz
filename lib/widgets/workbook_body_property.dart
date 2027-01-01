@@ -49,8 +49,9 @@ class WorkbookBodyGeometry {
           .toList(growable: false);
 
   static List<Offset> _boxCorners(Size size, {required bool square}) {
-    final w = square ? size.width * .48 : size.width * .58;
-    final h = square ? size.height * .52 : size.height * .42;
+    final side=size.shortestSide*.55;
+    final w = square ? side : size.width * .58;
+    final h = square ? side : size.height * .42;
     final front = Rect.fromCenter(
       center: Offset(size.width * .50, size.height * .60),
       width: w,
@@ -302,15 +303,13 @@ class WorkbookBodyDiagramPainter extends CustomPainter {
     if (body == 'Kugel') {
       final center = Offset(size.width / 2, size.height / 2);
       final radius = size.shortestSide * .36;
-      canvas.drawCircle(center, radius, line);
-      canvas.drawOval(
-        Rect.fromCenter(
-          center: center,
-          width: radius * 2,
-          height: radius * .60,
-        ),
-        rear,
-      );
+      final bounds=Rect.fromCircle(center:center,radius:radius);
+      final shading=Paint()..shader=RadialGradient(
+        center:const Alignment(-.35,-.35),radius:1.0,
+        colors:[lineColor.withValues(alpha:.02),lineColor.withValues(alpha:.23)],
+      ).createShader(bounds);
+      canvas.drawCircle(center,radius,shading);
+      canvas.drawCircle(center,radius,line);
       return;
     }
   }
@@ -368,8 +367,11 @@ class WorkbookBodySurfacePainter extends CustomPainter {
       canvas.drawPath(face.path, line);
       if(body=='Kugel'){
         final bounds=face.path.getBounds();
-        canvas.drawOval(Rect.fromCenter(center:face.center,width:bounds.width,height:bounds.height*.30),
-          Paint()..color=lineColor.withValues(alpha:.5)..style=PaintingStyle.stroke..strokeWidth=1.2);
+        final shading=Paint()..shader=RadialGradient(
+          center:const Alignment(-.35,-.35),radius:1.0,
+          colors:[lineColor.withValues(alpha:.02),lineColor.withValues(alpha:.23)],
+        ).createShader(bounds);
+        canvas.drawPath(face.path,shading);canvas.drawPath(face.path,line);
       }
     }
   }
