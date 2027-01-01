@@ -101,10 +101,14 @@ void main(){
      final paragraph=tester.renderObject<RenderParagraph>(text);
      final label=paragraph.text.toPlainText();
      expect(label,add?'10 Einer zu 1 Zehner':'1 Hunderter in 10 Zehner · dann 1 Zehner in 10 Einer');
-     for(int i=0;i<label.length;i++){
-       for(final glyph in paragraph.getBoxesForSelection(TextSelection(baseOffset:i,extentOffset:i+1))){
+     // Trailing layout whitespace has no visible glyph; check every painted
+     // non-whitespace character exactly as the real-font catalog audit does.
+     for(final match in RegExp(r'\S').allMatches(label)){
+       final boxes=paragraph.getBoxesForSelection(TextSelection(baseOffset:match.start,extentOffset:match.end));
+       expect(boxes,isNotEmpty,reason:'Missing glyph ${match.group(0)} at ${match.start}');
+       for(final glyph in boxes){
          expect(glyph.left,greaterThanOrEqualTo(-1));
-         expect(glyph.right,lessThanOrEqualTo(paragraph.size.width+1));
+         expect(glyph.right,lessThanOrEqualTo(paragraph.size.width+1),reason:'Glyph ${match.group(0)} at ${match.start}');
          expect(glyph.top,greaterThanOrEqualTo(-1));
          expect(glyph.bottom,lessThanOrEqualTo(paragraph.size.height+1));
        }
