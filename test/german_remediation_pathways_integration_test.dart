@@ -1,6 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rechenblitz/core/grade_level.dart';
 import 'package:rechenblitz/subjects/german/german_competency.dart';
+import 'package:rechenblitz/subjects/german/german_answer_feedback.dart';
+import 'package:rechenblitz/subjects/german/german_precision_revision_evidence.dart';
 import 'package:rechenblitz/subjects/german/german_mistake_focus.dart';
 import 'package:rechenblitz/subjects/german/german_mistake_kind.dart';
 import 'package:rechenblitz/subjects/german/german_practice_planner.dart';
@@ -54,7 +56,8 @@ void main() {
       },
     ),
     const _PathCase(
-      name: 'text revision',
+      name: 'text revision (repetition)',
+      sourceTaskIds: ['g4-revision-repetition','g4-revision-pronoun'],
       kind: GermanMistakeKind.textRevision,
       source: GermanCompetencyId.textRevision,
       guided: <GermanCompetencyId>{GermanCompetencyId.textRevision},
@@ -74,6 +77,15 @@ void main() {
       () => _verifyPath(path),
     );
   }
+
+  test('different revision goals do not create a precision or repetition focus', () {
+    final precise=GermanTaskCatalog.byId('g4-revision-precise')!;
+    final repeat=GermanTaskCatalog.byId('g4-revision-pronoun')!;
+    expect(GermanAnswerFeedback.kindForIncorrect(precise,'Der Fuchs war auf der Wiese.'),GermanMistakeKind.textRevision);
+    expect(GermanAnswerFeedback.kindForIncorrect(repeat,repeat.prompt),GermanMistakeKind.textRevision);
+    final history=_mistakeHistory([precise,repeat],GermanMistakeKind.textRevision);
+    expect(GermanMistakeFocusAnalyzer.analyze(history:history,now:DateTime(2026,9,3,9)).isEmpty,isTrue);
+  });
 
   test('listening remediation and transfer stay auditory', () {
     final source = GermanTaskCatalog.forCompetency(
@@ -104,7 +116,15 @@ void main() {
 }
 
 void _verifyPath(_PathCase path) {
-  final source = GermanTaskCatalog.forCompetency(path.source).take(2).toList();
+  final source = path.sourceTaskIds.isEmpty
+      ? GermanTaskCatalog.forCompetency(path.source).take(2).toList()
+      : path.sourceTaskIds.map((id)=>GermanTaskCatalog.byId(id)!).toList();
+  if (path.sourceTaskIds.isNotEmpty) {
+    for(final task in source){
+      expect(task.competencyId,path.source);
+      expect(GermanAnswerFeedback.kindForIncorrect(task,task.prompt),path.kind);
+    }
+  }
   expect(source.length, 2, reason: path.name);
   final history = _mistakeHistory(source, path.kind);
   final initial = GermanMistakeFocusAnalyzer.analyze(
@@ -118,6 +138,10 @@ void _verifyPath(_PathCase path) {
   );
   final guided = _focusedTask(history, DateTime(2026, 9, 3, 9));
   expect(path.guided, contains(guided.competencyId), reason: path.name);
+  if(path.sourceTaskIds.isNotEmpty){
+    expect(GermanPrecisionRevisionEvidence.appliesTo(guided),isFalse);
+    expect(initial.patterns.single.precisionRevision,isFalse);
+  }
   expect(
     path.guidedInteractions,
     contains(guided.interaction),
@@ -134,6 +158,10 @@ void _verifyPath(_PathCase path) {
     reason: path.name,
   );
   final transfer = _focusedTask(history, DateTime(2026, 9, 4, 9));
+  if(path.sourceTaskIds.isNotEmpty){
+    expect(GermanPrecisionRevisionEvidence.appliesTo(transfer),isFalse);
+    expect(transfer.id,isNot(guided.id));
+  }
   expect(
     path.transferInteractions,
     contains(transfer.interaction),
@@ -204,6 +232,7 @@ class _PathCase {
     required this.guided,
     required this.guidedInteractions,
     required this.transferInteractions,
+    this.sourceTaskIds=const <String>[],
   });
   final String name;
   final GermanMistakeKind kind;
@@ -211,4 +240,5 @@ class _PathCase {
   final Set<GermanCompetencyId> guided;
   final Set<GermanTaskInteraction> guidedInteractions;
   final Set<GermanTaskInteraction> transferInteractions;
+  final List<String> sourceTaskIds;
 }

@@ -13,6 +13,7 @@ import 'package:rechenblitz/screens/structured_training_screen.dart';
 import 'package:rechenblitz/screens/training_screen.dart';
 import 'package:rechenblitz/widgets/guided_method_panel.dart';
 import 'package:rechenblitz/widgets/learning_visual_aid.dart';
+import 'package:rechenblitz/widgets/workbook_ten_bridge.dart';
 import 'package:rechenblitz/widgets/workbook_fraction_strip.dart';
 import 'package:rechenblitz/widgets/workbook_length_conversion.dart';
 import 'package:rechenblitz/widgets/workbook_time_line.dart';
@@ -1461,7 +1462,7 @@ void main() {
     expect(find.text('<'), findsOneWidget);
   });
 
-  testWidgets('Minus-Rechenweg läuft sichtbar von 87 über 80 zu 19',
+  testWidgets('Minus-Rechenweg zeigt gegebenen Start und offenen Zehnerweg',
       (tester) async {
     await tester.pumpWidget(
       const MaterialApp(
@@ -1477,16 +1478,18 @@ void main() {
     );
     await tester.pump();
 
-    expect(find.text('Rechenweg'), findsOneWidget);
-    expect(find.text('Zahlenstrahl'), findsNothing);
-    expect(find.text('−7'), findsOneWidget);
-    expect(find.text('−61'), findsOneWidget);
-
-    final startX = tester.getCenter(find.text('87')).dx;
-    final bridgeX = tester.getCenter(find.text('80')).dx;
-    final endX = tester.getCenter(find.text('19')).dx;
-    expect(startX, lessThan(bridgeX));
-    expect(bridgeX, lessThan(endX));
+    expect(find.text('Zehner als Zwischenstopp'), findsOneWidget);
+    final ticks=find.byKey(const ValueKey('workbook-ten-bridge-ticks'));
+    final painter=tester.widget<CustomPaint>(ticks).painter as TenBridgeTicksPainter;
+    expect([painter.lower,painter.upper,painter.start,painter.endpoint],[70,90,87,null]);
+    final width=tester.getSize(ticks).width;
+    expect(painter.xForValue(80,width),lessThan(painter.xForValue(87,width)));
+    expect(find.text('87 − ? = 80'),findsOneWidget);
+    expect(find.text('? + ? = 68'),findsOneWidget);
+    expect(find.text('80 − ? = ?'),findsOneWidget);
+    expect(find.text('−7'),findsNothing);
+    expect(find.text('−61'),findsNothing);
+    expect(find.text('19'),findsNothing);
   });
 
   testWidgets('Minus von 10 zeigt direkten visuellen Schritt zu 6',
@@ -4242,10 +4245,13 @@ void main() {
       fact: fact,
     );
 
-    expect(guide.nudge, contains('10 + 3 + 5'));
-    expect(guide.steps[0].instruction, 'Rechne jetzt 43 − 10.');
-    expect(guide.steps[1].instruction, 'Rechne jetzt 33 − 3.');
-    expect(guide.steps[2].instruction, 'Rechne jetzt 30 − 5.');
+    expect(guide.nudge, contains('ganzen Zehner'));
+    expect(guide.nudge, isNot(contains('10 + 3 + 5')));
+    expect(guide.steps[0].instruction, 'Rechne 43 − 10.');
+    expect(guide.steps[0].choices[guide.steps[0].correctChoice!], '33');
+    expect(guide.steps[1].instruction, 'Gehe von deinem Zwischenwert zuerst bis zum Zehner.');
+    expect(guide.steps[1].choices[guide.steps[1].correctChoice!], '30');
+    expect(guide.steps[2].instruction, 'Ziehe deinen noch offenen Teil vom Zwischenwert ab.');
     expect(guide.steps[2].choices[guide.steps[2].correctChoice!], '25');
   });
 
@@ -4267,7 +4273,8 @@ void main() {
     expect(guide.steps[1].choices[guide.steps[1].correctChoice!], '20');
     expect(guide.steps[2].instruction, 'Ergänze von 40 bis 43.');
     expect(guide.steps[2].choices[guide.steps[2].correctChoice!], '3');
-    expect(guide.steps.last.instruction, '2 + 20 + 3 = 25.');
+    expect(guide.steps.last.instruction, 'Addiere deine selbst berechneten Sprünge.');
+    expect(guide.steps.last.choices[guide.steps.last.correctChoice!], '25');
   });
 
   testWidgets('Kind kann den Rechenweg direkt in der Hilfe wechseln',

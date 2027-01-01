@@ -994,6 +994,7 @@ class _TrainingScreenState extends State<TrainingScreen>
     final bridge=TenBridgeGiven.supportsMode(widget.mode)?TenBridgeGiven.fromTaskKey(current.key):null;
     final showBridgeGiven=bridge!=null&&(screenHeight>=780||MediaQuery.textScalerOf(context).scale(1)>1);
     final compactBridgeHelp=bridge!=null&&!showBridgeGiven&&!showHelp&&_manualHelpAvailable;
+    final compactBridgeEquation=shortStandardViewport&&bridge?.upperRange==true&&MediaQuery.sizeOf(context).width<=360;
     void revealManualHelp(){
       final starter=_manualHelpLevel;
       if(starter==null)return;
@@ -1121,7 +1122,12 @@ class _TrainingScreenState extends State<TrainingScreen>
                                       fontWeight: FontWeight.w800,
                                     ),
                                   )
-                                : Text(
+                                : compactBridgeEquation
+                                  ? Semantics(label:'${current.a} ${current.symbol} ${current.b} = ?',excludeSemantics:true,
+                                      child:Wrap(alignment:WrapAlignment.center,spacing:2,runSpacing:0,
+                                        children:[for(final token in ['${current.a}',current.symbol,'${current.b}','=?'])
+                                          Text(token,style:TextStyle(fontSize:taskFontSize,fontWeight:FontWeight.w800))]))
+                                  : Text(
                                     '${current.a} ${current.symbol} ${current.b} = ?',
                                     textAlign: TextAlign.center,
                                     style: TextStyle(
