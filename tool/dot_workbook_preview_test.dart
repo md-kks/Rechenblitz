@@ -3191,6 +3191,134 @@ void main() {
       matchesGoldenFile('goldens/dot-koerper-flaechen-uebersicht.png'),
     );
   });
+  testWidgets('full proportional strategy jump own undershoot preview', (
+    tester,
+  ) async {
+    screen(tester);
+    final controller = AppController();
+    await controller.load();
+    controller.gradeLevel = GradeLevel.fourth;
+    controller.numberRange = NumberRangeLevel.thousand;
+    const exercise = CurriculumExercise(
+      mode: TrainingMode.mentalStrategies,
+      prompt: '196 + 9. Welcher Rechenweg erreicht zuerst 200?',
+      answer: 0,
+      hint: 'Ergänze zur Zielzahl.',
+      key: 'process:strategy:Hunderter:196:9:200',
+      choices: ['196 + 4 + 5', '196 + 3 + 6', '196 + 5 + 4', '196 + 9'],
+    );
+    await tester.pumpWidget(
+      RepaintBoundary(
+        key: screenshotKey,
+        child: MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: theme(LearningSubject.mathematics),
+          home: CurriculumTrainingScreen(
+            controller: controller,
+            mode: exercise.mode,
+            targetTasks: 2,
+            exerciseGenerator: _FixedCurriculumExercise(exercise),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final list = find
+        .descendant(
+          of: find.byKey(const ValueKey('curriculum-training-scroll')),
+          matching: find.byType(Scrollable),
+        )
+        .first;
+    for (final id in ['touch-strategy-jump-3', 'touch-strategy-submit']) {
+      final target = find.byKey(ValueKey(id));
+      tester.state<ScrollableState>(list).position.jumpTo(0);
+      await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(target, 150, scrollable: list);
+      await tester.ensureVisible(target);
+      await tester.pumpAndSettle();
+      expect(target.hitTestable(), findsOneWidget);
+      await tester.tap(target);
+      await tester.pumpAndSettle();
+    }
+    tester.state<ScrollableState>(list).position.jumpTo(0);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('landet noch vor'), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('workbook-strategy-proportional-line')),
+      findsOneWidget,
+    );
+    expect(tester.takeException(), isNull);
+    await expectLater(
+      find.byKey(screenshotKey),
+      matchesGoldenFile('goldens/dot-strategie-zwischenzahl.png'),
+    );
+  });
+  testWidgets('planned literal detail practice on a fresh passage preview', (
+    tester,
+  ) async {
+    screen(tester);
+    final now = DateTime(2027, 1, 1, 12);
+    final history = <GermanSessionResult>[];
+    for (final (id, daysAgo) in [
+      ('g2-text-info-zoo', 2),
+      ('g2-text-info-school', 1),
+    ]) {
+      final time = now.subtract(Duration(days: daysAgo));
+      history.add(
+        GermanSessionResult(
+          gradeLevel: GradeLevel.second,
+          startedAt: time.subtract(const Duration(minutes: 1)),
+          finishedAt: time,
+          taskResults: [
+            GermanTaskResult(
+              taskId: id,
+              competencyId: GermanCompetencyId.textInformation,
+              correctFirstTry: false,
+              incorrectAttempts: 1,
+              responseMs: 1000,
+              usedReadAloud: false,
+              firstMistakeKind: GermanMistakeKind.readingDetailEvidence,
+            ),
+          ],
+        ),
+      );
+    }
+    final tasks = GermanPracticePlanner.buildCompetencyRound(
+      gradeLevel: GradeLevel.second,
+      competencyId: GermanCompetencyId.textInformation,
+      history: history,
+      taskCount: 4,
+      now: now,
+    );
+    final selected = tasks.first;
+    expect(selected.interaction, GermanTaskInteraction.tokenSelection);
+    for (final id in ['g2-text-info-zoo', 'g2-text-info-school']) {
+      expect(selected.prompt, isNot(GermanTaskCatalog.byId(id)!.prompt));
+    }
+    debugPrint('DOT_DETAIL_PREVIEW_TASK ${selected.id}');
+    await tester.pumpWidget(
+      RepaintBoundary(
+        key: screenshotKey,
+        child: MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: theme(LearningSubject.german),
+          home: GermanTrainingScreen(
+            gradeLevel: GradeLevel.second,
+            tasks: [selected],
+            speak: (_) async {},
+            now: () => now,
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text(selected.instruction), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await expectLater(
+      find.byKey(screenshotKey),
+      matchesGoldenFile('goldens/dot-textdetail-foerderaufgabe.png'),
+    );
+  });
 }
 
 class _FixedCurriculumExercise extends CurriculumExerciseGenerator {
