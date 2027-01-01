@@ -8,6 +8,9 @@ import 'workbook_strategy_jump.dart';
 import '../models/body_property_given.dart';
 import 'workbook_body_property.dart';
 import '../models/mental_chunks_given.dart';
+import '../models/ten_bridge_given.dart';
+import '../models/training.dart';
+import 'workbook_ten_bridge.dart';
 import 'workbook_mental_path.dart';
 import '../models/estimation_given.dart';
 import 'workbook_estimation_sheet.dart';
@@ -60,6 +63,7 @@ class WorkbookTaskStimulus {
     int? clockMinute,
     TouchInteractionKind? activeTouch,
     bool retainedFieldsOnly = false,
+    TrainingMode? arithmeticMode,
     CubeNetGiven? cubeNetGiven,
   }) {
     final clock = clockHour != null && clockMinute != null
@@ -79,6 +83,8 @@ class WorkbookTaskStimulus {
         values: wallValues, hiddenIndex: hiddenWallIndex,
       );
     }
+    final bridge=arithmeticMode!=null&&TenBridgeGiven.supportsMode(arithmeticMode)?TenBridgeGiven.fromTaskKey(taskKey):null;
+    if(bridge!=null)return WorkbookTenBridge(key:const ValueKey('workbook-given-ten-bridge'),given:bridge);
     if (retainedFieldsOnly) return null;
     final cuboid=VolumeCuboidGiven.fromTaskKey(taskKey);
     if(cuboid!=null&&activeTouch!=TouchInteractionKind.volumeLayerBuilder){

@@ -13,6 +13,8 @@ import '../models/arithmetic_strategy.dart';
 import '../models/multiplicative_parts_given.dart';
 import '../models/direct_regroup_given.dart';
 import '../models/mental_chunks_given.dart';
+import '../models/ten_bridge_given.dart';
+import '../widgets/workbook_ten_bridge.dart';
 import '../widgets/workbook_multiplicative_path.dart';
 import '../models/micro_competency.dart';
 import '../models/training.dart';
@@ -77,6 +79,7 @@ class _TrainingScreenState extends State<TrainingScreen>
       widget.mode != TrainingMode.blitz &&
       (widget.mode == TrainingMode.numberFriends ||
           _independentArithmeticSteps.isNotEmpty ||
+          (TenBridgeGiven.supportsMode(widget.mode)&&TenBridgeGiven.fromTaskKey(current.key)!=null) ||
           MentalChunksGiven.fromDirectTaskKey(current.key)!=null ||
           current.isMinus ||
           current.isMultiply ||
@@ -570,7 +573,9 @@ class _TrainingScreenState extends State<TrainingScreen>
       setState(() {
         checkpointFeedback = attempts >= 2 && retryHelp != null
             ? 'Schau dir die Hilfe an und probier den Schritt noch einmal.'
-            : 'Noch nicht. Probier den Schritt noch einmal.';
+            : (TenBridgeGiven.supportsMode(widget.mode)&&TenBridgeGiven.fromTaskKey(current.key)!=null
+                ? TenBridgeGiven.checkpointHint(step.evidenceKey,step.choices[choice],step.choices[step.correctChoice!]):null)
+                ?? 'Noch nicht. Probier den Schritt noch einmal.';
         if (attempts >= 2 && retryHelp != null) {
           showHelp = true;
           usedHelp = true;
@@ -1121,6 +1126,9 @@ class _TrainingScreenState extends State<TrainingScreen>
                       ),
                     ],
                   ),
+                  if(TenBridgeGiven.supportsMode(widget.mode))
+                    if(TenBridgeGiven.fromTaskKey(current.key) case final bridge?)
+                      WorkbookTenBridge(key:const ValueKey('workbook-given-ten-bridge'),given:bridge),
                   if (MentalChunksGiven.fromDirectTaskKey(current.key) case final direct?)
                     if (!(_checkpointsComplete&&useTouchInput&&_touchInteraction?.kind==TouchInteractionKind.mentalChunkPath))
                       WorkbookMentalPath(given:direct,showEquation:false),
@@ -1161,6 +1169,7 @@ class _TrainingScreenState extends State<TrainingScreen>
                   SizedBox(height: compactHeight ? 6 : 12),
                   if (showHelp)
                     GuidedMethodPanel(
+                      tenBridgeGivenVisible:TenBridgeGiven.supportsMode(widget.mode)&&TenBridgeGiven.fromTaskKey(current.key)!=null,
                       key: ValueKey('guide:${current.key}:$completed'),
                       guide: _guide,
                       alternativeGuides: _guideAlternatives,

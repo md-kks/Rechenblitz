@@ -259,6 +259,7 @@ class _StepRecoveryScreenState extends State<StepRecoveryScreen> {
     final stage = current.stage;
     final progress = (index + 1) / plan.tasks.length;
     final stimulus = WorkbookTaskStimulus.forTask(
+      arithmeticMode:current.mode,
       taskKey: current.sourceTaskKey,
       clockHour: current.clockHour, clockMinute: current.clockMinute,
       wallValues: current.wallValues, hiddenWallIndex: current.hiddenWallIndex,

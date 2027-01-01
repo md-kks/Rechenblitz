@@ -6,6 +6,7 @@ import '../models/arithmetic_strategy.dart';
 import '../models/strategy_anchor_given.dart';
 import '../models/body_property_given.dart';
 import '../models/mental_chunks_given.dart';
+import '../widgets/workbook_ten_bridge.dart';
 import '../models/estimation_given.dart';
 import '../widgets/workbook_estimation_sheet.dart';
 import '../models/fact_family_given.dart';
@@ -402,6 +403,7 @@ class _RemediationScreenState extends State<RemediationScreen> {
     final stage = current.stage;
     final progress = (index + 1) / plan.tasks.length;
     final stimulus = WorkbookTaskStimulus.forTask(
+      arithmeticMode:current.mode,
       taskKey: current.sourceTaskKey,
       clockHour: current.clockHour,
       clockMinute: current.clockMinute,
@@ -477,6 +479,7 @@ class _RemediationScreenState extends State<RemediationScreen> {
                 expected: current.answer,
                 methodKey: _guide.methodKey,
                 moneyGivensVisible: stimulus is WorkbookMoneyGivens,
+                tenBridgeGivenVisible:stimulus is WorkbookTenBridge,
                 estimationGivensVisible:EstimationGiven.forRoundingTask(current.sourceTaskKey)!=null &&
                   (stimulus is WorkbookEstimationSheet||(useTouchInput&&_touchInteraction?.kind==TouchInteractionKind.estimationRounding)),
                 experimentGivensVisible:ExperimentComparisonGiven.fromTaskKey(current.sourceTaskKey)!=null &&

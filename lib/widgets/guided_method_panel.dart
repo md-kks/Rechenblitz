@@ -24,6 +24,7 @@ class GuidedMethodPanel extends StatefulWidget {
     this.bagGivensVisible = false,
     this.experimentGivensVisible = false,
     this.estimationGivensVisible = false,
+    this.tenBridgeGivenVisible=false,
   });
 
   final GuidedMethodGuide guide;
@@ -42,6 +43,7 @@ class GuidedMethodPanel extends StatefulWidget {
   final bool bagGivensVisible;
   final bool experimentGivensVisible;
   final bool estimationGivensVisible;
+  final bool tenBridgeGivenVisible;
 
   @override
   State<GuidedMethodPanel> createState() => _GuidedMethodPanelState();
@@ -255,6 +257,7 @@ class _GuidedMethodPanelState extends State<GuidedMethodPanel> {
                   bagGivensVisible:widget.bagGivensVisible,
                   experimentGivensVisible:widget.experimentGivensVisible,
                   estimationGivensVisible:widget.estimationGivensVisible,
+                  tenBridgeGivenVisible:widget.tenBridgeGivenVisible,
                 ),
               ],
               if (level == HelpLevel.guided && step != null) ...[

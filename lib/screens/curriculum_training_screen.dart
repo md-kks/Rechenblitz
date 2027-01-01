@@ -7,6 +7,8 @@ import '../widgets/workbook_strategy_jump.dart';
 import '../models/body_property_given.dart';
 import '../widgets/workbook_body_property.dart';
 import '../models/mental_chunks_given.dart';
+import '../models/ten_bridge_given.dart';
+import '../widgets/workbook_ten_bridge.dart';
 import '../widgets/workbook_mental_path.dart';
 import '../models/estimation_given.dart';
 import '../widgets/workbook_estimation_sheet.dart';
@@ -648,7 +650,9 @@ class _CurriculumTrainingScreenState extends State<CurriculumTrainingScreen>
       setState(() {
         checkpointFeedback = attempts >= 2 && retryHelp != null
             ? 'Schau dir die Hilfe an und probier den Schritt noch einmal.'
-            : 'Noch nicht. Probier den Schritt noch einmal.';
+            : (TenBridgeGiven.supportsMode(_generationMode)&&TenBridgeGiven.fromTaskKey(current.key)!=null
+                ? TenBridgeGiven.checkpointHint(step.evidenceKey,step.choices[choice],step.choices[step.correctChoice!]):null)
+                ?? 'Noch nicht. Probier den Schritt noch einmal.';
         if (attempts >= 2 && retryHelp != null) {
           showHint = true;
           if (helpLevel < retryHelp.value) {
@@ -1087,6 +1091,10 @@ class _CurriculumTrainingScreenState extends State<CurriculumTrainingScreen>
                   if (!(_checkpointsComplete&&useTouchInput&&_touchInteraction?.kind==TouchInteractionKind.estimationRounding)) ...[
                     SizedBox(height:visualGap),WorkbookEstimationSheet(given:estimation,proposal:PlausibilityGiven.fromTaskKey(current.key)?.candidate),
                   ],
+                if(TenBridgeGiven.supportsMode(_generationMode))
+                  if(TenBridgeGiven.fromTaskKey(current.key) case final bridge?) ...[
+                    SizedBox(height:visualGap),WorkbookTenBridge(key:const ValueKey('workbook-given-ten-bridge'),given:bridge),
+                  ],
                 if ((MentalChunksGiven.fromTaskKey(current.key)??MentalChunksGiven.fromDirectTaskKey(current.key)) case final mental?)
                   if (!(_checkpointsComplete&&useTouchInput&&_touchInteraction?.kind==TouchInteractionKind.mentalChunkPath)) ...[
                     SizedBox(height:visualGap),WorkbookMentalPath(given:mental,showEquation:false),
@@ -1171,6 +1179,7 @@ class _CurriculumTrainingScreenState extends State<CurriculumTrainingScreen>
                   bagGivensVisible:ProbabilityBagGiven.fromTaskKey(current.key)!=null,
                   experimentGivensVisible:ExperimentComparisonGiven.fromTaskKey(current.key)!=null,
                   estimationGivensVisible:EstimationGiven.forRoundingTask(current.key)!=null,
+                  tenBridgeGivenVisible:TenBridgeGiven.supportsMode(_generationMode)&&TenBridgeGiven.fromTaskKey(current.key)!=null,
                 onStepAttempt: (step, correct) {
                   return widget.controller.recordGuidedStepAttempt(
                     mode: _generationMode,

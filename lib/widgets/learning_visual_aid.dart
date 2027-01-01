@@ -7,6 +7,8 @@ import 'workbook_strategy_jump.dart';
 import '../models/body_property_given.dart';
 import 'workbook_body_property.dart';
 import '../models/mental_chunks_given.dart';
+import '../models/ten_bridge_given.dart';
+import 'workbook_ten_bridge.dart';
 import 'workbook_mental_path.dart';
 import '../models/estimation_given.dart';
 import 'workbook_estimation_sheet.dart';
@@ -62,6 +64,7 @@ class LearningVisualAid extends StatelessWidget {
     this.bagGivensVisible = false,
     this.experimentGivensVisible = false,
     this.estimationGivensVisible = false,
+    this.tenBridgeGivenVisible=false,
   });
 
   final ErrorPattern pattern;
@@ -73,6 +76,7 @@ class LearningVisualAid extends StatelessWidget {
   final bool bagGivensVisible;
   final bool experimentGivensVisible;
   final bool estimationGivensVisible;
+  final bool tenBridgeGivenVisible;
 
   static String _baseTaskKey(String key) {
     if (!key.startsWith('remediation:')) return key;
@@ -94,7 +98,8 @@ class LearningVisualAid extends StatelessWidget {
         methodKey: methodKey,
       );
     }
-    if (MentalChunksGiven.fromDirectTaskKey(taskKey)!=null ||
+    if (TenBridgeGiven.fromTaskKey(taskKey)!=null ||
+        MentalChunksGiven.fromDirectTaskKey(taskKey)!=null ||
         DirectRegroupGiven.fromTaskKey(taskKey)!=null ||
         MultiplicativePartsGiven.fromTaskKey(taskKey)!=null ||
         UnitConversionGiven.fromTaskKey(taskKey)!=null ||
@@ -200,6 +205,7 @@ class LearningVisualAid extends StatelessWidget {
         bagGivensVisible:bagGivensVisible,
         experimentGivensVisible:experimentGivensVisible,
         estimationGivensVisible:estimationGivensVisible,
+        tenBridgeGivenVisible:tenBridgeGivenVisible,
       );
     }
     final processChild = methodKey != null && methodKey!.endsWith(':placeValueChunks')
@@ -261,7 +267,14 @@ class LearningVisualAid extends StatelessWidget {
                                 : null;
     final regroup=DirectRegroupGiven.fromTaskKey(taskKey);
     final direct= MentalChunksGiven.fromDirectTaskKey(taskKey);
-    final extendedChild = direct!=null
+    final tenBridge=TenBridgeGiven.fromTaskKey(taskKey);
+    final extendedChild = tenBridge!=null&&expected==tenBridge.result&&methodKey!='numberFriends:decomposition'
+        ? Column(key:const ValueKey('help-ten-bridge-open'),crossAxisAlignment:CrossAxisAlignment.stretch,children:[
+            _AidLabel(title:methodKey=='subtraction:complement'?'Ergänzweg':'Zehner als Zwischenstopp',
+              text:methodKey=='subtraction:complement'?'Finde die beiden Sprünge zwischen den bekannten Zahlen.':'Bestimme zuerst den Sprung zum Zehner, dann den Rest. Rechne selbst weiter.'),
+            const SizedBox(height:8),WorkbookTenBridge(given:tenBridge,showHelp:true,complement:methodKey=='subtraction:complement',showLine:!tenBridgeGivenVisible||methodKey=='subtraction:complement'),
+          ])
+        : direct!=null
         ? Column(key:const ValueKey('help-direct-additive-path'),crossAxisAlignment:CrossAxisAlignment.stretch,children:[
             const _AidLabel(title:'Stellenweise rechnen',text:'Zerlege die zweite Zahl. Rechne jeden Block selbst zum bisherigen Wert dazu oder davon weg.'),
             const SizedBox(height:8),WorkbookMentalPath(given:direct,showChunks:true),

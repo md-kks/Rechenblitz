@@ -204,6 +204,7 @@ class _AssessmentScreenState extends State<AssessmentScreen> {
 
     final progress = (index + 1) / tasks.length;
     final stimulus = WorkbookTaskStimulus.forTask(
+      arithmeticMode:current.mode,
       taskKey: current.taskKey,
       clockHour: current.clockHour,
       clockMinute: current.clockMinute,

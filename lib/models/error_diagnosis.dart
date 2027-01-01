@@ -2,6 +2,7 @@ import 'length_conversion_given.dart';
 import 'strategy_anchor_given.dart';
 import 'body_property_given.dart';
 import 'mental_chunks_given.dart';
+import 'ten_bridge_given.dart';
 import 'estimation_given.dart';
 import 'rounding_given.dart';
 import 'fact_family_given.dart';
@@ -424,6 +425,8 @@ class ErrorClassifier {
   }) {
     if (actual == expected) return null;
     final parts = taskKey.split(':');
+    final bridge=TenBridgeGiven.fromTaskKey(taskKey);
+    if(bridge!=null&&TenBridgeGiven.supportsMode(mode)&&expected==bridge.result)return bridge.answerHint(actual);
 
     final length=UnitConversionGiven.fromTaskKey(taskKey);
     if(length!=null){

@@ -4,6 +4,7 @@ import 'dart:math';
 import 'arithmetic_strategy.dart';
 import 'direct_regroup_given.dart';
 import 'mental_chunks_given.dart';
+import 'ten_bridge_given.dart';
 import 'german_number_words.dart';
 import 'learning_methods.dart';
 import 'math_fact.dart';
@@ -2043,7 +2044,9 @@ class GuidedMethodFactory {
         ),
         GuidedMethodStep(
           title: 'Rest bestimmen',
-          instruction: 'Von den $b wurden schon $toTen zum Auffüllen genutzt.',
+          instruction: TenBridgeGiven.fromTaskKey(fact.key)!=null
+              ? 'Nutze deinen ersten Sprung. Bestimme den noch offenen Teil von $b.'
+              : 'Von den $b wurden schon $toTen zum Auffüllen genutzt.',
           question: 'Wie viel von $b bleibt danach übrig?',
           choices: restChoices,
           correctChoice: restChoices.indexOf('$rest'),
@@ -2053,7 +2056,9 @@ class GuidedMethodFactory {
         ),
         GuidedMethodStep(
           title: 'Weiterrechnen',
-          instruction: '$bridge + $rest = $result.',
+          instruction: TenBridgeGiven.fromTaskKey(fact.key)!=null
+              ? 'Rechne vom Zehner mit deinem noch offenen Teil weiter.'
+              : '$bridge + $rest = $result.',
           question: 'Wie lautet das Ergebnis?',
           choices: resultChoices,
           correctChoice: resultChoices.indexOf('$result'),
@@ -2101,7 +2106,9 @@ class GuidedMethodFactory {
             ),
             GuidedMethodStep(
               title: 'Rest bestimmen',
-              instruction: 'Von den $b wurden schon $toTen weggenommen.',
+              instruction: TenBridgeGiven.fromTaskKey(fact.key)!=null
+                  ? 'Nutze deinen ersten Sprung. Bestimme den noch offenen Teil von $b.'
+                  : 'Von den $b wurden schon $toTen weggenommen.',
               question: 'Wie viel musst du noch wegnehmen?',
               choices: choices2,
               correctChoice: choices2.indexOf('$rest'),
@@ -2110,7 +2117,9 @@ class GuidedMethodFactory {
             ),
             GuidedMethodStep(
               title: 'Weiterrechnen',
-              instruction: '$bridge − $rest = $result.',
+              instruction: TenBridgeGiven.fromTaskKey(fact.key)!=null
+                  ? 'Ziehe deinen noch offenen Teil vom Zehner ab.'
+                  : '$bridge − $rest = $result.',
               question: 'Wie lautet das Ergebnis?',
               choices: choices3,
               correctChoice: choices3.indexOf('$result'),
@@ -2198,7 +2207,9 @@ class GuidedMethodFactory {
       steps.add(
         GuidedMethodStep(
           title: title,
-          instruction: 'Rechne jetzt $before − $part.',
+          instruction: TenBridgeGiven.fromTaskKey(fact.key)!=null
+              ? (index==0?'Rechne von ${fact.a} zuerst bis zum Zehner.':'Ziehe deinen noch offenen Teil vom Zwischenwert ab.')
+              : 'Rechne jetzt $before − $part.',
           question: 'Wo landest du?',
           choices: choices,
           correctChoice: choices.indexOf('$after'),
@@ -2216,7 +2227,9 @@ class GuidedMethodFactory {
       methodKey: 'subtraction:${SubtractionStrategy.takeAway.name}',
       methodLabel: SubtractionStrategy.takeAway.label,
       nudge:
-          'Zerlege ${fact.b} in gut rechenbare Teile: $decomposition. Nimm jeden Teil nacheinander weg.',
+          TenBridgeGiven.fromTaskKey(fact.key)!=null
+            ? 'Zerlege ${fact.b} selbst in zwei Teile. Nimm zuerst den Teil bis zum Zehner weg.'
+            : 'Zerlege ${fact.b} in gut rechenbare Teile: $decomposition. Nimm jeden Teil nacheinander weg.',
       steps: steps,
     );
   }
@@ -2277,7 +2290,9 @@ class GuidedMethodFactory {
     steps.add(
       GuidedMethodStep(
         title: 'Sprünge zusammenzählen',
-        instruction: '${jumps.join(' + ')} = $result.',
+        instruction: TenBridgeGiven.fromTaskKey(fact.key)!=null
+            ? 'Addiere deine beiden selbst berechneten Sprünge.'
+            : '${jumps.join(' + ')} = $result.',
         question: 'Wie groß ist der Unterschied insgesamt?',
         choices: resultChoices,
         correctChoice: resultChoices.indexOf('$result'),
