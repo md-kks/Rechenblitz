@@ -15,6 +15,8 @@ import '../models/direct_regroup_given.dart';
 import '../models/mental_chunks_given.dart';
 import '../models/ten_bridge_given.dart';
 import '../models/direct_hundred_given.dart';
+import '../models/basic_groups_given.dart';
+import '../widgets/workbook_basic_groups.dart';
 import '../widgets/workbook_direct_hundred.dart';
 import '../widgets/workbook_ten_bridge.dart';
 import '../widgets/workbook_multiplicative_path.dart';
@@ -996,8 +998,10 @@ class _TrainingScreenState extends State<TrainingScreen>
     final bridge=TenBridgeGiven.supportsMode(widget.mode)?TenBridgeGiven.fromTaskKey(current.key):null;
     final plain=DirectHundredGiven.supportsMode(widget.mode)?DirectHundredGiven.fromTaskKey(current.key):null;
     final showBridgeGiven=bridge!=null&&(screenHeight>=780||MediaQuery.textScalerOf(context).scale(1)>1);
+    final basic=BasicGroupsGiven.supportsMode(widget.mode)?BasicGroupsGiven.fromTaskKey(current.key):null;
+    final showBasicGiven=basic!=null&&!widget.fluencyEmphasis&&_touchInteraction?.kind!=TouchInteractionKind.equalGroupsBuilder&&(screenHeight>=780||MediaQuery.textScalerOf(context).scale(1)>1);
     final showPlainGiven=plain!=null&&(screenHeight>=780||MediaQuery.textScalerOf(context).scale(1)>1);
-    final compactBridgeHelp=(bridge!=null||plain!=null)&&!showPlainGiven&&!showBridgeGiven&&!showHelp&&_manualHelpAvailable;
+    final compactBridgeHelp=(bridge!=null||plain!=null||basic!=null)&&!showBasicGiven&&!showPlainGiven&&!showBridgeGiven&&!showHelp&&_manualHelpAvailable;
     final compactBridgeEquation=shortStandardViewport&&(bridge?.upperRange==true||(plain!=null&&(plain.a>=10||plain.b>=10)))&&MediaQuery.sizeOf(context).width<=360;
     void revealManualHelp(){
       final starter=_manualHelpLevel;
@@ -1150,6 +1154,7 @@ class _TrainingScreenState extends State<TrainingScreen>
                       ),
                     ],
                   ),
+                  if(showBasicGiven)WorkbookBasicGroups(key:const ValueKey('workbook-given-basic-groups'),given:basic!),
                   if(showPlainGiven)WorkbookDirectHundred(key:const ValueKey('workbook-given-direct-hundred'),given:plain!),
                   if(showBridgeGiven)
                     WorkbookTenBridge(key:const ValueKey('workbook-given-ten-bridge'),given:bridge!),
@@ -1193,7 +1198,7 @@ class _TrainingScreenState extends State<TrainingScreen>
                   SizedBox(height: compactHeight ? 6 : 12),
                   if (showHelp)
                     GuidedMethodPanel(
-                      tenBridgeGivenVisible:showBridgeGiven||showPlainGiven,
+                      tenBridgeGivenVisible:showBridgeGiven||showPlainGiven||showBasicGiven,
                       key: ValueKey('guide:${current.key}:$completed'),
                       guide: _guide,
                       alternativeGuides: _guideAlternatives,

@@ -1,5 +1,6 @@
 import '../models/length_conversion_given.dart';
 import '../models/multiplicative_parts_given.dart';
+import '../models/basic_groups_given.dart';
 import '../models/direct_regroup_given.dart';
 import 'workbook_regroup_material.dart';
 import 'workbook_multiplicative_path.dart';
@@ -6738,6 +6739,8 @@ class _TouchAnswerInteractionState extends State<TouchAnswerInteraction> {
           'Sind wirklich alle Gruppen gleich groß?',
           textAlign: TextAlign.center,
         ),
+        if(BasicGroupsGiven.fromTaskKey(widget.plan.taskKey)!=null&&mentalStepFeedback.isNotEmpty)
+          Text(mentalStepFeedback,key:const ValueKey('touch-basic-group-feedback'),textAlign:TextAlign.center),
         const SizedBox(height: 8),
         FilledButton.tonalIcon(
           key: const ValueKey('touch-equal-groups-submit'),
@@ -6759,6 +6762,11 @@ class _TouchAnswerInteractionState extends State<TouchAnswerInteraction> {
         groupCounters.every((count) => count == targetEach);
     final total=groupCounters.fold<int>(0,(sum,count)=>sum+count);
     final answer=exact?expected:_wrongAnswer(total,expected);
+    if(BasicGroupsGiven.fromTaskKey(widget.plan.taskKey)!=null){
+      setState(()=>mentalStepFeedback=exact?'':groupCounters.toSet().length>1
+        ?'Deine Gruppen sind unterschiedlich groß. Prüfe jede Gruppe einzeln.'
+        :'Deine Gruppen sind gleich groß. Prüfe noch die geforderte Anzahl je Gruppe.');
+    }
     final callback=widget.onDoubleHalfAnswer;
     if(callback!=null&&DoubleHalfGiven.fromTaskKey(widget.plan.taskKey)!=null)callback(answer,List<int>.of(groupCounters));
     else widget.onAnswer(answer);

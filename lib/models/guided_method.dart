@@ -6,6 +6,7 @@ import 'direct_regroup_given.dart';
 import 'mental_chunks_given.dart';
 import 'ten_bridge_given.dart';
 import 'direct_hundred_given.dart';
+import 'basic_groups_given.dart';
 import 'german_number_words.dart';
 import 'learning_methods.dart';
 import 'math_fact.dart';
@@ -2428,7 +2429,7 @@ class GuidedMethodFactory {
             ),
             GuidedMethodStep(
               title: 'Ergebnis',
-              instruction: '$a × $b = $result.',
+              instruction: BasicGroupsGiven.fromTaskKey(fact.key)!=null?'Bestimme das Ergebnis selbst.':'$a × $b = $result.',
               question: 'Wie viele sind es zusammen?',
               choices: choices,
               correctChoice: choices.indexOf('$result'),
@@ -2475,7 +2476,7 @@ class GuidedMethodFactory {
             ),
             GuidedMethodStep(
               title: 'Zusammenfügen',
-              instruction: '$p1 + $p2 = $result.',
+              instruction: BasicGroupsGiven.fromTaskKey(fact.key)!=null?'Addiere deine beiden selbst berechneten Teilprodukte.':'$p1 + $p2 = $result.',
               question: 'Wie lautet das Produkt?',
               choices: choices,
               correctChoice: choices.indexOf('$result'),
@@ -2512,7 +2513,7 @@ class GuidedMethodFactory {
             ),
             GuidedMethodStep(
               title: 'Ergebnis',
-              instruction: '$a × $b = $result.',
+              instruction: BasicGroupsGiven.fromTaskKey(fact.key)!=null?'Bestimme das Ergebnis selbst.':'$a × $b = $result.',
             ),
           ],
         );

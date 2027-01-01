@@ -4,6 +4,7 @@ import 'body_property_given.dart';
 import 'mental_chunks_given.dart';
 import 'ten_bridge_given.dart';
 import 'direct_hundred_given.dart';
+import 'basic_groups_given.dart';
 import 'estimation_given.dart';
 import 'rounding_given.dart';
 import 'fact_family_given.dart';
@@ -426,6 +427,8 @@ class ErrorClassifier {
   }) {
     if (actual == expected) return null;
     final parts = taskKey.split(':');
+    final basic=BasicGroupsGiven.fromTaskKey(taskKey);
+    if(basic!=null&&BasicGroupsGiven.supportsMode(mode)&&expected==basic.result)return basic.answerHint(actual);
     final plain=DirectHundredGiven.fromTaskKey(taskKey);
     if(plain!=null&&DirectHundredGiven.supportsMode(mode)&&expected==plain.result)return plain.answerHint(actual);
     final bridge=TenBridgeGiven.fromTaskKey(taskKey);

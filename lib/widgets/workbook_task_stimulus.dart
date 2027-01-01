@@ -10,6 +10,8 @@ import 'workbook_body_property.dart';
 import '../models/mental_chunks_given.dart';
 import '../models/ten_bridge_given.dart';
 import '../models/direct_hundred_given.dart';
+import '../models/basic_groups_given.dart';
+import 'workbook_basic_groups.dart';
 import 'workbook_direct_hundred.dart';
 import '../models/training.dart';
 import 'workbook_ten_bridge.dart';
@@ -89,6 +91,8 @@ class WorkbookTaskStimulus {
     if(bridge!=null)return WorkbookTenBridge(key:const ValueKey('workbook-given-ten-bridge'),given:bridge);
     final plain=arithmeticMode!=null&&DirectHundredGiven.supportsMode(arithmeticMode)?DirectHundredGiven.fromTaskKey(taskKey):null;
     if(plain!=null)return WorkbookDirectHundred(key:const ValueKey('workbook-given-direct-hundred'),given:plain);
+    final basic=arithmeticMode!=null&&BasicGroupsGiven.supportsMode(arithmeticMode)?BasicGroupsGiven.fromTaskKey(taskKey):null;
+    if(basic!=null&&activeTouch!=TouchInteractionKind.equalGroupsBuilder&&activeTouch!=TouchInteractionKind.divisionGroupsBuilder)return WorkbookBasicGroups(key:const ValueKey('workbook-given-basic-groups'),given:basic);
     if (retainedFieldsOnly) return null;
     final cuboid=VolumeCuboidGiven.fromTaskKey(taskKey);
     if(cuboid!=null&&activeTouch!=TouchInteractionKind.volumeLayerBuilder){
