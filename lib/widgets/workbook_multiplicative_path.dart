@@ -25,6 +25,7 @@ class WorkbookMultiplicativePath extends StatelessWidget{
       if(showEquation)Text('${given.source} ${given.op} ${given.factor} = ?',
         textAlign:TextAlign.center,style:const TextStyle(fontWeight:FontWeight.w800)),
       if(given.placeShift)...[
+        if(checkedBase!=null)const Text('Grundaufgabe geprüft',textAlign:TextAlign.center),
         if(showChunks||chosen.isNotEmpty||checkedBase!=null)
           line(0,'${given.base} ${given.op} ${given.factor} = ${checkedBase??(results.isNotEmpty?results.first:'?')}')
         else line(0,'? ${given.op} ${given.factor} = ?'),
