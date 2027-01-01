@@ -143,6 +143,8 @@ class GermanRuleChoiceWorkbook {
 
   // Original catalog distractors in authored order, not presentation order.
   static const _editingDistractors=<String,List<GermanRuleChoiceError>>{
+    'g4-revision-repeat-gardener': [GermanRuleChoiceError.revisionRepetition,GermanRuleChoiceError.revisionFragments],
+    'g4-revision-repeat-boat': [GermanRuleChoiceError.revisionRepetition,GermanRuleChoiceError.revisionFragments],
     'g3-dictionary-order': [GermanRuleChoiceError.dictionaryLater, GermanRuleChoiceError.dictionaryLater],
     'g3-dictionary-band': [GermanRuleChoiceError.dictionaryLater, GermanRuleChoiceError.dictionaryLater],
     'g3-dictionary-lief': [GermanRuleChoiceError.dictionaryInflectedVerb, GermanRuleChoiceError.dictionaryRelatedNoun],

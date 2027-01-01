@@ -73,13 +73,17 @@ class GermanLearningInsightAnalyzer {
             GermanLearningInsight(
               competencyId: entry.competencyId,
               state: GermanLearningInsightState.needsPractice,
-              title: pattern.precisionRevision ? 'Braucht noch Übung · ${pattern.label}' : 'Braucht noch Übung · $label',
+              title: pattern.revisionGoal!=null ? 'Braucht noch Übung · ${pattern.label}' : 'Braucht noch Übung · $label',
               explanation: pattern.precisionRevision
                   ? 'Bei unterschiedlichen Aufgaben zur genaueren Wortwahl gab es Fehlversuche. Wortblitz übt diesen Lernschritt gezielt.'
-                  : 'Bei mehreren unterschiedlichen Aufgaben zeigte sich dieselbe Stolperstelle. Wortblitz übt diesen Lernschritt deshalb gezielt und mit frischen Aufgaben.',
+                  : pattern.repetitionRevision
+                      ? 'Bei unterschiedlichen Aufgaben zur Vermeidung von Wiederholungen gab es Fehlversuche. Wortblitz übt diesen Lernschritt gezielt.'
+                      : 'Bei mehreren unterschiedlichen Aufgaben zeigte sich dieselbe Stolperstelle. Wortblitz übt diesen Lernschritt deshalb gezielt und mit frischen Aufgaben.',
               nextStep: pattern.precisionRevision
                   ? 'Als Nächstes: eine passende Wahl- oder Schreibübung zur genaueren Formulierung.'
-                  : 'Als Nächstes: eine passende, stärker geführte Übung und danach eine neue selbstständige Aufgabe.',
+                  : pattern.repetitionRevision
+                      ? 'Als Nächstes: eine passende Wahl- oder Schreibübung zum eindeutigen Fürwortbezug.'
+                      : 'Als Nächstes: eine passende, stärker geführte Übung und danach eine neue selbstständige Aufgabe.',
               trend: trend,
               trendText: trendText,
               adultSupport: 'Unterstützung: ${pattern.tip}',
@@ -90,13 +94,15 @@ class GermanLearningInsightAnalyzer {
             GermanLearningInsight(
               competencyId: entry.competencyId,
               state: GermanLearningInsightState.transferCheck,
-              title: pattern.precisionRevision ? 'Anwendung wird geprüft · ${pattern.label}' : 'Transfer wird geprüft · $label',
-              explanation: pattern.precisionRevision
+              title: pattern.revisionGoal!=null ? 'Anwendung wird geprüft · ${pattern.label}' : 'Transfer wird geprüft · $label',
+              explanation: pattern.revisionGoal!=null
                   ? 'Eine passende Übung gelang selbstständig. Jetzt prüft Wortblitz die schriftliche Anwendung an weiteren Texten.'
                   : 'Eine passende Übung gelang bereits selbstständig. Jetzt prüft Wortblitz, ob der Lernschritt auch in einer neuen Aufgabe sicher angewendet wird.',
               nextStep: pattern.precisionRevision
                   ? 'Als Nächstes: einen neuen Text mit dem vorgegebenen genaueren Wort selbst überarbeiten.'
-                  : 'Als Nächstes: eine neue Aufgabe, in der das Gelernte ohne direkte Vorgabe angewendet wird.',
+                  : pattern.repetitionRevision
+                      ? 'Als Nächstes: einen neuen Text mit dem vorgegebenen Fürwort selbst überarbeiten.'
+                      : 'Als Nächstes: eine neue Aufgabe, in der das Gelernte ohne direkte Vorgabe angewendet wird.',
               trend: trend,
               trendText: trendText,
               adultSupport:

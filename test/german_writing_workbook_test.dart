@@ -29,12 +29,12 @@ Future<void> write(WidgetTester tester,String text)async{
   await tap(tester,find.widgetWithText(FilledButton,'Prüfen'));
 }
 void main(){
-  test('all 48 writing tasks have exact canonical forms and vetted grammatical alternatives',(){
+  test('all 51 writing tasks have exact canonical forms and vetted grammatical alternatives',(){
     final all=GermanTaskCatalog.tasks.where(GermanWritingWorkbook.appliesTo).toList();
-    expect(all,hasLength(48));
+    expect(all,hasLength(51));
     expect(all.where((t)=>t.competencyId==GermanCompetencyId.sentenceWriting),hasLength(24));
     expect(all.where((t)=>t.competencyId==GermanCompetencyId.sentenceConnections),hasLength(12));
-    expect(all.where((t)=>t.competencyId==GermanCompetencyId.textRevision),hasLength(12));
+    expect(all.where((t)=>t.competencyId==GermanCompetencyId.textRevision),hasLength(15));
     for(final exercise in all){
       expect(exercise.isWellFormed,isTrue,reason:exercise.id);
       for(final answer in exercise.acceptedAnswers)expect(exercise.accepts(answer),isTrue);

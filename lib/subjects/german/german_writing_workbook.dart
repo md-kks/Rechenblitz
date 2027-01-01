@@ -50,7 +50,7 @@ class GermanWritingWorkbook {
         _containsPhrase(answer, words.first)) return GermanWritingWorkbookError.oldPhrase;
     if (words.any((word)=>!_containsPhrase(answer,word))) {
       // Pronouns are requested explicitly, not inferred from a missing word.
-      return words.every((word)=>['er','sie','ihre'].contains(word))
+      return words.every((word)=>['er','sie','es','ihre'].contains(word))
           ? GermanWritingWorkbookError.remainingRepetition
           : GermanWritingWorkbookError.missingReplacement;
     }
