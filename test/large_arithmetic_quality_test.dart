@@ -109,7 +109,11 @@ void main() {
       expect(result.steps[0].instruction, 'Rechne 200 × 6.');
       expect(result.steps[1].instruction, 'Rechne 40 × 6.');
       expect(result.steps[2].instruction, 'Rechne 7 × 6.');
-      expect(result.steps.last.instruction, contains('1200 + 240 + 42'));
+      expect(result.steps.last.instruction, 'Füge deine selbst berechneten Teilprodukte vollständig zusammen.');
+      expect(result.steps.last.instruction, isNot(contains('1200')));
+      expect(result.steps.last.instruction, isNot(contains('240')));
+      expect(result.steps.last.instruction, isNot(contains('42')));
+      expect(result.steps.last.instruction, isNot(contains('1482')));
     });
 
     test('Teilen verwendet passende Teilquotienten', () {
@@ -120,7 +124,9 @@ void main() {
       expect(result.nudge, contains('240 + 8'));
       expect(result.steps[0].instruction, 'Teile 240 ÷ 4.');
       expect(result.steps[1].instruction, 'Teile 8 ÷ 4.');
-      expect(result.steps.last.instruction, contains('60 + 2'));
+      expect(result.steps.last.instruction, 'Füge deine selbst berechneten Teilquotienten vollständig zusammen.');
+      expect(result.steps.last.instruction, isNot(contains('60')));
+      expect(result.steps.last.instruction, isNot(contains('62')));
     });
   });
 
@@ -1049,19 +1055,28 @@ void main() {
         await tester.pump(const Duration(milliseconds: 400));
         await tester.pumpAndSettle();
 
-        expect(
-          find.byKey(const ValueKey('touch-mental-chunk-200')),
-          findsNothing,
-        );
-        expect(
-          find.byKey(const ValueKey('touch-mental-chunk-40')),
-          findsOneWidget,
-        );
-        await tester.tap(find.byKey(const ValueKey('touch-mental-chunk-40')));
-        await tester.pump();
-        expect(find.text('40 × 6 = ?'), findsOneWidget);
-        await tester.tap(find.byKey(const ValueKey('touch-mental-step-244')));
-        await tester.pumpAndSettle();
+        final list=find.descendant(
+          of:find.byKey(const ValueKey('curriculum-training-scroll')),
+          matching:find.byType(Scrollable),
+        ).first;
+        Future<void> tapVisible(Finder target)async{
+          if(target.evaluate().isEmpty){
+            await tester.scrollUntilVisible(target,200,scrollable:list);
+          }
+          await tester.ensureVisible(target);
+          await tester.pumpAndSettle();
+          expect(target.hitTestable(),findsOneWidget);
+          await tester.tap(target);
+          await tester.pumpAndSettle();
+        }
+        // The first product was independently checked, but its placement
+        // wasn't. The new workbook path keeps it pending until this action.
+        expect(find.byKey(const ValueKey('touch-mental-chunk-200')),findsNothing);
+        final placement=find.byKey(const ValueKey('touch-mental-product-place-100'));
+        await tapVisible(placement);
+        await tapVisible(find.byKey(const ValueKey('touch-mental-chunk-40')));
+        expect(find.text('40 × 6 = ?'),findsOneWidget);
+        await tapVisible(find.byKey(const ValueKey('touch-mental-step-244')));
 
         final processEvidence = controller.microObservations.where(
           (entry) =>
