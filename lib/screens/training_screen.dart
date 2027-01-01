@@ -993,6 +993,13 @@ class _TrainingScreenState extends State<TrainingScreen>
     // help, and enlarged accessibility text may scroll as before.
     final bridge=TenBridgeGiven.supportsMode(widget.mode)?TenBridgeGiven.fromTaskKey(current.key):null;
     final showBridgeGiven=bridge!=null&&(screenHeight>=780||MediaQuery.textScalerOf(context).scale(1)>1);
+    final compactBridgeHelp=bridge!=null&&!showBridgeGiven&&!showHelp&&_manualHelpAvailable;
+    void revealManualHelp(){
+      final starter=_manualHelpLevel;
+      if(starter==null)return;
+      setState((){usedHelp=true;showHelp=true;helpLevel=starter.value;activeMethodKey=_guide.methodKey;});
+      unawaited(_persistSession());
+    }
     final pagePadding = EdgeInsets.symmetric(
       horizontal: compactHeight ? 16 : 20,
       vertical: shortStandardViewport ? 6 : (compactHeight ? 10 : 20),
@@ -1012,12 +1019,14 @@ class _TrainingScreenState extends State<TrainingScreen>
     return Scaffold(
       appBar: AppBar(
         toolbarHeight: workbookToolbarHeight(context, widget.mode.title,
-          reservedActions: visibleTimer ? workbookGlyphSize(context,
+          reservedActions: compactBridgeHelp?48.0:visibleTimer ? workbookGlyphSize(context,
                   '${remainingSeconds! ~/ 60}:${(remainingSeconds % 60).toString().padLeft(2, '0')}',
                   const TextStyle(fontSize: 18,fontWeight: FontWeight.w800)).width + 18 : 0,
         ),
         title: Text(widget.mode.title, maxLines: 4, softWrap: true, overflow: TextOverflow.visible),
         actions: [
+          if(compactBridgeHelp)IconButton(key:const ValueKey('training-compact-bridge-help'),
+            tooltip:'Ich brauche Hilfe',onPressed:revealManualHelp,icon:const Icon(Icons.lightbulb_outline_rounded)),
           if (visibleTimer)
             Padding(
               key: const ValueKey('training-countdown'),
@@ -1212,19 +1221,9 @@ class _TrainingScreenState extends State<TrainingScreen>
                       },
                       onSpeak: widget.controller.speakOnDemand,
                     ),
-                  if (!showHelp && _manualHelpAvailable)
+                  if (!showHelp && _manualHelpAvailable && !compactBridgeHelp)
                     TextButton.icon(
-                      onPressed: () {
-                        final starter = _manualHelpLevel;
-                        if (starter == null) return;
-                        setState(() {
-                          usedHelp = true;
-                          showHelp = true;
-                          helpLevel = starter.value;
-                          activeMethodKey = _guide.methodKey;
-                        });
-                        unawaited(_persistSession());
-                      },
+                      onPressed: revealManualHelp,
                       icon: const Icon(Icons.lightbulb_outline_rounded),
                       label: const Text('Ich brauche Hilfe'),
                     ),
