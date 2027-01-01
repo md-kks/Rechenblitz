@@ -3424,6 +3424,165 @@ void main() {
       matchesGoldenFile('goldens/dot-neuer-lesetext-paket.png'),
     );
   });
+  testWidgets(
+    'fresh inference transfer selected after old scenario pool preview',
+    (tester) async {
+      screen(tester);
+      final at = DateTime(2027, 1, 1, 9);
+      final now = at.add(const Duration(days: 5));
+      final old =
+          GermanTaskCatalog.forCompetency(GermanCompetencyId.readingInference)
+              .where(
+                (task) =>
+                    task.interaction == GermanTaskInteraction.singleChoice &&
+                    task.recommendedFromGrade.index <= GradeLevel.third.index &&
+                    !task.id.contains('-transfer-'),
+              )
+              .toList();
+      expect(old, hasLength(6));
+      final history = <GermanSessionResult>[
+        for (final task in old)
+          GermanSessionResult(
+            gradeLevel: GradeLevel.third,
+            startedAt: at.subtract(const Duration(minutes: 1)),
+            finishedAt: at,
+            taskResults: [
+              GermanTaskResult(
+                taskId: task.id,
+                competencyId: task.competencyId,
+                correctFirstTry: false,
+                incorrectAttempts: 1,
+                responseMs: 1000,
+                usedReadAloud: false,
+                firstMistakeKind: GermanMistakeKind.readingInferenceEvidence,
+              ),
+            ],
+          ),
+        GermanSessionResult(
+          gradeLevel: GradeLevel.third,
+          startedAt: at
+              .add(const Duration(days: 1))
+              .subtract(const Duration(minutes: 1)),
+          finishedAt: at.add(const Duration(days: 1)),
+          taskResults: [
+            GermanTaskResult(
+              taskId: 'g3-transfer-mark-inference-mending',
+              competencyId: GermanCompetencyId.readingInference,
+              correctFirstTry: true,
+              incorrectAttempts: 0,
+              responseMs: 1000,
+              usedReadAloud: false,
+            ),
+          ],
+        ),
+      ];
+      final selected = GermanPracticePlanner.buildCompetencyRound(
+        gradeLevel: GradeLevel.third,
+        competencyId: GermanCompetencyId.readingInference,
+        history: history,
+        taskCount: 4,
+        now: now,
+      ).first;
+      expect(selected.interaction, GermanTaskInteraction.singleChoice);
+      expect(selected.id, contains('-transfer-'));
+      debugPrint('DOT_FRESH_INFERENCE_PREVIEW_TASK ${selected.id}');
+      await tester.pumpWidget(
+        RepaintBoundary(
+          key: screenshotKey,
+          child: MaterialApp(
+            debugShowCheckedModeBanner: false,
+            theme: theme(LearningSubject.german),
+            home: GermanTrainingScreen(
+              gradeLevel: GradeLevel.third,
+              tasks: [selected],
+              speak: (_) async {},
+              now: () => now,
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text(selected.instruction), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      await expectLater(
+        find.byKey(screenshotKey),
+        matchesGoldenFile('goldens/dot-inferenz-neue-quelle.png'),
+      );
+    },
+  );
+  testWidgets('full direct addition observed bundling error preview', (
+    tester,
+  ) async {
+    screen(tester);
+    final controller = AppController();
+    await controller.load();
+    controller.gradeLevel = GradeLevel.third;
+    controller.numberRange = NumberRangeLevel.thousand;
+    const exercise = CurriculumExercise(
+      mode: TrainingMode.practice,
+      prompt: '347 + 286 = ?',
+      answer: 633,
+      hint: 'Bündele bei Bedarf.',
+      key: 'plus:347:286',
+      maxAnswerValue: 1000,
+    );
+    await tester.pumpWidget(
+      RepaintBoundary(
+        key: screenshotKey,
+        child: MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: theme(LearningSubject.mathematics),
+          home: CurriculumTrainingScreen(
+            controller: controller,
+            mode: TrainingMode.mixed,
+            targetTasks: 2,
+            exerciseGenerator: _FixedCurriculumExercise(exercise),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final list = find
+        .descendant(
+          of: find.byKey(const ValueKey('curriculum-training-scroll')),
+          matching: find.byType(Scrollable),
+        )
+        .first;
+    for (final id in [
+      'touch-written-digit-3',
+      'touch-written-regroup-0',
+      'touch-written-column-submit',
+    ]) {
+      final target = find.byKey(ValueKey(id));
+      tester.state<ScrollableState>(list).position.jumpTo(0);
+      await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(target, 150, scrollable: list);
+      await tester.ensureVisible(target);
+      await tester.pumpAndSettle();
+      expect(target.hitTestable(), findsOneWidget);
+      await tester.tap(target);
+      await tester.pumpAndSettle();
+    }
+    tester.state<ScrollableState>(list).position.jumpTo(0);
+    await tester.pumpAndSettle();
+    expect(
+      find.textContaining('Du hast „nicht bündeln“ gewählt'),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const ValueKey('workbook-regroup-top-dot-6')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const ValueKey('workbook-regroup-bottom-dot-5')),
+      findsOneWidget,
+    );
+    expect(tester.takeException(), isNull);
+    await expectLater(
+      find.byKey(screenshotKey),
+      matchesGoldenFile('goldens/dot-direkte-addition-buendeln.png'),
+    );
+  });
 }
 
 class _FixedCurriculumExercise extends CurriculumExerciseGenerator {
