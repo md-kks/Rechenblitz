@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:rechenblitz/core/grade_level.dart';
 import 'package:rechenblitz/subjects/german/german_competency.dart';
 import 'package:rechenblitz/subjects/german/german_mistake_focus.dart';
+import 'package:rechenblitz/subjects/german/german_reading_evidence_source.dart';
 import 'package:rechenblitz/subjects/german/german_mistake_kind.dart';
 import 'package:rechenblitz/subjects/german/german_practice_planner.dart';
 import 'package:rechenblitz/subjects/german/german_answer_feedback.dart';
@@ -83,6 +84,87 @@ void main(){
     history.add(evidence(transfer.id,second.add(const Duration(days:3))));
     expect(focus().patterns.single.cleanEvidenceCount,1);
     history.add(evidence('g3-inference-cold',second.add(const Duration(days:4))));
+    expect(focus().isEmpty,isTrue);
+  });
+
+  test('six authored scenario pairs share exactly one evidence source',(){
+    final pairs=<List<String>>[
+      ['g3-inference-rain','g3-evidence-inference-rain'],
+      ['g3-inference-birthday','g3-evidence-inference-birthday'],
+      ['g3-inference-cold','g3-evidence-inference-cold'],
+      ['g3-inference-sleep','g3-evidence-inference-sleep'],
+      ['g4-inference-wet-dog','g4-evidence-inference-wet-dog'],
+      ['g4-inference-early-alarm','g4-evidence-inference-early-sport'],
+    ];
+    final known=GermanReadingEvidenceSource.inferenceScenarios;
+    expect(known.keys.toSet(),pairs.expand((p)=>p).toSet());
+    final keys=<String>{};
+    for(final pair in pairs){
+      final choice=task(pair[0]);final marked=task(pair[1]);
+      expect(choice.prompt,isNot(marked.prompt));
+      expect(choice.interaction,GermanTaskInteraction.singleChoice);
+      expect(marked.interaction,GermanTaskInteraction.tokenSelection);
+      expect(GermanReadingEvidenceSource.key(choice),GermanReadingEvidenceSource.key(marked));
+      keys.add(GermanReadingEvidenceSource.key(choice));
+    }
+    expect(keys,hasLength(6));
+    final newer=GermanTaskCatalog.tasks.where((t)=>t.competencyId==GermanCompetencyId.readingInference && t.id.contains('-transfer-'));
+    expect(newer,hasLength(6));
+    expect(newer.map(GermanReadingEvidenceSource.key).toSet(),hasLength(6));
+    expect(keys.intersection(newer.map(GermanReadingEvidenceSource.key).toSet()),isEmpty);
+  });
+
+  test('paraphrased scenario exposures cannot be delayed fresh confirmation',(){
+    final first=DateTime(2027,1,1,9);final latest=first.add(const Duration(days:1));
+    final now=latest.add(const Duration(days:5));
+    final history=[
+      evidence('g3-inference-rain',first,wrong:true),
+      evidence('g3-evidence-inference-birthday',first.add(const Duration(hours:1)),readAloud:true),
+      evidence('g3-inference-lunchbox',latest,wrong:true),
+      evidence('g3-evidence-inference-cold',latest.add(const Duration(minutes:10))),
+      evidence('g3-evidence-inference-sleep',latest.add(const Duration(hours:13)),wrong:true),
+      evidence('g3-inference-evidence-hot-day',latest.add(const Duration(days:1))),
+    ];
+    GermanMistakeFocus focus()=>GermanMistakeFocusAnalyzer.analyze(history:history,now:now);
+    expect(focus().patterns.single.guidedEvidenceCount,1);
+    expect(focus().isGuidedPriority(task('g3-evidence-inference-rain')),isFalse);
+    for(final id in ['g3-inference-birthday','g3-inference-cold','g3-inference-sleep']){
+      expect(GermanMistakeFocus.isFreshFor(focus().patterns.single,task(id)),isFalse);
+      history.add(evidence(id,latest.add(const Duration(days:2))));
+    }
+    expect(focus().patterns.single.cleanEvidenceCount,0);
+    final fresh=task('g3-transfer-inference-spill');
+    expect(GermanMistakeFocus.isFreshFor(focus().patterns.single,fresh),isTrue);
+    history.add(evidence(fresh.id,latest.add(const Duration(days:3))));
+    history.add(evidence(fresh.id,latest.add(const Duration(days:4))));
+    expect(focus().patterns.single.cleanEvidenceCount,1);
+    history.add(evidence('g3-transfer-inference-bird-nest',latest.add(const Duration(days:4,hours:1))));
+    expect(focus().isEmpty,isTrue);
+  });
+
+  test('old inference pool exhaustion leaves new scenario transfer in actual planner',(){
+    final at=DateTime(2027,1,1,9);final now=at.add(const Duration(days:5));
+    final old=GermanTaskCatalog.forCompetency(GermanCompetencyId.readingInference)
+      .where((t)=>t.interaction==GermanTaskInteraction.singleChoice &&
+        t.recommendedFromGrade.index<=GradeLevel.third.index && !t.id.contains('-transfer-')).toList();
+    expect(old,hasLength(6));
+    final history=[for(final exercise in old)evidence(exercise.id,at,wrong:true)];
+    GermanMistakeFocus focus()=>GermanMistakeFocusAnalyzer.analyze(history:history,now:now);
+    expect(focus().patterns.single.needsGuidedPractice,isTrue);
+    List<GermanTask> round()=>GermanPracticePlanner.buildCompetencyRound(
+      gradeLevel:GradeLevel.third,competencyId:GermanCompetencyId.readingInference,history:history,taskCount:4,now:now);
+    expect(round().first.interaction,GermanTaskInteraction.tokenSelection);
+    expect(focus().isGuidedPriority(round().first),isTrue);
+    history.add(evidence('g3-transfer-mark-inference-mending',at.add(const Duration(days:1))));
+    expect(focus().patterns.single.guidedEvidenceCount,1);
+    final first=round().first;
+    expect(first.interaction,GermanTaskInteraction.singleChoice);
+    expect(first.id,contains('-transfer-'));
+    history.add(evidence(first.id,at.add(const Duration(days:2))));
+    expect(focus().patterns.single.cleanEvidenceCount,1);
+    final next=round().firstWhere((t)=>t.interaction==GermanTaskInteraction.singleChoice && t.id!=first.id);
+    expect(next.id,contains('-transfer-'));
+    history.add(evidence(next.id,at.add(const Duration(days:3))));
     expect(focus().isEmpty,isTrue);
   });
 
