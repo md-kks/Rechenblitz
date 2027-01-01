@@ -3583,6 +3583,139 @@ void main() {
       matchesGoldenFile('goldens/dot-direkte-addition-buendeln.png'),
     );
   });
+  testWidgets('open additive path actual wrong block preview', (tester) async {
+    screen(tester);
+    final controller = AppController();
+    await controller.load();
+    controller.gradeLevel = GradeLevel.third;
+    controller.numberRange = NumberRangeLevel.thousand;
+    const exercise = CurriculumExercise(
+      mode: TrainingMode.practice,
+      prompt: '123 + 234 = ?',
+      answer: 357,
+      hint: 'Rechne in Schritten.',
+      key: 'plus:123:234',
+      maxAnswerValue: 1000,
+    );
+    await tester.pumpWidget(
+      RepaintBoundary(
+        key: screenshotKey,
+        child: MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: theme(LearningSubject.mathematics),
+          home: CurriculumTrainingScreen(
+            controller: controller,
+            mode: TrainingMode.mixed,
+            targetTasks: 2,
+            exerciseGenerator: _FixedCurriculumExercise(exercise),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final list = find
+        .descendant(
+          of: find.byKey(const ValueKey('curriculum-training-scroll')),
+          matching: find.byType(Scrollable),
+        )
+        .first;
+    final wrong = find.byKey(const ValueKey('touch-mental-chunk-30'));
+    await tester.scrollUntilVisible(wrong, 150, scrollable: list);
+    await tester.ensureVisible(wrong);
+    await tester.pumpAndSettle();
+    expect(wrong.hitTestable(), findsOneWidget);
+    await tester.tap(wrong);
+    await tester.pumpAndSettle();
+    tester.state<ScrollableState>(list).position.jumpTo(0);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Du hast 30 gewählt'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await expectLater(
+      find.byKey(screenshotKey),
+      matchesGoldenFile('goldens/dot-direkte-addition-offene-rechenwege.png'),
+    );
+  });
+  testWidgets(
+    'productive sentence connection transfer chosen by planner preview',
+    (tester) async {
+      screen(tester);
+      final at = DateTime(2027, 1, 1, 9);
+      final now = at.add(const Duration(days: 5));
+      GermanSessionResult evidence(
+        String id,
+        DateTime moment, {
+        bool correct = false,
+      }) {
+        final task = GermanTaskCatalog.tasks.firstWhere((t) => t.id == id);
+        return GermanSessionResult(
+          gradeLevel: GradeLevel.fourth,
+          startedAt: moment.subtract(const Duration(minutes: 1)),
+          finishedAt: moment,
+          taskResults: [
+            GermanTaskResult(
+              taskId: id,
+              competencyId: task.competencyId,
+              correctFirstTry: correct,
+              incorrectAttempts: correct ? 0 : 1,
+              responseMs: 1000,
+              usedReadAloud: false,
+              firstMistakeKind: correct
+                  ? null
+                  : GermanMistakeKind.sentenceConnection,
+            ),
+          ],
+        );
+      }
+
+      final history = [
+        evidence('g4-connect-rain', at),
+        evidence('g4-connect-sick', at.add(const Duration(days: 1))),
+        evidence(
+          'g4-connect-reason',
+          at.add(const Duration(days: 2)),
+          correct: true,
+        ),
+        evidence(
+          'g4-connect-sequence',
+          at.add(const Duration(days: 2, hours: 1)),
+          correct: true,
+        ),
+      ];
+      final selected = GermanPracticePlanner.buildCompetencyRound(
+        gradeLevel: GradeLevel.fourth,
+        competencyId: GermanCompetencyId.sentenceConnections,
+        history: history,
+        taskCount: 4,
+        now: now,
+      ).first;
+      debugPrint('DOT_PRODUCTIVE_CONNECTION_PREVIEW_TASK ${selected.id}');
+      expect(selected.interaction, GermanTaskInteraction.typedText);
+      await tester.pumpWidget(
+        RepaintBoundary(
+          key: screenshotKey,
+          child: MaterialApp(
+            debugShowCheckedModeBanner: false,
+            theme: theme(LearningSubject.german),
+            home: GermanTrainingScreen(
+              gradeLevel: GradeLevel.fourth,
+              tasks: [selected],
+              speak: (_) async {},
+              now: () => now,
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text(selected.instruction), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      await expectLater(
+        find.byKey(screenshotKey),
+        matchesGoldenFile(
+          'goldens/dot-satzverbindung-eigene-schreibaufgabe.png',
+        ),
+      );
+    },
+  );
 }
 
 class _FixedCurriculumExercise extends CurriculumExerciseGenerator {
