@@ -21,6 +21,7 @@ enum GermanRuleChoiceError {
   detailWrongPerson, detailOtherPersonEvent, detailLater, inferenceConflict, inferenceUnsupported,
   sequenceEarlier, sequenceLater, sequenceAbsent, sequenceFirstDependency, sequenceDependency,
   mainTopicShift, mainUnsupported,
+  dictionaryLater, dictionaryInflectedVerb, dictionaryInflectedAdjective, dictionaryRelatedNoun, dictionaryRangeLate, dictionaryRangeEarly, connectorContrast, connectorAlternative, connectorTime, connectorReason, connectorResult, connectorSubordinator, connectorBefore, revisionRepetition, revisionFragments, revisionWrongOrder, revisionVagueAction, revisionMissingAction,
 
 }
 
@@ -50,6 +51,7 @@ class GermanRuleChoiceWorkbook {
         GermanCompetencyId.wordBuilding,
         GermanCompetencyId.sentenceComprehension, GermanCompetencyId.textInformation,
         GermanCompetencyId.readingInference, GermanCompetencyId.textSequence, GermanCompetencyId.textMainIdea,
+        GermanCompetencyId.dictionarySkills, GermanCompetencyId.sentenceConnections, GermanCompetencyId.textRevision,
       ].contains(task.competencyId);
 
   static bool isLexical(GermanTask task) => appliesTo(task) &&
@@ -126,6 +128,43 @@ class GermanRuleChoiceWorkbook {
       task.competencyId==GermanCompetencyId.syllableSegmentation && answer!=null &&
           task.choices.contains(answer) && !task.accepts(answer) ? _syllables[answer] : null;
 
+  static bool isEditingWorkbook(GermanTask task) => appliesTo(task) &&
+      const <GermanCompetencyId>[
+        GermanCompetencyId.dictionarySkills, GermanCompetencyId.sentenceConnections, GermanCompetencyId.textRevision,
+      ].contains(task.competencyId);
+
+  static bool isDictionaryOrder(GermanTask task) =>
+      task.competencyId == GermanCompetencyId.dictionarySkills &&
+      const ['g3-dictionary-order', 'g3-dictionary-band'].contains(task.id);
+
+  static bool isDictionaryGuide(GermanTask task) =>
+      task.competencyId == GermanCompetencyId.dictionarySkills &&
+      const ['g4-dictionary-guide-schmetterling', 'g4-dictionary-guide-schraubenzieher'].contains(task.id);
+
+  // Original catalog distractors in authored order, not presentation order.
+  static const _editingDistractors=<String,List<GermanRuleChoiceError>>{
+    'g3-dictionary-order': [GermanRuleChoiceError.dictionaryLater, GermanRuleChoiceError.dictionaryLater],
+    'g3-dictionary-band': [GermanRuleChoiceError.dictionaryLater, GermanRuleChoiceError.dictionaryLater],
+    'g3-dictionary-lief': [GermanRuleChoiceError.dictionaryInflectedVerb, GermanRuleChoiceError.dictionaryRelatedNoun],
+    'g3-dictionary-ging': [GermanRuleChoiceError.dictionaryInflectedVerb, GermanRuleChoiceError.dictionaryRelatedNoun],
+    'g3-dictionary-groesser': [GermanRuleChoiceError.dictionaryRelatedNoun, GermanRuleChoiceError.dictionaryInflectedAdjective],
+    'g3-dictionary-schoensten': [GermanRuleChoiceError.dictionaryRelatedNoun, GermanRuleChoiceError.dictionaryInflectedAdjective],
+    'g4-dictionary-guide-schmetterling': [GermanRuleChoiceError.dictionaryRangeLate, GermanRuleChoiceError.dictionaryRangeEarly],
+    'g4-dictionary-guide-schraubenzieher': [GermanRuleChoiceError.dictionaryRangeEarly, GermanRuleChoiceError.dictionaryRangeLate],
+    'g4-connect-rain': [GermanRuleChoiceError.connectorContrast, GermanRuleChoiceError.connectorAlternative],
+    'g4-connect-sick': [GermanRuleChoiceError.connectorTime, GermanRuleChoiceError.connectorContrast],
+    'g4-connect-sequence': [GermanRuleChoiceError.connectorReason, GermanRuleChoiceError.connectorSubordinator],
+    'g4-connect-contrast': [GermanRuleChoiceError.connectorReason, GermanRuleChoiceError.connectorResult],
+    'g4-connect-reason': [GermanRuleChoiceError.connectorContrast, GermanRuleChoiceError.connectorBefore],
+    'g4-connect-time': [GermanRuleChoiceError.connectorReason, GermanRuleChoiceError.connectorContrast],
+    'g4-revision-repetition': [GermanRuleChoiceError.revisionRepetition, GermanRuleChoiceError.revisionFragments],
+    'g4-revision-order': [GermanRuleChoiceError.revisionWrongOrder, GermanRuleChoiceError.revisionFragments],
+    'g4-revision-precise': [GermanRuleChoiceError.revisionVagueAction, GermanRuleChoiceError.revisionMissingAction],
+    'g4-revision-specific-verb': [GermanRuleChoiceError.revisionVagueAction, GermanRuleChoiceError.revisionMissingAction],
+    'g4-revision-pronoun': [GermanRuleChoiceError.revisionRepetition, GermanRuleChoiceError.revisionFragments],
+    'g4-revision-logical-order': [GermanRuleChoiceError.revisionWrongOrder, GermanRuleChoiceError.revisionFragments],
+  };
+
   static bool isReadingWorkbook(GermanTask task) => appliesTo(task) &&
       const <GermanCompetencyId>[
         GermanCompetencyId.sentenceComprehension, GermanCompetencyId.textInformation,
@@ -183,6 +222,12 @@ class GermanRuleChoiceWorkbook {
 
   static GermanRuleChoiceError? classify(GermanTask task, String answer) {
     if (!appliesTo(task) || task.accepts(answer) || !task.choices.contains(answer)) return null;
+    if(isEditingWorkbook(task)) {
+      final wrong=task.choices.where((value)=>!task.accepts(value)).toList();
+      final index=wrong.indexOf(answer);
+      final errors=_editingDistractors[task.id];
+      return errors!=null && index>=0 && index<errors.length ? errors[index]:null;
+    }
     if(isReadingWorkbook(task)) {
       final wrong=task.choices.where((value)=>!task.accepts(value)).toList();
       final index=wrong.indexOf(answer);
@@ -329,6 +374,78 @@ class GermanRuleChoiceWorkbook {
   }
 
   static (String,String,String)? guidance(GermanRuleChoiceError? error) => switch(error) {
+    GermanRuleChoiceError.dictionaryLater => (
+      'Das gewählte Wort steht alphabetisch später.',
+      'Vergleiche bei gleichem Anfang die nächsten Buchstaben.',
+      'Gehe Buchstabe für Buchstabe vor, bis sich die Wörter unterscheiden. Vergleiche erst dort ihre Reihenfolge im ABC.',),
+    GermanRuleChoiceError.dictionaryInflectedVerb => (
+      'Deine Wahl ist die gebeugte Verbform aus dem Satz.',
+      'Suche die Grundform eines Verbs, nicht seine Zeitform.',
+      'Sprich die Form mit „wir“ und denke an die Form, die im Wörterbuch als Stichwort steht.',),
+    GermanRuleChoiceError.dictionaryInflectedAdjective => (
+      'Deine Wahl ist noch eine gesteigerte Adjektivform.',
+      'Bilde die einfache Eigenschaft ohne Vergleich.',
+      'Sprich eine Person oder Sache mit dieser Eigenschaft, dann vergleiche die Grundform mit den Möglichkeiten.',),
+    GermanRuleChoiceError.dictionaryRelatedNoun => (
+      'Deine Wahl ist ein verwandtes Nomen, nicht die gesuchte Grundform.',
+      'Prüfe, welche Wortart das Wort in der Aufgabe hat.',
+      'Bilde die Grundform derselben Wortart. Ein verwandtes Nomen kann ein eigenes Wörterbuch-Stichwort sein.',),
+    GermanRuleChoiceError.dictionaryRangeLate => (
+      'Der gewählte Leitwortbereich beginnt alphabetisch zu spät.',
+      'Vergleiche das Suchwort mit dem ersten Leitwort.',
+      'Vergleiche die Buchstaben bis zur ersten unterschiedlichen Stelle. Prüfe danach, ob das Suchwort zwischen beiden Leitwörtern liegt.',),
+    GermanRuleChoiceError.dictionaryRangeEarly => (
+      'Der gewählte Leitwortbereich endet alphabetisch zu früh.',
+      'Vergleiche das Suchwort mit dem letzten Leitwort.',
+      'Prüfe zuerst die gemeinsame Buchstabenfolge, dann die erste unterschiedliche Stelle. Das Suchwort darf nicht erst nach dem letzten Leitwort stehen.',),
+    GermanRuleChoiceError.connectorContrast => (
+      'Deine Wahl drückt einen Gegensatz aus.',
+      'Prüfe, ob die zweite Aussage der ersten widerspricht oder aus ihr folgt.',
+      'Lies beide Gedanken. Frage, ob das zweite Ereignis trotz des ersten passiert oder gerade deswegen.',),
+    GermanRuleChoiceError.connectorAlternative => (
+      'Deine Wahl stellt eine Alternative gegenüber.',
+      'Prüfe, ob sich die beiden Aussagen gegenseitig ausschließen.',
+      'Überlege, ob du zwischen zwei Möglichkeiten wählen sollst oder ob der zweite Gedanke aus dem ersten entsteht.',),
+    GermanRuleChoiceError.connectorTime => (
+      'Deine Wahl bezeichnet eine zeitliche Abfolge.',
+      'Prüfe, welche Beziehung zwischen den Gedanken gesucht ist.',
+      'Unterscheide zeitliches Nacheinander von Grund oder Folge. Lies auch, wo das gebeugte Verb im zweiten Satz steht.',),
+    GermanRuleChoiceError.connectorReason => (
+      'Deine Wahl leitet eine Begründung ein.',
+      'Prüfe, ob nach einem Grund oder einer anderen Beziehung gefragt wird.',
+      'Untersuche, ob die zweite Aussage einen Grund, einen Gegensatz oder die zeitliche Reihenfolge beschreibt. Prüfe auch die Verbposition.',),
+    GermanRuleChoiceError.connectorResult => (
+      'Deine Wahl bezeichnet eine Folge.',
+      'Prüfe, ob die zweite Handlung wirklich eine Folge der ersten ist.',
+      'Vergleiche Ursache und Folge mit einem Gegensatz. Lies den ganzen Satz und achte darauf, an welcher Stelle das Verb steht.',),
+    GermanRuleChoiceError.connectorSubordinator => (
+      'Deine Wahl leitet einen Nebensatz ein.',
+      'Prüfe die Beziehung im Satz und die Stellung der gebeugten Verbform.',
+      'Lies die vollständige Verbindung. Ein Nebensatz hat meist das gebeugte Verb am Ende; prüfe, ob die vorhandene Satzstellung dazu passt.',),
+    GermanRuleChoiceError.connectorBefore => (
+      'Deine Wahl bezeichnet ein früheres Ereignis, passt aber hier nicht zur Satzstellung.',
+      'Prüfe, ob eine Zeitfolge oder eine Ursache mit Folge ausgedrückt werden soll.',
+      'Lies beide Sätze. Prüfe, welche Handlung aus welcher anderen entsteht und ob ein Nebensatz oder ein Hauptsatz gebraucht wird.',),
+    GermanRuleChoiceError.revisionRepetition => (
+      'Die unnötigen Wiederholungen bleiben in deiner Wahl erhalten.',
+      'Suche Wörter, die mehrmals dieselbe Person oder Sache nennen.',
+      'Prüfe, wo ein eindeutiges Fürwort statt der erneuten Nennung stehen kann. Alle wichtigen Informationen müssen erhalten bleiben.',),
+    GermanRuleChoiceError.revisionFragments => (
+      'Deine Wahl besteht nur aus Stichwörtern statt vollständigen Sätzen.',
+      'Lies den Ausgangstext und prüfe, welche Informationen deine Wahl noch enthält.',
+      'Eine Überarbeitung braucht verständliche vollständige Sätze. Prüfe für jede Handlung, wer was tut und in welcher Reihenfolge.',),
+    GermanRuleChoiceError.revisionWrongOrder => (
+      'Die Handlungen sind in deiner Wahl in einer unpassenden Reihenfolge.',
+      'Überlege, welche Handlung Voraussetzung für die nächste ist.',
+      'Stelle dir den Ablauf Schritt für Schritt vor. Prüfe dann, ob die gewählte Fassung mit einer möglichen ersten Handlung beginnt und das Ergebnis am Schluss steht.',),
+    GermanRuleChoiceError.revisionVagueAction => (
+      'Deine Wahl bezeichnet die Handlung nicht genauer.',
+      'Suche das Wort, das die Bewegung oder Handlung beschreibt.',
+      'Stell dir die Bewegung aus dem Ausgangssatz vor. Prüfe, welches Verb sie genauer beschreibt, ohne wichtige Informationen wegzulassen.',),
+    GermanRuleChoiceError.revisionMissingAction => (
+      'In deiner Wahl fehlt die eigentliche Bewegung aus dem Ausgangstext.',
+      'Eine Ortsangabe allein beschreibt noch keine Handlung.',
+      'Prüfe, ob deine Fassung weiterhin sagt, was das Tier tut und wie es sich bewegt. Wähle eine Fassung mit einer genaueren Handlung.',),
     GermanRuleChoiceError.unrelatedWord => (
       'Das gewählte Wort ist kein geeignetes Prüfwort.',
       'Ähnliche Buchstaben oder Laute allein machen Wörter nicht verwandt.',

@@ -333,7 +333,7 @@ class GermanUpperPrimaryTaskCatalog {
       id: 'g4-connect-rain',
       competencyId: GermanCompetencyId.sentenceConnections,
       recommendedFromGrade: GradeLevel.fourth,
-      instruction: 'Welches Wort verbindet die Gedanken passend?',
+      instruction: 'Welches Wort zeigt, dass das Mitnehmen des Schirms eine Folge des Regens ist?',
       prompt: 'Es regnet stark. ___ nimmt Mia einen Schirm mit.',
       interaction: GermanTaskInteraction.singleChoice,
       acceptedAnswers: <String>['Deshalb'],

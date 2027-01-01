@@ -351,7 +351,7 @@ class GermanUpperPrimaryExpansionTaskCatalog {
       id: 'g4-connect-time',
       competencyId: GermanCompetencyId.sentenceConnections,
       recommendedFromGrade: GradeLevel.fourth,
-      instruction: 'Welches Wort zeigt, was zuerst passiert?',
+      instruction: 'Welches Wort zeigt, dass Ben zuerst klingelt und dann die Tür öffnet?',
       prompt: '___ Ben die Tür öffnet, klingelt er.',
       interaction: GermanTaskInteraction.singleChoice,
       acceptedAnswers: <String>['Bevor'],

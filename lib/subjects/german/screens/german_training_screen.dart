@@ -873,6 +873,7 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
 
   Widget _buildRuleChoiceSource(BuildContext context) {
     if(GermanRuleChoiceWorkbook.hasCodedSequence(_task))return _buildCodedSequenceSource(context);
+    if(GermanRuleChoiceWorkbook.isDictionaryOrder(_task))return const SizedBox.shrink();
     if (GermanRuleChoiceWorkbook.isFoundational(_task)) return _buildFoundationalChoiceSource(context);
     final spans = _task.singleGrammarSourceSpans;
     if (spans != null) return _buildSingleGrammarSource(context, spans);
@@ -883,12 +884,16 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
     final picture = _task.competencyId == GermanCompetencyId.wordRecognition && _task.prompt.startsWith('Bild:');
     final lexical = GermanRuleChoiceWorkbook.isLexical(_task);
     final readingWorkbook = GermanRuleChoiceWorkbook.isReadingWorkbook(_task);
+    final connection = _task.competencyId == GermanCompetencyId.sentenceConnections;
+    final revision = _task.competencyId == GermanCompetencyId.textRevision;
+    final dictionary = _task.competencyId == GermanCompetencyId.dictionarySkills;
+    final dictionaryGuide = GermanRuleChoiceWorkbook.isDictionaryGuide(_task);
     final article = _task.competencyId == GermanCompetencyId.nounArticle;
     final plural = _task.competencyId == GermanCompetencyId.singularPlural;
     final inflection = _task.competencyId == GermanCompetencyId.verbInflection;
     final sourceParts = inflection ? _task.prompt.split(' · ') : [_task.prompt];
     final sourceSentence = sourceParts.first;
-    final gap = (article || inflection || _task.competencyId == GermanCompetencyId.verbTenses) &&
+    final gap = (article || inflection || connection || _task.competencyId == GermanCompetencyId.verbTenses) &&
         sourceSentence.contains('___') && sourceSentence.indexOf('___') == sourceSentence.lastIndexOf('___');
     final display = punctuation ? '${_task.prompt}${_lastRuleChoiceAnswer ?? " ___"}'
         : gap && _lastRuleChoiceAnswer != null
@@ -907,6 +912,7 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
           children: [
             Text(picture ? 'Bild' : spelling ? 'Wörter prüfen' :
                 article ? 'Nomen mit Artikel' : plural ? 'Einzahl' : readingWorkbook ? 'Lesetext' :
+                connection ? 'Sätze verbinden' : revision ? 'Ausgangstext' : dictionary ? 'Wörterbuch' :
                 lexical ? (_task.competencyId == GermanCompetencyId.wordFamilies ? 'Wortfamilie' : 'Wortbausteine') : 'Satz',
               style: theme.textTheme.titleMedium),
             const SizedBox(height: 8),
@@ -935,6 +941,20 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
                       style: theme.textTheme.titleLarge?.copyWith(height: 1.5),
                       softWrap: true, overflow: TextOverflow.visible),
             ),
+            if (dictionary) ...[
+              const SizedBox(height:12),
+              Text(dictionaryGuide ? 'Mein Leitwortbereich' : 'Meine Wörterbuchform',
+                style:theme.textTheme.titleMedium),
+              const SizedBox(height:4),
+              Container(
+                decoration: BoxDecoration(border:Border(bottom:BorderSide(color:scheme.outline))),
+                padding: const EdgeInsets.only(bottom:6),
+                child: Text(_lastRuleChoiceAnswer ?? '___',
+                  key:const ValueKey('german-dictionary-choice-line'),
+                  style:theme.textTheme.titleLarge?.copyWith(height:1.5),
+                  softWrap:true,overflow:TextOverflow.visible),
+              ),
+            ],
             if (inflection && sourceParts.length > 1) ...[
               const SizedBox(height:8),
               for (final part in sourceParts.skip(1))

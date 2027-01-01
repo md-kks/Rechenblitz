@@ -51,7 +51,8 @@ String layoutFamily(GermanTask task) {
     case GermanTaskInteraction.typedText:
       return GermanWritingWorkbook.appliesTo(task) ? 'writingWorkbook' : 'typedText';
     case GermanTaskInteraction.singleChoice:
-      return GermanRuleChoiceWorkbook.isReadingWorkbook(task) ? 'readingChoiceWorkbook' :
+      return GermanRuleChoiceWorkbook.isEditingWorkbook(task) ? 'editingChoiceWorkbook' :
+          GermanRuleChoiceWorkbook.isReadingWorkbook(task) ? 'readingChoiceWorkbook' :
           GermanRuleChoiceWorkbook.isFoundational(task) ? 'foundationalChoiceWorkbook' :
           GermanRuleChoiceWorkbook.isMorphology(task) ? 'morphologyChoiceWorkbook' :
           GermanRuleChoiceWorkbook.isGrammar(task) ? 'grammarChoiceWorkbook' :
@@ -69,9 +70,19 @@ void main() {
     expect(tasks.map((task) => task.id).toSet(), hasLength(tasks.length));
     final families = <String, int>{};
     final gradeCounts = <String, int>{};
+    final interactions = <String, int>{};
     for (final task in tasks) {
       expect(task.isWellFormed, isTrue, reason: task.id);
       final family = layoutFamily(task);
+      interactions.update(task.interaction.name,(n)=>n+1,ifAbsent:()=>1);
+      expect(['singleChoice','listeningChoice','wordOrder','typedText','builderFallback','tokenFallback'],
+        isNot(contains(family)), reason:task.id);
+      if(task.interaction==GermanTaskInteraction.singleChoice){
+        expect(GermanRuleChoiceWorkbook.appliesTo(task),isTrue,reason:task.id);
+        for(final wrong in task.choices.where((value)=>!task.accepts(value))){
+          expect(GermanRuleChoiceWorkbook.classify(task,wrong),isNotNull,reason:'${task.id}: $wrong');
+        }
+      }
       families.update(family, (n) => n + 1, ifAbsent: () => 1);
       gradeCounts.update(task.recommendedFromGrade.name, (n) => n + 1, ifAbsent: () => 1);
       if (task.choices.isNotEmpty) {
@@ -94,8 +105,12 @@ void main() {
     expect(gradeCounts, <String, int>{
       'first': 188, 'second': 194, 'third': 214, 'fourth': 236,
     });
+    expect(interactions,<String,int>{
+      'singleChoice':208,'listeningChoice':58,'wordOrder':120,
+      'typedText':48,'wordBuilder':134,'tokenSelection':264,
+    });
     expect(families, <String, int>{
-      'singleChoice': 20, 'readingChoiceWorkbook': 34, 'foundationalChoiceWorkbook': 30, 'morphologyChoiceWorkbook': 30, 'grammarChoiceWorkbook': 24, 'ruleChoiceWorkbook': 26, 'lexicalChoiceWorkbook': 44, 'listeningChoiceWorkbook': 58, 'listeningOrderWorkbook': 36, 'sequenceWorkbook': 24, 'sentenceOrderWorkbook': 24, 'alphabeticalWorkbook': 36,
+      'editingChoiceWorkbook': 20, 'readingChoiceWorkbook': 34, 'foundationalChoiceWorkbook': 30, 'morphologyChoiceWorkbook': 30, 'grammarChoiceWorkbook': 24, 'ruleChoiceWorkbook': 26, 'lexicalChoiceWorkbook': 44, 'listeningChoiceWorkbook': 58, 'listeningOrderWorkbook': 36, 'sequenceWorkbook': 24, 'sentenceOrderWorkbook': 24, 'alphabeticalWorkbook': 36,
       'writingWorkbook': 48, 'spellingBlank': 13, 'spellingTransform': 11,
       'verbGap': 36, 'pluralTransform': 12, 'basicWord': 14, 'compound': 24,
       'inlineGrammar': 23, 'inlinePassage': 41, 'syllable': 12,

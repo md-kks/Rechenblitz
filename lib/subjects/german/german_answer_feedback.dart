@@ -198,7 +198,11 @@ class GermanAnswerFeedback {
       case GermanTaskInteraction.singleChoice:
         if (GermanRuleChoiceWorkbook.classify(task, answer) != null) {
           if (task.competencyId == GermanCompetencyId.spellingStrategies) return GermanMistakeKind.spelling;
-          if (task.competencyId == GermanCompetencyId.alphabeticalOrder) return GermanMistakeKind.alphabeticalOrder;
+          if (task.competencyId == GermanCompetencyId.alphabeticalOrder ||
+              GermanRuleChoiceWorkbook.isDictionaryOrder(task) ||
+              GermanRuleChoiceWorkbook.isDictionaryGuide(task)) return GermanMistakeKind.alphabeticalOrder;
+          if (task.competencyId == GermanCompetencyId.sentenceConnections) return GermanMistakeKind.sentenceConnection;
+          if (task.competencyId == GermanCompetencyId.textRevision) return GermanMistakeKind.textRevision;
           if (task.competencyId == GermanCompetencyId.textSequence) return GermanMistakeKind.textSequence;
           if (task.competencyId == GermanCompetencyId.wordBuilding) return GermanMistakeKind.wordBuilding;
           if (task.competencyId == GermanCompetencyId.compoundWords && answer.contains(' + ')) return GermanMistakeKind.wordBuilding;
