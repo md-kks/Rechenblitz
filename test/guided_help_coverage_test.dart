@@ -978,11 +978,16 @@ void main() {
         ),
       ),
     );
-    expect(find.byKey(const ValueKey('help-addition-direct')), findsOneWidget);
-    expect(find.text('Start: 3'), findsOneWidget);
-    expect(find.text('+4'), findsOneWidget);
-    expect(find.text('Ziel: ?'), findsOneWidget);
-    expect(find.text('Ziel: 7'), findsNothing);
+    expect(find.byKey(const ValueKey('help-direct-hundred-open')), findsOneWidget);
+    for(final (prefix,value) in [('workbook-direct-first',3),('workbook-direct-second',4)]) {
+      for(final place in [10,1]) {
+        final tile=find.byKey(ValueKey('$prefix-$place'));
+        expect(find.descendant(of:tile,matching:find.text('${(value~/place)%10}')),findsOneWidget);
+      }
+    }
+    expect(find.text('3 + 4 = ?'), findsOneWidget);
+    expect(find.text('7'), findsNothing);
+    expect(find.text('3 + 4 = 7'), findsNothing);
   });
 
   testWidgets('story calculation visual keeps all four results unsolved', (tester) async {

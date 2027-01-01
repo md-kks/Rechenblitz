@@ -101,7 +101,8 @@ void main() {
     expect(guide.methodKey, 'subtraction:direct');
     expect(guide.methodLabel, 'Direkt abziehen');
     expect(guide.nudge, contains('keinen Zehner überschreiten'));
-    expect(guide.steps.last.instruction, '47 − 3 = 44.');
+    expect(guide.steps.last.instruction, 'Rechne 47 − 3 selbst.');
+    expect(guide.steps.last.choices[guide.steps.last.correctChoice!], '44');
   });
 
 
@@ -1492,7 +1493,7 @@ void main() {
     expect(find.text('19'),findsNothing);
   });
 
-  testWidgets('Minus von 10 zeigt direkten visuellen Schritt zu 6',
+  testWidgets('Minus von 10 zeigt offene Rechnung aus vollem Zehner',
       (tester) async {
     await tester.pumpWidget(
       const MaterialApp(
@@ -1508,11 +1509,16 @@ void main() {
     );
     await tester.pump();
 
-    expect(find.text('10'), findsOneWidget);
-    expect(find.text('6'), findsOneWidget);
-    expect(find.text('−4'), findsOneWidget);
-    expect(find.text('0'), findsNothing);
-    expect(find.textContaining('schon ein voller Zehner'), findsOneWidget);
+    for(final (prefix,value) in [('workbook-direct-first',10),('workbook-direct-second',4)]) {
+      for(final place in [10,1]) {
+        final tile=find.byKey(ValueKey('$prefix-$place'));
+        expect(find.descendant(of:tile,matching:find.text('${(value~/place)%10}')),findsOneWidget);
+      }
+    }
+    expect(find.text('10 − 4 = ?'),findsOneWidget);
+    expect(find.textContaining('tausche ein Zehnerbündel'),findsOneWidget);
+    expect(find.text('6'),findsNothing);
+    expect(find.text('10 − 4 = 6'),findsNothing);
   });
 
   testWidgets('Minus ohne Übergang hat echte Darstellung trotz numberBond',
@@ -1547,9 +1553,14 @@ void main() {
     expect(find.text('Bild zeigen'), findsOneWidget);
     await tester.tap(find.text('Bild zeigen'));
     await tester.pump();
-    expect(find.text('Rechenweg'), findsOneWidget);
-    expect(find.text('47'), findsOneWidget);
-    expect(find.text('44'), findsOneWidget);
+    for(final (prefix,value) in [('workbook-direct-first',47),('workbook-direct-second',3)]) {
+      for(final place in [10,1]) {
+        final tile=find.byKey(ValueKey('$prefix-$place'));
+        expect(find.descendant(of:tile,matching:find.text('${(value~/place)%10}')),findsOneWidget);
+      }
+    }
+    expect(find.text('47 − 3 = ?'),findsOneWidget);
+    expect(find.text('44'),findsNothing);
   });
 
   testWidgets('Panel verspricht keine Darstellung wenn keine existiert',
@@ -2028,9 +2039,15 @@ void main() {
       ),
     );
 
-    expect(find.text('Start'), findsOneWidget);
-    expect(find.text('voller Zehner'), findsOneWidget);
-    expect(find.text('17 + 3 = 20'), findsOneWidget);
+    for(final (prefix,value) in [('workbook-direct-first',17),('workbook-direct-second',3)]) {
+      for(final place in [10,1]) {
+        final tile=find.byKey(ValueKey('$prefix-$place'));
+        expect(find.descendant(of:tile,matching:find.text('${(value~/place)%10}')),findsOneWidget);
+      }
+    }
+    expect(find.text('17 + 3 = ?'),findsOneWidget);
+    expect(find.text('20'),findsNothing);
+    expect(find.text('17 + 3 = 20'),findsNothing);
   });
 
   test('Unabhängige Rechenschritte bleiben gezielt und untimed', () {
