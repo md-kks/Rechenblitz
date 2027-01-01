@@ -48,6 +48,11 @@ void main(){
    }
    expect(BodyPropertyGiven.fromTaskKey('body:cube-net:faces'),isNull);
    expect(BodyPropertyGiven.fromTaskKey('volume:3:2:4'),isNull);
+   for(final name in ['Würfel','Quader']){
+     final corners=WorkbookBodyGeometry.cornerPoints(name,const Size(250,190));
+     final width=(corners[1]-corners[0]).distance,height=(corners[3]-corners[0]).distance;
+     if(name=='Würfel')expect(width,closeTo(height,.001));else expect((width-height).abs(),greaterThan(1));
+   }
    final quader=WorkbookBodyFaceGeometry.forBody('Quader',const Size(250,190));
    final sizes=quader.map((f)=>f.path.getBounds().size).toList();
    expect(sizes,hasLength(6));
