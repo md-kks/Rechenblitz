@@ -2681,6 +2681,12 @@ void main() {
     await tester.pump();
 
     expect(find.byType(GuidedMethodPanel), findsNothing);
-    expect(find.text('Ich brauche Hilfe'), findsOneWidget);
+    final compact=find.byKey(const ValueKey('training-compact-bridge-help'));
+    final help=compact.evaluate().isNotEmpty?compact:find.text('Ich brauche Hilfe');
+    expect(help,findsOneWidget);
+    await tester.ensureVisible(help);await tester.pumpAndSettle();
+    expect(help.hitTestable(),findsOneWidget);
+    await tester.tap(help);await tester.pumpAndSettle();
+    expect(find.byType(GuidedMethodPanel),findsOneWidget);
   });
 }
