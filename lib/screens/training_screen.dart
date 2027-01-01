@@ -988,6 +988,11 @@ class _TrainingScreenState extends State<TrainingScreen>
     // accessibility text retains its measured layout and can scroll.
     final shortStandardViewport = screenHeight < 600 &&
         MediaQuery.textScalerOf(context).scale(1) <= 1;
+    // Keep an ordinary arithmetic task and all ten keys visible on short
+    // phones. The very same neutral figure is available in explicit visual
+    // help, and enlarged accessibility text may scroll as before.
+    final bridge=TenBridgeGiven.supportsMode(widget.mode)?TenBridgeGiven.fromTaskKey(current.key):null;
+    final showBridgeGiven=bridge!=null&&(screenHeight>=780||MediaQuery.textScalerOf(context).scale(1)>1);
     final pagePadding = EdgeInsets.symmetric(
       horizontal: compactHeight ? 16 : 20,
       vertical: shortStandardViewport ? 6 : (compactHeight ? 10 : 20),
@@ -1126,9 +1131,8 @@ class _TrainingScreenState extends State<TrainingScreen>
                       ),
                     ],
                   ),
-                  if(TenBridgeGiven.supportsMode(widget.mode))
-                    if(TenBridgeGiven.fromTaskKey(current.key) case final bridge?)
-                      WorkbookTenBridge(key:const ValueKey('workbook-given-ten-bridge'),given:bridge),
+                  if(showBridgeGiven)
+                    WorkbookTenBridge(key:const ValueKey('workbook-given-ten-bridge'),given:bridge!),
                   if (MentalChunksGiven.fromDirectTaskKey(current.key) case final direct?)
                     if (!(_checkpointsComplete&&useTouchInput&&_touchInteraction?.kind==TouchInteractionKind.mentalChunkPath))
                       WorkbookMentalPath(given:direct,showEquation:false),
@@ -1169,7 +1173,7 @@ class _TrainingScreenState extends State<TrainingScreen>
                   SizedBox(height: compactHeight ? 6 : 12),
                   if (showHelp)
                     GuidedMethodPanel(
-                      tenBridgeGivenVisible:TenBridgeGiven.supportsMode(widget.mode)&&TenBridgeGiven.fromTaskKey(current.key)!=null,
+                      tenBridgeGivenVisible:showBridgeGiven,
                       key: ValueKey('guide:${current.key}:$completed'),
                       guide: _guide,
                       alternativeGuides: _guideAlternatives,
