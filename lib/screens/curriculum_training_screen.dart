@@ -1079,7 +1079,7 @@ class _CurriculumTrainingScreenState extends State<CurriculumTrainingScreen>
                   ],
                 if (MentalChunksGiven.fromTaskKey(current.key) case final mental?)
                   if (!(_checkpointsComplete&&useTouchInput&&_touchInteraction?.kind==TouchInteractionKind.mentalChunkPath)) ...[
-                    SizedBox(height:visualGap),WorkbookMentalPath(given:mental),
+                    SizedBox(height:visualGap),WorkbookMentalPath(given:mental,showEquation:false),
                   ],
                 if (UnitConversionGiven.fromTaskKey(current.key) case final length?)
                   if (!(_checkpointsComplete&&useTouchInput&&_touchInteraction?.kind==TouchInteractionKind.unitConversionMachine)) ...[

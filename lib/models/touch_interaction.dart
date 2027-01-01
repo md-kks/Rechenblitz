@@ -1510,7 +1510,7 @@ class TouchInteractionPlan {
             taskKey: taskKey,
             kind: TouchInteractionKind.mentalChunkPath,
             instruction:
-                'Zerlege den zweiten Operanden in Stellenwertblöcke. Rechne vom größten Block zum kleinsten und gib danach das Ergebnis selbst ein.',
+                'Zerlege die zweite Zahl. Rechne vom größten Stellenwertblock zum kleinsten.',
             dataValues: <int>[a, b, ...chunks],
             dataOperation: targetCompetency == MicroCompetencyId.mentalStrategy
                 ? '$operation:skip-first'
