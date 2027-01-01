@@ -21,6 +21,7 @@ enum GermanMistakeKind {
   sentenceConnection,
   textRevision,
   readingInferenceEvidence,
+  readingDetailEvidence,
 }
 
 extension GermanMistakeKindLabels on GermanMistakeKind {
@@ -49,6 +50,7 @@ extension GermanMistakeKindLabels on GermanMistakeKind {
     GermanMistakeKind.sentenceConnection => 'Sätze richtig verbinden',
     GermanMistakeKind.textRevision => 'Text gezielt überarbeiten',
     GermanMistakeKind.readingInferenceEvidence => 'Schlussfolgerung mit Texthinweisen begründen',
+    GermanMistakeKind.readingDetailEvidence => 'Textangaben der Frage zuordnen',
   };
 
   String get tip => switch (this) {
@@ -96,5 +98,7 @@ extension GermanMistakeKindLabels on GermanMistakeKind {
       'Ändere nur das verlangte Problem: Wiederholung, Wortwahl oder Reihenfolge.',
     GermanMistakeKind.readingInferenceEvidence =>
       'Finde mehrere Hinweise im Text und prüfe, ob sie gemeinsam deine Vermutung stützen.',
+    GermanMistakeKind.readingDetailEvidence =>
+      'Lies die Frage genau und finde im Text die passende Angabe. Prüfe, zu welcher Person oder Handlung sie gehört.',
   };
 }

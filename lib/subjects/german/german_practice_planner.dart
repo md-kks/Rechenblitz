@@ -682,11 +682,10 @@ class _GermanRankingContext {
           task.recommendedFromGrade == bridge.bridgeTaskGrade;
       final isDueFollowUp =
           _taskFollowUpPriority(task.id) <= 1 && _taskFollowUpIsDue(task);
-      final isInferenceFocus = task.competencyId == GermanCompetencyId.readingInference &&
-          mistakeFocus.patterns.any((pattern) =>
-              pattern.kind == GermanMistakeKind.readingInferenceEvidence &&
-              !pattern.evidenceTaskIds.contains(task.id));
-      (isBridgeTask || isDueFollowUp || isInferenceFocus ? priority : ramp).add(task);
+      final isReadingEvidenceFocus = mistakeFocus.patterns.any((pattern) =>
+          GermanMistakeFocus.readingEvidenceCompetency(pattern.kind) == task.competencyId &&
+          GermanMistakeFocus.isFreshFor(pattern, task));
+      (isBridgeTask || isDueFollowUp || isReadingEvidenceFocus ? priority : ramp).add(task);
     }
 
     priority.sort(compare);
