@@ -2888,6 +2888,118 @@ void main() {
       matchesGoldenFile('goldens/dot-lesetext-reihenfolge-fehler.png'),
     );
   });
+  testWidgets('full mental calculation own intermediate error preview', (
+    tester,
+  ) async {
+    screen(tester);
+    final controller = AppController();
+    await controller.load();
+    controller.gradeLevel = GradeLevel.third;
+    controller.numberRange = NumberRangeLevel.thousand;
+    const exercise = CurriculumExercise(
+      mode: TrainingMode.mentalStrategies,
+      prompt: '347 + 26 = ?',
+      answer: 373,
+      hint: 'Zerlege den zweiten Summanden.',
+      key: 'mental:+:347:26',
+      maxAnswerValue: 1000,
+    );
+    await tester.pumpWidget(
+      RepaintBoundary(
+        key: screenshotKey,
+        child: MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: theme(LearningSubject.mathematics),
+          home: CurriculumTrainingScreen(
+            controller: controller,
+            mode: exercise.mode,
+            targetTasks: 2,
+            exerciseGenerator: _FixedCurriculumExercise(exercise),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final list = find
+        .descendant(
+          of: find.byKey(const ValueKey('curriculum-training-scroll')),
+          matching: find.byType(Scrollable),
+        )
+        .first;
+    for (final id in ['touch-mental-chunk-20', 'touch-mental-step-369']) {
+      final target = find.byKey(ValueKey(id));
+      tester.state<ScrollableState>(list).position.jumpTo(0);
+      await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(target, 150, scrollable: list);
+      await tester.ensureVisible(target);
+      await tester.pumpAndSettle();
+      expect(target.hitTestable(), findsOneWidget);
+      await tester.tap(target);
+      await tester.pumpAndSettle();
+    }
+    tester.state<ScrollableState>(list).position.jumpTo(0);
+    await tester.pumpAndSettle();
+    expect(
+      find.textContaining('Der Block 20 stimmt. Prüfe die Zwischenrechnung'),
+      findsOneWidget,
+    );
+    expect(find.text('347 + 20 = ?'), findsWidgets);
+    expect(tester.takeException(), isNull);
+    await expectLater(
+      find.byKey(screenshotKey),
+      matchesGoldenFile('goldens/dot-kopfrechnen-zwischenrechnung.png'),
+    );
+  });
+
+  testWidgets('full dictionary workbook wrong guide interval preview', (
+    tester,
+  ) async {
+    screen(tester);
+    final task = GermanTaskCatalog.tasks.firstWhere(
+      (task) => task.id == 'g4-dictionary-guide-schraubenzieher',
+    );
+    await tester.pumpWidget(
+      RepaintBoundary(
+        key: screenshotKey,
+        child: MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: theme(LearningSubject.german),
+          home: GermanTrainingScreen(
+            gradeLevel: task.recommendedFromGrade,
+            tasks: [task],
+            speak: (_) async {},
+            now: () => DateTime(2027, 1, 1),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tapVisible(
+      tester,
+      find.widgetWithText(FilledButton, 'Schlange – Schrank'),
+    );
+    await tester.drag(find.byType(ListView), const Offset(0, -900));
+    await tester.pumpAndSettle();
+    expect(
+      find.text(
+        'Noch nicht. Der gewählte Leitwortbereich endet alphabetisch zu früh.',
+      ),
+      findsOneWidget,
+    );
+    expect(
+      tester
+          .widget<Text>(
+            find.byKey(const ValueKey('german-dictionary-choice-line')),
+          )
+          .data,
+      'Schlange – Schrank',
+    );
+    expect(tester.takeException(), isNull);
+    await expectLater(
+      find.byKey(screenshotKey),
+      matchesGoldenFile('goldens/dot-woerterbuch-leitwort.png'),
+    );
+  });
 }
 
 class _FixedCurriculumExercise extends CurriculumExerciseGenerator {
