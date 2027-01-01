@@ -36,12 +36,13 @@ class GermanMistakeFocusPattern {
   final Set<String> scaffoldExposureTaskIds;
   // Transient scope derived from the authored revision goal; no stored subtype.
   final GermanRevisionEvidenceGoal? revisionGoal;
-  // All recorded source exposures for the stricter sequence-revision policy.
+  // All recorded source exposures for goals requiring unseen confirmation.
   final Set<String> recordedExposureTaskIds;
   bool get precisionRevision => revisionGoal==GermanRevisionEvidenceGoal.precision;
   bool get repetitionRevision => revisionGoal==GermanRevisionEvidenceGoal.repetition;
   bool get sequenceRevision => revisionGoal==GermanRevisionEvidenceGoal.sequence;
   bool get listeningDetail => GermanMistakeFocus.isListeningDetailFocus(kind,competencyId);
+  bool get requiresUnseenSourceConfirmation => sequenceRevision || listeningDetail;
   String get label => precisionRevision ? 'genauere Wortwahl anwenden'
       : repetitionRevision ? 'Wiederholungen mit passenden Fürwörtern vermeiden'
       : sequenceRevision ? 'Zeitfolge im Text verständlich ausdrücken'
@@ -124,7 +125,7 @@ class GermanMistakeFocus {
         ...pattern.evidenceTaskIds,
         if (_structuredIndependent(pattern.competencyId,task,revisionGoal:pattern.revisionGoal))
           ...pattern.scaffoldExposureTaskIds,
-        if (pattern.sequenceRevision) ...pattern.recordedExposureTaskIds,
+        if (pattern.requiresUnseenSourceConfirmation) ...pattern.recordedExposureTaskIds,
       };
       final source=_structuredKey(pattern.competencyId,task,revisionGoal:pattern.revisionGoal);
       return !priorIds.any((id){
@@ -498,7 +499,8 @@ class GermanMistakeFocusAnalyzer {
       final recordedExposureTaskIds = <String>{};
       final earliestRecordedSource = <String,DateTime>{};
       final earliestRecordedCount = <String,int>{};
-      final strictUnseen = entry.key.revisionGoal==GermanRevisionEvidenceGoal.sequence;
+      final strictUnseen = entry.key.revisionGoal==GermanRevisionEvidenceGoal.sequence ||
+          GermanMistakeFocus.isListeningDetailFocus(entry.key.kind,entry.key.competency);
       if (strictUnseen) {
         // Use the entire available history, not merely the 21-day error
         // window. Any recorded earlier exposure to this source disqualifies

@@ -84,7 +84,10 @@ void main(){
     final at=DateTime(2027,1,1,9);final latest=at.add(const Duration(days:1));
     final now=latest.add(const Duration(days:5));
     final choice=task('g1-listen-red-pencil');final marking=task('g1-listen-mark-park');
-    final history=[evidence(choice.id,at,wrong:'blau')];
+    final history=[
+      evidence('g1-listen-mark-desk',at.subtract(const Duration(days:40))),
+      evidence(choice.id,at,wrong:'blau'),
+    ];
     GermanMistakeFocus focus()=>GermanMistakeFocusAnalyzer.analyze(history:history,now:now);
     expect(focus().isEmpty,isTrue);
     history.add(evidence(choice.id,at.add(const Duration(hours:1)),wrong:'grün'));
@@ -104,6 +107,7 @@ void main(){
     List<GermanTask> round()=>GermanPracticePlanner.buildCompetencyRound(
       gradeLevel:GradeLevel.first,competencyId:GermanCompetencyId.listeningComprehension,history:history,taskCount:4,now:now);
     expect(GermanListeningDetailEvidence.isGuided(round().first),isTrue);
+    history.add(evidence('g1-listen-mark-trip-bag',latest.add(const Duration(minutes:5))));
     history.add(evidence(guided.id,latest.add(const Duration(minutes:10))));
     expect(focus().patterns.single.needsGuidedPractice,isTrue);
     history.add(evidence(guided.id,latest.add(const Duration(hours:13)),readAloud:true));
@@ -120,11 +124,48 @@ void main(){
     history.add(evidence('g2-retell-order-card',latest.add(const Duration(days:2))));
     history.add(evidence(fresh.id,latest.add(const Duration(days:2)),readAloud:true));
     expect(focus().patterns.single.cleanEvidenceCount,0);
-    history.add(evidence(fresh.id,latest.add(const Duration(days:2,hours:1))));
-    history.add(evidence(fresh.id,latest.add(const Duration(days:3))));
+    // Earlier completed, early, and assisted sources are practice when
+    // repeated, never first-recorded independent confirmation.
+    for(final id in ['g1-listen-mark-desk','g1-listen-mark-trip-bag',fresh.id]){
+      expect(GermanMistakeFocus.isFreshFor(focus().patterns.single,task(id)),isFalse);
+      history.add(evidence(id,latest.add(const Duration(days:2,hours:1))));
+    }
+    expect(focus().patterns.single.cleanEvidenceCount,0);
+    final planned=round().first;
+    expect(GermanListeningDetailEvidence.isFullMarking(planned),isTrue);
+    expect(GermanMistakeFocus.isFreshFor(focus().patterns.single,planned),isTrue);
+    history.add(evidence(planned.id,latest.add(const Duration(days:3))));
+    history.add(evidence(planned.id,latest.add(const Duration(days:3,hours:1))));
     expect(focus().patterns.single.cleanEvidenceCount,1);
-    history.add(evidence('g1-listen-mark-garden',latest.add(const Duration(days:4))));
+    final later=round().first;
+    expect(GermanListeningDetailEvidence.isFullMarking(later),isTrue);
+    expect(GermanMistakeFocus.isFreshFor(focus().patterns.single,later),isTrue);
+    expect(GermanListeningDetailEvidence.key(later),isNot(GermanListeningDetailEvidence.key(planned)));
+    history.add(evidence(later.id,latest.add(const Duration(days:4))));
     expect(focus().isEmpty,isTrue);
+  });
+
+  test('exhausted previously recorded full marking pool cannot falsely confirm new evidence',(){
+    final at=DateTime(2027,1,1,9);final latest=at.add(const Duration(days:1));
+    final now=latest.add(const Duration(days:4));
+    final old=GermanTaskCatalog.tasks.where(GermanListeningDetailEvidence.isFullMarking);
+    final history=[
+      for(final exercise in old)evidence(exercise.id,at.subtract(const Duration(days:40))),
+      evidence('g1-listen-cat',at,wrong:'Hund'),
+      evidence('g1-listen-dog',latest,wrong:'im Bett'),
+      evidence('g1-listen-red-pencil',latest.add(const Duration(days:1))),
+      for(final exercise in old)evidence(exercise.id,latest.add(const Duration(days:2))),
+    ];
+    final focus=GermanMistakeFocusAnalyzer.analyze(history:history,now:now);
+    expect(focus.patterns.single.guidedEvidenceCount,1);
+    expect(focus.patterns.single.cleanEvidenceCount,0);
+    for(final exercise in old){
+      expect(GermanMistakeFocus.isFreshFor(focus.patterns.single,exercise),isFalse);
+    }
+    final insight=GermanLearningInsightAnalyzer.analyze(history:history,
+        progress:[GermanProgressAnalyzer.forCompetency(GermanCompetencyId.listeningComprehension,history)],now:now).single;
+    expect(insight.nextStep,contains('fehlen'));
+    expect(insight.nextStep,contains('Wiederholtes Anhören bleibt erlaubt'));
   });
 
   testWidgets('320px 200 percent actual audio choice, different marking errors, resume and independent new detail task', (tester)async{
