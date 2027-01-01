@@ -427,30 +427,20 @@ void main() {
     final history = <GermanSessionResult>[
       _session(DateTime(2026, 9, 29), <GermanTaskResult>[
         _result(
-          id: 'listen-a',
+          id: 'g1-listen-cat',
           competency: GermanCompetencyId.listeningComprehension,
           mistake: GermanMistakeKind.listening,
         ),
       ]),
       _session(DateTime(2026, 9, 30), <GermanTaskResult>[
         _result(
-          id: 'listen-b',
+          id: 'g1-listen-dog',
           competency: GermanCompetencyId.listeningComprehension,
           mistake: GermanMistakeKind.listening,
         ),
       ]),
     ];
-    const auditory = GermanTask(
-      id: 'listen-guided',
-      competencyId: GermanCompetencyId.listeningComprehension,
-      recommendedFromGrade: GradeLevel.first,
-      instruction: 'Höre.',
-      prompt: 'Audio',
-      interaction: GermanTaskInteraction.listeningChoice,
-      acceptedAnswers: <String>['A'],
-      choices: <String>['A', 'B'],
-      spokenText: 'Ein Hörtext.',
-    );
+    final auditory=GermanTaskCatalog.byId('g1-listen-red-pencil')!;
     const visual = GermanTask(
       id: 'listen-visual',
       competencyId: GermanCompetencyId.listeningComprehension,

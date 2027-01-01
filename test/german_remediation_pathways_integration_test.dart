@@ -96,23 +96,14 @@ void main() {
     final history = _mistakeHistory(source, GermanMistakeKind.listening);
     final guided = _focusedTask(history, DateTime(2026, 9, 3, 9));
     expect(guided.requiresSpeech, isTrue);
-    expect(
-      guided.interaction,
-      anyOf(
-        GermanTaskInteraction.listeningChoice,
-        GermanTaskInteraction.tokenSelection,
-      ),
-    );
+    expect(guided.competencyId,GermanCompetencyId.listeningComprehension);
+    expect(guided.interaction,GermanTaskInteraction.listeningChoice);
     history.add(_session(DateTime(2026, 9, 3, 10), [_clean(guided)]));
     final transfer = _focusedTask(history, DateTime(2026, 9, 4, 9));
     expect(transfer.requiresSpeech, isTrue);
-    expect(
-      transfer.interaction,
-      anyOf(
-        GermanTaskInteraction.wordOrder,
-        GermanTaskInteraction.tokenSelection,
-      ),
-    );
+    expect(transfer.competencyId,GermanCompetencyId.listeningComprehension);
+    expect(transfer.interaction,GermanTaskInteraction.tokenSelection);
+    expect(transfer.spokenText,isNot(guided.spokenText));
   });
 }
 
