@@ -568,7 +568,7 @@ class _CurriculumTrainingScreenState extends State<CurriculumTrainingScreen>
     if (competencyId == null) return;
     if (!attempt.correct) {
       hadCheckpointError = true;
-      if(DirectRegroupGiven.fromTaskKey(current.key)!=null||MentalChunksGiven.fromTaskKey(current.key)!=null||MultiplicativePartsGiven.fromTaskKey(current.key)!=null)unawaited(_persistSession());
+      if(MentalChunksGiven.fromDirectTaskKey(current.key)!=null||DirectRegroupGiven.fromTaskKey(current.key)!=null||MentalChunksGiven.fromTaskKey(current.key)!=null||MultiplicativePartsGiven.fromTaskKey(current.key)!=null)unawaited(_persistSession());
     }
     unawaited(
       widget.controller.recordIndependentStepAttempt(
@@ -1087,7 +1087,7 @@ class _CurriculumTrainingScreenState extends State<CurriculumTrainingScreen>
                   if (!(_checkpointsComplete&&useTouchInput&&_touchInteraction?.kind==TouchInteractionKind.estimationRounding)) ...[
                     SizedBox(height:visualGap),WorkbookEstimationSheet(given:estimation,proposal:PlausibilityGiven.fromTaskKey(current.key)?.candidate),
                   ],
-                if (MentalChunksGiven.fromTaskKey(current.key) case final mental?)
+                if ((MentalChunksGiven.fromTaskKey(current.key)??MentalChunksGiven.fromDirectTaskKey(current.key)) case final mental?)
                   if (!(_checkpointsComplete&&useTouchInput&&_touchInteraction?.kind==TouchInteractionKind.mentalChunkPath)) ...[
                     SizedBox(height:visualGap),WorkbookMentalPath(given:mental,showEquation:false),
                   ],

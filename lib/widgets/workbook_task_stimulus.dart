@@ -100,7 +100,7 @@ class WorkbookTaskStimulus {
     if(estimation!=null&&activeTouch!=TouchInteractionKind.estimationRounding){
       return WorkbookEstimationSheet(key:const ValueKey('workbook-given-estimation'),given:estimation,proposal:PlausibilityGiven.fromTaskKey(taskKey)?.candidate);
     }
-    final mental=MentalChunksGiven.fromTaskKey(taskKey);
+    final mental=MentalChunksGiven.fromTaskKey(taskKey)??MentalChunksGiven.fromDirectTaskKey(taskKey);
     if(mental!=null&&activeTouch!=TouchInteractionKind.mentalChunkPath){
       return WorkbookMentalPath(key:const ValueKey('workbook-given-mental-path'),given:mental,showEquation:false);
     }

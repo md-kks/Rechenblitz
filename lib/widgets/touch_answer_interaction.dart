@@ -1691,10 +1691,13 @@ class _TouchAnswerInteractionState extends State<TouchAnswerInteraction> {
     final subtraction = rawOperation.startsWith('-');
     final operation = subtraction ? '−' : '+';
     final mental= MentalChunksGiven.fromTaskKey(widget.plan.taskKey);
+    final direct= MentalChunksGiven.fromDirectTaskKey(widget.plan.taskKey);
+    final additive=mental??direct;
     final firstChunkChecked=mental!=null&&rawOperation.endsWith(':skip-first');
     final parts=MultiplicativePartsGiven.fromTaskKey(widget.plan.taskKey);
     final firstPartChecked=parts!=null&&!parts.placeShift&&rawOperation.endsWith(':skip-first');
-    final skipFirst = rawOperation.endsWith(':skip-first')&&mental==null&&!firstPartChecked;
+    final skipFirst = rawOperation.endsWith(':skip-first')&&mental==null&&!firstPartChecked&&
+        (direct==null||allChunks.length>1);
     final verifiedChunks = skipFirst && allChunks.isNotEmpty
         ? <int>[allChunks.first]
         : const <int>[];
@@ -1840,7 +1843,7 @@ class _TouchAnswerInteractionState extends State<TouchAnswerInteraction> {
                           ? 'Die Teilprodukte stimmen. Prüfe jetzt nur noch ihr Zusammenfügen.'
                           : division
                           ? 'Die Teilquotienten stimmen. Prüfe jetzt nur noch ihr Zusammenfügen.'
-                          : 'Prüfe noch einmal den letzten Stellenwertschritt.';
+                          : additive!=null?'Du hast $value eingegeben. Prüfe den letzten Stellenwertblock noch einmal.':'Prüfe noch einmal den letzten Stellenwertschritt.';
                     });
                     widget.onAnswer(value);
                   },
@@ -2024,7 +2027,7 @@ class _TouchAnswerInteractionState extends State<TouchAnswerInteraction> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           const SizedBox(height: 8),
-          if(mental==null&&parts==null)Text(
+          if(additive==null&&parts==null)Text(
             '$equation = ?',
             key: const ValueKey('touch-mental-step-equation'),
             textAlign: TextAlign.center,
@@ -2055,7 +2058,7 @@ class _TouchAnswerInteractionState extends State<TouchAnswerInteraction> {
                           if (!correct) {
                             setState(() {
                               mentalStepFeedback =
-                                  mental!=null?'Der Block $chunk stimmt. Prüfe die Zwischenrechnung: Du hast $candidate gewählt. Rechne nur diesen Block zum bisherigen Wert ${currentAddSubValue()} ${subtraction?'weg':'dazu'}.':
+                                  additive!=null?'Der Block $chunk stimmt. Prüfe die Zwischenrechnung: Du hast $candidate gewählt. Rechne nur diesen Block zum bisherigen Wert ${currentAddSubValue()} ${subtraction?'weg':'dazu'}.':
                                   parts!=null?'Der Block $chunk ist richtig gewählt. Du hast $candidate gewählt. Prüfe nur die Rechnung $equation noch einmal.':'Der Block $chunk ist richtig gewählt. Prüfe nur die Rechnung $equation noch einmal.';
                             });
                             return;
@@ -2086,9 +2089,11 @@ class _TouchAnswerInteractionState extends State<TouchAnswerInteraction> {
           margin: EdgeInsets.zero,
           child: Padding(
             padding: const EdgeInsets.all(10),
-            child: mental!=null?WorkbookMentalPath(given:mental,chosen:mentalSelectedChunks,
-              results:mentalStepResults,firstChunkChecked:firstChunkChecked,showEquation:false,
-              activeIndex:mentalActiveChunk==null?null:processedCount):parts!=null?WorkbookMultiplicativePath(
+            child: additive!=null?WorkbookMentalPath(given:additive,
+              chosen:[...verifiedChunks,...mentalSelectedChunks],
+              results:[if(direct!=null&&verifiedChunks.isNotEmpty)verifiedIntermediate(),...mentalStepResults],
+              firstChunkChecked:firstChunkChecked,firstResultChecked:direct!=null&&verifiedChunks.isNotEmpty,showEquation:false,
+              activeIndex:mentalActiveChunk==null?null:verifiedChunks.length+processedCount):parts!=null?WorkbookMultiplicativePath(
                 given:parts,chosen:mentalSelectedChunks,results:mentalStepResults,showEquation:false,
                 activeIndex:mentalActiveChunk==null?null:processedCount,pendingResult:mentalPendingResult,
                 checkedBase:skipFirst&&placeShift?(division?parts.base~/parts.factor:parts.base*parts.factor):null):Wrap(
@@ -2166,7 +2171,8 @@ class _TouchAnswerInteractionState extends State<TouchAnswerInteraction> {
                           if (!correct) {
                             setState(() {
                               mentalStepFeedback =
-                                  mental!=null&&value==wholeOperand?'Du hast die ganze zweite Zahl gewählt. Zerlege ihn zuerst in einzelne Stellenwertblöcke.':
+                                  additive!=null&&value==wholeOperand?'Du hast die ganze zweite Zahl $value gewählt. Zerlege sie zuerst in einzelne Stellenwertblöcke.':
+                                  additive!=null?'Du hast $value gewählt. Beginne mit dem größten noch offenen Stellenwertblock.':
                                   'Dieser Block kommt noch nicht an die Reihe. Beginne mit dem größten noch offenen Stellenwertblock.';
                             });
                             return;

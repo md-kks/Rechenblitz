@@ -12,6 +12,7 @@ import '../models/math_fact.dart';
 import '../models/arithmetic_strategy.dart';
 import '../models/multiplicative_parts_given.dart';
 import '../models/direct_regroup_given.dart';
+import '../models/mental_chunks_given.dart';
 import '../widgets/workbook_multiplicative_path.dart';
 import '../models/micro_competency.dart';
 import '../models/training.dart';
@@ -26,6 +27,7 @@ import '../widgets/touch_answer_interaction.dart';
 import '../widgets/workbook_task_panel.dart';
 import '../widgets/workbook_text_layout.dart';
 import '../widgets/workbook_written_procedure.dart';
+import '../widgets/workbook_mental_path.dart';
 
 class TrainingScreen extends StatefulWidget {
   const TrainingScreen({
@@ -75,6 +77,7 @@ class _TrainingScreenState extends State<TrainingScreen>
       widget.mode != TrainingMode.blitz &&
       (widget.mode == TrainingMode.numberFriends ||
           _independentArithmeticSteps.isNotEmpty ||
+          MentalChunksGiven.fromDirectTaskKey(current.key)!=null ||
           current.isMinus ||
           current.isMultiply ||
           current.isDivide);
@@ -601,7 +604,7 @@ class _TrainingScreenState extends State<TrainingScreen>
   }
 
   void _recordMultiplicativeStep(TouchProcessStepAttempt attempt){
-    if(MultiplicativePartsGiven.fromTaskKey(current.key)==null&&DirectRegroupGiven.fromTaskKey(current.key)==null)return;
+    if(MultiplicativePartsGiven.fromTaskKey(current.key)==null&&DirectRegroupGiven.fromTaskKey(current.key)==null&&MentalChunksGiven.fromDirectTaskKey(current.key)==null)return;
     final competency=MicroCompetencyCatalog.competencyForArithmeticFamily(ArithmeticStrategy.familyFor(current));
     if(competency==null)return;
     if(!attempt.correct){hadCheckpointError=true;unawaited(_persistSession());}
@@ -1118,6 +1121,9 @@ class _TrainingScreenState extends State<TrainingScreen>
                       ),
                     ],
                   ),
+                  if (MentalChunksGiven.fromDirectTaskKey(current.key) case final direct?)
+                    if (!(_checkpointsComplete&&useTouchInput&&_touchInteraction?.kind==TouchInteractionKind.mentalChunkPath))
+                      WorkbookMentalPath(given:direct,showEquation:false),
                   if (DirectRegroupGiven.fromTaskKey(current.key) case final regroup?)
                     if (!(_checkpointsComplete&&useTouchInput&&_touchInteraction?.kind==TouchInteractionKind.writtenColumnProcedure))
                       WorkbookWrittenProcedure(key:const ValueKey('workbook-given-regroup'),operation:regroup.op,a:regroup.a,b:regroup.b),

@@ -224,8 +224,9 @@ class _RemediationScreenState extends State<RemediationScreen> {
   void _recordMultiplicativeStep(TouchProcessStepAttempt attempt){
     final parts=MultiplicativePartsGiven.fromTaskKey(current.sourceTaskKey);
     final regroup=DirectRegroupGiven.fromTaskKey(current.sourceTaskKey);
-    if(parts==null&&regroup==null)return;
-    final fact=regroup?.fact??MathFact(a:parts!.source,b:parts.factor,operation:parts.divide?MathOperation.divide:MathOperation.multiply);
+    final direct=MentalChunksGiven.fromDirectTaskKey(current.sourceTaskKey);
+    if(parts==null&&regroup==null&&direct==null)return;
+    final fact=regroup?.fact??(direct!=null?MathFact(a:direct.start,b:direct.operand,operation:direct.subtract?MathOperation.minus:MathOperation.plus):MathFact(a:parts!.source,b:parts.factor,operation:parts.divide?MathOperation.divide:MathOperation.multiply));
     final competency=MicroCompetencyCatalog.competencyForArithmeticFamily(ArithmeticStrategy.familyFor(fact));
     if(competency==null)return;
     if(!attempt.correct){wrongOnCurrent++;unawaited(_persistSession());}

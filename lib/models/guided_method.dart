@@ -3,6 +3,7 @@ import 'dart:math';
 
 import 'arithmetic_strategy.dart';
 import 'direct_regroup_given.dart';
+import 'mental_chunks_given.dart';
 import 'german_number_words.dart';
 import 'learning_methods.dart';
 import 'math_fact.dart';
@@ -1630,7 +1631,7 @@ class GuidedMethodFactory {
       steps.add(
         GuidedMethodStep(
           title: '${ArithmeticStrategy.placeLabel(chunk)} addieren',
-          instruction: index>0&&DirectRegroupGiven.fromTaskKey(fact.key)!=null
+          instruction: index>0&&(DirectRegroupGiven.fromTaskKey(fact.key)!=null||MentalChunksGiven.fromDirectTaskKey(fact.key)!=null)
               ? 'Addiere $chunk zu deinem letzten Zwischenwert.'
               : 'Rechne $current + $chunk.',
           question: 'Wo landest du nach diesem Teil?',

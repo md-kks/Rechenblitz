@@ -94,7 +94,8 @@ class LearningVisualAid extends StatelessWidget {
         methodKey: methodKey,
       );
     }
-    if (DirectRegroupGiven.fromTaskKey(taskKey)!=null ||
+    if (MentalChunksGiven.fromDirectTaskKey(taskKey)!=null ||
+        DirectRegroupGiven.fromTaskKey(taskKey)!=null ||
         MultiplicativePartsGiven.fromTaskKey(taskKey)!=null ||
         UnitConversionGiven.fromTaskKey(taskKey)!=null ||
         methodKey == 'addition:placeValueChunks' ||
@@ -259,7 +260,13 @@ class LearningVisualAid extends StatelessWidget {
                                 ? _representationAid(context)
                                 : null;
     final regroup=DirectRegroupGiven.fromTaskKey(taskKey);
-    final extendedChild = regroup!=null
+    final direct= MentalChunksGiven.fromDirectTaskKey(taskKey);
+    final extendedChild = direct!=null
+        ? Column(key:const ValueKey('help-direct-additive-path'),crossAxisAlignment:CrossAxisAlignment.stretch,children:[
+            const _AidLabel(title:'Stellenweise rechnen',text:'Zerlege die zweite Zahl. Rechne jeden Block selbst zum bisherigen Wert dazu oder davon weg.'),
+            const SizedBox(height:8),WorkbookMentalPath(given:direct,showChunks:true),
+          ])
+        : regroup!=null
         ? WorkbookWrittenProcedure(operation:regroup.op,a:regroup.a,b:regroup.b)
         : MultiplicativePartsGiven.fromTaskKey(taskKey)!=null
         ? _placeValueArithmeticAid(context)

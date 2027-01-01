@@ -6,10 +6,10 @@ import '../models/mental_chunks_given.dart';
 class WorkbookMentalPath extends StatelessWidget{
   const WorkbookMentalPath({super.key,required this.given,
     this.chosen=const [],this.results=const [],this.showChunks=false,this.firstChunkChecked=false,
-    this.showEquation=true,this.activeIndex});
+    this.showEquation=true,this.activeIndex,this.firstResultChecked=false});
   final MentalChunksGiven given;
   final List<int> chosen,results;
-  final bool showChunks,firstChunkChecked,showEquation;
+  final bool showChunks,firstChunkChecked,showEquation,firstResultChecked;
   final int? activeIndex;
   @override
   Widget build(BuildContext context){
@@ -20,6 +20,7 @@ class WorkbookMentalPath extends StatelessWidget{
         textAlign:TextAlign.center,style:const TextStyle(fontWeight:FontWeight.w800)),
       if(showChunks)Text('${given.operand} = ${chunks.isEmpty?'0':chunks.join(' + ')}',
         textAlign:TextAlign.center,style:const TextStyle(fontWeight:FontWeight.w700)),
+      if(firstResultChecked)const Text('Erster Zwischenwert geprüft.',textAlign:TextAlign.center),
       if(firstChunkChecked)Text(results.isEmpty?'Erster Block gewählt und geprüft. Rechne ihn jetzt selbst.':'Erster Block bereits geprüft.',
         textAlign:TextAlign.center),
       const SizedBox(height:6),
