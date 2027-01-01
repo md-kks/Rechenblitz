@@ -3049,7 +3049,7 @@ class _TouchAnswerInteractionState extends State<TouchAnswerInteraction> {
       final fromPlace = _pow10(from);
       final toPlace = _pow10(from - 1);
       parts.add(
-        '1 ${_placeValueUnitName(fromPlace)} → 10 ${_placeValueUnitName(toPlace, plural: true)}',
+        '1 ${_placeValueUnitName(fromPlace)} in 10 ${_placeValueUnitName(toPlace, plural: true)}',
       );
     }
     return parts.join(' · dann ');
@@ -3087,7 +3087,7 @@ class _TouchAnswerInteractionState extends State<TouchAnswerInteraction> {
         ? rawTopDigit + bottomDigit + writtenIncomingCarry
         : rawTopDigit;
     final actionLabel = addition
-        ? '10 ${_placeValueUnitName(place, plural: true)} → 1 ${_placeValueUnitName(place * 10)}'
+        ? '10 ${_placeValueUnitName(place, plural: true)} zu 1 ${_placeValueUnitName(place * 10)}'
         : _writtenBorrowActionLabel(column);
 
     return Column(
@@ -3187,6 +3187,21 @@ class _TouchAnswerInteractionState extends State<TouchAnswerInteraction> {
           style: Theme.of(context).textTheme.labelMedium,
         ),
         const SizedBox(height: 2),
+        if(workbook)
+          Wrap(
+            key:const ValueKey('touch-written-digits'),
+            alignment:WrapAlignment.center,
+            spacing:4,runSpacing:4,
+            children:List<Widget>.generate(10,(digit)=>ChoiceChip(
+              key:ValueKey('touch-written-digit-$digit'),
+              selected:selectedWrittenDigit==digit,
+              label:Text('$digit'),
+              onSelected:widget.locked?null:(_)=>setState((){
+                selectedWrittenDigit=digit;writtenStepFeedback='';
+              }),
+            )),
+          )
+        else
         SingleChildScrollView(
           scrollDirection: Axis.horizontal,
           child: Row(
@@ -3317,8 +3332,8 @@ class _TouchAnswerInteractionState extends State<TouchAnswerInteraction> {
       setState(() {
         if (!regroupCorrect) {
           writtenStepFeedback = addition
-              ? workbook?'Du hast ${selectedWrittenRegroup==1?'Bündeln':'nicht bündeln'} gewählt. Prüfe nur die Bündelung: Werden hier 10 gleiche Stellenwerte zu einem höheren Bündel?':'Prüfe nur die Bündelung: Werden hier 10 gleiche Stellenwerte zu einem höheren Bündel?'
-              : workbook?'Du hast ${selectedWrittenRegroup==1?'Entbündeln':'nicht entbündeln'} gewählt. Prüfe nur das Entbündeln: Reichen die vorhandenen ${_placeValueUnitName(place, plural: true)} aus?':'Prüfe nur das Entbündeln: Reichen die vorhandenen ${_placeValueUnitName(place, plural: true)} aus?';
+              ? workbook?'Du hast „${selectedWrittenRegroup==1?'bündeln':'nicht bündeln'}“ gewählt. Prüfe nur die Bündelung: Werden hier 10 gleiche Stellenwerte zu einem höheren Bündel?':'Prüfe nur die Bündelung: Werden hier 10 gleiche Stellenwerte zu einem höheren Bündel?'
+              : workbook?'Du hast „${selectedWrittenRegroup==1?'entbündeln':'nicht entbündeln'}“ gewählt. Prüfe nur das Entbündeln: Reichen die vorhandenen ${_placeValueUnitName(place, plural: true)} aus?':'Prüfe nur das Entbündeln: Reichen die vorhandenen ${_placeValueUnitName(place, plural: true)} aus?';
         } else {
           writtenStepFeedback =
               workbook?'Die Stellenwert-Handlung stimmt. Du hast $selectedWrittenDigit gewählt. Prüfe jetzt nur die Ergebnisziffer dieser Stelle.':'Die Stellenwert-Handlung stimmt. Prüfe jetzt nur die Ergebnisziffer dieser Stelle.';

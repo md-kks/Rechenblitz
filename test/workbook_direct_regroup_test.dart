@@ -73,6 +73,13 @@ void main(){
    for(var i=0;i<7;i++)expect(find.byKey(ValueKey('workbook-regroup-top-dot-$i')),findsOneWidget);
    for(var i=0;i<6;i++)expect(find.byKey(ValueKey('workbook-regroup-bottom-dot-$i')),findsOneWidget);
    expect(find.textContaining('13 Einer bereit'),findsNothing);
+   expect(find.text('10 Einer zu 1 Zehner'),findsOneWidget);
+   for(var digit=0;digit<10;digit++){
+     final key=find.byKey(ValueKey('touch-written-digit-$digit'));
+     await tester.ensureVisible(key);await tester.pumpAndSettle();
+     expect(key.hitTestable(),findsOneWidget);
+     final rect=tester.getRect(key);expect(rect.left,greaterThanOrEqualTo(0));expect(rect.right,lessThanOrEqualTo(320.001));
+   }
    expect(tester.takeException(),isNull);
  });
  testWidgets('Lerncheck alternative Eingabe retains exact blank columns',(tester)async{
@@ -146,7 +153,7 @@ void main(){
        await key('touch-written-column-submit');
      }
      await step(wrongAction?3:4,wrongAction?0:1);
-     final text=wrongAction?'Du hast nicht bündeln gewählt':'Du hast 4 gewählt';
+     final text=wrongAction?'Du hast „nicht bündeln“ gewählt':'Du hast 4 gewählt';
      final f=find.textContaining(text);if(f.evaluate().isEmpty)await tester.scrollUntilVisible(f,150,scrollable:list);
      await tester.ensureVisible(f);await tester.pumpAndSettle();expect(f.hitTestable(),findsOneWidget);
      await step(3,1);await step(3,1);await step(6,0);
