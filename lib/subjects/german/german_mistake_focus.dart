@@ -6,6 +6,7 @@ import 'german_task.dart';
 import 'german_task_catalog.dart';
 import 'german_reading_evidence_source.dart';
 import 'german_sentence_connection_evidence.dart';
+import 'german_written_sequence_evidence.dart';
 
 class GermanMistakeFocusPattern {
   const GermanMistakeFocusPattern({
@@ -46,21 +47,39 @@ class GermanMistakeFocus {
       kind == GermanMistakeKind.sentenceConnection &&
       competency == GermanCompetencyId.sentenceConnections;
 
+  static bool isWrittenSequenceFocus(GermanMistakeKind kind, GermanCompetencyId competency) =>
+      kind == GermanMistakeKind.textSequence && competency == GermanCompetencyId.textSequence;
+  static bool isStructuredApplicationFocus(GermanMistakeKind kind, GermanCompetencyId competency) =>
+      isProductiveConnectionFocus(kind,competency) || isWrittenSequenceFocus(kind,competency);
+
+  static bool _structuredApplies(GermanCompetencyId competency,GermanTask task) =>
+      competency == GermanCompetencyId.textSequence
+          ? GermanWrittenSequenceEvidence.appliesTo(task) : GermanSentenceConnectionEvidence.appliesTo(task);
+  static bool _structuredGuided(GermanCompetencyId competency,GermanTask task) =>
+      competency == GermanCompetencyId.textSequence
+          ? GermanWrittenSequenceEvidence.isGuided(task) : GermanSentenceConnectionEvidence.isGuided(task);
+  static bool _structuredIndependent(GermanCompetencyId competency,GermanTask task) =>
+      competency == GermanCompetencyId.textSequence
+          ? GermanWrittenSequenceEvidence.isCompleteOrder(task) : GermanSentenceConnectionEvidence.isProductive(task);
+  static String _structuredKey(GermanCompetencyId competency,GermanTask task) =>
+      competency == GermanCompetencyId.textSequence
+          ? GermanWrittenSequenceEvidence.key(task) : GermanSentenceConnectionEvidence.key(task);
+
   // A different ID or paraphrase of an authored scenario is not fresh
   // evidence. These keys are explicit and scoped to the reading competency.
   static bool isFreshFor(GermanMistakeFocusPattern pattern, GermanTask task) {
     if (pattern.evidenceTaskIds.contains(task.id)) return false;
-    if (isProductiveConnectionFocus(pattern.kind,pattern.competencyId)) {
-      if (!GermanSentenceConnectionEvidence.appliesTo(task)) return true;
+    if (isStructuredApplicationFocus(pattern.kind,pattern.competencyId)) {
+      if (!_structuredApplies(pattern.competencyId,task)) return true;
       final priorIds = <String>{
         ...pattern.evidenceTaskIds,
-        if (GermanSentenceConnectionEvidence.isProductive(task))
+        if (_structuredIndependent(pattern.competencyId,task))
           ...pattern.scaffoldExposureTaskIds,
       };
-      final source=GermanSentenceConnectionEvidence.key(task);
+      final source=_structuredKey(pattern.competencyId,task);
       return !priorIds.any((id){
         final previous=GermanTaskCatalog.byId(id);
-        return previous!=null && GermanSentenceConnectionEvidence.key(previous)==source;
+        return previous!=null && _structuredKey(pattern.competencyId,previous)==source;
       });
     }
     if (readingEvidenceCompetency(pattern.kind) == null) return true;
@@ -87,8 +106,8 @@ class GermanMistakeFocus {
     for (final pattern in patterns) {
       if (!pattern.needsGuidedPractice) continue;
       if (!isFreshFor(pattern, task)) continue;
-      if (isProductiveConnectionFocus(pattern.kind,pattern.competencyId)) {
-        if (GermanSentenceConnectionEvidence.isGuided(task)) return true;
+      if (isStructuredApplicationFocus(pattern.kind,pattern.competencyId)) {
+        if (_structuredGuided(pattern.competencyId,task)) return true;
         continue;
       }
       final matches =
@@ -102,8 +121,8 @@ class GermanMistakeFocus {
   int priorityFor(GermanTask task) {
     var best = 0;
     for (final pattern in patterns) {
-      final productiveConnection=isProductiveConnectionFocus(pattern.kind,pattern.competencyId);
-      if (productiveConnection && !GermanSentenceConnectionEvidence.appliesTo(task)) continue;
+      final structuredApplication=isStructuredApplicationFocus(pattern.kind,pattern.competencyId);
+      if (structuredApplication && !_structuredApplies(pattern.competencyId,task)) continue;
       var match = 0;
       if (task.competencyId == pattern.competencyId) {
         match = 3;
@@ -116,10 +135,10 @@ class GermanMistakeFocus {
 
       var score = match * 100 + (pattern.count > 9 ? 9 : pattern.count);
       if (pattern.needsGuidedPractice) {
-        if (productiveConnection ? GermanSentenceConnectionEvidence.isGuided(task) : _guidedInteraction(pattern.kind, task)) score += 120;
+        if (structuredApplication ? _structuredGuided(pattern.competencyId,task) : _guidedInteraction(pattern.kind, task)) score += 120;
         if (task.competencyId != pattern.competencyId) score += 25;
       } else {
-        if (productiveConnection ? GermanSentenceConnectionEvidence.isProductive(task) : _independentInteraction(pattern.kind, task)) {
+        if (structuredApplication ? _structuredIndependent(pattern.competencyId,task) : _independentInteraction(pattern.kind, task)) {
           score += 45;
           // Once structured practice has succeeded, prefer transfer into a
           // related productive task over another copy of the original format.
@@ -131,7 +150,7 @@ class GermanMistakeFocus {
       // A recurring pattern should be checked with fresh evidence rather than
       // by serving the exact task whose answer may now be memorised.
       if (!isFreshFor(pattern, task)) {
-        score -= readingEvidenceCompetency(pattern.kind) != null || productiveConnection ? 160 : 80;
+        score -= readingEvidenceCompetency(pattern.kind) != null || structuredApplication ? 160 : 80;
       }
       if (score > best) best = score;
     }
@@ -361,9 +380,9 @@ class GermanMistakeFocusAnalyzer {
               task.interaction != GermanTaskInteraction.singleChoice ||
               result.incorrectAttempts == 0) continue;
         }
-        if (GermanMistakeFocus.isProductiveConnectionFocus(kind,result.competencyId)) {
+        if (GermanMistakeFocus.isStructuredApplicationFocus(kind,result.competencyId)) {
           final task=GermanTaskCatalog.byId(result.taskId);
-          if(task==null || !GermanSentenceConnectionEvidence.appliesTo(task) ||
+          if(task==null || !GermanMistakeFocus._structuredApplies(result.competencyId,task) ||
              result.incorrectAttempts==0) continue;
         }
         final key = (kind: kind, competency: result.competencyId);
@@ -385,10 +404,10 @@ class GermanMistakeFocusAnalyzer {
       final stat = entry.value;
       final latestAt = stat.latestAt;
       final readingCompetency = GermanMistakeFocus.readingEvidenceCompetency(entry.key.kind);
-      final productiveConnection=GermanMistakeFocus.isProductiveConnectionFocus(entry.key.kind,entry.key.competency);
-      final usesSources=readingCompetency!=null || productiveConnection;
-      String sourceKey(GermanTask task) => productiveConnection
-          ? GermanSentenceConnectionEvidence.key(task) : GermanReadingEvidenceSource.key(task);
+      final structuredApplication=GermanMistakeFocus.isStructuredApplicationFocus(entry.key.kind,entry.key.competency);
+      final usesSources=readingCompetency!=null || structuredApplication;
+      String sourceKey(GermanTask task) => structuredApplication
+          ? GermanMistakeFocus._structuredKey(entry.key.competency,task) : GermanReadingEvidenceSource.key(task);
       final errorSources = usesSources
           ? stat.taskIds.map((id)=>sourceKey(GermanTaskCatalog.byId(id)!)).toSet()
           : const <String>{};
@@ -419,8 +438,8 @@ class GermanMistakeFocusAnalyzer {
             final task = GermanTaskCatalog.byId(result.taskId);
             if (task == null || task.requiresSpeech ||
                 task.competencyId != entry.key.competency) continue;
-            final scaffold = productiveConnection
-                ? GermanSentenceConnectionEvidence.isGuided(task)
+            final scaffold = structuredApplication
+                ? GermanMistakeFocus._structuredGuided(entry.key.competency,task)
                 : task.interaction == GermanTaskInteraction.tokenSelection;
             if (!scaffold) continue;
             scaffoldExposureTaskIds.add(result.taskId);
@@ -440,15 +459,15 @@ class GermanMistakeFocusAnalyzer {
               result.incorrectAttempts == 0 &&
               result.firstMistakeKind == null;
           if (!clean) continue;
-          if (productiveConnection) {
+          if (structuredApplication) {
             if(result.competencyId!=entry.key.competency)continue;
             final task=GermanTaskCatalog.byId(result.taskId);
-            if(task==null || !GermanSentenceConnectionEvidence.appliesTo(task))continue;
+            if(task==null || !GermanMistakeFocus._structuredApplies(entry.key.competency,task))continue;
             final source=sourceKey(task);
             if(errorSources.contains(source))continue;
-            if(GermanSentenceConnectionEvidence.isGuided(task)){
+            if(GermanMistakeFocus._structuredGuided(entry.key.competency,task)){
               guidedTaskIds.add(result.taskId);
-            }else if(GermanSentenceConnectionEvidence.isProductive(task)){
+            }else if(GermanMistakeFocus._structuredIndependent(entry.key.competency,task)){
               final exposure=firstExposureBySource[source];
               if(exposure==null || exposure.isAfter(session.finishedAt))cleanTaskIds.add(result.taskId);
             }
