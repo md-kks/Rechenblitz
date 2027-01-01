@@ -2,6 +2,7 @@ import 'length_conversion_given.dart';
 import 'dart:math';
 
 import 'arithmetic_strategy.dart';
+import 'direct_regroup_given.dart';
 import 'german_number_words.dart';
 import 'learning_methods.dart';
 import 'math_fact.dart';
@@ -1629,7 +1630,9 @@ class GuidedMethodFactory {
       steps.add(
         GuidedMethodStep(
           title: '${ArithmeticStrategy.placeLabel(chunk)} addieren',
-          instruction: 'Rechne $current + $chunk.',
+          instruction: index>0&&DirectRegroupGiven.fromTaskKey(fact.key)!=null
+              ? 'Addiere $chunk zu deinem letzten Zwischenwert.'
+              : 'Rechne $current + $chunk.',
           question: 'Wo landest du nach diesem Teil?',
           choices: choices,
           correctChoice: choices.indexOf('$next'),
@@ -1710,7 +1713,9 @@ class GuidedMethodFactory {
       steps.add(
         GuidedMethodStep(
           title: '${ArithmeticStrategy.placeLabel(chunk)} abziehen',
-          instruction: 'Rechne $current − $chunk.',
+          instruction: index>0&&DirectRegroupGiven.fromTaskKey(fact.key)!=null
+              ? 'Ziehe $chunk von deinem letzten Zwischenwert ab.'
+              : 'Rechne $current − $chunk.',
           question: 'Wo landest du nach diesem Teil?',
           choices: choices,
           correctChoice: choices.indexOf('$next'),

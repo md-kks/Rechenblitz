@@ -1,5 +1,6 @@
 import '../models/length_conversion_given.dart';
 import '../models/multiplicative_parts_given.dart';
+import '../models/direct_regroup_given.dart';
 import '../models/math_fact.dart';
 import '../models/arithmetic_strategy.dart';
 import '../models/strategy_anchor_given.dart';
@@ -222,8 +223,9 @@ class _RemediationScreenState extends State<RemediationScreen> {
 
   void _recordMultiplicativeStep(TouchProcessStepAttempt attempt){
     final parts=MultiplicativePartsGiven.fromTaskKey(current.sourceTaskKey);
-    if(parts==null)return;
-    final fact=MathFact(a:parts.source,b:parts.factor,operation:parts.divide?MathOperation.divide:MathOperation.multiply);
+    final regroup=DirectRegroupGiven.fromTaskKey(current.sourceTaskKey);
+    if(parts==null&&regroup==null)return;
+    final fact=regroup?.fact??MathFact(a:parts!.source,b:parts.factor,operation:parts.divide?MathOperation.divide:MathOperation.multiply);
     final competency=MicroCompetencyCatalog.competencyForArithmeticFamily(ArithmeticStrategy.familyFor(fact));
     if(competency==null)return;
     if(!attempt.correct){wrongOnCurrent++;unawaited(_persistSession());}

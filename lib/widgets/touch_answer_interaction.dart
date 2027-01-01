@@ -1,5 +1,7 @@
 import '../models/length_conversion_given.dart';
 import '../models/multiplicative_parts_given.dart';
+import '../models/direct_regroup_given.dart';
+import 'workbook_regroup_material.dart';
 import 'workbook_multiplicative_path.dart';
 import '../models/strategy_anchor_given.dart';
 import 'workbook_strategy_jump.dart';
@@ -3066,6 +3068,7 @@ class _TouchAnswerInteractionState extends State<TouchAnswerInteraction> {
 
   Widget _buildWrittenColumnProcedure(BuildContext context) {
     final values = widget.plan.dataValues;
+    final workbook=DirectRegroupGiven.fromTaskKey(widget.plan.taskKey)!=null;
     final a = values[0];
     final b = values[1];
     final addition = widget.plan.dataOperation == '+';
@@ -3110,7 +3113,7 @@ class _TouchAnswerInteractionState extends State<TouchAnswerInteraction> {
               final active = actualColumn == column;
               return Container(
                 key: ValueKey('touch-written-column-$displayPlace'),
-                width: 54,
+                width: workbook?math.max(54.0,workbookGlyphSize(context,'− 8',Theme.of(context).textTheme.bodyLarge??const TextStyle(fontSize:16)).width+12):54,
                 margin: const EdgeInsets.symmetric(horizontal: 2),
                 padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 3),
                 decoration: BoxDecoration(
@@ -3164,7 +3167,9 @@ class _TouchAnswerInteractionState extends State<TouchAnswerInteraction> {
                   style: const TextStyle(fontWeight: FontWeight.w800),
                 ),
                 const SizedBox(height: 2),
-                Text(
+                if(workbook)WorkbookRegroupMaterial(addition:addition,top:rawTopDigit,bottom:bottomDigit,
+                  carry:writtenIncomingCarry,placeLabel:placeLabel)
+                else Text(
                   addition
                       ? '$materialCount ${_placeValueUnitName(place, plural: true)} bereit'
                       : '$rawTopDigit ${_placeValueUnitName(place, plural: true)} verfügbar',
@@ -3261,6 +3266,7 @@ class _TouchAnswerInteractionState extends State<TouchAnswerInteraction> {
   }
 
   void _submitWrittenColumn() {
+    final workbook=DirectRegroupGiven.fromTaskKey(widget.plan.taskKey)!=null;
     final values = widget.plan.dataValues;
     final a = values[0];
     final b = values[1];
@@ -3311,11 +3317,11 @@ class _TouchAnswerInteractionState extends State<TouchAnswerInteraction> {
       setState(() {
         if (!regroupCorrect) {
           writtenStepFeedback = addition
-              ? 'Prüfe nur die Bündelung: Werden hier 10 gleiche Stellenwerte zu einem höheren Bündel?'
-              : 'Prüfe nur das Entbündeln: Reichen die vorhandenen ${_placeValueUnitName(place, plural: true)} aus?';
+              ? workbook?'Du hast ${selectedWrittenRegroup==1?'Bündeln':'nicht bündeln'} gewählt. Prüfe nur die Bündelung: Werden hier 10 gleiche Stellenwerte zu einem höheren Bündel?':'Prüfe nur die Bündelung: Werden hier 10 gleiche Stellenwerte zu einem höheren Bündel?'
+              : workbook?'Du hast ${selectedWrittenRegroup==1?'Entbündeln':'nicht entbündeln'} gewählt. Prüfe nur das Entbündeln: Reichen die vorhandenen ${_placeValueUnitName(place, plural: true)} aus?':'Prüfe nur das Entbündeln: Reichen die vorhandenen ${_placeValueUnitName(place, plural: true)} aus?';
         } else {
           writtenStepFeedback =
-              'Die Stellenwert-Handlung stimmt. Prüfe jetzt nur die Ergebnisziffer dieser Stelle.';
+              workbook?'Die Stellenwert-Handlung stimmt. Du hast $selectedWrittenDigit gewählt. Prüfe jetzt nur die Ergebnisziffer dieser Stelle.':'Die Stellenwert-Handlung stimmt. Prüfe jetzt nur die Ergebnisziffer dieser Stelle.';
         }
       });
       if (widget.onProcessStepAttempt == null) {

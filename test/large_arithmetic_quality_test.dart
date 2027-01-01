@@ -92,8 +92,8 @@ void main() {
       expect(result.nudge, contains('200 + 80 + 6'));
       expect(result.steps, hasLength(3));
       expect(result.steps[0].instruction, 'Rechne 347 + 200.');
-      expect(result.steps[1].instruction, 'Rechne 547 + 80.');
-      expect(result.steps[2].instruction, 'Rechne 627 + 6.');
+      expect(result.steps[1].instruction, 'Addiere 80 zu deinem letzten Zwischenwert.');
+      expect(result.steps[2].instruction, 'Addiere 6 zu deinem letzten Zwischenwert.');
       expect(
         result.steps.first.evidenceCompetency,
         MicroCompetencyId.largeAdditionMultiRegroup,

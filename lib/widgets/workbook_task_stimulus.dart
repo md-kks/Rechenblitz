@@ -1,5 +1,7 @@
 import '../models/length_conversion_given.dart';
 import '../models/multiplicative_parts_given.dart';
+import '../models/direct_regroup_given.dart';
+import 'workbook_written_procedure.dart';
 import 'workbook_multiplicative_path.dart';
 import '../models/strategy_anchor_given.dart';
 import 'workbook_strategy_jump.dart';
@@ -109,6 +111,10 @@ class WorkbookTaskStimulus {
     final strategy=StrategyAnchorGiven.fromTaskKey(taskKey);
     if(strategy!=null&&activeTouch!=TouchInteractionKind.strategyAnchorJump){
       return WorkbookStrategyJump(key:const ValueKey('workbook-given-strategy'),given:strategy);
+    }
+    final regroup=DirectRegroupGiven.fromTaskKey(taskKey);
+    if(regroup!=null&&activeTouch!=TouchInteractionKind.writtenColumnProcedure){
+      return WorkbookWrittenProcedure(key:const ValueKey('workbook-given-regroup'),operation:regroup.op,a:regroup.a,b:regroup.b);
     }
     final multiplicativeParts=MultiplicativePartsGiven.fromTaskKey(taskKey);
     if(multiplicativeParts!=null&&activeTouch!=TouchInteractionKind.mentalChunkPath){

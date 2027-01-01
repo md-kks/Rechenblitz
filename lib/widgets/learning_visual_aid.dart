@@ -1,5 +1,6 @@
 import '../models/length_conversion_given.dart';
 import '../models/multiplicative_parts_given.dart';
+import '../models/direct_regroup_given.dart';
 import 'workbook_multiplicative_path.dart';
 import '../models/strategy_anchor_given.dart';
 import 'workbook_strategy_jump.dart';
@@ -93,7 +94,8 @@ class LearningVisualAid extends StatelessWidget {
         methodKey: methodKey,
       );
     }
-    if (MultiplicativePartsGiven.fromTaskKey(taskKey)!=null ||
+    if (DirectRegroupGiven.fromTaskKey(taskKey)!=null ||
+        MultiplicativePartsGiven.fromTaskKey(taskKey)!=null ||
         UnitConversionGiven.fromTaskKey(taskKey)!=null ||
         methodKey == 'addition:placeValueChunks' ||
         methodKey == 'subtraction:placeValueChunks' ||
@@ -256,7 +258,10 @@ class LearningVisualAid extends StatelessWidget {
                             : taskKey.startsWith('process:representation:')
                                 ? _representationAid(context)
                                 : null;
-    final extendedChild = MultiplicativePartsGiven.fromTaskKey(taskKey)!=null
+    final regroup=DirectRegroupGiven.fromTaskKey(taskKey);
+    final extendedChild = regroup!=null
+        ? WorkbookWrittenProcedure(operation:regroup.op,a:regroup.a,b:regroup.b)
+        : MultiplicativePartsGiven.fromTaskKey(taskKey)!=null
         ? _placeValueArithmeticAid(context)
         : UnitConversionGiven.fromTaskKey(taskKey)!=null
         ? _UnitLadderAid(taskKey:taskKey)
