@@ -3,6 +3,7 @@ import 'package:rechenblitz/core/grade_level.dart';
 import 'package:rechenblitz/subjects/german/german_competency.dart';
 import 'package:rechenblitz/subjects/german/german_answer_feedback.dart';
 import 'package:rechenblitz/subjects/german/german_precision_revision_evidence.dart';
+import 'package:rechenblitz/subjects/german/german_repetition_revision_evidence.dart';
 import 'package:rechenblitz/subjects/german/german_mistake_focus.dart';
 import 'package:rechenblitz/subjects/german/german_mistake_kind.dart';
 import 'package:rechenblitz/subjects/german/german_practice_planner.dart';
@@ -141,6 +142,8 @@ void _verifyPath(_PathCase path) {
   if(path.sourceTaskIds.isNotEmpty){
     expect(GermanPrecisionRevisionEvidence.appliesTo(guided),isFalse);
     expect(initial.patterns.single.precisionRevision,isFalse);
+    expect(initial.patterns.single.repetitionRevision,isTrue);
+    expect(GermanRepetitionRevisionEvidence.isGuided(guided),isTrue);
   }
   expect(
     path.guidedInteractions,
@@ -160,6 +163,7 @@ void _verifyPath(_PathCase path) {
   final transfer = _focusedTask(history, DateTime(2026, 9, 4, 9));
   if(path.sourceTaskIds.isNotEmpty){
     expect(GermanPrecisionRevisionEvidence.appliesTo(transfer),isFalse);
+    expect(GermanRepetitionRevisionEvidence.isProductive(transfer),isTrue);
     expect(transfer.id,isNot(guided.id));
   }
   expect(

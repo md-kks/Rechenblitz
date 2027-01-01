@@ -684,7 +684,7 @@ class _GermanRankingContext {
       final isReadingEvidenceFocus = mistakeFocus.patterns.any((pattern) =>
           (GermanMistakeFocus.readingEvidenceCompetency(pattern.kind) == task.competencyId ||
            (pattern.competencyId==task.competencyId &&
-            GermanMistakeFocus.isStructuredApplicationFocus(pattern.kind,pattern.competencyId,precisionRevision:pattern.precisionRevision))) &&
+            GermanMistakeFocus.isStructuredApplicationFocus(pattern.kind,pattern.competencyId,revisionGoal:pattern.revisionGoal))) &&
           GermanMistakeFocus.isFreshFor(pattern, task));
       (isBridgeTask || isDueFollowUp || isReadingEvidenceFocus ? priority : ramp).add(task);
     }
