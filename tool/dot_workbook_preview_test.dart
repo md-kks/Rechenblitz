@@ -3319,6 +3319,111 @@ void main() {
       matchesGoldenFile('goldens/dot-textdetail-foerderaufgabe.png'),
     );
   });
+  testWidgets('full multiplication own wrong place value preview', (
+    tester,
+  ) async {
+    screen(tester);
+    final controller = AppController();
+    await controller.load();
+    controller.gradeLevel = GradeLevel.third;
+    controller.numberRange = NumberRangeLevel.thousand;
+    const exercise = CurriculumExercise(
+      mode: TrainingMode.multiply,
+      prompt: '47 × 6 = ?',
+      answer: 282,
+      hint: 'Berechne die Teilprodukte.',
+      key: 'multiply:47:6',
+      maxAnswerValue: 1000,
+    );
+    await tester.pumpWidget(
+      RepaintBoundary(
+        key: screenshotKey,
+        child: MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: theme(LearningSubject.mathematics),
+          home: CurriculumTrainingScreen(
+            controller: controller,
+            mode: TrainingMode.mixed,
+            targetTasks: 2,
+            exerciseGenerator: _FixedCurriculumExercise(exercise),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final list = find
+        .descendant(
+          of: find.byKey(const ValueKey('curriculum-training-scroll')),
+          matching: find.byType(Scrollable),
+        )
+        .first;
+    for (final id in [
+      'touch-mental-chunk-40',
+      'touch-mental-step-240',
+      'touch-mental-product-place-1',
+    ]) {
+      final target = find.byKey(ValueKey(id));
+      tester.state<ScrollableState>(list).position.jumpTo(0);
+      await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(target, 150, scrollable: list);
+      await tester.ensureVisible(target);
+      await tester.pumpAndSettle();
+      expect(target.hitTestable(), findsOneWidget);
+      await tester.tap(target);
+      await tester.pumpAndSettle();
+    }
+    tester.state<ScrollableState>(list).position.jumpTo(0);
+    await tester.pumpAndSettle();
+    expect(
+      find.textContaining('Das Teilprodukt stimmt. Du hast'),
+      findsOneWidget,
+    );
+    expect(tester.takeException(), isNull);
+    await expectLater(
+      find.byKey(screenshotKey),
+      matchesGoldenFile('goldens/dot-malrechnung-stellenwert.png'),
+    );
+  });
+
+  testWidgets('new original reading transfer detail wrong event preview', (
+    tester,
+  ) async {
+    screen(tester);
+    final task = GermanTaskCatalog.tasks.firstWhere(
+      (task) => task.id == 'g2-transfer-parcel',
+    );
+    await tester.pumpWidget(
+      RepaintBoundary(
+        key: screenshotKey,
+        child: MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: theme(LearningSubject.german),
+          home: GermanTrainingScreen(
+            gradeLevel: task.recommendedFromGrade,
+            tasks: [task],
+            speak: (_) async {},
+            now: () => DateTime(2027, 1, 1),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text(task.prompt), findsOneWidget);
+    await tapVisible(tester, find.widgetWithText(FilledButton, 'um drei Uhr'));
+    await tester.drag(find.byType(ListView), const Offset(0, -900));
+    await tester.pumpAndSettle();
+    expect(
+      find.text(
+        'Noch nicht. Diese Zeit gehört zu einem anderen Ereignis im Text.',
+      ),
+      findsOneWidget,
+    );
+    expect(tester.takeException(), isNull);
+    await expectLater(
+      find.byKey(screenshotKey),
+      matchesGoldenFile('goldens/dot-neuer-lesetext-paket.png'),
+    );
+  });
 }
 
 class _FixedCurriculumExercise extends CurriculumExerciseGenerator {
