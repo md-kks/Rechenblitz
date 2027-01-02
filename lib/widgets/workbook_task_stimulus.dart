@@ -13,6 +13,8 @@ import '../models/direct_hundred_given.dart';
 import '../models/basic_groups_given.dart';
 import '../models/story_difference_given.dart';
 import '../models/story_reverse_given.dart';
+import '../models/story_irrelevant_given.dart';
+import 'workbook_story_facts.dart';
 import 'workbook_story_reverse.dart';
 import 'workbook_story_difference.dart';
 import 'workbook_basic_groups.dart';
@@ -101,6 +103,8 @@ class WorkbookTaskStimulus {
     if(comparison!=null&&activeTouch!=TouchInteractionKind.storyDifferenceGap)return WorkbookStoryDifference(key:const ValueKey('workbook-given-story-difference'),given:comparison);
     final reverse=StoryReverseGiven.fromTaskKey(taskKey);
     if(reverse!=null&&activeTouch!=TouchInteractionKind.inverseFamilyMachine)return WorkbookStoryReverse(key:const ValueKey('workbook-given-story-reverse'),given:reverse);
+    final relevant=StoryIrrelevantGiven.fromTaskKey(taskKey);
+    if(relevant!=null&&activeTouch!=TouchInteractionKind.storyRelevantFacts)return WorkbookStoryFacts(key:const ValueKey('workbook-given-story-facts'),given:relevant);
     if (retainedFieldsOnly) return null;
     final cuboid=VolumeCuboidGiven.fromTaskKey(taskKey);
     if(cuboid!=null&&activeTouch!=TouchInteractionKind.volumeLayerBuilder){

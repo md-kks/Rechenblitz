@@ -12,6 +12,8 @@ import '../models/direct_hundred_given.dart';
 import '../models/basic_groups_given.dart';
 import '../models/story_difference_given.dart';
 import '../models/story_reverse_given.dart';
+import '../models/story_irrelevant_given.dart';
+import 'workbook_story_facts.dart';
 import 'workbook_story_reverse.dart';
 import 'workbook_story_difference.dart';
 import 'workbook_basic_groups.dart';
@@ -106,7 +108,8 @@ class LearningVisualAid extends StatelessWidget {
         methodKey: methodKey,
       );
     }
-    if (StoryReverseGiven.fromTaskKey(taskKey)!=null ||
+    if (StoryIrrelevantGiven.fromTaskKey(taskKey)!=null ||
+        StoryReverseGiven.fromTaskKey(taskKey)!=null ||
         StoryDifferenceGiven.fromTaskKey(taskKey)!=null ||
         BasicGroupsGiven.fromTaskKey(taskKey)!=null ||
         DirectHundredGiven.fromTaskKey(taskKey)!=null ||
@@ -284,7 +287,13 @@ class LearningVisualAid extends StatelessWidget {
     final basic=BasicGroupsGiven.fromTaskKey(taskKey);
     final comparison=StoryDifferenceGiven.fromTaskKey(taskKey);
     final reverse=StoryReverseGiven.fromTaskKey(taskKey);
-    final extendedChild = reverse!=null
+    final relevant=StoryIrrelevantGiven.fromTaskKey(taskKey);
+    final extendedChild = relevant!=null
+        ? Column(key:const ValueKey('help-story-relevant'),crossAxisAlignment:CrossAxisAlignment.stretch,children:[
+            const _AidLabel(title:'Wichtige Angaben',text:'Lies zuerst die Frage. Nicht jede Zahl im Text gehört in die Rechnung.'),
+            const SizedBox(height:8),WorkbookStoryFacts(given:relevant,showGivens:!tenBridgeGivenVisible,showHelp:true),
+          ])
+        : reverse!=null
         ? Column(key:const ValueKey('help-story-reverse'),crossAxisAlignment:CrossAxisAlignment.stretch,children:[
             const _AidLabel(title:'Rückwärts denken',text:'Bekannt sind die verschenkten und die übrigen Sticker. Gesucht ist die Menge davor.'),
             const SizedBox(height:8),WorkbookStoryReverse(given:reverse,showGivens:!tenBridgeGivenVisible,showHelp:true),

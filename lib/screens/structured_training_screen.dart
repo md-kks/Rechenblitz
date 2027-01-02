@@ -1,3 +1,5 @@
+import '../widgets/workbook_story_facts.dart';
+import '../models/story_irrelevant_given.dart';
 import '../models/story_reverse_given.dart';
 import '../widgets/workbook_story_reverse.dart';
 import '../models/story_difference_given.dart';
@@ -456,7 +458,7 @@ class _StructuredTrainingScreenState extends State<StructuredTrainingScreen>
     await _persistSession();
   }
 
-  Future<void> _answer(int answer, {int? clockHour, int? clockMinute,String? lengthRelation,int? lengthNumber,List<int>? doubleHalfGroups,bool? familyOperationCorrect,int? familyNumber}) async {
+  Future<void> _answer(int answer, {int? clockHour, int? clockMinute,String? lengthRelation,int? lengthNumber,List<int>? doubleHalfGroups,bool? familyOperationCorrect,int? familyNumber,Set<int>? storyFacts}) async {
     if (locked || finishing || !_checkpointsComplete) return;
     final response = responseTimer.elapsed();
     final diagnosedPattern = answer == current.answer
@@ -521,6 +523,7 @@ class _StructuredTrainingScreenState extends State<StructuredTrainingScreen>
                     observedLengthRelation:lengthRelation,observedLengthNumber:lengthNumber,
                     observedDoubleHalfGroups:doubleHalfGroups,
                     observedFamilyOperationCorrect:familyOperationCorrect,observedFamilyNumber:familyNumber,
+                    observedStoryFacts:storyFacts,
                     clockChoices: current.hasClock ? current.choices : null,
                   ) ?? 'Probier es noch einmal.'
                 : 'Probier es noch einmal.';
@@ -774,6 +777,10 @@ class _StructuredTrainingScreenState extends State<StructuredTrainingScreen>
                     if (!(_checkpointsComplete&&useTouchInput&&(_touchInteraction?.kind==TouchInteractionKind.equalGroupsBuilder||_touchInteraction?.kind==TouchInteractionKind.divisionGroupsBuilder))) ...[
                       SizedBox(height:visualGap),WorkbookDoubleHalf(given:pair,showFields:_checkpointsComplete),
                     ],
+                  if(StoryIrrelevantGiven.fromTaskKey(current.key) case final relevant?)
+                    if(!(_checkpointsComplete&&useTouchInput&&_touchInteraction?.kind==TouchInteractionKind.storyRelevantFacts)) ...[
+                      SizedBox(height:visualGap),WorkbookStoryFacts(key:const ValueKey('workbook-given-story-facts'),given:relevant),
+                    ],
                   if(StoryReverseGiven.fromTaskKey(current.key) case final reverse?)
                     if(!(_checkpointsComplete&&useTouchInput&&_touchInteraction?.kind==TouchInteractionKind.inverseFamilyMachine)) ...[
                       SizedBox(height:visualGap),WorkbookStoryReverse(key:const ValueKey('workbook-given-story-reverse'),given:reverse),
@@ -845,7 +852,7 @@ class _StructuredTrainingScreenState extends State<StructuredTrainingScreen>
                   taskKey: current.key,
                   expected: current.answer,
                   moneyGivensVisible: MoneyGiven.fromTaskKey(current.key) != null,
-                  tenBridgeGivenVisible:StoryReverseGiven.fromTaskKey(current.key)!=null||StoryDifferenceGiven.fromTaskKey(current.key)!=null,
+                  tenBridgeGivenVisible:StoryIrrelevantGiven.fromTaskKey(current.key)!=null||StoryReverseGiven.fromTaskKey(current.key)!=null||StoryDifferenceGiven.fromTaskKey(current.key)!=null,
                   onStepAttempt: (step, correct) =>
                       widget.controller.recordGuidedStepAttempt(
                         mode: widget.mode,
@@ -904,6 +911,7 @@ class _StructuredTrainingScreenState extends State<StructuredTrainingScreen>
                   ),
                   onLengthConversionAnswer:(answer,relation,number)=>_answer(answer,lengthRelation:relation,lengthNumber:number),
                   onDoubleHalfAnswer:(answer,groups)=>_answer(answer,doubleHalfGroups:groups),
+                  onStoryFactsAnswer:(answer,selected)=>_answer(answer,storyFacts:selected),
                   onFactFamilyAnswer:(answer,operationCorrect,number)=>_answer(answer,familyOperationCorrect:operationCorrect,familyNumber:number),
                 ),
                 const SizedBox(height: 6),
@@ -931,7 +939,7 @@ class _StructuredTrainingScreenState extends State<StructuredTrainingScreen>
                     padding: const EdgeInsets.only(bottom: 10),
                     child: FilledButton.tonal(
                       onPressed: locked ? null : () => _answer(index),
-                      child: Text(current.choices![index]),
+                      child: Text(StoryIrrelevantGiven.choiceLabel(current.key,current.choices!,index)),
                     ),
                   ),
                 ),

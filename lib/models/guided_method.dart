@@ -9,6 +9,7 @@ import 'direct_hundred_given.dart';
 import 'basic_groups_given.dart';
 import 'story_difference_given.dart';
 import 'story_reverse_given.dart';
+import 'story_irrelevant_given.dart';
 import 'german_number_words.dart';
 import 'learning_methods.dart';
 import 'math_fact.dart';
@@ -3450,6 +3451,13 @@ class GuidedMethodFactory {
   }
 
   static GuidedMethodGuide _wordProblem(String key) {
+    final relevant=StoryIrrelevantGiven.fromTaskKey(key);
+    if(relevant!=null)return GuidedMethodGuide(methodKey:'wordProblem:meaning',methodLabel:'Wichtige Angaben finden',nudge:'Lies zuerst die Frage nach Personen. Prüfe jede Angabe nach ihrer Bedeutung.',steps:[
+      const GuidedMethodStep(title:'Frage erkennen',instruction:'Was wird gezählt: mitfahrende Personen oder eingepackte Dinge?'),
+      GuidedMethodStep(title:'Angaben auswählen',instruction:'Entscheide selbst, welche Angaben zur Frage gehören.',question:'Welche Rechnung zählt alle Personen?',choices:relevant.roleChoices,correctChoice:0,evidenceKey:'storyInfo',evidenceCompetency:MicroCompetencyId.wordProblemRelevantInformation),
+      const GuidedMethodStep(title:'Eigene Probe',instruction:'Prüfe, ob jede Zahl in deiner Rechnung wirklich Personen beschreibt.'),
+    ]);
+
     final reverse=StoryReverseGiven.fromTaskKey(key);
     if(reverse!=null)return GuidedMethodGuide(methodKey:'wordProblem:meaning',methodLabel:'Rückwärts denken',nudge:'Gesucht ist die Menge vor dem Verschenken, nicht die Menge danach.',steps:[
       const GuidedMethodStep(title:'Veränderung erkennen',instruction:'Was ist in der Geschichte passiert? Was ist danach noch da?'),

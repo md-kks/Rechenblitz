@@ -1,3 +1,4 @@
+import '../models/story_irrelevant_given.dart';
 import '../models/length_conversion_given.dart';
 import '../models/strategy_anchor_given.dart';
 import '../models/body_property_given.dart';
@@ -312,7 +313,7 @@ class _AssessmentScreenState extends State<AssessmentScreen> {
                   child: FilledButton.tonal(
                     key: ValueKey('assessment-choice-$choiceIndex'),
                     onPressed: locked ? null : () => _answer(choiceIndex),
-                    child: WorkbookGeometryChoiceContent(taskKey:current.taskKey,label:current.choices![choiceIndex]),
+                    child: WorkbookGeometryChoiceContent(taskKey:current.taskKey,label:StoryIrrelevantGiven.choiceLabel(current.taskKey,current.choices!,choiceIndex)),
                   ),
                 ),
               ),

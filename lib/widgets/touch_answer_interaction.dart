@@ -1,3 +1,5 @@
+import '../models/story_irrelevant_given.dart';
+import 'workbook_story_facts.dart';
 import '../models/story_reverse_given.dart';
 import 'workbook_story_reverse.dart';
 import '../models/story_difference_given.dart';
@@ -73,6 +75,7 @@ class TouchAnswerInteraction extends StatefulWidget {
     this.onVolumeAnswer,
     this.onDoubleHalfAnswer,
     this.onFactFamilyAnswer,
+    this.onStoryFactsAnswer,
     this.onEstimationAnswer,
     this.onLengthConversionAnswer,
     this.onClockAnswer,
@@ -93,6 +96,7 @@ class TouchAnswerInteraction extends StatefulWidget {
   final void Function(int answer,int builtLayers,int enteredNumber)? onVolumeAnswer;
   final void Function(int answer,List<int> groups)? onDoubleHalfAnswer;
   final void Function(int answer,bool operationCorrect,int enteredNumber)? onFactFamilyAnswer;
+  final void Function(int answer,Set<int> selected)? onStoryFactsAnswer;
   final void Function(int answer,int? roundedA,int? roundedB,int selectedChoice)? onEstimationAnswer;
   final void Function(int answer,String? observedRelation,int observedNumber)? onLengthConversionAnswer;
   final void Function(int answer, int hour, int minute)? onClockAnswer;
@@ -537,10 +541,13 @@ class _TouchAnswerInteractionState extends State<TouchAnswerInteraction> {
   Widget _buildStoryRelevantFacts(BuildContext context) {
     final expectedSet = widget.plan.correctSelectionIndexes.toSet();
     final expected = widget.plan.expectedAnswer ?? 0;
+    final relevant=StoryIrrelevantGiven.fromTaskKey(widget.plan.taskKey);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Wrap(
+        if(relevant!=null)WorkbookStoryFacts(key:const ValueKey('touch-story-facts'),given:relevant,selected:selectedStoryFacts,
+          onToggle:widget.locked?null:(index)=>setState((){if(!selectedStoryFacts.add(index))selectedStoryFacts.remove(index);}))
+        else Wrap(
           key: const ValueKey('touch-story-facts'),
           alignment: WrapAlignment.center,
           spacing: 8,
@@ -573,11 +580,12 @@ class _TouchAnswerInteractionState extends State<TouchAnswerInteraction> {
           key: const ValueKey('touch-story-facts-submit'),
           onPressed: widget.locked
               ? null
-              : () => widget.onAnswer(
-                    setEquals(selectedStoryFacts, expectedSet)
-                        ? expected
-                        : _wrongAnswer(expected, expected),
-                  ),
+              : () {
+                  final answer=setEquals(selectedStoryFacts,expectedSet)?expected:_wrongAnswer(expected,expected);
+                  final callback=widget.onStoryFactsAnswer;
+                  if(relevant!=null&&callback!=null)callback(answer,Set<int>.of(selectedStoryFacts));
+                  else widget.onAnswer(answer);
+                },
           icon: const Icon(Icons.check_rounded),
           label: const Text('Angaben prüfen'),
         ),

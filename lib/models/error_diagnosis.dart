@@ -7,6 +7,7 @@ import 'direct_hundred_given.dart';
 import 'basic_groups_given.dart';
 import 'story_difference_given.dart';
 import 'story_reverse_given.dart';
+import 'story_irrelevant_given.dart';
 import 'estimation_given.dart';
 import 'rounding_given.dart';
 import 'fact_family_given.dart';
@@ -417,6 +418,7 @@ class ErrorClassifier {
     List<int>? observedDoubleHalfGroups,
     bool? observedFamilyOperationCorrect,
     int? observedFamilyNumber,
+    Set<int>? observedStoryFacts,
     int? observedEstimationA,
     int? observedEstimationB,
     int? observedEstimationChoice,
@@ -429,6 +431,8 @@ class ErrorClassifier {
   }) {
     if (actual == expected) return null;
     final parts = taskKey.split(':');
+    final relevant=StoryIrrelevantGiven.fromTaskKey(taskKey);
+    if(relevant!=null&&mode==TrainingMode.wordProblems)return relevant.answerHint(actual,selected:observedStoryFacts);
     final reverse=StoryReverseGiven.fromTaskKey(taskKey);
     if(reverse!=null&&mode==TrainingMode.wordProblems)return reverse.answerHint(observedFamilyNumber??actual,operationCorrect:observedFamilyOperationCorrect);
     final comparison=StoryDifferenceGiven.fromTaskKey(taskKey);
