@@ -3992,10 +3992,12 @@ void main() {
     await tester.pump();
 
     expect(find.byKey(const ValueKey('touch-story-operations')), findsOneWidget);
-    await tester.tap(find.byKey(const ValueKey('touch-story-operation-0')));
-    await tester.pump();
-    await tester.tap(find.byKey(const ValueKey('touch-story-operation-submit')));
-    await tester.pump();
+    final choice=find.byKey(const ValueKey('touch-story-operation-0'));
+    await tester.ensureVisible(choice);await tester.pumpAndSettle();
+    expect(choice.hitTestable(),findsOneWidget);await tester.tap(choice);await tester.pumpAndSettle();
+    final submit=find.byKey(const ValueKey('touch-story-operation-submit'));
+    await tester.ensureVisible(submit);await tester.pumpAndSettle();
+    expect(submit.hitTestable(),findsOneWidget);await tester.tap(submit);await tester.pump();
 
     final steps = controller.microObservations
         .where((entry) => entry.source == MicroEvidenceSource.independentStep)
