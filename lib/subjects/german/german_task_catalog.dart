@@ -2,6 +2,7 @@ import '../../core/grade_level.dart';
 import 'german_competency.dart';
 import 'german_competency_catalog.dart';
 import 'german_extra_task_catalog.dart';
+import 'german_final_consonant_practice_catalog.dart';
 import 'german_grade_four_diversity_task_catalog.dart';
 import 'german_grade_four_listening_diversity_task_catalog.dart';
 import 'german_grade_four_extension_task_catalog.dart';
@@ -80,6 +81,7 @@ class GermanTaskCatalog {
     ...GermanRevisionPracticeTaskCatalog.tasks,
     ...GermanRevisionSequenceTaskCatalog.tasks,
     ...GermanListeningMainIdeaPracticeCatalog.tasks,
+    ...GermanFinalConsonantPracticeCatalog.tasks,
   ];
 
   static final Map<String, GermanTask> _tasksById =

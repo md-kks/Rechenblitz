@@ -1,4 +1,5 @@
 import 'german_competency.dart';
+import 'german_final_consonant_evidence.dart';
 import 'german_compound_error.dart';
 import 'german_basic_word_workbook.dart';
 import 'german_alphabetical_workbook.dart';
@@ -866,6 +867,9 @@ class GermanSupportCatalog {
     if (inlineHint != null) return inlineHint;
     final familyHint = _wordFamilyHint(task, mistakeKind, second: false);
     if (familyHint != null) return familyHint;
+    if (GermanFinalConsonantEvidence.isIndependent(task)) {
+      return 'Bilde die Mehrzahl im Kopf. Sprich dieses Prüfwort langsam.';
+    }
     if (task.spellingBlankBase != null) {
       return 'Sprich das Prüfwort langsam. In der Mehrzahl kannst du den '
           'gesuchten Laut besser hören.';
@@ -1018,6 +1022,9 @@ class GermanSupportCatalog {
     if (inlineHint != null) return inlineHint;
     final familyHint = _wordFamilyHint(task, mistakeKind, second: true);
     if (familyHint != null) return familyHint;
+    if (GermanFinalConsonantEvidence.isIndependent(task)) {
+      return 'Sprich Einzahl und Mehrzahl nacheinander. Welchen Laut hörst du in der Mehrzahl direkt vor -e oder -er? Ergänze den passenden Buchstaben.';
+    }
     if (task.spellingBlankBase != null) {
       return 'Achte im Prüfwort auf den Laut direkt vor der Endung -e '
           'oder -er. Wähle den passenden Buchstaben für die Lücke.';
