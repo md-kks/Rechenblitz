@@ -8,6 +8,7 @@ import '../../../models/active_response_timer.dart';
 import '../german_answer_feedback.dart';
 import '../german_choice_presentation.dart';
 import '../german_competency.dart';
+import '../german_plural_umlaut_evidence.dart';
 import '../german_coded_sequence_presentation.dart';
 import '../german_compound_error.dart';
 import '../german_basic_word_workbook.dart';
@@ -2658,7 +2659,7 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
       // that constrained region; the editable field still has a spoken label.
       ExcludeSemantics(
         child: Text(
-          'Deine Antwort',
+          GermanPluralUmlautEvidence.isIndependent(_task) ? 'Deine Mehrzahl' : 'Deine Antwort',
           key: const ValueKey('german-workbook-writing-label'),
           style: Theme.of(context).textTheme.titleMedium,
           softWrap: true,
@@ -2667,13 +2668,16 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
       ),
       const SizedBox(height: 4),
       Semantics(
-        label: 'Deine Antwort',
+        label: GermanPluralUmlautEvidence.isIndependent(_task) ? 'Deine Mehrzahl' : 'Deine Antwort',
         child: TextField(
           controller: _answerController,
           // The child's complete writing stays visible and expands the page.
-          minLines: 2,
+          minLines: GermanPluralUmlautEvidence.isIndependent(_task) ? 1 : 2,
           maxLines: null,
-          textCapitalization: TextCapitalization.sentences,
+          autocorrect: !GermanPluralUmlautEvidence.isIndependent(_task),
+          enableSuggestions: !GermanPluralUmlautEvidence.isIndependent(_task),
+          textCapitalization: GermanPluralUmlautEvidence.isIndependent(_task)
+              ? TextCapitalization.none : TextCapitalization.sentences,
           key: const ValueKey('german-workbook-writing-line'),
           style: Theme.of(context).textTheme.titleLarge?.copyWith(height: 1.5),
           decoration: InputDecoration(

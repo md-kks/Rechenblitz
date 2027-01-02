@@ -1,4 +1,5 @@
 import 'german_competency.dart';
+import 'german_plural_umlaut_evidence.dart';
 import 'german_final_consonant_evidence.dart';
 import 'german_competency_catalog.dart';
 import 'german_mistake_focus.dart';
@@ -84,6 +85,26 @@ class GermanLearningInsightAnalyzer {
                   : pattern.listeningMainIdea ? GermanListeningMainIdeaEvidence.isFullMarking(task)
                   : GermanListeningDetailEvidence.isFullMarking(task)) &&
                 GermanMistakeFocus.isFreshFor(pattern,task));
+        if (pattern.pluralUmlaut) {
+          final hasFresh=GermanTaskCatalog.forCompetency(entry.competencyId).any((task)=>
+              GermanPluralUmlautEvidence.isIndependent(task) && GermanMistakeFocus.isFreshFor(pattern,task));
+          insights.add(GermanLearningInsight(
+            competencyId:entry.competencyId,
+            state:pattern.needsGuidedPractice ? GermanLearningInsightState.needsPractice : GermanLearningInsightState.transferCheck,
+            title:pattern.needsGuidedPractice ? 'Braucht noch Übung · ${pattern.label}' : 'Anwendung wird geprüft · ${pattern.label}',
+            explanation:pattern.needsGuidedPractice
+                ? 'Bei unterschiedlichen Nomen fehlte der Umlaut in einer sonst passenden Mehrzahl. Wortblitz übt solche Wortformen gezielt.'
+                : 'Eine passende Übung gelang beim ersten Versuch. Nun prüft Wortblitz die selbst geschriebene Mehrzahl ohne vorgegebene Bausteine.',
+            nextStep:!hasFresh
+                ? 'Vorhandene Wörter weiter üben. Für neue Bestätigungsbelege fehlen noch nicht im Verlauf bearbeitete Wortfamilien.'
+                : pattern.needsGuidedPractice
+                  ? 'Als Nächstes: eine Mehrzahl mit passenden Wortbausteinen bilden.'
+                  : 'Als Nächstes: die Mehrzahl eines neuen Nomens ohne Bausteine selbst schreiben.',
+            adultSupport:'Unterstützung: ${pattern.tip} Nicht jedes Nomen ändert seinen Selbstlaut in der Mehrzahl.',
+            trend:trend,trendText:trendText,
+          ));
+          continue;
+        }
         if (pattern.finalConsonant) {
           final hasFresh=GermanTaskCatalog.forCompetency(entry.competencyId).any((task)=>
               GermanFinalConsonantEvidence.isIndependent(task) && GermanMistakeFocus.isFreshFor(pattern,task));
