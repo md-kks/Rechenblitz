@@ -47,10 +47,10 @@ void main(){
    }
    expect(StoryCalculationGiven.fromTaskKey('story:calc:divide:25:6'),isNull);
    final given=StoryCalculationGiven.fromTaskKey(first.key)!;
-   expect(given.answerHint(25),contains('andere Rechenart'));expect(given.answerHint(18),contains('gegebene Zahl'));
+   expect(given.answerHint(25),contains('anderen Rechenart'));expect(given.answerHint(18),contains('gegebene Zahl'));
  });
  for(final task in [first,next]){
-   testWidgets('320/200 known multi-stage figures and exact open equations ${task.key}',(tester)async{
+   testWidgets('320/200 known source roles and exact open equation ${task.key}',(tester)async{
      tester.view.physicalSize=const Size(320,640);tester.view.devicePixelRatio=1;
      tester.platformDispatcher.textScaleFactorTestValue=2;
      addTearDown(tester.view.resetPhysicalSize);addTearDown(tester.view.resetDevicePixelRatio);
