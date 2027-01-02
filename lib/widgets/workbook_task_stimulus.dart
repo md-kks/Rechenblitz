@@ -1,7 +1,9 @@
 import '../models/story_interpret_given.dart';
 import 'workbook_story_interpret.dart';
 import '../models/story_equation_given.dart';
+import '../models/story_operation_given.dart';
 import 'workbook_story_equation.dart';
+import 'workbook_story_operation.dart';
 import '../models/story_multi_given.dart';
 import 'workbook_story_multi.dart';
 import '../models/length_conversion_given.dart';
@@ -115,6 +117,8 @@ class WorkbookTaskStimulus {
     if(multi!=null)return WorkbookStoryMulti(key:const ValueKey('workbook-given-story-multi'),given:multi);
     final equation=StoryEquationGiven.fromTaskKey(taskKey);
     if(equation!=null&&activeTouch!=TouchInteractionKind.storyEquationBuilder)return WorkbookStoryEquation(key:const ValueKey('workbook-given-story-equation'),given:equation);
+    final operation=StoryOperationGiven.fromTaskKey(taskKey);
+    if(operation!=null&&activeTouch!=TouchInteractionKind.storyOperationRelation)return WorkbookStoryOperation(key:const ValueKey('workbook-given-story-operation'),given:operation);
     final interpretation=StoryInterpretGiven.fromTaskKey(taskKey);
     if(interpretation!=null&&activeTouch!=TouchInteractionKind.storyInterpretationBuilder)return WorkbookStoryInterpret(key:const ValueKey('workbook-given-story-interpret'),given:interpretation);
     if (retainedFieldsOnly) return null;

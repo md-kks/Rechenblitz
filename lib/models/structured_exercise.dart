@@ -1346,7 +1346,7 @@ class StructuredExerciseGenerator {
       return _choiceStory(
         prompt:
             'In einer Kiste liegen $a Bausteine. $b Bausteine kommen dazu. Welche Rechenart passt?',
-        hint: 'Die Menge wird größer.',
+        hint: 'Prüfe, was mit den Bausteinen geschieht und was gesucht ist.',
         key: 'story:operation:+:$a:$b',
         correct: 'Plus (+)',
         choices: operationChoices,
@@ -1360,7 +1360,7 @@ class StructuredExerciseGenerator {
       return _choiceStory(
         prompt:
             'In einem Korb liegen $a Äpfel. $b werden herausgenommen. Welche Rechenart passt?',
-        hint: 'Die Menge wird kleiner.',
+        hint: 'Prüfe, was mit den Äpfeln geschieht und was gesucht ist.',
         key: 'story:operation:-:$a:$b',
         correct: 'Minus (−)',
         choices: operationChoices,
@@ -1374,7 +1374,7 @@ class StructuredExerciseGenerator {
       return _choiceStory(
         prompt:
             '$groups Tüten enthalten jeweils $each Murmeln. Welche Rechenart passt, um die Gesamtzahl zu bestimmen?',
-        hint: 'Gleich große Gruppen passen zu Mal.',
+        hint: 'Prüfe die Anzahl der Tüten, die Anzahl je Tüte und die gesuchte Menge.',
         key: 'story:operation:x:$groups:$each',
         correct: 'Mal (×)',
         choices: operationChoices,
@@ -1386,7 +1386,7 @@ class StructuredExerciseGenerator {
     return _choiceStory(
       prompt:
           '$total Karten werden gleichmäßig auf $groups Kinder verteilt. Welche Rechenart passt, um den Anteil pro Kind zu bestimmen?',
-      hint: 'Gleichmäßig verteilen passt zu Geteilt.',
+      hint: 'Prüfe die Gesamtmenge, die Anzahl der Kinder und die gesuchte Menge.',
       key: 'story:operation:divide:$total:$groups',
       correct: 'Geteilt (÷)',
       choices: operationChoices,

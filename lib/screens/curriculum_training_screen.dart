@@ -1,7 +1,9 @@
 import '../models/story_interpret_given.dart';
 import '../widgets/workbook_story_interpret.dart';
 import '../models/story_equation_given.dart';
+import '../models/story_operation_given.dart';
 import '../widgets/workbook_story_equation.dart';
+import '../widgets/workbook_story_operation.dart';
 import '../widgets/workbook_story_multi.dart';
 import '../models/story_multi_given.dart';
 import '../widgets/workbook_story_facts.dart';
@@ -1111,6 +1113,10 @@ class _CurriculumTrainingScreenState extends State<CurriculumTrainingScreen>
                   if (!(_checkpointsComplete&&useTouchInput&&_touchInteraction?.kind==TouchInteractionKind.estimationRounding)) ...[
                     SizedBox(height:visualGap),WorkbookEstimationSheet(given:estimation,proposal:PlausibilityGiven.fromTaskKey(current.key)?.candidate),
                   ],
+                  if(StoryOperationGiven.fromTaskKey(current.key) case final operation?)
+                    if(!(_checkpointsComplete&&useTouchInput&&_touchInteraction?.kind==TouchInteractionKind.storyOperationRelation)) ...[
+                      SizedBox(height:visualGap),WorkbookStoryOperation(key:const ValueKey('workbook-given-story-operation'),given:operation),
+                    ],
                   if(StoryInterpretGiven.fromTaskKey(current.key) case final interpretation?)
                     if(!(_checkpointsComplete&&useTouchInput&&_touchInteraction?.kind==TouchInteractionKind.storyInterpretationBuilder)) ...[
                       SizedBox(height:visualGap),WorkbookStoryInterpret(key:const ValueKey('workbook-given-story-interpret'),given:interpretation),
@@ -1231,7 +1237,7 @@ class _CurriculumTrainingScreenState extends State<CurriculumTrainingScreen>
                   bagGivensVisible:ProbabilityBagGiven.fromTaskKey(current.key)!=null,
                   experimentGivensVisible:ExperimentComparisonGiven.fromTaskKey(current.key)!=null,
                   estimationGivensVisible:EstimationGiven.forRoundingTask(current.key)!=null,
-                  tenBridgeGivenVisible:StoryInterpretGiven.fromTaskKey(current.key)!=null||StoryEquationGiven.fromTaskKey(current.key)!=null||StoryMultiGiven.fromTaskKey(current.key)!=null||StoryIrrelevantGiven.fromTaskKey(current.key)!=null||StoryReverseGiven.fromTaskKey(current.key)!=null||StoryDifferenceGiven.fromTaskKey(current.key)!=null||(TenBridgeGiven.supportsMode(_generationMode)&&(TenBridgeGiven.fromTaskKey(current.key)!=null||DirectHundredGiven.fromTaskKey(current.key)!=null))||(BasicGroupsGiven.supportsMode(_generationMode)&&BasicGroupsGiven.fromTaskKey(current.key)!=null&&_touchInteraction?.kind!=TouchInteractionKind.equalGroupsBuilder),
+                  tenBridgeGivenVisible:StoryOperationGiven.fromTaskKey(current.key)!=null||StoryInterpretGiven.fromTaskKey(current.key)!=null||StoryEquationGiven.fromTaskKey(current.key)!=null||StoryMultiGiven.fromTaskKey(current.key)!=null||StoryIrrelevantGiven.fromTaskKey(current.key)!=null||StoryReverseGiven.fromTaskKey(current.key)!=null||StoryDifferenceGiven.fromTaskKey(current.key)!=null||(TenBridgeGiven.supportsMode(_generationMode)&&(TenBridgeGiven.fromTaskKey(current.key)!=null||DirectHundredGiven.fromTaskKey(current.key)!=null))||(BasicGroupsGiven.supportsMode(_generationMode)&&BasicGroupsGiven.fromTaskKey(current.key)!=null&&_touchInteraction?.kind!=TouchInteractionKind.equalGroupsBuilder),
                 onStepAttempt: (step, correct) {
                   return widget.controller.recordGuidedStepAttempt(
                     mode: _generationMode,
@@ -1292,6 +1298,7 @@ class _CurriculumTrainingScreenState extends State<CurriculumTrainingScreen>
                   onVolumeAnswer:(answer,layers,number)=>_answer(answer,volumeLayers:layers,volumeNumber:number),
                   onLengthConversionAnswer:(answer,relation,number)=>_answer(answer,lengthRelation:relation,lengthNumber:number),
                   onStoryInterpretationAnswer:(answer,meaning,unit)=>_answer(answer,storyMeaning:meaning,storyUnit:unit),
+                  onStoryOperationAnswer:(answer,operation)=>_answer(answer,storyOperation:operation),
                   onStoryEquationAnswer:(answer,left,right,operation)=>_answer(answer,storyLeft:left,storyRight:right,storyOperation:operation),
                   onStoryFactsAnswer:(answer,selected)=>_answer(answer,storyFacts:selected),
                   onFactFamilyAnswer:StoryReverseGiven.fromTaskKey(current.key)!=null?(answer,operationCorrect,number)=>_answer(answer,familyOperationCorrect:operationCorrect,familyNumber:number):null,
@@ -1361,6 +1368,7 @@ class _CurriculumTrainingScreenState extends State<CurriculumTrainingScreen>
                   onVolumeAnswer:(answer,layers,number)=>_answer(answer,volumeLayers:layers,volumeNumber:number),
                   onLengthConversionAnswer:(answer,relation,number)=>_answer(answer,lengthRelation:relation,lengthNumber:number),
                   onStoryInterpretationAnswer:(answer,meaning,unit)=>_answer(answer,storyMeaning:meaning,storyUnit:unit),
+                  onStoryOperationAnswer:(answer,operation)=>_answer(answer,storyOperation:operation),
                   onStoryEquationAnswer:(answer,left,right,operation)=>_answer(answer,storyLeft:left,storyRight:right,storyOperation:operation),
                   onStoryFactsAnswer:(answer,selected)=>_answer(answer,storyFacts:selected),
                   onFactFamilyAnswer:StoryReverseGiven.fromTaskKey(current.key)!=null?(answer,operationCorrect,number)=>_answer(answer,familyOperationCorrect:operationCorrect,familyNumber:number):null,

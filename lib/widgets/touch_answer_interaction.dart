@@ -1,7 +1,9 @@
 import '../models/story_interpret_given.dart';
 import 'workbook_story_interpret.dart';
 import '../models/story_equation_given.dart';
+import '../models/story_operation_given.dart';
 import 'workbook_story_equation.dart';
+import 'workbook_story_operation.dart';
 import '../models/story_irrelevant_given.dart';
 import 'workbook_story_facts.dart';
 import '../models/story_reverse_given.dart';
@@ -81,6 +83,7 @@ class TouchAnswerInteraction extends StatefulWidget {
     this.onFactFamilyAnswer,
     this.onStoryFactsAnswer,
     this.onStoryEquationAnswer,
+    this.onStoryOperationAnswer,
     this.onStoryInterpretationAnswer,
     this.onEstimationAnswer,
     this.onLengthConversionAnswer,
@@ -104,6 +107,7 @@ class TouchAnswerInteraction extends StatefulWidget {
   final void Function(int answer,bool operationCorrect,int enteredNumber)? onFactFamilyAnswer;
   final void Function(int answer,Set<int> selected)? onStoryFactsAnswer;
   final void Function(int answer,int left,int right,String operation)? onStoryEquationAnswer;
+  final void Function(int answer,String operation)? onStoryOperationAnswer;
   final void Function(int answer,String meaning,String unit)? onStoryInterpretationAnswer;
   final void Function(int answer,int? roundedA,int? roundedB,int selectedChoice)? onEstimationAnswer;
   final void Function(int answer,String? observedRelation,int observedNumber)? onLengthConversionAnswer;
@@ -646,28 +650,25 @@ class _TouchAnswerInteractionState extends State<TouchAnswerInteraction> {
     final correctIndex = widget.plan.correctSelectionIndexes.isEmpty
         ? -1
         : widget.plan.correctSelectionIndexes.first;
+    final given=StoryOperationGiven.fromTaskKey(widget.plan.taskKey);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Wrap(
+        if(given!=null)WorkbookStoryOperation(key:const ValueKey('touch-story-operation-givens'),given:given),
+        const SizedBox(height:8),
+        Column(
           key: const ValueKey('touch-story-operations'),
-          alignment: WrapAlignment.center,
-          spacing: 10,
-          runSpacing: 10,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: List<Widget>.generate(widget.plan.dataLabels.length, (index) {
             final operation = widget.plan.dataLabels[index];
             final selected = selectedStoryOperation == index;
-            return ChoiceChip(
-              key: ValueKey('touch-story-operation-$index'),
-              selected: selected,
-              avatar: Icon(_storyOperationIcon(operation)),
-              label: Text(
-                '${_storyOperationSymbol(operation)}  ${_storyOperationMeaning(operation)}',
-              ),
-              onSelected: widget.locked
-                  ? null
-                  : (_) => setState(() => selectedStoryOperation = index),
-            );
+            return Padding(padding:const EdgeInsets.only(bottom:4),child:Semantics(selected:selected,
+              child:OutlinedButton(
+                key:ValueKey('touch-story-operation-$index'),
+                style:OutlinedButton.styleFrom(minimumSize:const Size(48,48),backgroundColor:selected?Theme.of(context).colorScheme.secondaryContainer:null),
+                onPressed:widget.locked?null:()=>setState(()=>selectedStoryOperation=index),
+                child:Text('${_storyOperationSymbol(operation)}  ${_storyOperationMeaning(operation)}',textAlign:TextAlign.center),
+              )));
           }),
         ),
         const SizedBox(height: 10),
@@ -683,11 +684,12 @@ class _TouchAnswerInteractionState extends State<TouchAnswerInteraction> {
           key: const ValueKey('touch-story-operation-submit'),
           onPressed: widget.locked || selectedStoryOperation == null
               ? null
-              : () => widget.onAnswer(
-                    selectedStoryOperation == correctIndex
-                        ? expected
-                        : _wrongAnswer(expected, expected),
-                  ),
+              : () {
+                  final answer=selectedStoryOperation==correctIndex?expected:_wrongAnswer(expected,expected);
+                  final callback=widget.onStoryOperationAnswer;
+                  if(callback!=null)callback(answer,widget.plan.dataLabels[selectedStoryOperation!]);
+                  else widget.onAnswer(answer);
+                },
           icon: const Icon(Icons.check_rounded),
           label: const Text('Rechenart prüfen'),
         ),
@@ -1074,14 +1076,6 @@ class _TouchAnswerInteractionState extends State<TouchAnswerInteraction> {
         'x' => 'gleiche Gruppen',
         'divide' => 'gleich verteilen',
         _ => 'Beziehung',
-      };
-
-  IconData _storyOperationIcon(String operation) => switch (operation) {
-        '+' => Icons.add_circle_outline_rounded,
-        '-' => Icons.remove_circle_outline_rounded,
-        'x' => Icons.grid_view_rounded,
-        'divide' => Icons.call_split_rounded,
-        _ => Icons.help_outline_rounded,
       };
 
   Widget _buildInverseFamilyMachine(BuildContext context) {

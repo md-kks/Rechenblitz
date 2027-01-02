@@ -1,7 +1,9 @@
 import '../models/story_interpret_given.dart';
 import 'workbook_story_interpret.dart';
 import '../models/story_equation_given.dart';
+import '../models/story_operation_given.dart';
 import 'workbook_story_equation.dart';
+import 'workbook_story_operation.dart';
 import '../models/story_multi_given.dart';
 import 'workbook_story_multi.dart';
 import '../models/length_conversion_given.dart';
@@ -114,7 +116,8 @@ class LearningVisualAid extends StatelessWidget {
         methodKey: methodKey,
       );
     }
-    if (StoryInterpretGiven.fromTaskKey(taskKey)!=null ||
+    if (StoryOperationGiven.fromTaskKey(taskKey)!=null ||
+        StoryInterpretGiven.fromTaskKey(taskKey)!=null ||
         StoryEquationGiven.fromTaskKey(taskKey)!=null ||
         StoryMultiGiven.fromTaskKey(taskKey)!=null ||
         StoryIrrelevantGiven.fromTaskKey(taskKey)!=null ||
@@ -300,7 +303,13 @@ class LearningVisualAid extends StatelessWidget {
     final multi=StoryMultiGiven.fromTaskKey(taskKey);
     final equation=StoryEquationGiven.fromTaskKey(taskKey);
     final interpretation=StoryInterpretGiven.fromTaskKey(taskKey);
-    final extendedChild = interpretation!=null
+    final operation=StoryOperationGiven.fromTaskKey(taskKey);
+    final extendedChild = operation!=null
+        ? Column(key:const ValueKey('help-story-operation-open'),crossAxisAlignment:CrossAxisAlignment.stretch,children:[
+            const _AidLabel(title:'Rechenart finden',text:'Lies die Frage und prüfe, wie die gegebenen Mengen zusammenhängen.'),
+            const SizedBox(height:8),WorkbookStoryOperation(given:operation,showGivens:!tenBridgeGivenVisible,showHelp:true),
+          ])
+        : interpretation!=null
         ? Column(key:const ValueKey('help-story-interpret-open'),crossAxisAlignment:CrossAxisAlignment.stretch,children:[
             const _AidLabel(title:'Ergebnis verstehen',text:'Die Rechnung ist bereits gelöst. Prüfe, was die Zahl bedeutet und welche Dinge sie zählt.'),
             const SizedBox(height:8),WorkbookStoryInterpret(given:interpretation,showGivens:!tenBridgeGivenVisible,showHelp:true),
