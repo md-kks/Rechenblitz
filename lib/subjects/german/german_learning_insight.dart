@@ -7,6 +7,7 @@ import 'german_task_catalog.dart';
 import 'german_revision_evidence_goal.dart';
 import 'german_listening_detail_evidence.dart';
 import 'german_listening_main_idea_evidence.dart';
+import 'german_listening_chronology_evidence.dart';
 
 enum GermanLearningTrend {
   improving,
@@ -78,7 +79,8 @@ class GermanLearningInsightAnalyzer {
                 GermanMistakeFocus.isFreshFor(pattern,task));
         final noFreshListeningMarking=pattern.scopedListening &&
             !GermanTaskCatalog.forCompetency(entry.competencyId).any((task)=>
-                (pattern.listeningMainIdea ? GermanListeningMainIdeaEvidence.isFullMarking(task)
+                (pattern.listeningChronology ? GermanListeningChronologyEvidence.isCompleteOrder(task)
+                  : pattern.listeningMainIdea ? GermanListeningMainIdeaEvidence.isFullMarking(task)
                   : GermanListeningDetailEvidence.isFullMarking(task)) &&
                 GermanMistakeFocus.isFreshFor(pattern,task));
         if (pattern.needsGuidedPractice) {
@@ -97,7 +99,9 @@ class GermanLearningInsightAnalyzer {
                               ? 'Bei unterschiedlichen Hörfragen gab es Fehlversuche. Wortblitz übt gezielt das Zuordnen der gehörten Angaben zur Frage.'
                               : pattern.listeningMainIdea
                                   ? 'Bei unterschiedlichen Hörtexten gab es Fehlversuche zu Hauptaussagen. Wortblitz übt gezielt den Unterschied zwischen Hauptgedanke und Einzelheit.'
-                                  : 'Bei mehreren unterschiedlichen Aufgaben zeigte sich dieselbe Stolperstelle. Wortblitz übt diesen Lernschritt deshalb gezielt und mit frischen Aufgaben.',
+                                  : pattern.listeningChronology
+                                      ? 'Bei unterschiedlichen Hörgeschichten gab es Fehlversuche zur Ereignisfolge. Wortblitz übt gezielt das Ordnen vorgegebener Zusammenfassungen.'
+                                      : 'Bei mehreren unterschiedlichen Aufgaben zeigte sich dieselbe Stolperstelle. Wortblitz übt diesen Lernschritt deshalb gezielt und mit frischen Aufgaben.',
               nextStep: pattern.precisionRevision
                   ? 'Als Nächstes: eine passende Wahl- oder Schreibübung zur genaueren Formulierung.'
                   : pattern.repetitionRevision
@@ -114,7 +118,11 @@ class GermanLearningInsightAnalyzer {
                                   ? (noFreshListeningMarking
                                       ? 'Als Nächstes: vorhandene Hörtexte weiter üben; neue Bestätigungsbelege brauchen noch nicht im Verlauf bearbeitete Texte.'
                                       : 'Als Nächstes: die wichtigste Aussage einer kurzen Hörnachricht auswählen. Wiederholtes Anhören bleibt erlaubt.')
-                                  : 'Als Nächstes: eine passende, stärker geführte Übung und danach eine neue selbstständige Aufgabe.',
+                                  : pattern.listeningChronology
+                                      ? (noFreshListeningMarking
+                                          ? 'Als Nächstes: vorhandene Hörgeschichten weiter üben; neue Bestätigungsbelege brauchen noch nicht im Verlauf bearbeitete Quellen.'
+                                          : 'Als Nächstes: eine passende Ereignisfolge auswählen oder ordnen. Wiederholtes Anhören bleibt erlaubt.')
+                                      : 'Als Nächstes: eine passende, stärker geführte Übung und danach eine neue selbstständige Aufgabe.',
               trend: trend,
               trendText: trendText,
               adultSupport: 'Unterstützung: ${pattern.tip}',
@@ -136,7 +144,11 @@ class GermanLearningInsightAnalyzer {
                           ? (noFreshListeningMarking
                               ? 'Eine passende Hörfrage gelang beim ersten Antwortversuch. Weitere neue Bestätigungsbelege fehlen noch.'
                               : 'Eine passende Hörfrage gelang beim ersten Antwortversuch. Jetzt prüft Wortblitz die wichtigsten Gedanken in noch nicht im Verlauf bearbeiteten Hörtexten.')
-                          : 'Eine passende Übung gelang bereits selbstständig. Jetzt prüft Wortblitz, ob der Lernschritt auch in einer neuen Aufgabe sicher angewendet wird.',
+                          : pattern.listeningChronology
+                              ? (noFreshListeningMarking
+                                  ? 'Eine passende Aufgabe gelang beim ersten Antwortversuch. Weitere neue Bestätigungsbelege fehlen noch.'
+                                  : 'Eine passende Aufgabe gelang beim ersten Antwortversuch. Jetzt prüft Wortblitz die vollständige Reihenfolge vorgegebener Ereignisse in anderen Hörgeschichten.')
+                              : 'Eine passende Übung gelang bereits selbstständig. Jetzt prüft Wortblitz, ob der Lernschritt auch in einer neuen Aufgabe sicher angewendet wird.',
               nextStep: pattern.precisionRevision
                   ? 'Als Nächstes: einen neuen Text mit dem vorgegebenen genaueren Wort selbst überarbeiten.'
                   : pattern.repetitionRevision
@@ -153,7 +165,11 @@ class GermanLearningInsightAnalyzer {
                                   ? (noFreshListeningMarking
                                       ? 'Als Nächstes: vorhandene Hörtexte weiter üben. Für neue Bestätigungsbelege fehlen noch nicht im Verlauf bearbeitete Hörtexte. Wiederholtes Anhören bleibt erlaubt.'
                                       : 'Als Nächstes: zwei Hauptaussagen in einem bisher nicht im Verlauf bearbeiteten Hörtext selbst markieren. Wiederholtes Anhören bleibt erlaubt.')
-                                  : 'Als Nächstes: eine neue Aufgabe, in der das Gelernte ohne direkte Vorgabe angewendet wird.',
+                                  : pattern.listeningChronology
+                                      ? (noFreshListeningMarking
+                                          ? 'Als Nächstes: vorhandene Hörgeschichten weiter üben. Für neue Bestätigungsbelege fehlen noch nicht im Verlauf bearbeitete Quellen. Wiederholtes Anhören bleibt erlaubt.'
+                                          : 'Als Nächstes: drei vorgegebene Ereignisse einer bisher nicht im Verlauf bearbeiteten Hörgeschichte selbst ordnen. Wiederholtes Anhören bleibt erlaubt.')
+                                      : 'Als Nächstes: eine neue Aufgabe, in der das Gelernte ohne direkte Vorgabe angewendet wird.',
               trend: trend,
               trendText: trendText,
               adultSupport:

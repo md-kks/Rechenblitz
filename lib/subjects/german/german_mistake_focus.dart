@@ -10,6 +10,7 @@ import 'german_written_sequence_evidence.dart';
 import 'german_revision_evidence_goal.dart';
 import 'german_listening_detail_evidence.dart';
 import 'german_listening_main_idea_evidence.dart';
+import 'german_listening_chronology_evidence.dart';
 
 class GermanMistakeFocusPattern {
   const GermanMistakeFocusPattern({
@@ -44,13 +45,15 @@ class GermanMistakeFocusPattern {
   bool get sequenceRevision => revisionGoal==GermanRevisionEvidenceGoal.sequence;
   bool get listeningDetail => GermanMistakeFocus.isListeningDetailFocus(kind,competencyId);
   bool get listeningMainIdea => GermanMistakeFocus.isListeningMainIdeaFocus(kind,competencyId);
-  bool get scopedListening => listeningDetail || listeningMainIdea;
+  bool get listeningChronology => GermanMistakeFocus.isListeningChronologyFocus(kind,competencyId);
+  bool get scopedListening => listeningDetail || listeningMainIdea || listeningChronology;
   bool get requiresUnseenSourceConfirmation => sequenceRevision || scopedListening;
   String get label => precisionRevision ? 'genauere Wortwahl anwenden'
       : repetitionRevision ? 'Wiederholungen mit passenden Fürwörtern vermeiden'
       : sequenceRevision ? 'Zeitfolge im Text verständlich ausdrücken'
       : listeningDetail ? 'gehörte Informationen der Frage zuordnen'
-      : listeningMainIdea ? 'Hauptaussagen von gehörten Einzelheiten unterscheiden' : kind.label;
+      : listeningMainIdea ? 'Hauptaussagen von gehörten Einzelheiten unterscheiden'
+      : listeningChronology ? 'gehörte Ereignisse in ihre Reihenfolge bringen' : kind.label;
   String get tip => precisionRevision
       ? 'Ersetze nur die verlangte ungenaue Formulierung und erhalte die Aussage.'
       : repetitionRevision
@@ -61,7 +64,9 @@ class GermanMistakeFocusPattern {
                   ? 'Lass erst die Frage erfassen und den Hörtext bei Bedarf erneut abspielen. Prüfe jede Auswahl einzeln.'
                   : listeningMainIdea
                       ? 'Frage nach dem wichtigsten Gedanken. Eine wirklich gehörte Einzelheit muss nicht zur Hauptaussage gehören.'
-                      : kind.tip;
+                      : listeningChronology
+                          ? 'Lass die Geschichte bei Bedarf erneut abspielen. Frage nach dem Anfang und danach, welches Ereignis jeweils folgt.'
+                          : kind.tip;
 
   bool get needsGuidedPractice =>
       cleanEvidenceCount == 0 && guidedEvidenceCount == 0;
@@ -85,15 +90,20 @@ class GermanMistakeFocus {
       kind==GermanMistakeKind.listening && competency==GermanCompetencyId.listeningComprehension;
   static bool isListeningMainIdeaFocus(GermanMistakeKind kind,GermanCompetencyId competency) =>
       kind==GermanMistakeKind.listening && competency==GermanCompetencyId.listeningMainIdeas;
+  static bool isListeningChronologyFocus(GermanMistakeKind kind,GermanCompetencyId competency) =>
+      kind==GermanMistakeKind.textSequence && competency==GermanCompetencyId.oralRetelling;
   static bool isScopedListeningFocus(GermanMistakeKind kind,GermanCompetencyId competency) =>
-      isListeningDetailFocus(kind,competency) || isListeningMainIdeaFocus(kind,competency);
+      isListeningDetailFocus(kind,competency) || isListeningMainIdeaFocus(kind,competency) ||
+      isListeningChronologyFocus(kind,competency);
   static bool isStructuredApplicationFocus(GermanMistakeKind kind, GermanCompetencyId competency,
       {GermanRevisionEvidenceGoal? revisionGoal}) =>
       isProductiveConnectionFocus(kind,competency) || isWrittenSequenceFocus(kind,competency) || isScopedListeningFocus(kind,competency) ||
       (revisionGoal!=null && kind==GermanMistakeKind.textRevision && competency==GermanCompetencyId.textRevision);
 
   static bool _structuredApplies(GermanCompetencyId competency,GermanTask task,{GermanRevisionEvidenceGoal? revisionGoal}) =>
-      competency == GermanCompetencyId.listeningMainIdeas
+      competency == GermanCompetencyId.oralRetelling
+          ? GermanListeningChronologyEvidence.appliesTo(task)
+          : competency == GermanCompetencyId.listeningMainIdeas
           ? GermanListeningMainIdeaEvidence.appliesTo(task)
           : competency == GermanCompetencyId.listeningComprehension
           ? GermanListeningDetailEvidence.appliesTo(task)
@@ -103,7 +113,9 @@ class GermanMistakeFocus {
               ? GermanRevisionEvidence.appliesTo(revisionGoal,task)
               : GermanSentenceConnectionEvidence.appliesTo(task);
   static bool _structuredGuided(GermanCompetencyId competency,GermanTask task,{GermanRevisionEvidenceGoal? revisionGoal}) =>
-      competency == GermanCompetencyId.listeningMainIdeas
+      competency == GermanCompetencyId.oralRetelling
+          ? GermanListeningChronologyEvidence.isGuided(task)
+          : competency == GermanCompetencyId.listeningMainIdeas
           ? GermanListeningMainIdeaEvidence.isGuided(task)
           : competency == GermanCompetencyId.listeningComprehension
           ? GermanListeningDetailEvidence.isGuided(task)
@@ -113,7 +125,9 @@ class GermanMistakeFocus {
               ? GermanRevisionEvidence.isGuided(revisionGoal,task)
               : GermanSentenceConnectionEvidence.isGuided(task);
   static bool _structuredIndependent(GermanCompetencyId competency,GermanTask task,{GermanRevisionEvidenceGoal? revisionGoal}) =>
-      competency == GermanCompetencyId.listeningMainIdeas
+      competency == GermanCompetencyId.oralRetelling
+          ? GermanListeningChronologyEvidence.isCompleteOrder(task)
+          : competency == GermanCompetencyId.listeningMainIdeas
           ? GermanListeningMainIdeaEvidence.isFullMarking(task)
           : competency == GermanCompetencyId.listeningComprehension
           ? GermanListeningDetailEvidence.isFullMarking(task)
@@ -123,7 +137,9 @@ class GermanMistakeFocus {
               ? GermanRevisionEvidence.isProductive(revisionGoal,task)
               : GermanSentenceConnectionEvidence.isProductive(task);
   static String _structuredKey(GermanCompetencyId competency,GermanTask task,{GermanRevisionEvidenceGoal? revisionGoal}) =>
-      competency == GermanCompetencyId.listeningMainIdeas
+      competency == GermanCompetencyId.oralRetelling
+          ? GermanListeningChronologyEvidence.key(task)
+          : competency == GermanCompetencyId.listeningMainIdeas
           ? GermanListeningMainIdeaEvidence.key(task)
           : competency == GermanCompetencyId.listeningComprehension
           ? GermanListeningDetailEvidence.key(task)
@@ -175,6 +191,9 @@ class GermanMistakeFocus {
     for (final pattern in patterns) {
       if (!pattern.needsGuidedPractice) continue;
       if (!isFreshFor(pattern, task)) continue;
+      if (pattern.kind==GermanMistakeKind.listening &&
+          pattern.competencyId==GermanCompetencyId.oralRetelling &&
+          GermanListeningChronologyEvidence.appliesTo(task)) continue;
       if (pattern.kind==GermanMistakeKind.textRevision && pattern.competencyId==GermanCompetencyId.textRevision &&
           pattern.revisionGoal==null && GermanRevisionEvidence.goalFor(task)!=null) continue;
       if (isStructuredApplicationFocus(pattern.kind,pattern.competencyId,revisionGoal:pattern.revisionGoal)) {
@@ -192,6 +211,9 @@ class GermanMistakeFocus {
   int priorityFor(GermanTask task) {
     var best = 0;
     for (final pattern in patterns) {
+      if (pattern.kind==GermanMistakeKind.listening &&
+          pattern.competencyId==GermanCompetencyId.oralRetelling &&
+          GermanListeningChronologyEvidence.appliesTo(task)) continue;
       if (pattern.kind==GermanMistakeKind.textRevision && pattern.competencyId==GermanCompetencyId.textRevision &&
           pattern.revisionGoal==null && GermanRevisionEvidence.goalFor(task)!=null) continue;
       final structuredApplication=isStructuredApplicationFocus(pattern.kind,pattern.competencyId,revisionGoal:pattern.revisionGoal);
@@ -449,6 +471,15 @@ class GermanMistakeFocusAnalyzer {
         // focus analysis only, two actual detail tasks can share a listening
         // goal even if one response missed or added a marked detail.
         var kind=observedKind;
+        if(result.competencyId==GermanCompetencyId.oralRetelling &&
+            (observedKind==GermanMistakeKind.listening || observedKind==GermanMistakeKind.textSequence)){
+          if(observedTask==null || result.incorrectAttempts==0 || observedTask.competencyId!=result.competencyId)continue;
+          if(GermanListeningChronologyEvidence.observes(observedTask,observedKind)){
+            kind=GermanMistakeKind.textSequence;
+          }else if(observedKind==GermanMistakeKind.textSequence || GermanListeningChronologyEvidence.appliesTo(observedTask)){
+            continue;
+          }
+        }
         if((result.competencyId==GermanCompetencyId.listeningComprehension ||
             result.competencyId==GermanCompetencyId.listeningMainIdeas) &&
            GermanListeningDetailEvidence.isDetailObservationKind(observedKind)){
@@ -533,7 +564,9 @@ class GermanMistakeFocusAnalyzer {
           for(final result in session.taskResults){
             if(result.competencyId!=entry.key.competency)continue;
             final task=GermanTaskCatalog.byId(result.taskId);
-            if(task==null || !GermanMistakeFocus._structuredApplies(entry.key.competency,task,revisionGoal:entry.key.revisionGoal))continue;
+            if(task==null || !(GermanMistakeFocus.isListeningChronologyFocus(entry.key.kind,entry.key.competency)
+                ? GermanListeningChronologyEvidence.isRecordedSource(task)
+                : GermanMistakeFocus._structuredApplies(entry.key.competency,task,revisionGoal:entry.key.revisionGoal)))continue;
             recordedExposureTaskIds.add(result.taskId);
             final source=sourceKey(task);
             final previous=earliestRecordedSource[source];
@@ -620,6 +653,11 @@ class GermanMistakeFocusAnalyzer {
             continue;
           }
           if (result.competencyId == entry.key.competency) {
+            if(entry.key.kind==GermanMistakeKind.listening &&
+               entry.key.competency==GermanCompetencyId.oralRetelling){
+              final task=GermanTaskCatalog.byId(result.taskId);
+              if(task!=null && GermanListeningChronologyEvidence.appliesTo(task))continue;
+            }
             if(entry.key.kind==GermanMistakeKind.textRevision &&
                entry.key.competency==GermanCompetencyId.textRevision){
               final task=GermanTaskCatalog.byId(result.taskId);

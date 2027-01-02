@@ -42,6 +42,19 @@ class GermanListeningOrderWorkbook {
     return words;
   }
 
+  static GermanSequenceError? classifyAnswer(GermanTask task, String answer) {
+    if (!appliesTo(task)) return null;
+    final matches = <List<String>>[
+      for (final first in task.choices)
+        for (final second in task.choices)
+          for (final third in task.choices)
+            if ({first,second,third}.length == 3 &&
+                '$first $second $third' == answer)
+              [first,second,third],
+    ];
+    return matches.length == 1 ? classify(task,matches.single) : null;
+  }
+
   static GermanSequenceError? classify(GermanTask task, List<String> submission) {
     if (!appliesTo(task) || submission.length != 3 ||
         submission.toSet().length != 3 ||

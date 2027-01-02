@@ -4,6 +4,8 @@ import 'german_task.dart';
 import 'german_rule_choice_workbook.dart';
 import 'german_writing_workbook.dart';
 import 'german_listening_choice_workbook.dart';
+import 'german_listening_order_workbook.dart';
+import 'german_sequence_workbook.dart';
 
 class GermanAnswerFeedback {
   const GermanAnswerFeedback._();
@@ -115,6 +117,15 @@ class GermanAnswerFeedback {
         return diagnostic == null ? guidance : '$diagnostic $guidance';
       case GermanTaskInteraction.wordOrder:
         if (task.requiresSpeech) {
+          if (task.competencyId == GermanCompetencyId.oralRetelling) {
+            final error=GermanListeningOrderWorkbook.classifyAnswer(task,answer);
+            if(error==GermanSequenceError.beginning){
+              return 'Noch nicht. Das gewählte erste Ereignis passt nicht zum Anfang der Geschichte.';
+            }
+            if(error==GermanSequenceError.laterDependency){
+              return 'Der Anfang passt. Prüfe, welches Ereignis danach und welches zuletzt geschieht.';
+            }
+          }
           return 'Noch nicht. Hör den Ablauf noch einmal und achte auf '
               'Signalwörter wie zuerst, danach und zuletzt.';
         }
