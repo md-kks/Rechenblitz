@@ -1,6 +1,7 @@
 import 'story_interpret_given.dart';
 import 'story_equation_given.dart';
 import 'story_operation_given.dart';
+import 'story_calculation_given.dart';
 import 'story_multi_given.dart';
 import 'length_conversion_given.dart';
 import 'strategy_anchor_given.dart';
@@ -437,6 +438,8 @@ class ErrorClassifier {
   }) {
     if (actual == expected) return null;
     final parts = taskKey.split(':');
+    final calculation=StoryCalculationGiven.fromTaskKey(taskKey);
+    if(calculation!=null&&mode==TrainingMode.wordProblems&&expected==calculation.result)return calculation.answerHint(actual);
     final operation=StoryOperationGiven.fromTaskKey(taskKey);
     if(operation!=null&&mode==TrainingMode.wordProblems)return operation.answerHint(selected:observedStoryOperation,choice:storyChoices!=null&&actual>=0&&actual<storyChoices.length?storyChoices[actual]:null);
     final interpretation=StoryInterpretGiven.fromTaskKey(taskKey);

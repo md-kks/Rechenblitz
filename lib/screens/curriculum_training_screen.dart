@@ -2,8 +2,10 @@ import '../models/story_interpret_given.dart';
 import '../widgets/workbook_story_interpret.dart';
 import '../models/story_equation_given.dart';
 import '../models/story_operation_given.dart';
+import '../models/story_calculation_given.dart';
 import '../widgets/workbook_story_equation.dart';
 import '../widgets/workbook_story_operation.dart';
+import '../widgets/workbook_story_calculation.dart';
 import '../widgets/workbook_story_multi.dart';
 import '../models/story_multi_given.dart';
 import '../widgets/workbook_story_facts.dart';
@@ -1113,6 +1115,9 @@ class _CurriculumTrainingScreenState extends State<CurriculumTrainingScreen>
                   if (!(_checkpointsComplete&&useTouchInput&&_touchInteraction?.kind==TouchInteractionKind.estimationRounding)) ...[
                     SizedBox(height:visualGap),WorkbookEstimationSheet(given:estimation,proposal:PlausibilityGiven.fromTaskKey(current.key)?.candidate),
                   ],
+                  if(StoryCalculationGiven.fromTaskKey(current.key) case final calculation?) ...[
+                    SizedBox(height:visualGap),WorkbookStoryCalculation(key:const ValueKey('workbook-given-story-calculation'),given:calculation),
+                  ],
                   if(StoryOperationGiven.fromTaskKey(current.key) case final operation?)
                     if(!(_checkpointsComplete&&useTouchInput&&_touchInteraction?.kind==TouchInteractionKind.storyOperationRelation)) ...[
                       SizedBox(height:visualGap),WorkbookStoryOperation(key:const ValueKey('workbook-given-story-operation'),given:operation),
@@ -1237,7 +1242,7 @@ class _CurriculumTrainingScreenState extends State<CurriculumTrainingScreen>
                   bagGivensVisible:ProbabilityBagGiven.fromTaskKey(current.key)!=null,
                   experimentGivensVisible:ExperimentComparisonGiven.fromTaskKey(current.key)!=null,
                   estimationGivensVisible:EstimationGiven.forRoundingTask(current.key)!=null,
-                  tenBridgeGivenVisible:StoryOperationGiven.fromTaskKey(current.key)!=null||StoryInterpretGiven.fromTaskKey(current.key)!=null||StoryEquationGiven.fromTaskKey(current.key)!=null||StoryMultiGiven.fromTaskKey(current.key)!=null||StoryIrrelevantGiven.fromTaskKey(current.key)!=null||StoryReverseGiven.fromTaskKey(current.key)!=null||StoryDifferenceGiven.fromTaskKey(current.key)!=null||(TenBridgeGiven.supportsMode(_generationMode)&&(TenBridgeGiven.fromTaskKey(current.key)!=null||DirectHundredGiven.fromTaskKey(current.key)!=null))||(BasicGroupsGiven.supportsMode(_generationMode)&&BasicGroupsGiven.fromTaskKey(current.key)!=null&&_touchInteraction?.kind!=TouchInteractionKind.equalGroupsBuilder),
+                  tenBridgeGivenVisible:StoryCalculationGiven.fromTaskKey(current.key)!=null||StoryOperationGiven.fromTaskKey(current.key)!=null||StoryInterpretGiven.fromTaskKey(current.key)!=null||StoryEquationGiven.fromTaskKey(current.key)!=null||StoryMultiGiven.fromTaskKey(current.key)!=null||StoryIrrelevantGiven.fromTaskKey(current.key)!=null||StoryReverseGiven.fromTaskKey(current.key)!=null||StoryDifferenceGiven.fromTaskKey(current.key)!=null||(TenBridgeGiven.supportsMode(_generationMode)&&(TenBridgeGiven.fromTaskKey(current.key)!=null||DirectHundredGiven.fromTaskKey(current.key)!=null))||(BasicGroupsGiven.supportsMode(_generationMode)&&BasicGroupsGiven.fromTaskKey(current.key)!=null&&_touchInteraction?.kind!=TouchInteractionKind.equalGroupsBuilder),
                 onStepAttempt: (step, correct) {
                   return widget.controller.recordGuidedStepAttempt(
                     mode: _generationMode,
