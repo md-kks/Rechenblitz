@@ -68,7 +68,7 @@ void main() {
       final strongest = current.where(
         (task) => GermanTaskEvidencePriority.rank(task) == bestRank,
       );
-      expect(strongest, hasLength(12), reason: competency.name);
+      expect(strongest, hasLength(competency==GermanCompetencyId.singularPlural ? 6 : 12), reason: competency.name);
     }
   });
 

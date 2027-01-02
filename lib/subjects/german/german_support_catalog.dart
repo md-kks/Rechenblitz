@@ -1,4 +1,5 @@
 import 'german_competency.dart';
+import 'german_plural_umlaut_evidence.dart';
 import 'german_final_consonant_evidence.dart';
 import 'german_compound_error.dart';
 import 'german_basic_word_workbook.dart';
@@ -827,6 +828,8 @@ class GermanSupportCatalog {
     GermanWritingWorkbookError? writingWorkbookError,
     GermanRuleChoiceError? ruleChoiceError,
   }) {
+    final pluralHint=GermanPluralUmlautEvidence.hint(task,second:false,umlaut:mistakeKind==GermanMistakeKind.pluralUmlaut,capitalization:mistakeKind==GermanMistakeKind.capitalization);
+    if(pluralHint!=null)return pluralHint;
     final choiceGuidance = GermanListeningChoiceWorkbook.guidance(listeningChoiceError);
     if (GermanListeningChoiceWorkbook.appliesTo(task) && choiceGuidance != null) return choiceGuidance.$2;
     final ruleGuidance = GermanRuleChoiceWorkbook.guidance(ruleChoiceError);
@@ -982,6 +985,8 @@ class GermanSupportCatalog {
     GermanWritingWorkbookError? writingWorkbookError,
     GermanRuleChoiceError? ruleChoiceError,
   }) {
+    final pluralHint=GermanPluralUmlautEvidence.hint(task,second:true,umlaut:mistakeKind==GermanMistakeKind.pluralUmlaut,capitalization:mistakeKind==GermanMistakeKind.capitalization);
+    if(pluralHint!=null)return pluralHint;
     final choiceGuidance = GermanListeningChoiceWorkbook.guidance(listeningChoiceError);
     if (GermanListeningChoiceWorkbook.appliesTo(task) && choiceGuidance != null) return choiceGuidance.$3;
     final ruleGuidance = GermanRuleChoiceWorkbook.guidance(ruleChoiceError);

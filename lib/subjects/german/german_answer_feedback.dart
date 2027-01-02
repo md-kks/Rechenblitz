@@ -1,4 +1,5 @@
 import 'german_competency.dart';
+import 'german_plural_umlaut_evidence.dart';
 import 'german_final_consonant_evidence.dart';
 import 'german_mistake_kind.dart';
 import 'german_task.dart';
@@ -142,6 +143,9 @@ class GermanAnswerFeedback {
         return 'Alle Satzbausteine sind da. Prüfe noch einmal ihre '
             'Reihenfolge.';
       case GermanTaskInteraction.wordBuilder:
+        if(GermanPluralUmlautEvidence.omittedUmlaut(task,answer)){
+          return 'Die Mehrzahlform braucht noch einen veränderten Selbstlaut. Prüfe den Wortstamm.';
+        }
         if (GermanFinalConsonantEvidence.isIndependent(task)) {
           final base=task.spellingBlankBase!;
           final selected=task.spellingBlankLetters.where((letter)=>answer==base+letter).toList();
@@ -161,6 +165,8 @@ class GermanAnswerFeedback {
         return 'Noch nicht. Sprich das Wort langsam und prüfe die '
             'Bausteine von links nach rechts.';
       case GermanTaskInteraction.typedText:
+        final plural=GermanPluralUmlautEvidence.feedback(task,answer);
+        if(plural!=null)return plural;
         break;
     }
 
@@ -285,6 +291,7 @@ class GermanAnswerFeedback {
         }
         return GermanMistakeKind.wordOrder;
       case GermanTaskInteraction.wordBuilder:
+        if(GermanPluralUmlautEvidence.omittedUmlaut(task,answer))return GermanMistakeKind.pluralUmlaut;
         if (task.spellingBlankBase != null) {
           return task.accepts(answer) ? null : GermanMistakeKind.spelling;
         }
@@ -292,6 +299,12 @@ class GermanAnswerFeedback {
             ? GermanMistakeKind.directSpeechPunctuation
             : GermanMistakeKind.wordBuilding;
       case GermanTaskInteraction.typedText:
+        if(GermanPluralUmlautEvidence.isIndependent(task)){
+          if(task.accepts(answer))return null;
+          if(GermanPluralUmlautEvidence.omittedUmlaut(task,answer))return GermanMistakeKind.pluralUmlaut;
+          if(answer.trim().toLowerCase()==task.acceptedAnswers.single.toLowerCase())return GermanMistakeKind.capitalization;
+          return GermanMistakeKind.wordBuilding;
+        }
         break;
     }
 
