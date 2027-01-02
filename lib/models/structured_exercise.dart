@@ -1624,8 +1624,8 @@ class StructuredExerciseGenerator {
     final kind = _random.nextInt(5);
 
     if (kind == 0) {
-      final start = _between(15, min(250, safeMax));
-      final add = _between(2, min(60, max(2, safeMax - start)));
+      final start = _between(15, min(250, safeMax-2));
+      final add = _between(2, min(60, safeMax - start));
       final afterAdd = start + add;
       final remove = _between(1, min(afterAdd, max(2, add + 15)));
       return StructuredExercise(
@@ -1642,7 +1642,7 @@ class StructuredExerciseGenerator {
 
     if (kind == 1) {
       final groups = _between(3, 8);
-      final each = _between(2, 10);
+      final each = _between(2, min(10,safeMax~/groups));
       final total = groups * each;
       final used = _between(1, min(total - 1, max(2, each + 3)));
       return StructuredExercise(
@@ -1653,7 +1653,7 @@ class StructuredExerciseGenerator {
         hint:
             'Berechne zuerst die Gesamtmenge in allen Schachteln und ziehe danach die verbrauchten Stücke ab.',
         key: 'story:multi:boxes:$groups:$each:$used',
-        maxAnswerValue: max(100, safeMax),
+        maxAnswerValue: safeMax,
       );
     }
 

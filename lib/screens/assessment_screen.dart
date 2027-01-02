@@ -1,3 +1,4 @@
+import '../models/story_multi_given.dart';
 import '../models/story_irrelevant_given.dart';
 import '../models/length_conversion_given.dart';
 import '../models/strategy_anchor_given.dart';
@@ -121,7 +122,7 @@ class _AssessmentScreenState extends State<AssessmentScreen> {
         mode: current.mode,
         taskKey: current.taskKey,
         answer: current.answer,
-        maxValue: (VolumeCuboidGiven.fromTaskKey(current.taskKey)!=null?VolumeCuboidGiven.publicMax:null)??UnitConversionGiven.fromTaskKey(current.taskKey)?.publicMax??current.maxAnswerValue,
+        maxValue: StoryMultiGiven.inputMax(current.taskKey,current.maxAnswerValue)??(VolumeCuboidGiven.fromTaskKey(current.taskKey)!=null?VolumeCuboidGiven.publicMax:null)??UnitConversionGiven.fromTaskKey(current.taskKey)?.publicMax??current.maxAnswerValue,
         wallValues: current.wallValues,
         hiddenWallIndex: current.hiddenWallIndex,
         choices: current.choices,
@@ -329,7 +330,7 @@ class _AssessmentScreenState extends State<AssessmentScreen> {
             ] else ...[
               NumberAnswerPad(
                 key: ValueKey('assessment-answer-$index'),
-                maxValue: (VolumeCuboidGiven.fromTaskKey(current.taskKey)!=null?VolumeCuboidGiven.publicMax:null)??UnitConversionGiven.fromTaskKey(current.taskKey)?.publicMax??current.maxAnswerValue,
+                maxValue: StoryMultiGiven.inputMax(current.taskKey,current.maxAnswerValue)??(VolumeCuboidGiven.fromTaskKey(current.taskKey)!=null?VolumeCuboidGiven.publicMax:null)??UnitConversionGiven.fromTaskKey(current.taskKey)?.publicMax??current.maxAnswerValue,
                 onAnswer: _answer,
               ),
               if (_touchInteraction != null)

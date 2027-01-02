@@ -1,3 +1,4 @@
+import 'story_multi_given.dart';
 import 'length_conversion_given.dart';
 import 'dart:math';
 
@@ -3451,6 +3452,13 @@ class GuidedMethodFactory {
   }
 
   static GuidedMethodGuide _wordProblem(String key) {
+    final multi=StoryMultiGiven.fromTaskKey(key);
+    if(multi!=null)return GuidedMethodGuide(methodKey:'wordProblem:meaning',methodLabel:'Schrittweise Sachaufgabe',nudge:'In der Geschichte passieren zwei Dinge. Bestimme zuerst die Zwischenmenge.',steps:[
+      GuidedMethodStep(title:'Erste Menge',instruction:multi.boxes?'Berechne die Inhalte aller ${multi.a} Schachteln selbst.':'Ergänze die ${multi.a} Bücher um die neu einsortierten ${multi.b}.'),
+      const GuidedMethodStep(title:'Zweite Veränderung',instruction:'Was passiert mit der Zwischenmenge?',question:'Welche Rechenart passt zur Entnahme?',choices:['Plus (+)','Minus (−)'],correctChoice:1,evidenceKey:'storyOperation',evidenceCompetency:MicroCompetencyId.wordProblemOperation),
+      GuidedMethodStep(title:'Eigene Rechnung',instruction:'Rechne mit deinem Zwischenwert und der gegebenen Entnahme ${multi.removed} weiter.'),
+    ]);
+
     final relevant=StoryIrrelevantGiven.fromTaskKey(key);
     if(relevant!=null)return GuidedMethodGuide(methodKey:'wordProblem:meaning',methodLabel:'Wichtige Angaben finden',nudge:'Lies zuerst die Frage nach Personen. Prüfe jede Angabe nach ihrer Bedeutung.',steps:[
       const GuidedMethodStep(title:'Frage erkennen',instruction:'Was wird gezählt: mitfahrende Personen oder eingepackte Dinge?'),

@@ -1,3 +1,5 @@
+import '../models/story_multi_given.dart';
+import 'workbook_story_multi.dart';
 import '../models/length_conversion_given.dart';
 import '../models/multiplicative_parts_given.dart';
 import '../models/direct_regroup_given.dart';
@@ -105,6 +107,8 @@ class WorkbookTaskStimulus {
     if(reverse!=null&&activeTouch!=TouchInteractionKind.inverseFamilyMachine)return WorkbookStoryReverse(key:const ValueKey('workbook-given-story-reverse'),given:reverse);
     final relevant=StoryIrrelevantGiven.fromTaskKey(taskKey);
     if(relevant!=null&&activeTouch!=TouchInteractionKind.storyRelevantFacts)return WorkbookStoryFacts(key:const ValueKey('workbook-given-story-facts'),given:relevant);
+    final multi=StoryMultiGiven.fromTaskKey(taskKey);
+    if(multi!=null)return WorkbookStoryMulti(key:const ValueKey('workbook-given-story-multi'),given:multi);
     if (retainedFieldsOnly) return null;
     final cuboid=VolumeCuboidGiven.fromTaskKey(taskKey);
     if(cuboid!=null&&activeTouch!=TouchInteractionKind.volumeLayerBuilder){

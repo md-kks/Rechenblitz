@@ -1,3 +1,5 @@
+import '../widgets/workbook_story_multi.dart';
+import '../models/story_multi_given.dart';
 import '../widgets/workbook_story_facts.dart';
 import '../models/story_irrelevant_given.dart';
 import '../models/story_reverse_given.dart';
@@ -134,7 +136,7 @@ class _CurriculumTrainingScreenState extends State<CurriculumTrainingScreen>
       mode: _generationMode,
       taskKey: current.key,
       answer: current.answer,
-      maxValue: (VolumeCuboidGiven.fromTaskKey(current.key)!=null?VolumeCuboidGiven.publicMax:null)??UnitConversionGiven.fromTaskKey(current.key)?.publicMax??current.maxAnswerValue ?? _sessionNumberRange.maxValue,
+      maxValue: StoryMultiGiven.inputMax(current.key,current.maxAnswerValue)??(VolumeCuboidGiven.fromTaskKey(current.key)!=null?VolumeCuboidGiven.publicMax:null)??UnitConversionGiven.fromTaskKey(current.key)?.publicMax??current.maxAnswerValue ?? _sessionNumberRange.maxValue,
       choices: current.choices,
       answerSuffix: current.answerSuffix,
       targetCompetency: widget.targetCompetency,
@@ -1103,6 +1105,9 @@ class _CurriculumTrainingScreenState extends State<CurriculumTrainingScreen>
                   if (!(_checkpointsComplete&&useTouchInput&&_touchInteraction?.kind==TouchInteractionKind.estimationRounding)) ...[
                     SizedBox(height:visualGap),WorkbookEstimationSheet(given:estimation,proposal:PlausibilityGiven.fromTaskKey(current.key)?.candidate),
                   ],
+                  if(StoryMultiGiven.fromTaskKey(current.key) case final multi?) ...[
+                    SizedBox(height:visualGap),WorkbookStoryMulti(key:const ValueKey('workbook-given-story-multi'),given:multi),
+                  ],
                   if(StoryIrrelevantGiven.fromTaskKey(current.key) case final relevant?)
                     if(!(_checkpointsComplete&&useTouchInput&&_touchInteraction?.kind==TouchInteractionKind.storyRelevantFacts)) ...[
                       SizedBox(height:visualGap),WorkbookStoryFacts(key:const ValueKey('workbook-given-story-facts'),given:relevant),
@@ -1212,7 +1217,7 @@ class _CurriculumTrainingScreenState extends State<CurriculumTrainingScreen>
                   bagGivensVisible:ProbabilityBagGiven.fromTaskKey(current.key)!=null,
                   experimentGivensVisible:ExperimentComparisonGiven.fromTaskKey(current.key)!=null,
                   estimationGivensVisible:EstimationGiven.forRoundingTask(current.key)!=null,
-                  tenBridgeGivenVisible:StoryIrrelevantGiven.fromTaskKey(current.key)!=null||StoryReverseGiven.fromTaskKey(current.key)!=null||StoryDifferenceGiven.fromTaskKey(current.key)!=null||(TenBridgeGiven.supportsMode(_generationMode)&&(TenBridgeGiven.fromTaskKey(current.key)!=null||DirectHundredGiven.fromTaskKey(current.key)!=null))||(BasicGroupsGiven.supportsMode(_generationMode)&&BasicGroupsGiven.fromTaskKey(current.key)!=null&&_touchInteraction?.kind!=TouchInteractionKind.equalGroupsBuilder),
+                  tenBridgeGivenVisible:StoryMultiGiven.fromTaskKey(current.key)!=null||StoryIrrelevantGiven.fromTaskKey(current.key)!=null||StoryReverseGiven.fromTaskKey(current.key)!=null||StoryDifferenceGiven.fromTaskKey(current.key)!=null||(TenBridgeGiven.supportsMode(_generationMode)&&(TenBridgeGiven.fromTaskKey(current.key)!=null||DirectHundredGiven.fromTaskKey(current.key)!=null))||(BasicGroupsGiven.supportsMode(_generationMode)&&BasicGroupsGiven.fromTaskKey(current.key)!=null&&_touchInteraction?.kind!=TouchInteractionKind.equalGroupsBuilder),
                 onStepAttempt: (step, correct) {
                   return widget.controller.recordGuidedStepAttempt(
                     mode: _generationMode,
@@ -1358,7 +1363,7 @@ class _CurriculumTrainingScreenState extends State<CurriculumTrainingScreen>
                 ] else ...[
                   NumberAnswerPad(
                     key: ValueKey('${current.key}:$completed'),
-                    maxValue: (VolumeCuboidGiven.fromTaskKey(current.key)!=null?VolumeCuboidGiven.publicMax:null)??UnitConversionGiven.fromTaskKey(current.key)?.publicMax??current.maxAnswerValue ??
+                    maxValue: StoryMultiGiven.inputMax(current.key,current.maxAnswerValue)??(VolumeCuboidGiven.fromTaskKey(current.key)!=null?VolumeCuboidGiven.publicMax:null)??UnitConversionGiven.fromTaskKey(current.key)?.publicMax??current.maxAnswerValue ??
                         widget.controller.effectiveMaxValue,
                     onAnswer: _answer,
                   ),

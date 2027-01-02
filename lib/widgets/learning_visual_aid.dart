@@ -1,3 +1,5 @@
+import '../models/story_multi_given.dart';
+import 'workbook_story_multi.dart';
 import '../models/length_conversion_given.dart';
 import '../models/multiplicative_parts_given.dart';
 import '../models/direct_regroup_given.dart';
@@ -108,7 +110,8 @@ class LearningVisualAid extends StatelessWidget {
         methodKey: methodKey,
       );
     }
-    if (StoryIrrelevantGiven.fromTaskKey(taskKey)!=null ||
+    if (StoryMultiGiven.fromTaskKey(taskKey)!=null ||
+        StoryIrrelevantGiven.fromTaskKey(taskKey)!=null ||
         StoryReverseGiven.fromTaskKey(taskKey)!=null ||
         StoryDifferenceGiven.fromTaskKey(taskKey)!=null ||
         BasicGroupsGiven.fromTaskKey(taskKey)!=null ||
@@ -288,7 +291,13 @@ class LearningVisualAid extends StatelessWidget {
     final comparison=StoryDifferenceGiven.fromTaskKey(taskKey);
     final reverse=StoryReverseGiven.fromTaskKey(taskKey);
     final relevant=StoryIrrelevantGiven.fromTaskKey(taskKey);
-    final extendedChild = relevant!=null
+    final multi=StoryMultiGiven.fromTaskKey(taskKey);
+    final extendedChild = multi!=null
+        ? Column(key:const ValueKey('help-story-multi'),crossAxisAlignment:CrossAxisAlignment.stretch,children:[
+            const _AidLabel(title:'Zwei Rechenschritte',text:'Finde zuerst die Zwischenmenge. Rechne danach mit deinem eigenen Zwischenwert weiter.'),
+            const SizedBox(height:8),WorkbookStoryMulti(given:multi,showGivens:!tenBridgeGivenVisible,showHelp:true),
+          ])
+        : relevant!=null
         ? Column(key:const ValueKey('help-story-relevant'),crossAxisAlignment:CrossAxisAlignment.stretch,children:[
             const _AidLabel(title:'Wichtige Angaben',text:'Lies zuerst die Frage. Nicht jede Zahl im Text gehört in die Rechnung.'),
             const SizedBox(height:8),WorkbookStoryFacts(given:relevant,showGivens:!tenBridgeGivenVisible,showHelp:true),

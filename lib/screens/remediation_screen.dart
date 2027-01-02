@@ -1,3 +1,5 @@
+import '../widgets/workbook_story_multi.dart';
+import '../models/story_multi_given.dart';
 import '../widgets/workbook_story_facts.dart';
 import '../models/story_irrelevant_given.dart';
 import '../widgets/workbook_story_reverse.dart';
@@ -84,7 +86,7 @@ class _RemediationScreenState extends State<RemediationScreen> {
     mode: current.mode,
     taskKey: current.sourceTaskKey,
     answer: current.answer,
-    maxValue: (VolumeCuboidGiven.fromTaskKey(current.sourceTaskKey)!=null?VolumeCuboidGiven.publicMax:null)??UnitConversionGiven.fromTaskKey(current.sourceTaskKey)?.publicMax??current.maxAnswerValue,
+    maxValue: StoryMultiGiven.inputMax(current.sourceTaskKey,current.maxAnswerValue)??(VolumeCuboidGiven.fromTaskKey(current.sourceTaskKey)!=null?VolumeCuboidGiven.publicMax:null)??UnitConversionGiven.fromTaskKey(current.sourceTaskKey)?.publicMax??current.maxAnswerValue,
     wallValues: current.wallValues,
     hiddenWallIndex: current.hiddenWallIndex,
     choices: current.choices,
@@ -486,7 +488,7 @@ class _RemediationScreenState extends State<RemediationScreen> {
                 expected: current.answer,
                 methodKey: _guide.methodKey,
                 moneyGivensVisible: stimulus is WorkbookMoneyGivens,
-                tenBridgeGivenVisible:stimulus is WorkbookTenBridge||stimulus is WorkbookDirectHundred||stimulus is WorkbookBasicGroups||stimulus is WorkbookStoryDifference||stimulus is WorkbookStoryReverse||stimulus is WorkbookStoryFacts||(useTouchInput&&(_touchInteraction?.kind==TouchInteractionKind.storyDifferenceGap||(_touchInteraction?.kind==TouchInteractionKind.storyRelevantFacts&&StoryIrrelevantGiven.fromTaskKey(current.sourceTaskKey)!=null)||(_touchInteraction?.kind==TouchInteractionKind.inverseFamilyMachine&&current.sourceTaskKey.startsWith('story:transfer:reverse:')))),
+                tenBridgeGivenVisible:stimulus is WorkbookTenBridge||stimulus is WorkbookDirectHundred||stimulus is WorkbookBasicGroups||stimulus is WorkbookStoryDifference||stimulus is WorkbookStoryReverse||stimulus is WorkbookStoryFacts||stimulus is WorkbookStoryMulti||(useTouchInput&&(_touchInteraction?.kind==TouchInteractionKind.storyDifferenceGap||(_touchInteraction?.kind==TouchInteractionKind.storyRelevantFacts&&StoryIrrelevantGiven.fromTaskKey(current.sourceTaskKey)!=null)||(_touchInteraction?.kind==TouchInteractionKind.inverseFamilyMachine&&current.sourceTaskKey.startsWith('story:transfer:reverse:')))),
                 estimationGivensVisible:EstimationGiven.forRoundingTask(current.sourceTaskKey)!=null &&
                   (stimulus is WorkbookEstimationSheet||(useTouchInput&&_touchInteraction?.kind==TouchInteractionKind.estimationRounding)),
                 experimentGivensVisible:ExperimentComparisonGiven.fromTaskKey(current.sourceTaskKey)!=null &&
@@ -593,7 +595,7 @@ class _RemediationScreenState extends State<RemediationScreen> {
             ] else ...[
               NumberAnswerPad(
                 key: ValueKey('remediation:$index:${current.taskKey}'),
-                maxValue: (VolumeCuboidGiven.fromTaskKey(current.sourceTaskKey)!=null?VolumeCuboidGiven.publicMax:null)??UnitConversionGiven.fromTaskKey(current.sourceTaskKey)?.publicMax??current.maxAnswerValue,
+                maxValue: StoryMultiGiven.inputMax(current.sourceTaskKey,current.maxAnswerValue)??(VolumeCuboidGiven.fromTaskKey(current.sourceTaskKey)!=null?VolumeCuboidGiven.publicMax:null)??UnitConversionGiven.fromTaskKey(current.sourceTaskKey)?.publicMax??current.maxAnswerValue,
                 onAnswer: _answer,
               ),
               if (_touchInteraction != null)

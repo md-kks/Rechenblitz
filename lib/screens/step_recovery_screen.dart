@@ -1,3 +1,4 @@
+import '../models/story_multi_given.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -376,7 +377,7 @@ class _StepRecoveryScreenState extends State<StepRecoveryScreen> {
             else
               NumberAnswerPad(
                 key: ValueKey('step-recovery:$index:${current.taskKey}'),
-                maxValue: current.maxAnswerValue,
+                maxValue: StoryMultiGiven.inputMax(current.sourceTaskKey,current.maxAnswerValue)??current.maxAnswerValue,
                 onAnswer: _answer,
               ),
           ],

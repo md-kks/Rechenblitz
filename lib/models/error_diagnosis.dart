@@ -1,3 +1,4 @@
+import 'story_multi_given.dart';
 import 'length_conversion_given.dart';
 import 'strategy_anchor_given.dart';
 import 'body_property_given.dart';
@@ -431,6 +432,8 @@ class ErrorClassifier {
   }) {
     if (actual == expected) return null;
     final parts = taskKey.split(':');
+    final multi=StoryMultiGiven.fromTaskKey(taskKey);
+    if(multi!=null&&mode==TrainingMode.wordProblems)return multi.answerHint(actual);
     final relevant=StoryIrrelevantGiven.fromTaskKey(taskKey);
     if(relevant!=null&&mode==TrainingMode.wordProblems)return relevant.answerHint(actual,selected:observedStoryFacts);
     final reverse=StoryReverseGiven.fromTaskKey(taskKey);

@@ -1,3 +1,5 @@
+import '../widgets/workbook_story_multi.dart';
+import '../models/story_multi_given.dart';
 import '../widgets/workbook_story_facts.dart';
 import '../models/story_irrelevant_given.dart';
 import '../models/story_reverse_given.dart';
@@ -83,7 +85,7 @@ class _StructuredTrainingScreenState extends State<StructuredTrainingScreen>
         mode: widget.mode,
         taskKey: current.key,
         answer: current.answer,
-        maxValue: UnitConversionGiven.fromTaskKey(current.key)?.publicMax??current.maxAnswerValue ?? widget.controller.effectiveMaxValue,
+        maxValue: StoryMultiGiven.inputMax(current.key,current.maxAnswerValue)??UnitConversionGiven.fromTaskKey(current.key)?.publicMax??current.maxAnswerValue ?? widget.controller.effectiveMaxValue,
         wallValues: current.wallValues,
         hiddenWallIndex: current.hiddenWallIndex,
         choices: current.choices,
@@ -777,6 +779,9 @@ class _StructuredTrainingScreenState extends State<StructuredTrainingScreen>
                     if (!(_checkpointsComplete&&useTouchInput&&(_touchInteraction?.kind==TouchInteractionKind.equalGroupsBuilder||_touchInteraction?.kind==TouchInteractionKind.divisionGroupsBuilder))) ...[
                       SizedBox(height:visualGap),WorkbookDoubleHalf(given:pair,showFields:_checkpointsComplete),
                     ],
+                  if(StoryMultiGiven.fromTaskKey(current.key) case final multi?) ...[
+                    SizedBox(height:visualGap),WorkbookStoryMulti(key:const ValueKey('workbook-given-story-multi'),given:multi),
+                  ],
                   if(StoryIrrelevantGiven.fromTaskKey(current.key) case final relevant?)
                     if(!(_checkpointsComplete&&useTouchInput&&_touchInteraction?.kind==TouchInteractionKind.storyRelevantFacts)) ...[
                       SizedBox(height:visualGap),WorkbookStoryFacts(key:const ValueKey('workbook-given-story-facts'),given:relevant),
@@ -852,7 +857,7 @@ class _StructuredTrainingScreenState extends State<StructuredTrainingScreen>
                   taskKey: current.key,
                   expected: current.answer,
                   moneyGivensVisible: MoneyGiven.fromTaskKey(current.key) != null,
-                  tenBridgeGivenVisible:StoryIrrelevantGiven.fromTaskKey(current.key)!=null||StoryReverseGiven.fromTaskKey(current.key)!=null||StoryDifferenceGiven.fromTaskKey(current.key)!=null,
+                  tenBridgeGivenVisible:StoryMultiGiven.fromTaskKey(current.key)!=null||StoryIrrelevantGiven.fromTaskKey(current.key)!=null||StoryReverseGiven.fromTaskKey(current.key)!=null||StoryDifferenceGiven.fromTaskKey(current.key)!=null,
                   onStepAttempt: (step, correct) =>
                       widget.controller.recordGuidedStepAttempt(
                         mode: widget.mode,
@@ -967,7 +972,7 @@ class _StructuredTrainingScreenState extends State<StructuredTrainingScreen>
                   ),
                 NumberAnswerPad(
                   key: ValueKey('${current.key}:$completed'),
-                  maxValue: UnitConversionGiven.fromTaskKey(current.key)?.publicMax??current.maxAnswerValue ??
+                  maxValue: StoryMultiGiven.inputMax(current.key,current.maxAnswerValue)??UnitConversionGiven.fromTaskKey(current.key)?.publicMax??current.maxAnswerValue ??
                       widget.controller.effectiveMaxValue,
                   onAnswer: _answer,
                 ),
