@@ -9,7 +9,7 @@ enum GermanListeningChoiceError {
   retellOrder, retellCore, retellEnding, retellResolution,
   presentationTopic, presentationOrder, presentationClarity, missingContent,
   noReason, selfAssertion, insult, unrelated,
-  wrongTime, wrongMessage,
+  wrongTime, wrongMessage, mentionedDetail,
 }
 
 class GermanListeningChoiceWorkbook {
@@ -57,6 +57,7 @@ class GermanListeningChoiceWorkbook {
     'g4-discuss-schoolyard': [GermanListeningChoiceError.noReason, GermanListeningChoiceError.selfAssertion],
     'g4-discuss-counterargument': [GermanListeningChoiceError.noReason, GermanListeningChoiceError.insult],
     'g4-discuss-build-on': [GermanListeningChoiceError.unrelated, GermanListeningChoiceError.notListening],
+    'g4-listen-mainidea-food-donation': [GermanListeningChoiceError.mentionedDetail,GermanListeningChoiceError.wrongMessage],
     'g4-listen-mainidea-weather': [GermanListeningChoiceError.wrongMessage, GermanListeningChoiceError.wrongTime],
     'g4-listen-mainidea-museum': [GermanListeningChoiceError.wrongMessage, GermanListeningChoiceError.wrongMessage],
     'g4-listen-mainidea-homework': [GermanListeningChoiceError.wrongMessage, GermanListeningChoiceError.wrongMessage],
@@ -125,6 +126,7 @@ class GermanListeningChoiceWorkbook {
     GermanListeningChoiceError.insult => ('Diese Antwort bleibt nicht sachlich und freundlich.', 'Überlege, wie du einer Idee widersprechen kannst, ohne das Kind anzugreifen.', 'Trenne die Person von ihrer Meinung. Prüfe, ob der Widerspruch einen nachvollziehbaren Grund nennt.'),
     GermanListeningChoiceError.unrelated => ('Diese Antwort knüpft nicht an den gehörten Beitrag an.', 'Höre den Vorschlag noch einmal und bleibe bei seinem Thema.', 'Prüfe, ob die Antwort den Gedanken des anderen Kindes aufgreift und sinnvoll ergänzt.'),
     GermanListeningChoiceError.wrongTime => ('Die gewählte Zeitangabe passt nicht zur Ansage.', 'Hör auf Änderungen und unveränderte Zeiten.', 'Unterscheide, was laut Ansage geändert wird und was wie geplant bleibt.'),
+    GermanListeningChoiceError.mentionedDetail => ('Die Angabe wurde genannt, ist aber nicht die Hauptnachricht.', 'Hör auf den wichtigsten Auftrag. Eine richtige Einzelheit ist noch keine Kernaussage.', 'Überlege, welche Nachricht du jemandem weitergeben müsstest, der die Ansage nicht gehört hat. Prüfe, welche Wahl diesen ganzen Gedanken enthält.'),
     GermanListeningChoiceError.wrongMessage => ('Die gewählte Aussage passt nicht zur Hauptinformation.', 'Hör darauf, worum es bei der Ansage insgesamt geht.', 'Fasse nach dem Hören den wichtigsten Auftrag oder die wichtigste Nachricht in einem kurzen Satz zusammen.'),
     null => null,
   };

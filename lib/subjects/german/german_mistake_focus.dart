@@ -9,6 +9,7 @@ import 'german_sentence_connection_evidence.dart';
 import 'german_written_sequence_evidence.dart';
 import 'german_revision_evidence_goal.dart';
 import 'german_listening_detail_evidence.dart';
+import 'german_listening_main_idea_evidence.dart';
 
 class GermanMistakeFocusPattern {
   const GermanMistakeFocusPattern({
@@ -42,11 +43,14 @@ class GermanMistakeFocusPattern {
   bool get repetitionRevision => revisionGoal==GermanRevisionEvidenceGoal.repetition;
   bool get sequenceRevision => revisionGoal==GermanRevisionEvidenceGoal.sequence;
   bool get listeningDetail => GermanMistakeFocus.isListeningDetailFocus(kind,competencyId);
-  bool get requiresUnseenSourceConfirmation => sequenceRevision || listeningDetail;
+  bool get listeningMainIdea => GermanMistakeFocus.isListeningMainIdeaFocus(kind,competencyId);
+  bool get scopedListening => listeningDetail || listeningMainIdea;
+  bool get requiresUnseenSourceConfirmation => sequenceRevision || scopedListening;
   String get label => precisionRevision ? 'genauere Wortwahl anwenden'
       : repetitionRevision ? 'Wiederholungen mit passenden Fürwörtern vermeiden'
       : sequenceRevision ? 'Zeitfolge im Text verständlich ausdrücken'
-      : listeningDetail ? 'gehörte Informationen der Frage zuordnen' : kind.label;
+      : listeningDetail ? 'gehörte Informationen der Frage zuordnen'
+      : listeningMainIdea ? 'Hauptaussagen von gehörten Einzelheiten unterscheiden' : kind.label;
   String get tip => precisionRevision
       ? 'Ersetze nur die verlangte ungenaue Formulierung und erhalte die Aussage.'
       : repetitionRevision
@@ -55,7 +59,9 @@ class GermanMistakeFocusPattern {
               ? 'Ordne die Handlungen gedanklich und prüfe, ob die verlangten Zeitwörter zu den jeweiligen Schritten passen.'
               : listeningDetail
                   ? 'Lass erst die Frage erfassen und den Hörtext bei Bedarf erneut abspielen. Prüfe jede Auswahl einzeln.'
-                  : kind.tip;
+                  : listeningMainIdea
+                      ? 'Frage nach dem wichtigsten Gedanken. Eine wirklich gehörte Einzelheit muss nicht zur Hauptaussage gehören.'
+                      : kind.tip;
 
   bool get needsGuidedPractice =>
       cleanEvidenceCount == 0 && guidedEvidenceCount == 0;
@@ -77,13 +83,19 @@ class GermanMistakeFocus {
       kind == GermanMistakeKind.textSequence && competency == GermanCompetencyId.textSequence;
   static bool isListeningDetailFocus(GermanMistakeKind kind,GermanCompetencyId competency) =>
       kind==GermanMistakeKind.listening && competency==GermanCompetencyId.listeningComprehension;
+  static bool isListeningMainIdeaFocus(GermanMistakeKind kind,GermanCompetencyId competency) =>
+      kind==GermanMistakeKind.listening && competency==GermanCompetencyId.listeningMainIdeas;
+  static bool isScopedListeningFocus(GermanMistakeKind kind,GermanCompetencyId competency) =>
+      isListeningDetailFocus(kind,competency) || isListeningMainIdeaFocus(kind,competency);
   static bool isStructuredApplicationFocus(GermanMistakeKind kind, GermanCompetencyId competency,
       {GermanRevisionEvidenceGoal? revisionGoal}) =>
-      isProductiveConnectionFocus(kind,competency) || isWrittenSequenceFocus(kind,competency) || isListeningDetailFocus(kind,competency) ||
+      isProductiveConnectionFocus(kind,competency) || isWrittenSequenceFocus(kind,competency) || isScopedListeningFocus(kind,competency) ||
       (revisionGoal!=null && kind==GermanMistakeKind.textRevision && competency==GermanCompetencyId.textRevision);
 
   static bool _structuredApplies(GermanCompetencyId competency,GermanTask task,{GermanRevisionEvidenceGoal? revisionGoal}) =>
-      competency == GermanCompetencyId.listeningComprehension
+      competency == GermanCompetencyId.listeningMainIdeas
+          ? GermanListeningMainIdeaEvidence.appliesTo(task)
+          : competency == GermanCompetencyId.listeningComprehension
           ? GermanListeningDetailEvidence.appliesTo(task)
           : competency == GermanCompetencyId.textSequence
           ? GermanWrittenSequenceEvidence.appliesTo(task)
@@ -91,7 +103,9 @@ class GermanMistakeFocus {
               ? GermanRevisionEvidence.appliesTo(revisionGoal,task)
               : GermanSentenceConnectionEvidence.appliesTo(task);
   static bool _structuredGuided(GermanCompetencyId competency,GermanTask task,{GermanRevisionEvidenceGoal? revisionGoal}) =>
-      competency == GermanCompetencyId.listeningComprehension
+      competency == GermanCompetencyId.listeningMainIdeas
+          ? GermanListeningMainIdeaEvidence.isGuided(task)
+          : competency == GermanCompetencyId.listeningComprehension
           ? GermanListeningDetailEvidence.isGuided(task)
           : competency == GermanCompetencyId.textSequence
           ? GermanWrittenSequenceEvidence.isGuided(task)
@@ -99,7 +113,9 @@ class GermanMistakeFocus {
               ? GermanRevisionEvidence.isGuided(revisionGoal,task)
               : GermanSentenceConnectionEvidence.isGuided(task);
   static bool _structuredIndependent(GermanCompetencyId competency,GermanTask task,{GermanRevisionEvidenceGoal? revisionGoal}) =>
-      competency == GermanCompetencyId.listeningComprehension
+      competency == GermanCompetencyId.listeningMainIdeas
+          ? GermanListeningMainIdeaEvidence.isFullMarking(task)
+          : competency == GermanCompetencyId.listeningComprehension
           ? GermanListeningDetailEvidence.isFullMarking(task)
           : competency == GermanCompetencyId.textSequence
           ? GermanWrittenSequenceEvidence.isCompleteOrder(task)
@@ -107,7 +123,9 @@ class GermanMistakeFocus {
               ? GermanRevisionEvidence.isProductive(revisionGoal,task)
               : GermanSentenceConnectionEvidence.isProductive(task);
   static String _structuredKey(GermanCompetencyId competency,GermanTask task,{GermanRevisionEvidenceGoal? revisionGoal}) =>
-      competency == GermanCompetencyId.listeningComprehension
+      competency == GermanCompetencyId.listeningMainIdeas
+          ? GermanListeningMainIdeaEvidence.key(task)
+          : competency == GermanCompetencyId.listeningComprehension
           ? GermanListeningDetailEvidence.key(task)
           : competency == GermanCompetencyId.textSequence
           ? GermanWrittenSequenceEvidence.key(task)
@@ -431,10 +449,15 @@ class GermanMistakeFocusAnalyzer {
         // focus analysis only, two actual detail tasks can share a listening
         // goal even if one response missed or added a marked detail.
         var kind=observedKind;
-        if(result.competencyId==GermanCompetencyId.listeningComprehension &&
+        if((result.competencyId==GermanCompetencyId.listeningComprehension ||
+            result.competencyId==GermanCompetencyId.listeningMainIdeas) &&
            GermanListeningDetailEvidence.isDetailObservationKind(observedKind)){
           if(observedTask==null || result.incorrectAttempts==0 ||
-             !GermanListeningDetailEvidence.observes(observedTask,observedKind))continue;
+             observedTask.competencyId!=result.competencyId)continue;
+          final observed=result.competencyId==GermanCompetencyId.listeningMainIdeas
+              ? GermanListeningMainIdeaEvidence.observes(observedTask,observedKind)
+              : GermanListeningDetailEvidence.observes(observedTask,observedKind);
+          if(!observed)continue;
           kind=GermanMistakeKind.listening;
         }
         final readingCompetency = GermanMistakeFocus.readingEvidenceCompetency(kind);
@@ -500,7 +523,7 @@ class GermanMistakeFocusAnalyzer {
       final earliestRecordedSource = <String,DateTime>{};
       final earliestRecordedCount = <String,int>{};
       final strictUnseen = entry.key.revisionGoal==GermanRevisionEvidenceGoal.sequence ||
-          GermanMistakeFocus.isListeningDetailFocus(entry.key.kind,entry.key.competency);
+          GermanMistakeFocus.isScopedListeningFocus(entry.key.kind,entry.key.competency);
       if (strictUnseen) {
         // Use the entire available history, not merely the 21-day error
         // window. Any recorded earlier exposure to this source disqualifies
@@ -533,7 +556,7 @@ class GermanMistakeFocusAnalyzer {
             if (result.competencyId != entry.key.competency) continue;
             final task = GermanTaskCatalog.byId(result.taskId);
             if (task == null ||
-                (task.requiresSpeech && !GermanMistakeFocus.isListeningDetailFocus(entry.key.kind,entry.key.competency)) ||
+                (task.requiresSpeech && !GermanMistakeFocus.isScopedListeningFocus(entry.key.kind,entry.key.competency)) ||
                 task.competencyId != entry.key.competency) continue;
             final scaffold = structuredApplication
                 ? GermanMistakeFocus._structuredGuided(entry.key.competency,task,revisionGoal:entry.key.revisionGoal)

@@ -35,12 +35,12 @@ Future<void> tap(WidgetTester tester, Finder target) async {
 }
 Finder option(String text) => find.widgetWithText(OutlinedButton, text);
 void main() {
-  test('48 audio marking sources retain original pairs and distinct family-specific hints', () {
+  test('49 audio marking sources retain original pairs and distinct family-specific hints', () {
     final tasks = GermanTaskCatalog.tasks.where((t) => t.usesListeningMarkingWorkbook).toList();
-    expect(tasks, hasLength(48));
+    expect(tasks, hasLength(49));
     for (final competency in [GermanCompetencyId.listeningComprehension, GermanCompetencyId.conversationRules, GermanCompetencyId.listeningMainIdeas, GermanCompetencyId.discussionReasoning]) {
       final family = tasks.where((t)=>t.competencyId==competency).toList();
-      expect(family,hasLength(12));
+      expect(family,hasLength(competency==GermanCompetencyId.listeningMainIdeas?13:12));
       for(final exercise in family){
         expect(exercise.acceptedAnswers.length,2);
         expect(exercise.acceptsSelection(exercise.acceptedAnswers),isTrue);

@@ -24,6 +24,7 @@ import 'german_reading_evidence_task_catalog.dart';
 import 'german_reading_transfer_task_catalog.dart';
 import 'german_revision_practice_task_catalog.dart';
 import 'german_revision_sequence_task_catalog.dart';
+import 'german_listening_main_idea_practice_catalog.dart';
 import 'german_sentence_constituent_touch_task_catalog.dart';
 import 'german_sentence_structure_expansion_task_catalog.dart';
 import 'german_speaking_task_catalog.dart';
@@ -78,6 +79,7 @@ class GermanTaskCatalog {
     ...GermanReadingTransferTaskCatalog.tasks,
     ...GermanRevisionPracticeTaskCatalog.tasks,
     ...GermanRevisionSequenceTaskCatalog.tasks,
+    ...GermanListeningMainIdeaPracticeCatalog.tasks,
   ];
 
   static final Map<String, GermanTask> _tasksById =

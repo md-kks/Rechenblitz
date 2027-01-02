@@ -63,6 +63,14 @@ class GermanAnswerFeedback {
                   : extra ? 'Nicht jede markierte Reaktion hilft in dieser Situation.'
                   : 'Prüfe deine Reaktionen: Eine passt nicht und eine hilfreiche fehlt.';
             case GermanCompetencyId.listeningMainIdeas:
+              if(task.id=='g4-listen-main-mark-paper' && !missing){
+                final selected=answer.split('·').map((value)=>value.trim()).toSet();
+                final detail=selected.contains('Die Kiste ist blau.');
+                final absent=selected.contains('Jedes Kind hat einen eigenen Papierkorb.');
+                if(detail && absent)return 'Eine Markierung ist eine gehörte Nebenangabe, eine weitere kam im Hörtext nicht vor. Prüfe den Kern.';
+                if(detail)return 'Eine markierte Nebenangabe wurde wirklich gesagt, gehört aber nicht zu den Hauptaussagen.';
+                if(absent)return 'Eine markierte Angabe kam im Hörtext nicht vor. Prüfe die Hauptaussagen.';
+              }
               return missing ? 'Eine Hauptaussage fehlt noch.'
                   : extra ? 'Nicht jede markierte Aussage gehört zum Kern des Hörtexts.'
                   : 'Prüfe deine Markierungen. Eine Hauptaussage fehlt noch, andere Angaben sind nicht zentral.';
