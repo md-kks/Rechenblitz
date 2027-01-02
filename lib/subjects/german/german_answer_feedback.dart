@@ -1,4 +1,5 @@
 import 'german_competency.dart';
+import 'german_final_consonant_evidence.dart';
 import 'german_mistake_kind.dart';
 import 'german_task.dart';
 import 'german_rule_choice_workbook.dart';
@@ -141,6 +142,14 @@ class GermanAnswerFeedback {
         return 'Alle Satzbausteine sind da. Prüfe noch einmal ihre '
             'Reihenfolge.';
       case GermanTaskInteraction.wordBuilder:
+        if (GermanFinalConsonantEvidence.isIndependent(task)) {
+          final base=task.spellingBlankBase!;
+          final selected=task.spellingBlankLetters.where((letter)=>answer==base+letter).toList();
+          if(selected.length==1){
+            return 'Noch nicht. Du hast am Wortende „${selected.single}“ gewählt. Prüfe den Laut in der Mehrzahl.';
+          }
+          return 'Noch nicht. Prüfe den letzten Buchstaben mit der Mehrzahl.';
+        }
         if (task.spellingBlankBase != null) {
           return 'Noch nicht. Prüfe den fehlenden Buchstaben mit dem '
               'verlängerten Wort.';

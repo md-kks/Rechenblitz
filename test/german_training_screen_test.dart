@@ -871,7 +871,7 @@ void main() {
     final tasks = GermanTaskCatalog.tasks
         .where((task) => task.spellingBlankBase != null)
         .toList();
-    expect(tasks, hasLength(13));
+    expect(tasks, hasLength(19));
     for (final task in tasks) {
       expect(task.isWellFormed, isTrue, reason: task.id);
       expect(task.spellingBlankLetters, hasLength(2), reason: task.id);

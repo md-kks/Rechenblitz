@@ -1,4 +1,5 @@
 import 'german_competency.dart';
+import 'german_final_consonant_evidence.dart';
 import 'german_competency_catalog.dart';
 import 'german_mistake_focus.dart';
 import 'german_progress.dart';
@@ -83,6 +84,26 @@ class GermanLearningInsightAnalyzer {
                   : pattern.listeningMainIdea ? GermanListeningMainIdeaEvidence.isFullMarking(task)
                   : GermanListeningDetailEvidence.isFullMarking(task)) &&
                 GermanMistakeFocus.isFreshFor(pattern,task));
+        if (pattern.finalConsonant) {
+          final hasFresh=GermanTaskCatalog.forCompetency(entry.competencyId).any((task)=>
+              GermanFinalConsonantEvidence.isIndependent(task) && GermanMistakeFocus.isFreshFor(pattern,task));
+          insights.add(GermanLearningInsight(
+            competencyId:entry.competencyId,
+            state:pattern.needsGuidedPractice ? GermanLearningInsightState.needsPractice : GermanLearningInsightState.transferCheck,
+            title:pattern.needsGuidedPractice ? 'Braucht noch Übung · ${pattern.label}' : 'Anwendung wird geprüft · ${pattern.label}',
+            explanation:pattern.needsGuidedPractice
+                ? 'Bei unterschiedlichen Wortfamilien gab es Fehlversuche zum letzten Konsonanten. Wortblitz übt das Verlängern mit vorgegebenen Prüfwörtern.'
+                : 'Eine passende Übung gelang beim ersten Versuch. Nun prüft Wortblitz die Wahl des letzten Buchstabens ohne vorgegebenes Prüfwort.',
+            nextStep:!hasFresh
+                ? 'Vorhandene Wörter weiter üben. Für neue Bestätigungsbelege fehlen noch nicht im Verlauf bearbeitete Wortfamilien.'
+                : pattern.needsGuidedPractice
+                  ? 'Als Nächstes: ein Prüfwort wählen oder den letzten Buchstaben mit einer vorgegebenen Mehrzahl ergänzen.'
+                  : 'Als Nächstes: den letzten Buchstaben eines neuen Wortes wählen, ohne dass seine Mehrzahl gezeigt wird.',
+            adultSupport:'Unterstützung: ${pattern.tip}',
+            trend:trend,trendText:trendText,
+          ));
+          continue;
+        }
         if (pattern.needsGuidedPractice) {
           insights.add(
             GermanLearningInsight(
