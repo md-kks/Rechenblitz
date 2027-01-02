@@ -1,0 +1,118 @@
+import '../../core/grade_level.dart';
+import 'german_competency.dart';
+import 'german_task.dart';
+
+/// Original present-tense forms, written without selectable word chunks.
+class GermanVerbPersonPracticeCatalog {
+  const GermanVerbPersonPracticeCatalog._();
+  static const tasks = <GermanTask>[
+    GermanTask(
+      id: 'g2-verb-person-write-laugh',
+      competencyId: GermanCompetencyId.verbInflection,
+      recommendedFromGrade: GradeLevel.second,
+      instruction: 'Setze das Verb in der Gegenwart ein. Schreibe nur die Verbform.',
+      prompt: 'Ich ___ heute besonders laut. · Grundform: lachen',
+      interaction: GermanTaskInteraction.typedText,
+      acceptedAnswers: <String>['lache'],
+    ),
+    GermanTask(
+      id: 'g2-verb-person-write-search',
+      competencyId: GermanCompetencyId.verbInflection,
+      recommendedFromGrade: GradeLevel.second,
+      instruction: 'Setze das Verb in der Gegenwart ein. Schreibe nur die Verbform.',
+      prompt: 'Du ___ deinen Schlüssel. · Grundform: suchen',
+      interaction: GermanTaskInteraction.typedText,
+      acceptedAnswers: <String>['suchst'],
+    ),
+    GermanTask(
+      id: 'g2-verb-person-write-buy',
+      competencyId: GermanCompetencyId.verbInflection,
+      recommendedFromGrade: GradeLevel.second,
+      instruction: 'Setze das Verb in der Gegenwart ein. Schreibe nur die Verbform.',
+      prompt: 'Mia ___ einen Apfel. · Grundform: kaufen',
+      interaction: GermanTaskInteraction.typedText,
+      acceptedAnswers: <String>['kauft'],
+    ),
+    GermanTask(
+      id: 'g2-verb-person-write-hear',
+      competencyId: GermanCompetencyId.verbInflection,
+      recommendedFromGrade: GradeLevel.second,
+      instruction: 'Setze das Verb in der Gegenwart ein. Schreibe nur die Verbform.',
+      prompt: 'Ihr ___ ein Lied. · Grundform: hören',
+      interaction: GermanTaskInteraction.typedText,
+      acceptedAnswers: <String>['hört'],
+    ),
+    GermanTask(
+      id: 'g2-verb-person-write-show',
+      competencyId: GermanCompetencyId.verbInflection,
+      recommendedFromGrade: GradeLevel.second,
+      instruction: 'Setze das Verb in der Gegenwart ein. Schreibe nur die Verbform.',
+      prompt: 'Ihr ___ eure Bilder. · Grundform: zeigen',
+      interaction: GermanTaskInteraction.typedText,
+      acceptedAnswers: <String>['zeigt'],
+    ),
+    GermanTask(
+      id: 'g2-verb-person-write-glue',
+      competencyId: GermanCompetencyId.verbInflection,
+      recommendedFromGrade: GradeLevel.second,
+      instruction: 'Setze das Verb in der Gegenwart ein. Schreibe nur die Verbform.',
+      prompt: 'Du ___ Sterne aus Papier. · Grundform: kleben',
+      interaction: GermanTaskInteraction.typedText,
+      acceptedAnswers: <String>['klebst'],
+    ),
+    GermanTask(
+      id: 'g2-verb-person-write-tidy',
+      competencyId: GermanCompetencyId.verbInflection,
+      recommendedFromGrade: GradeLevel.second,
+      instruction: 'Setze das Verb in der Gegenwart ein. Schreibe nur die Verbform.',
+      prompt: 'Ich ___ die Bücher ins Regal. · Grundform: räumen',
+      interaction: GermanTaskInteraction.typedText,
+      acceptedAnswers: <String>['räume'],
+    ),
+    GermanTask(
+      id: 'g2-verb-person-write-count',
+      competencyId: GermanCompetencyId.verbInflection,
+      recommendedFromGrade: GradeLevel.second,
+      instruction: 'Setze das Verb in der Gegenwart ein. Schreibe nur die Verbform.',
+      prompt: 'Du ___ die Murmeln. · Grundform: zählen',
+      interaction: GermanTaskInteraction.typedText,
+      acceptedAnswers: <String>['zählst'],
+    ),
+    GermanTask(
+      id: 'g2-verb-person-write-fetch',
+      competencyId: GermanCompetencyId.verbInflection,
+      recommendedFromGrade: GradeLevel.second,
+      instruction: 'Setze das Verb in der Gegenwart ein. Schreibe nur die Verbform.',
+      prompt: 'Ben ___ einen Ball. · Grundform: holen',
+      interaction: GermanTaskInteraction.typedText,
+      acceptedAnswers: <String>['holt'],
+    ),
+    GermanTask(
+      id: 'g2-verb-person-write-wave',
+      competencyId: GermanCompetencyId.verbInflection,
+      recommendedFromGrade: GradeLevel.second,
+      instruction: 'Setze das Verb in der Gegenwart ein. Schreibe nur die Verbform.',
+      prompt: 'Ich ___ am Fenster. · Grundform: winken',
+      interaction: GermanTaskInteraction.typedText,
+      acceptedAnswers: <String>['winke'],
+    ),
+    GermanTask(
+      id: 'g2-verb-person-write-plan',
+      competencyId: GermanCompetencyId.verbInflection,
+      recommendedFromGrade: GradeLevel.second,
+      instruction: 'Setze das Verb in der Gegenwart ein. Schreibe nur die Verbform.',
+      prompt: 'Ihr ___ einen Ausflug. · Grundform: planen',
+      interaction: GermanTaskInteraction.typedText,
+      acceptedAnswers: <String>['plant'],
+    ),
+    GermanTask(
+      id: 'g2-verb-person-write-bark',
+      competencyId: GermanCompetencyId.verbInflection,
+      recommendedFromGrade: GradeLevel.second,
+      instruction: 'Setze das Verb in der Gegenwart ein. Schreibe nur die Verbform.',
+      prompt: 'Der Hund ___ laut. · Grundform: bellen',
+      interaction: GermanTaskInteraction.typedText,
+      acceptedAnswers: <String>['bellt'],
+    ),
+  ];
+}

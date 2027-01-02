@@ -27,7 +27,7 @@ void main() {
     }
   });
 
-  test('targeted practice surfaces productive morphology builders', () {
+  test('targeted morphology practice prioritizes productive writing or builders', () {
     final cases = <(GradeLevel, GermanCompetencyId)>[
       (GradeLevel.first, GermanCompetencyId.syllableSegmentation),
       (GradeLevel.second, GermanCompetencyId.verbInflection),
@@ -41,6 +41,11 @@ void main() {
         competencyId: entry.$2,
         history: const <GermanSessionResult>[],
       );
+      if(entry.$2==GermanCompetencyId.verbInflection){
+        expect(round,hasLength(6));
+        expect(round.every((task)=>task.interaction==GermanTaskInteraction.typedText),isTrue);
+        continue;
+      }
       expect(
         round.any(
           (task) => task.interaction == GermanTaskInteraction.wordBuilder,

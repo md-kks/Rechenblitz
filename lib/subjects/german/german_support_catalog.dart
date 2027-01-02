@@ -1,4 +1,5 @@
 import 'german_competency.dart';
+import 'german_verb_person_evidence.dart';
 import 'german_plural_umlaut_evidence.dart';
 import 'german_final_consonant_evidence.dart';
 import 'german_compound_error.dart';
@@ -828,6 +829,8 @@ class GermanSupportCatalog {
     GermanWritingWorkbookError? writingWorkbookError,
     GermanRuleChoiceError? ruleChoiceError,
   }) {
+    final personHint=GermanVerbPersonEvidence.hint(task,second:false,person:mistakeKind==GermanMistakeKind.verbPersonEnding,capitalization:mistakeKind==GermanMistakeKind.capitalization);
+    if(personHint!=null)return personHint;
     final pluralHint=GermanPluralUmlautEvidence.hint(task,second:false,umlaut:mistakeKind==GermanMistakeKind.pluralUmlaut,capitalization:mistakeKind==GermanMistakeKind.capitalization);
     if(pluralHint!=null)return pluralHint;
     final choiceGuidance = GermanListeningChoiceWorkbook.guidance(listeningChoiceError);
@@ -985,6 +988,8 @@ class GermanSupportCatalog {
     GermanWritingWorkbookError? writingWorkbookError,
     GermanRuleChoiceError? ruleChoiceError,
   }) {
+    final personHint=GermanVerbPersonEvidence.hint(task,second:true,person:mistakeKind==GermanMistakeKind.verbPersonEnding,capitalization:mistakeKind==GermanMistakeKind.capitalization);
+    if(personHint!=null)return personHint;
     final pluralHint=GermanPluralUmlautEvidence.hint(task,second:true,umlaut:mistakeKind==GermanMistakeKind.pluralUmlaut,capitalization:mistakeKind==GermanMistakeKind.capitalization);
     if(pluralHint!=null)return pluralHint;
     final choiceGuidance = GermanListeningChoiceWorkbook.guidance(listeningChoiceError);
