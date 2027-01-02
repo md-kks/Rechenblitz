@@ -1,4 +1,5 @@
 import 'german_competency.dart';
+import 'german_verb_person_evidence.dart';
 import 'german_plural_umlaut_evidence.dart';
 import 'german_final_consonant_evidence.dart';
 import 'german_competency_catalog.dart';
@@ -85,6 +86,26 @@ class GermanLearningInsightAnalyzer {
                   : pattern.listeningMainIdea ? GermanListeningMainIdeaEvidence.isFullMarking(task)
                   : GermanListeningDetailEvidence.isFullMarking(task)) &&
                 GermanMistakeFocus.isFreshFor(pattern,task));
+        if (pattern.verbPersonEnding) {
+          final hasFresh=GermanTaskCatalog.forCompetency(entry.competencyId).any((task)=>
+              GermanVerbPersonEvidence.isIndependent(task) && GermanMistakeFocus.isFreshFor(pattern,task));
+          insights.add(GermanLearningInsight(
+            competencyId:entry.competencyId,
+            state:pattern.needsGuidedPractice ? GermanLearningInsightState.needsPractice : GermanLearningInsightState.transferCheck,
+            title:pattern.needsGuidedPractice ? 'Braucht noch Übung · ${pattern.label}' : 'Anwendung wird geprüft · ${pattern.label}',
+            explanation:pattern.needsGuidedPractice
+                ? 'Bei unterschiedlichen Verben wurde eine Verbform gewählt, die nicht zur handelnden Person passte. Wortblitz übt diese Zuordnung gezielt.'
+                : 'Eine passende Übung gelang beim ersten Versuch. Nun prüft Wortblitz die selbst geschriebene Verbform ohne Wortbausteine.',
+            nextStep:!hasFresh
+                ? 'Vorhandene Verben weiter üben. Für neue Bestätigungsbelege fehlen noch nicht im Verlauf bearbeitete Verben.'
+                : pattern.needsGuidedPractice
+                  ? 'Als Nächstes: eine passende Verbform auswählen oder aus Stamm und Endung bilden.'
+                  : 'Als Nächstes: die passende Gegenwartsform eines neuen Verbs ohne Bausteine selbst schreiben.',
+            adultSupport:'Unterstützung: ${pattern.tip} Dabei geht es um Verben mit gleichbleibendem Wortstamm.',
+            trend:trend,trendText:trendText,
+          ));
+          continue;
+        }
         if (pattern.pluralUmlaut) {
           final hasFresh=GermanTaskCatalog.forCompetency(entry.competencyId).any((task)=>
               GermanPluralUmlautEvidence.isIndependent(task) && GermanMistakeFocus.isFreshFor(pattern,task));

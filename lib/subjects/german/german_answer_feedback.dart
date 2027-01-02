@@ -1,4 +1,5 @@
 import 'german_competency.dart';
+import 'german_verb_person_evidence.dart';
 import 'german_plural_umlaut_evidence.dart';
 import 'german_final_consonant_evidence.dart';
 import 'german_mistake_kind.dart';
@@ -143,6 +144,9 @@ class GermanAnswerFeedback {
         return 'Alle Satzbausteine sind da. Prüfe noch einmal ihre '
             'Reihenfolge.';
       case GermanTaskInteraction.wordBuilder:
+        if(GermanVerbPersonEvidence.wrongPersonForm(task,answer)){
+          return 'Diese Verbform passt noch nicht zu der Person im Satz.';
+        }
         if(GermanPluralUmlautEvidence.omittedUmlaut(task,answer)){
           return 'Die Mehrzahlform braucht noch einen veränderten Selbstlaut. Prüfe den Wortstamm.';
         }
@@ -165,6 +169,8 @@ class GermanAnswerFeedback {
         return 'Noch nicht. Sprich das Wort langsam und prüfe die '
             'Bausteine von links nach rechts.';
       case GermanTaskInteraction.typedText:
+        final verb=GermanVerbPersonEvidence.feedback(task,answer);
+        if(verb!=null)return verb;
         final plural=GermanPluralUmlautEvidence.feedback(task,answer);
         if(plural!=null)return plural;
         break;
@@ -230,6 +236,7 @@ class GermanAnswerFeedback {
     if (task.acceptedAnswers.isEmpty) return null;
     switch (task.interaction) {
       case GermanTaskInteraction.singleChoice:
+        if(GermanVerbPersonEvidence.wrongPersonForm(task,answer))return GermanMistakeKind.verbPersonEnding;
         final ruleError = GermanRuleChoiceWorkbook.classify(task, answer);
         if (ruleError == GermanRuleChoiceError.inferenceConflict ||
             ruleError == GermanRuleChoiceError.inferenceUnsupported) {
@@ -291,6 +298,7 @@ class GermanAnswerFeedback {
         }
         return GermanMistakeKind.wordOrder;
       case GermanTaskInteraction.wordBuilder:
+        if(GermanVerbPersonEvidence.wrongPersonForm(task,answer))return GermanMistakeKind.verbPersonEnding;
         if(GermanPluralUmlautEvidence.omittedUmlaut(task,answer))return GermanMistakeKind.pluralUmlaut;
         if (task.spellingBlankBase != null) {
           return task.accepts(answer) ? null : GermanMistakeKind.spelling;
@@ -299,6 +307,12 @@ class GermanAnswerFeedback {
             ? GermanMistakeKind.directSpeechPunctuation
             : GermanMistakeKind.wordBuilding;
       case GermanTaskInteraction.typedText:
+        if(GermanVerbPersonEvidence.isIndependent(task)){
+          if(task.accepts(answer))return null;
+          if(GermanVerbPersonEvidence.wrongPersonForm(task,answer))return GermanMistakeKind.verbPersonEnding;
+          if(answer.trim().toLowerCase()==task.acceptedAnswers.single.toLowerCase())return GermanMistakeKind.capitalization;
+          return GermanMistakeKind.wordBuilding;
+        }
         if(GermanPluralUmlautEvidence.isIndependent(task)){
           if(task.accepts(answer))return null;
           if(GermanPluralUmlautEvidence.omittedUmlaut(task,answer))return GermanMistakeKind.pluralUmlaut;
