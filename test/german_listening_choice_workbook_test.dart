@@ -35,9 +35,9 @@ Future<void> tap(WidgetTester tester, Finder target) async {
 }
 Finder option(String text) => find.widgetWithText(FilledButton, text);
 void main() {
-  test('all 58 source choices preserve canonical answers and classify actual distractors', () {
+  test('all 59 source choices preserve canonical answers and classify actual distractors', () {
     final tasks=GermanTaskCatalog.tasks.where(GermanListeningChoiceWorkbook.appliesTo).toList();
-    expect(tasks,hasLength(58));
+    expect(tasks,hasLength(59));
     for(final exercise in tasks){
       expect(GermanListeningOrderWorkbook.requiresPlayback(exercise),isTrue);
       expect(exercise.acceptedAnswers.length,1);

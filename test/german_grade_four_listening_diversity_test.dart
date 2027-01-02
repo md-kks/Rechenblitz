@@ -50,7 +50,7 @@ void main() {
     });
   });
 
-  test('both grade-four listening skills now have twelve strongest tasks', () {
+  test('grade-four listening skills have twelve argument and thirteen main-idea strongest tasks', () {
     for (final competency in <GermanCompetencyId>[
       GermanCompetencyId.listeningMainIdeas,
       GermanCompetencyId.discussionReasoning,
@@ -64,7 +64,7 @@ void main() {
       final strongest = current.where(
         (task) => GermanTaskEvidencePriority.rank(task) == bestRank,
       );
-      expect(strongest, hasLength(12), reason: competency.name);
+      expect(strongest, hasLength(competency==GermanCompetencyId.listeningMainIdeas?13:12), reason: competency.name);
       expect(
         strongest.every(
           (task) =>

@@ -6,6 +6,7 @@ import 'german_session.dart';
 import 'german_task_catalog.dart';
 import 'german_revision_evidence_goal.dart';
 import 'german_listening_detail_evidence.dart';
+import 'german_listening_main_idea_evidence.dart';
 
 enum GermanLearningTrend {
   improving,
@@ -75,16 +76,17 @@ class GermanLearningInsightAnalyzer {
             !GermanTaskCatalog.forCompetency(entry.competencyId).any((task)=>
                 GermanRevisionEvidence.isProductive(pattern.revisionGoal,task) &&
                 GermanMistakeFocus.isFreshFor(pattern,task));
-        final noFreshListeningMarking=pattern.listeningDetail &&
+        final noFreshListeningMarking=pattern.scopedListening &&
             !GermanTaskCatalog.forCompetency(entry.competencyId).any((task)=>
-                GermanListeningDetailEvidence.isFullMarking(task) &&
+                (pattern.listeningMainIdea ? GermanListeningMainIdeaEvidence.isFullMarking(task)
+                  : GermanListeningDetailEvidence.isFullMarking(task)) &&
                 GermanMistakeFocus.isFreshFor(pattern,task));
         if (pattern.needsGuidedPractice) {
           insights.add(
             GermanLearningInsight(
               competencyId: entry.competencyId,
               state: GermanLearningInsightState.needsPractice,
-              title: (pattern.revisionGoal!=null || pattern.listeningDetail) ? 'Braucht noch Übung · ${pattern.label}' : 'Braucht noch Übung · $label',
+              title: (pattern.revisionGoal!=null || pattern.scopedListening) ? 'Braucht noch Übung · ${pattern.label}' : 'Braucht noch Übung · $label',
               explanation: pattern.precisionRevision
                   ? 'Bei unterschiedlichen Aufgaben zur genaueren Wortwahl gab es Fehlversuche. Wortblitz übt diesen Lernschritt gezielt.'
                   : pattern.repetitionRevision
@@ -93,7 +95,9 @@ class GermanLearningInsightAnalyzer {
                           ? 'Bei unterschiedlichen Aufgaben zur verständlichen Zeitfolge gab es Fehlversuche. Wortblitz übt diesen Lernschritt gezielt.'
                           : pattern.listeningDetail
                               ? 'Bei unterschiedlichen Hörfragen gab es Fehlversuche. Wortblitz übt gezielt das Zuordnen der gehörten Angaben zur Frage.'
-                              : 'Bei mehreren unterschiedlichen Aufgaben zeigte sich dieselbe Stolperstelle. Wortblitz übt diesen Lernschritt deshalb gezielt und mit frischen Aufgaben.',
+                              : pattern.listeningMainIdea
+                                  ? 'Bei unterschiedlichen Hörtexten gab es Fehlversuche zu Hauptaussagen. Wortblitz übt gezielt den Unterschied zwischen Hauptgedanke und Einzelheit.'
+                                  : 'Bei mehreren unterschiedlichen Aufgaben zeigte sich dieselbe Stolperstelle. Wortblitz übt diesen Lernschritt deshalb gezielt und mit frischen Aufgaben.',
               nextStep: pattern.precisionRevision
                   ? 'Als Nächstes: eine passende Wahl- oder Schreibübung zur genaueren Formulierung.'
                   : pattern.repetitionRevision
@@ -106,7 +110,11 @@ class GermanLearningInsightAnalyzer {
                               ? (noFreshListeningMarking
                                   ? 'Als Nächstes: vorhandene Hörtexte weiter üben; neue Bestätigungsbelege brauchen noch nicht im Verlauf bearbeitete Texte.'
                                   : 'Als Nächstes: eine Hörfrage zu einer einzelnen Angabe. Der Hörtext darf wiederholt werden.')
-                              : 'Als Nächstes: eine passende, stärker geführte Übung und danach eine neue selbstständige Aufgabe.',
+                              : pattern.listeningMainIdea
+                                  ? (noFreshListeningMarking
+                                      ? 'Als Nächstes: vorhandene Hörtexte weiter üben; neue Bestätigungsbelege brauchen noch nicht im Verlauf bearbeitete Texte.'
+                                      : 'Als Nächstes: die wichtigste Aussage einer kurzen Hörnachricht auswählen. Wiederholtes Anhören bleibt erlaubt.')
+                                  : 'Als Nächstes: eine passende, stärker geführte Übung und danach eine neue selbstständige Aufgabe.',
               trend: trend,
               trendText: trendText,
               adultSupport: 'Unterstützung: ${pattern.tip}',
@@ -117,14 +125,18 @@ class GermanLearningInsightAnalyzer {
             GermanLearningInsight(
               competencyId: entry.competencyId,
               state: GermanLearningInsightState.transferCheck,
-              title: (pattern.revisionGoal!=null || pattern.listeningDetail) ? 'Anwendung wird geprüft · ${pattern.label}' : 'Transfer wird geprüft · $label',
+              title: (pattern.revisionGoal!=null || pattern.scopedListening) ? 'Anwendung wird geprüft · ${pattern.label}' : 'Transfer wird geprüft · $label',
               explanation: pattern.revisionGoal!=null
                   ? 'Eine passende Übung gelang selbstständig. Jetzt prüft Wortblitz die schriftliche Anwendung an weiteren Texten.'
                   : pattern.listeningDetail
                       ? (noFreshListeningMarking
                           ? 'Eine passende Hörfrage gelang beim ersten Antwortversuch. Weitere neue Bestätigungsbelege fehlen noch.'
                           : 'Eine passende Hörfrage gelang beim ersten Antwortversuch. Jetzt prüft Wortblitz die Zuordnung mehrerer Angaben in noch nicht im Verlauf bearbeiteten Hörtexten.')
-                      : 'Eine passende Übung gelang bereits selbstständig. Jetzt prüft Wortblitz, ob der Lernschritt auch in einer neuen Aufgabe sicher angewendet wird.',
+                      : pattern.listeningMainIdea
+                          ? (noFreshListeningMarking
+                              ? 'Eine passende Hörfrage gelang beim ersten Antwortversuch. Weitere neue Bestätigungsbelege fehlen noch.'
+                              : 'Eine passende Hörfrage gelang beim ersten Antwortversuch. Jetzt prüft Wortblitz die wichtigsten Gedanken in noch nicht im Verlauf bearbeiteten Hörtexten.')
+                          : 'Eine passende Übung gelang bereits selbstständig. Jetzt prüft Wortblitz, ob der Lernschritt auch in einer neuen Aufgabe sicher angewendet wird.',
               nextStep: pattern.precisionRevision
                   ? 'Als Nächstes: einen neuen Text mit dem vorgegebenen genaueren Wort selbst überarbeiten.'
                   : pattern.repetitionRevision
@@ -137,7 +149,11 @@ class GermanLearningInsightAnalyzer {
                               ? (noFreshListeningMarking
                                   ? 'Als Nächstes: vorhandene Hörtexte weiter üben. Für neue Bestätigungsbelege fehlen noch nicht im Verlauf bearbeitete Hörtexte. Wiederholtes Anhören bleibt erlaubt.'
                                   : 'Als Nächstes: zwei passende Angaben in einem bisher nicht im Verlauf bearbeiteten Hörtext selbst markieren. Wiederholtes Anhören bleibt erlaubt.')
-                              : 'Als Nächstes: eine neue Aufgabe, in der das Gelernte ohne direkte Vorgabe angewendet wird.',
+                              : pattern.listeningMainIdea
+                                  ? (noFreshListeningMarking
+                                      ? 'Als Nächstes: vorhandene Hörtexte weiter üben. Für neue Bestätigungsbelege fehlen noch nicht im Verlauf bearbeitete Hörtexte. Wiederholtes Anhören bleibt erlaubt.'
+                                      : 'Als Nächstes: zwei Hauptaussagen in einem bisher nicht im Verlauf bearbeiteten Hörtext selbst markieren. Wiederholtes Anhören bleibt erlaubt.')
+                                  : 'Als Nächstes: eine neue Aufgabe, in der das Gelernte ohne direkte Vorgabe angewendet wird.',
               trend: trend,
               trendText: trendText,
               adultSupport:
