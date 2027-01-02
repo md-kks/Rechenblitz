@@ -112,6 +112,13 @@ void main() {
     history.add(_session(DateTime(2026, 10, 1, 10), [success(korb)]));
     expect(focus().patterns.single.needsIndependentConfirmation, isTrue);
     history.add(_session(DateTime(2026, 10, 2, 10), [success(rad)]));
+    // Rad has a supplied checking word, so it remains guided evidence.
+    expect(focus().patterns.single.cleanEvidenceCount, 0);
+    final pferd = GermanTaskCatalog.byId('g3-final-consonant-pferd')!;
+    final sieb = GermanTaskCatalog.byId('g3-final-consonant-sieb')!;
+    history.add(_session(DateTime(2026, 10, 2, 12), [success(pferd)]));
+    expect(focus().patterns.single.cleanEvidenceCount, 1);
+    history.add(_session(DateTime(2026, 10, 2, 18), [success(sieb)]));
     expect(focus().isEmpty, isTrue);
   });
 
