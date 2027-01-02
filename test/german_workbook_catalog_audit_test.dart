@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:rechenblitz/subjects/german/german_strong_participle_evidence.dart';
 import 'package:rechenblitz/subjects/german/german_verb_person_evidence.dart';
 import 'package:rechenblitz/subjects/german/german_plural_umlaut_evidence.dart';
 import 'package:rechenblitz/subjects/german/german_choice_presentation.dart';
@@ -51,7 +52,8 @@ String layoutFamily(GermanTask task) {
     case GermanTaskInteraction.listeningChoice:
       return GermanListeningChoiceWorkbook.appliesTo(task) ? 'listeningChoiceWorkbook' : 'listeningChoice';
     case GermanTaskInteraction.typedText:
-      return GermanVerbPersonEvidence.isIndependent(task) ? 'verbPersonWritten' :
+      return GermanStrongParticipleEvidence.isIndependent(task) ? 'strongParticipleWritten' :
+          GermanVerbPersonEvidence.isIndependent(task) ? 'verbPersonWritten' :
           GermanPluralUmlautEvidence.isIndependent(task) ? 'pluralWritten' :
           GermanWritingWorkbook.appliesTo(task) ? 'writingWorkbook' : 'typedText';
     case GermanTaskInteraction.singleChoice:
@@ -70,7 +72,7 @@ String layoutFamily(GermanTask task) {
 void main() {
   test('every catalog row has a well-formed answer and explicit rendering family', () {
     final tasks = GermanTaskCatalog.tasks;
-    expect(tasks, hasLength(892));
+    expect(tasks, hasLength(904));
     expect(tasks.map((task) => task.id).toSet(), hasLength(tasks.length));
     final families = <String, int>{};
     final gradeCounts = <String, int>{};
@@ -107,15 +109,15 @@ void main() {
       }
     }
     expect(gradeCounts, <String, int>{
-      'first': 188, 'second': 230, 'third': 226, 'fourth': 248,
+      'first': 188, 'second': 230, 'third': 226, 'fourth': 260,
     });
     expect(interactions,<String,int>{
       'singleChoice':224,'listeningChoice':59,'wordOrder':120,
-      'typedText':78,'wordBuilder':140,'tokenSelection':271,
+      'typedText':90,'wordBuilder':140,'tokenSelection':271,
     });
     expect(families, <String, int>{
       'editingChoiceWorkbook': 24, 'readingChoiceWorkbook': 46, 'foundationalChoiceWorkbook': 30, 'morphologyChoiceWorkbook': 30, 'grammarChoiceWorkbook': 24, 'ruleChoiceWorkbook': 26, 'lexicalChoiceWorkbook': 44, 'listeningChoiceWorkbook': 59, 'listeningOrderWorkbook': 36, 'sequenceWorkbook': 24, 'sentenceOrderWorkbook': 24, 'alphabeticalWorkbook': 36,
-      'writingWorkbook': 54, 'pluralWritten': 12, 'verbPersonWritten': 12, 'spellingBlank': 19, 'spellingTransform': 11,
+      'writingWorkbook': 54, 'pluralWritten': 12, 'verbPersonWritten': 12, 'strongParticipleWritten': 12, 'spellingBlank': 19, 'spellingTransform': 11,
       'verbGap': 36, 'pluralTransform': 12, 'basicWord': 14, 'compound': 24,
       'inlineGrammar': 23, 'inlinePassage': 47, 'syllable': 12,
       'directSpeech': 12, 'inlineSentence': 12, 'wordFamilies': 36,

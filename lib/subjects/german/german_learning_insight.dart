@@ -1,4 +1,5 @@
 import 'german_competency.dart';
+import 'german_strong_participle_evidence.dart';
 import 'german_verb_person_evidence.dart';
 import 'german_plural_umlaut_evidence.dart';
 import 'german_final_consonant_evidence.dart';
@@ -86,6 +87,26 @@ class GermanLearningInsightAnalyzer {
                   : pattern.listeningMainIdea ? GermanListeningMainIdeaEvidence.isFullMarking(task)
                   : GermanListeningDetailEvidence.isFullMarking(task)) &&
                 GermanMistakeFocus.isFreshFor(pattern,task));
+        if (pattern.strongParticipleEnding) {
+          final hasFresh=GermanTaskCatalog.forCompetency(entry.competencyId).any((task)=>
+              GermanStrongParticipleEvidence.isIndependent(task) && GermanMistakeFocus.isFreshFor(pattern,task));
+          insights.add(GermanLearningInsight(
+            competencyId:entry.competencyId,
+            state:pattern.needsGuidedPractice ? GermanLearningInsightState.needsPractice : GermanLearningInsightState.transferCheck,
+            title:pattern.needsGuidedPractice ? 'Braucht noch Übung · ${pattern.label}' : 'Anwendung wird geprüft · ${pattern.label}',
+            explanation:pattern.needsGuidedPractice
+                ? 'Bei unterschiedlichen unregelmäßigen Verben wurde das Partizip mit t statt mit en beendet, obwohl der übrige Wortteil passte. Wortblitz übt diese Formen gezielt.'
+                : 'Eine passende Übung gelang beim ersten Versuch. Nun prüft Wortblitz das selbst geschriebene Partizip ohne Wortbausteine.',
+            nextStep:!hasFresh
+                ? 'Vorhandene Verben weiter üben. Für neue Bestätigungsbelege fehlen noch nicht im Verlauf bearbeitete Verben.'
+                : pattern.needsGuidedPractice
+                  ? 'Als Nächstes: ein unregelmäßiges Partizip aus Wortbausteinen bilden.'
+                  : 'Als Nächstes: das Partizip eines neuen Verbs ohne Bausteine im vorgegebenen Perfektsatz schreiben.',
+            adultSupport:'Unterstützung: ${pattern.tip} Das Hilfsverb ist vorgegeben; nicht jedes Partizip endet gleich.',
+            trend:trend,trendText:trendText,
+          ));
+          continue;
+        }
         if (pattern.verbPersonEnding) {
           final hasFresh=GermanTaskCatalog.forCompetency(entry.competencyId).any((task)=>
               GermanVerbPersonEvidence.isIndependent(task) && GermanMistakeFocus.isFreshFor(pattern,task));

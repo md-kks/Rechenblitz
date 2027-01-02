@@ -1,4 +1,5 @@
 import 'german_competency.dart';
+import 'german_strong_participle_evidence.dart';
 import 'german_verb_person_evidence.dart';
 import 'german_plural_umlaut_evidence.dart';
 import 'german_final_consonant_evidence.dart';
@@ -144,6 +145,9 @@ class GermanAnswerFeedback {
         return 'Alle Satzbausteine sind da. Prüfe noch einmal ihre '
             'Reihenfolge.';
       case GermanTaskInteraction.wordBuilder:
+        if(GermanStrongParticipleEvidence.wrongEnding(task,answer)){
+          return 'Wortanfang und Stamm passen. Prüfe noch die Endung des Partizips.';
+        }
         if(GermanVerbPersonEvidence.wrongPersonForm(task,answer)){
           return 'Diese Verbform passt noch nicht zu der Person im Satz.';
         }
@@ -169,6 +173,8 @@ class GermanAnswerFeedback {
         return 'Noch nicht. Sprich das Wort langsam und prüfe die '
             'Bausteine von links nach rechts.';
       case GermanTaskInteraction.typedText:
+        final participle=GermanStrongParticipleEvidence.feedback(task,answer);
+        if(participle!=null)return participle;
         final verb=GermanVerbPersonEvidence.feedback(task,answer);
         if(verb!=null)return verb;
         final plural=GermanPluralUmlautEvidence.feedback(task,answer);
@@ -298,6 +304,7 @@ class GermanAnswerFeedback {
         }
         return GermanMistakeKind.wordOrder;
       case GermanTaskInteraction.wordBuilder:
+        if(GermanStrongParticipleEvidence.wrongEnding(task,answer))return GermanMistakeKind.strongParticipleEnding;
         if(GermanVerbPersonEvidence.wrongPersonForm(task,answer))return GermanMistakeKind.verbPersonEnding;
         if(GermanPluralUmlautEvidence.omittedUmlaut(task,answer))return GermanMistakeKind.pluralUmlaut;
         if (task.spellingBlankBase != null) {
@@ -307,6 +314,12 @@ class GermanAnswerFeedback {
             ? GermanMistakeKind.directSpeechPunctuation
             : GermanMistakeKind.wordBuilding;
       case GermanTaskInteraction.typedText:
+        if(GermanStrongParticipleEvidence.isIndependent(task)){
+          if(task.accepts(answer))return null;
+          if(GermanStrongParticipleEvidence.wrongEnding(task,answer))return GermanMistakeKind.strongParticipleEnding;
+          if(answer.trim().toLowerCase()==task.acceptedAnswers.single.toLowerCase())return GermanMistakeKind.capitalization;
+          return GermanMistakeKind.wordBuilding;
+        }
         if(GermanVerbPersonEvidence.isIndependent(task)){
           if(task.accepts(answer))return null;
           if(GermanVerbPersonEvidence.wrongPersonForm(task,answer))return GermanMistakeKind.verbPersonEnding;

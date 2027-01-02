@@ -25,6 +25,7 @@ enum GermanMistakeKind {
   finalConsonant,
   pluralUmlaut,
   verbPersonEnding,
+  strongParticipleEnding,
 }
 
 extension GermanMistakeKindLabels on GermanMistakeKind {
@@ -57,6 +58,7 @@ extension GermanMistakeKindLabels on GermanMistakeKind {
     GermanMistakeKind.finalConsonant => 'letzten Konsonanten durch Verlängern prüfen',
     GermanMistakeKind.pluralUmlaut => 'Umlaut in der Mehrzahl beachten',
     GermanMistakeKind.verbPersonEnding => 'Verbform an die handelnde Person anpassen',
+    GermanMistakeKind.strongParticipleEnding => 'Endung unregelmäßiger Partizipien im Perfekt beachten',
   };
 
   String get tip => switch (this) {
@@ -104,6 +106,8 @@ extension GermanMistakeKindLabels on GermanMistakeKind {
       'Ändere nur das verlangte Problem: Wiederholung, Wortwahl oder Reihenfolge.',
     GermanMistakeKind.readingInferenceEvidence =>
       'Finde mehrere Hinweise im Text und prüfe, ob sie gemeinsam deine Vermutung stützen.',
+    GermanMistakeKind.strongParticipleEnding =>
+      'Sprich den vollständigen Perfektsatz und prüfe die Endung des Partizips.',
     GermanMistakeKind.verbPersonEnding =>
       'Finde die Person im Satz und sprich die zu ihr passende Verbform.',
     GermanMistakeKind.pluralUmlaut =>
