@@ -41,7 +41,8 @@ void main() {
         competencyId: entry.$2,
         history: const <GermanSessionResult>[],
       );
-      if(entry.$2==GermanCompetencyId.verbInflection){
+      if(entry.$2==GermanCompetencyId.verbInflection ||
+          (entry.$1==GradeLevel.fourth && entry.$2==GermanCompetencyId.verbTenses)){
         expect(round,hasLength(6));
         expect(round.every((task)=>task.interaction==GermanTaskInteraction.typedText),isTrue);
         continue;

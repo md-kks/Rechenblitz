@@ -49,8 +49,8 @@ void main(){
     expect(all,hasLength(18));
     final ids=all.map((t)=>t.id).toSet();
     final originals=GermanTaskCatalog.tasks.where((t)=>!ids.contains(t.id)).toList();
-    expect(originals,hasLength(874));
-    final beforeV40=originals.where((t)=>!t.id.startsWith('g2-verb-person-write-')&&!t.id.startsWith('g2-plural-write-')&&!t.id.startsWith('g3-final-consonant-')&&!t.id.startsWith('g4-revision-repeat-')&&!t.id.startsWith('g4-revision-time-') && !const ['g4-listen-mainidea-food-donation','g4-listen-main-mark-paper'].contains(t.id));
+    expect(originals,hasLength(886));
+    final beforeV40=originals.where((t)=>!t.id.startsWith('g4-strong-participle-write-')&&!t.id.startsWith('g2-verb-person-write-')&&!t.id.startsWith('g2-plural-write-')&&!t.id.startsWith('g3-final-consonant-')&&!t.id.startsWith('g4-revision-repeat-')&&!t.id.startsWith('g4-revision-time-') && !const ['g4-listen-mainidea-food-donation','g4-listen-main-mark-paper'].contains(t.id));
     expect(beforeV40,hasLength(832));
     expect(all.map((t)=>t.prompt).toSet(),hasLength(18));
     expect(all.map((t)=>t.prompt).toSet().intersection(originals.map((t)=>t.prompt).toSet()),isEmpty);

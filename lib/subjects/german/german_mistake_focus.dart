@@ -14,6 +14,7 @@ import 'german_listening_chronology_evidence.dart';
 import 'german_final_consonant_evidence.dart';
 import 'german_plural_umlaut_evidence.dart';
 import 'german_verb_person_evidence.dart';
+import 'german_strong_participle_evidence.dart';
 
 class GermanMistakeFocusPattern {
   const GermanMistakeFocusPattern({
@@ -53,7 +54,8 @@ class GermanMistakeFocusPattern {
   bool get finalConsonant => GermanMistakeFocus.isFinalConsonantFocus(kind,competencyId);
   bool get pluralUmlaut => GermanMistakeFocus.isPluralUmlautFocus(kind,competencyId);
   bool get verbPersonEnding => GermanMistakeFocus.isVerbPersonFocus(kind,competencyId);
-  bool get requiresUnseenSourceConfirmation => sequenceRevision || scopedListening || finalConsonant || pluralUmlaut || verbPersonEnding;
+  bool get strongParticipleEnding => GermanMistakeFocus.isStrongParticipleFocus(kind,competencyId);
+  bool get requiresUnseenSourceConfirmation => sequenceRevision || scopedListening || finalConsonant || pluralUmlaut || verbPersonEnding || strongParticipleEnding;
   String get label => precisionRevision ? 'genauere Wortwahl anwenden'
       : repetitionRevision ? 'Wiederholungen mit passenden Fürwörtern vermeiden'
       : sequenceRevision ? 'Zeitfolge im Text verständlich ausdrücken'
@@ -107,14 +109,18 @@ class GermanMistakeFocus {
       kind==GermanMistakeKind.pluralUmlaut && competency==GermanCompetencyId.singularPlural;
   static bool isVerbPersonFocus(GermanMistakeKind kind,GermanCompetencyId competency) =>
       kind==GermanMistakeKind.verbPersonEnding && competency==GermanCompetencyId.verbInflection;
+  static bool isStrongParticipleFocus(GermanMistakeKind kind,GermanCompetencyId competency) =>
+      kind==GermanMistakeKind.strongParticipleEnding && competency==GermanCompetencyId.verbTenses;
   static bool isStructuredApplicationFocus(GermanMistakeKind kind, GermanCompetencyId competency,
       {GermanRevisionEvidenceGoal? revisionGoal}) =>
       isProductiveConnectionFocus(kind,competency) || isWrittenSequenceFocus(kind,competency) || isScopedListeningFocus(kind,competency) ||
-      isFinalConsonantFocus(kind,competency) || isPluralUmlautFocus(kind,competency) || isVerbPersonFocus(kind,competency) ||
+      isFinalConsonantFocus(kind,competency) || isPluralUmlautFocus(kind,competency) || isVerbPersonFocus(kind,competency) || isStrongParticipleFocus(kind,competency) ||
       (revisionGoal!=null && kind==GermanMistakeKind.textRevision && competency==GermanCompetencyId.textRevision);
 
   static bool _structuredApplies(GermanCompetencyId competency,GermanTask task,{GermanRevisionEvidenceGoal? revisionGoal}) =>
-      competency == GermanCompetencyId.verbInflection
+      competency == GermanCompetencyId.verbTenses
+          ? GermanStrongParticipleEvidence.appliesTo(task)
+          : competency == GermanCompetencyId.verbInflection
           ? GermanVerbPersonEvidence.appliesTo(task)
           : competency == GermanCompetencyId.singularPlural
           ? GermanPluralUmlautEvidence.appliesTo(task)
@@ -132,7 +138,9 @@ class GermanMistakeFocus {
               ? GermanRevisionEvidence.appliesTo(revisionGoal,task)
               : GermanSentenceConnectionEvidence.appliesTo(task);
   static bool _structuredGuided(GermanCompetencyId competency,GermanTask task,{GermanRevisionEvidenceGoal? revisionGoal}) =>
-      competency == GermanCompetencyId.verbInflection
+      competency == GermanCompetencyId.verbTenses
+          ? GermanStrongParticipleEvidence.isGuided(task)
+          : competency == GermanCompetencyId.verbInflection
           ? GermanVerbPersonEvidence.isGuided(task)
           : competency == GermanCompetencyId.singularPlural
           ? GermanPluralUmlautEvidence.isGuided(task)
@@ -150,7 +158,9 @@ class GermanMistakeFocus {
               ? GermanRevisionEvidence.isGuided(revisionGoal,task)
               : GermanSentenceConnectionEvidence.isGuided(task);
   static bool _structuredIndependent(GermanCompetencyId competency,GermanTask task,{GermanRevisionEvidenceGoal? revisionGoal}) =>
-      competency == GermanCompetencyId.verbInflection
+      competency == GermanCompetencyId.verbTenses
+          ? GermanStrongParticipleEvidence.isIndependent(task)
+          : competency == GermanCompetencyId.verbInflection
           ? GermanVerbPersonEvidence.isIndependent(task)
           : competency == GermanCompetencyId.singularPlural
           ? GermanPluralUmlautEvidence.isIndependent(task)
@@ -168,7 +178,9 @@ class GermanMistakeFocus {
               ? GermanRevisionEvidence.isProductive(revisionGoal,task)
               : GermanSentenceConnectionEvidence.isProductive(task);
   static String _structuredKey(GermanCompetencyId competency,GermanTask task,{GermanRevisionEvidenceGoal? revisionGoal}) =>
-      competency == GermanCompetencyId.verbInflection
+      competency == GermanCompetencyId.verbTenses
+          ? GermanStrongParticipleEvidence.key(task)
+          : competency == GermanCompetencyId.verbInflection
           ? GermanVerbPersonEvidence.key(task)
           : competency == GermanCompetencyId.singularPlural
           ? GermanPluralUmlautEvidence.key(task)
@@ -418,7 +430,8 @@ class GermanMistakeFocus {
         GermanMistakeKind.readingDetailEvidence ||
         GermanMistakeKind.finalConsonant ||
         GermanMistakeKind.pluralUmlaut ||
-        GermanMistakeKind.verbPersonEnding => const <GermanCompetencyId>{},
+        GermanMistakeKind.verbPersonEnding ||
+        GermanMistakeKind.strongParticipleEnding => const <GermanCompetencyId>{},
         GermanMistakeKind.wordRecognition => <GermanCompetencyId>{
           GermanCompetencyId.wordRecognition,
         },
@@ -608,7 +621,8 @@ class GermanMistakeFocusAnalyzer {
           GermanMistakeFocus.isScopedListeningFocus(entry.key.kind,entry.key.competency) ||
           GermanMistakeFocus.isFinalConsonantFocus(entry.key.kind,entry.key.competency) ||
           GermanMistakeFocus.isPluralUmlautFocus(entry.key.kind,entry.key.competency) ||
-          GermanMistakeFocus.isVerbPersonFocus(entry.key.kind,entry.key.competency);
+          GermanMistakeFocus.isVerbPersonFocus(entry.key.kind,entry.key.competency) ||
+          GermanMistakeFocus.isStrongParticipleFocus(entry.key.kind,entry.key.competency);
       if (strictUnseen) {
         // Use the entire available history, not merely the 21-day error
         // window. Any recorded earlier exposure to this source disqualifies
@@ -624,7 +638,9 @@ class GermanMistakeFocusAnalyzer {
                   ? GermanFinalConsonantEvidence.isRecordedSource(task)
                   : GermanMistakeFocus.isPluralUmlautFocus(entry.key.kind,entry.key.competency)
                     ? GermanPluralUmlautEvidence.isRecordedSource(task)
-                    : GermanMistakeFocus._structuredApplies(entry.key.competency,task,revisionGoal:entry.key.revisionGoal)))continue;
+                    : GermanMistakeFocus.isStrongParticipleFocus(entry.key.kind,entry.key.competency)
+                      ? GermanStrongParticipleEvidence.isRecordedSource(task)
+                      : GermanMistakeFocus._structuredApplies(entry.key.competency,task,revisionGoal:entry.key.revisionGoal)))continue;
             recordedExposureTaskIds.add(result.taskId);
             final source=sourceKey(task);
             final previous=earliestRecordedSource[source];

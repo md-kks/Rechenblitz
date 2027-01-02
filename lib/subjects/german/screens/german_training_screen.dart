@@ -10,6 +10,7 @@ import '../german_choice_presentation.dart';
 import '../german_competency.dart';
 import '../german_plural_umlaut_evidence.dart';
 import '../german_verb_person_evidence.dart';
+import '../german_strong_participle_evidence.dart';
 import '../german_coded_sequence_presentation.dart';
 import '../german_compound_error.dart';
 import '../german_basic_word_workbook.dart';
@@ -2660,7 +2661,8 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
       // that constrained region; the editable field still has a spoken label.
       ExcludeSemantics(
         child: Text(
-          GermanVerbPersonEvidence.isIndependent(_task) ? 'Deine Verbform' :
+          GermanStrongParticipleEvidence.isIndependent(_task) ? 'Dein Partizip' :
+              GermanVerbPersonEvidence.isIndependent(_task) ? 'Deine Verbform' :
               GermanPluralUmlautEvidence.isIndependent(_task) ? 'Deine Mehrzahl' : 'Deine Antwort',
           key: const ValueKey('german-workbook-writing-label'),
           style: Theme.of(context).textTheme.titleMedium,
@@ -2670,16 +2672,17 @@ class _GermanTrainingScreenState extends State<GermanTrainingScreen>
       ),
       const SizedBox(height: 4),
       Semantics(
-        label: GermanVerbPersonEvidence.isIndependent(_task) ? 'Deine Verbform' :
+        label: GermanStrongParticipleEvidence.isIndependent(_task) ? 'Dein Partizip' :
+              GermanVerbPersonEvidence.isIndependent(_task) ? 'Deine Verbform' :
               GermanPluralUmlautEvidence.isIndependent(_task) ? 'Deine Mehrzahl' : 'Deine Antwort',
         child: TextField(
           controller: _answerController,
           // The child's complete writing stays visible and expands the page.
-          minLines: (GermanPluralUmlautEvidence.isIndependent(_task) || GermanVerbPersonEvidence.isIndependent(_task)) ? 1 : 2,
+          minLines: (GermanPluralUmlautEvidence.isIndependent(_task) || GermanVerbPersonEvidence.isIndependent(_task) || GermanStrongParticipleEvidence.isIndependent(_task)) ? 1 : 2,
           maxLines: null,
-          autocorrect: !GermanPluralUmlautEvidence.isIndependent(_task) && !GermanVerbPersonEvidence.isIndependent(_task),
-          enableSuggestions: !GermanPluralUmlautEvidence.isIndependent(_task) && !GermanVerbPersonEvidence.isIndependent(_task),
-          textCapitalization: (GermanPluralUmlautEvidence.isIndependent(_task) || GermanVerbPersonEvidence.isIndependent(_task))
+          autocorrect: !GermanPluralUmlautEvidence.isIndependent(_task) && !GermanVerbPersonEvidence.isIndependent(_task) && !GermanStrongParticipleEvidence.isIndependent(_task),
+          enableSuggestions: !GermanPluralUmlautEvidence.isIndependent(_task) && !GermanVerbPersonEvidence.isIndependent(_task) && !GermanStrongParticipleEvidence.isIndependent(_task),
+          textCapitalization: (GermanPluralUmlautEvidence.isIndependent(_task) || GermanVerbPersonEvidence.isIndependent(_task) || GermanStrongParticipleEvidence.isIndependent(_task))
               ? TextCapitalization.none : TextCapitalization.sentences,
           key: const ValueKey('german-workbook-writing-line'),
           style: Theme.of(context).textTheme.titleLarge?.copyWith(height: 1.5),
