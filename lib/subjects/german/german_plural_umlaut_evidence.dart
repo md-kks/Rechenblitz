@@ -22,6 +22,9 @@ class GermanPluralUmlautEvidence {
     'g2-plural-write-hut':'hut','g2-plural-write-nuss':'nuss',
     'g2-plural-write-topf':'topf','g2-plural-write-frosch':'frosch',
     'g2-plural-write-kuh':'kuh','g2-plural-write-sohn':'sohn',
+    'g2-plural-write-wolf':'wolf','g2-plural-write-knopf':'knopf',
+    'g2-plural-write-ast':'ast','g2-plural-write-rock':'rock',
+    'g2-plural-write-nacht':'nacht','g2-plural-write-wand':'wand',
   };
   static bool isGuided(GermanTask task)=>
       task.competencyId==GermanCompetencyId.singularPlural &&
