@@ -1,3 +1,5 @@
+import '../models/story_equation_given.dart';
+import '../widgets/workbook_story_equation.dart';
 import '../widgets/workbook_story_multi.dart';
 import '../models/story_multi_given.dart';
 import '../widgets/workbook_story_facts.dart';
@@ -460,7 +462,7 @@ class _StructuredTrainingScreenState extends State<StructuredTrainingScreen>
     await _persistSession();
   }
 
-  Future<void> _answer(int answer, {int? clockHour, int? clockMinute,String? lengthRelation,int? lengthNumber,List<int>? doubleHalfGroups,bool? familyOperationCorrect,int? familyNumber,Set<int>? storyFacts}) async {
+  Future<void> _answer(int answer, {int? clockHour, int? clockMinute,String? lengthRelation,int? lengthNumber,List<int>? doubleHalfGroups,bool? familyOperationCorrect,int? familyNumber,Set<int>? storyFacts,int? storyLeft,int? storyRight,String? storyOperation}) async {
     if (locked || finishing || !_checkpointsComplete) return;
     final response = responseTimer.elapsed();
     final diagnosedPattern = answer == current.answer
@@ -526,6 +528,7 @@ class _StructuredTrainingScreenState extends State<StructuredTrainingScreen>
                     observedDoubleHalfGroups:doubleHalfGroups,
                     observedFamilyOperationCorrect:familyOperationCorrect,observedFamilyNumber:familyNumber,
                     observedStoryFacts:storyFacts,
+                    observedStoryLeft:storyLeft,observedStoryRight:storyRight,observedStoryOperation:storyOperation,storyChoices:current.choices,
                     clockChoices: current.hasClock ? current.choices : null,
                   ) ?? 'Probier es noch einmal.'
                 : 'Probier es noch einmal.';
@@ -779,6 +782,10 @@ class _StructuredTrainingScreenState extends State<StructuredTrainingScreen>
                     if (!(_checkpointsComplete&&useTouchInput&&(_touchInteraction?.kind==TouchInteractionKind.equalGroupsBuilder||_touchInteraction?.kind==TouchInteractionKind.divisionGroupsBuilder))) ...[
                       SizedBox(height:visualGap),WorkbookDoubleHalf(given:pair,showFields:_checkpointsComplete),
                     ],
+                  if(StoryEquationGiven.fromTaskKey(current.key) case final equation?)
+                    if(!(_checkpointsComplete&&useTouchInput&&_touchInteraction?.kind==TouchInteractionKind.storyEquationBuilder)) ...[
+                      SizedBox(height:visualGap),WorkbookStoryEquation(key:const ValueKey('workbook-given-story-equation'),given:equation),
+                    ],
                   if(StoryMultiGiven.fromTaskKey(current.key) case final multi?) ...[
                     SizedBox(height:visualGap),WorkbookStoryMulti(key:const ValueKey('workbook-given-story-multi'),given:multi),
                   ],
@@ -857,7 +864,7 @@ class _StructuredTrainingScreenState extends State<StructuredTrainingScreen>
                   taskKey: current.key,
                   expected: current.answer,
                   moneyGivensVisible: MoneyGiven.fromTaskKey(current.key) != null,
-                  tenBridgeGivenVisible:StoryMultiGiven.fromTaskKey(current.key)!=null||StoryIrrelevantGiven.fromTaskKey(current.key)!=null||StoryReverseGiven.fromTaskKey(current.key)!=null||StoryDifferenceGiven.fromTaskKey(current.key)!=null,
+                  tenBridgeGivenVisible:StoryEquationGiven.fromTaskKey(current.key)!=null||StoryMultiGiven.fromTaskKey(current.key)!=null||StoryIrrelevantGiven.fromTaskKey(current.key)!=null||StoryReverseGiven.fromTaskKey(current.key)!=null||StoryDifferenceGiven.fromTaskKey(current.key)!=null,
                   onStepAttempt: (step, correct) =>
                       widget.controller.recordGuidedStepAttempt(
                         mode: widget.mode,
@@ -916,6 +923,7 @@ class _StructuredTrainingScreenState extends State<StructuredTrainingScreen>
                   ),
                   onLengthConversionAnswer:(answer,relation,number)=>_answer(answer,lengthRelation:relation,lengthNumber:number),
                   onDoubleHalfAnswer:(answer,groups)=>_answer(answer,doubleHalfGroups:groups),
+                  onStoryEquationAnswer:(answer,left,right,operation)=>_answer(answer,storyLeft:left,storyRight:right,storyOperation:operation),
                   onStoryFactsAnswer:(answer,selected)=>_answer(answer,storyFacts:selected),
                   onFactFamilyAnswer:(answer,operationCorrect,number)=>_answer(answer,familyOperationCorrect:operationCorrect,familyNumber:number),
                 ),

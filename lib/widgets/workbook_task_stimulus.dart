@@ -1,3 +1,5 @@
+import '../models/story_equation_given.dart';
+import 'workbook_story_equation.dart';
 import '../models/story_multi_given.dart';
 import 'workbook_story_multi.dart';
 import '../models/length_conversion_given.dart';
@@ -109,6 +111,8 @@ class WorkbookTaskStimulus {
     if(relevant!=null&&activeTouch!=TouchInteractionKind.storyRelevantFacts)return WorkbookStoryFacts(key:const ValueKey('workbook-given-story-facts'),given:relevant);
     final multi=StoryMultiGiven.fromTaskKey(taskKey);
     if(multi!=null)return WorkbookStoryMulti(key:const ValueKey('workbook-given-story-multi'),given:multi);
+    final equation=StoryEquationGiven.fromTaskKey(taskKey);
+    if(equation!=null&&activeTouch!=TouchInteractionKind.storyEquationBuilder)return WorkbookStoryEquation(key:const ValueKey('workbook-given-story-equation'),given:equation);
     if (retainedFieldsOnly) return null;
     final cuboid=VolumeCuboidGiven.fromTaskKey(taskKey);
     if(cuboid!=null&&activeTouch!=TouchInteractionKind.volumeLayerBuilder){

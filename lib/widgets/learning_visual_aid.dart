@@ -1,3 +1,5 @@
+import '../models/story_equation_given.dart';
+import 'workbook_story_equation.dart';
 import '../models/story_multi_given.dart';
 import 'workbook_story_multi.dart';
 import '../models/length_conversion_given.dart';
@@ -110,7 +112,8 @@ class LearningVisualAid extends StatelessWidget {
         methodKey: methodKey,
       );
     }
-    if (StoryMultiGiven.fromTaskKey(taskKey)!=null ||
+    if (StoryEquationGiven.fromTaskKey(taskKey)!=null ||
+        StoryMultiGiven.fromTaskKey(taskKey)!=null ||
         StoryIrrelevantGiven.fromTaskKey(taskKey)!=null ||
         StoryReverseGiven.fromTaskKey(taskKey)!=null ||
         StoryDifferenceGiven.fromTaskKey(taskKey)!=null ||
@@ -292,7 +295,13 @@ class LearningVisualAid extends StatelessWidget {
     final reverse=StoryReverseGiven.fromTaskKey(taskKey);
     final relevant=StoryIrrelevantGiven.fromTaskKey(taskKey);
     final multi=StoryMultiGiven.fromTaskKey(taskKey);
-    final extendedChild = multi!=null
+    final equation=StoryEquationGiven.fromTaskKey(taskKey);
+    final extendedChild = equation!=null
+        ? Column(key:const ValueKey('help-story-equation-open'),crossAxisAlignment:CrossAxisAlignment.stretch,children:[
+            const _AidLabel(title:'Rechnung aus dem Text',text:'Lies die Frage und ordne beide Angaben ihrer Bedeutung nach.'),
+            const SizedBox(height:8),WorkbookStoryEquation(given:equation,showGivens:!tenBridgeGivenVisible,showHelp:true),
+          ])
+        : multi!=null
         ? Column(key:const ValueKey('help-story-multi'),crossAxisAlignment:CrossAxisAlignment.stretch,children:[
             const _AidLabel(title:'Zwei Rechenschritte',text:'Finde zuerst die Zwischenmenge. Rechne danach mit deinem eigenen Zwischenwert weiter.'),
             const SizedBox(height:8),WorkbookStoryMulti(given:multi,showGivens:!tenBridgeGivenVisible,showHelp:true),

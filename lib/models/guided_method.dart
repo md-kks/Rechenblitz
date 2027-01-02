@@ -3638,7 +3638,7 @@ class GuidedMethodFactory {
       };
       if (correct.isEmpty) return null;
       final choices = switch (operation) {
-        '+' => <String>[correct, '$a − $b', '$a × $b', '$b + $a'],
+        '+' => <String>[correct, '$a − $b', '$a × $b', '$a + ${b+1}'],
         '-' => <String>[correct, '$a + $b', '$b − $a', '$a × $b'],
         'x' => <String>[correct, '$a + $b', '$a − $b', '$b ÷ $a'],
         'divide' => <String>[correct, '$a − $b', '$a + $b', '$b ÷ $a'],

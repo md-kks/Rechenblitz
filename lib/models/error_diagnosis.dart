@@ -1,3 +1,4 @@
+import 'story_equation_given.dart';
 import 'story_multi_given.dart';
 import 'length_conversion_given.dart';
 import 'strategy_anchor_given.dart';
@@ -420,6 +421,7 @@ class ErrorClassifier {
     bool? observedFamilyOperationCorrect,
     int? observedFamilyNumber,
     Set<int>? observedStoryFacts,
+    int? observedStoryLeft,int? observedStoryRight,String? observedStoryOperation,List<String>? storyChoices,
     int? observedEstimationA,
     int? observedEstimationB,
     int? observedEstimationChoice,
@@ -432,6 +434,8 @@ class ErrorClassifier {
   }) {
     if (actual == expected) return null;
     final parts = taskKey.split(':');
+    final equation=StoryEquationGiven.fromTaskKey(taskKey);
+    if(equation!=null&&mode==TrainingMode.wordProblems)return equation.answerHint(left:observedStoryLeft,right:observedStoryRight,chosenOperation:observedStoryOperation,choice:storyChoices!=null&&actual>=0&&actual<storyChoices.length?storyChoices[actual]:null);
     final multi=StoryMultiGiven.fromTaskKey(taskKey);
     if(multi!=null&&mode==TrainingMode.wordProblems)return multi.answerHint(actual);
     final relevant=StoryIrrelevantGiven.fromTaskKey(taskKey);

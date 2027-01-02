@@ -1,3 +1,5 @@
+import '../models/story_equation_given.dart';
+import 'workbook_story_equation.dart';
 import '../models/story_irrelevant_given.dart';
 import 'workbook_story_facts.dart';
 import '../models/story_reverse_given.dart';
@@ -76,6 +78,7 @@ class TouchAnswerInteraction extends StatefulWidget {
     this.onDoubleHalfAnswer,
     this.onFactFamilyAnswer,
     this.onStoryFactsAnswer,
+    this.onStoryEquationAnswer,
     this.onEstimationAnswer,
     this.onLengthConversionAnswer,
     this.onClockAnswer,
@@ -97,6 +100,7 @@ class TouchAnswerInteraction extends StatefulWidget {
   final void Function(int answer,List<int> groups)? onDoubleHalfAnswer;
   final void Function(int answer,bool operationCorrect,int enteredNumber)? onFactFamilyAnswer;
   final void Function(int answer,Set<int> selected)? onStoryFactsAnswer;
+  final void Function(int answer,int left,int right,String operation)? onStoryEquationAnswer;
   final void Function(int answer,int? roundedA,int? roundedB,int selectedChoice)? onEstimationAnswer;
   final void Function(int answer,String? observedRelation,int observedNumber)? onLengthConversionAnswer;
   final void Function(int answer, int hour, int minute)? onClockAnswer;
@@ -692,6 +696,7 @@ class _TouchAnswerInteractionState extends State<TouchAnswerInteraction> {
     if (values.length < 2) return const SizedBox.shrink();
     final expected = widget.plan.expectedAnswer ?? 0;
     final operation = widget.plan.dataOperation ?? '';
+    final story=StoryEquationGiven.fromTaskKey(widget.plan.taskKey);
     final selectedOperation = selectedStoryEquationOperation == null
         ? null
         : widget.plan.dataLabels[selectedStoryEquationOperation!];
@@ -718,24 +723,16 @@ class _TouchAnswerInteractionState extends State<TouchAnswerInteraction> {
                 final selected = left
                     ? selectedStoryEquationLeft == index
                     : selectedStoryEquationRight == index;
-                return ChoiceChip(
-                  key: ValueKey(
-                    left
-                        ? 'touch-story-equation-left-$index'
-                        : 'touch-story-equation-right-$index',
-                  ),
-                  selected: selected,
-                  label: Text('${values[index]}'),
-                  onSelected: widget.locked
-                      ? null
-                      : (_) => setState(() {
-                            if (left) {
-                              selectedStoryEquationLeft = index;
-                            } else {
-                              selectedStoryEquationRight = index;
-                            }
-                          }),
-                );
+                final key=ValueKey(left?'touch-story-equation-left-$index':'touch-story-equation-right-$index');
+                void choose()=>setState(() {
+                  if(left)selectedStoryEquationLeft=index;else selectedStoryEquationRight=index;
+                });
+                if(story!=null)return Semantics(selected:selected,child:OutlinedButton(key:key,
+                  style:OutlinedButton.styleFrom(minimumSize:const Size(48,48),
+                    backgroundColor:selected?Theme.of(context).colorScheme.secondaryContainer:null),
+                  onPressed:widget.locked?null:choose,child:Text('${index==0?'A':'B'}: ${values[index]}',textAlign:TextAlign.center)));
+                return ChoiceChip(key:key,selected:selected,label:Text('${values[index]}'),
+                  onSelected:widget.locked?null:(_)=>choose());
               }),
             ),
           ],
@@ -744,6 +741,7 @@ class _TouchAnswerInteractionState extends State<TouchAnswerInteraction> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        if(story!=null)WorkbookStoryEquation(key:const ValueKey('touch-story-equation-givens'),given:story),
         Wrap(
           key: const ValueKey('touch-story-equation-builder'),
           alignment: WrapAlignment.center,
@@ -807,9 +805,10 @@ class _TouchAnswerInteractionState extends State<TouchAnswerInteraction> {
                   final correct = distinctInputs &&
                       selectedOperation == operation &&
                       orderCorrect;
-                  widget.onAnswer(
-                    correct ? expected : _wrongAnswer(expected, expected),
-                  );
+                  final answer=correct?expected:_wrongAnswer(expected,expected);
+                  final callback=widget.onStoryEquationAnswer;
+                  if(story!=null&&callback!=null)callback(answer,left,right,selectedOperation!);
+                  else widget.onAnswer(answer);
                 },
           icon: const Icon(Icons.check_rounded),
           label: const Text('Rechnung prüfen'),
