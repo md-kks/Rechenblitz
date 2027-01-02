@@ -46,8 +46,8 @@ void main(){
   test('only exactly observed missing umlaut is specific evidence',(){
     final all=GermanTaskCatalog.tasks.where(GermanPluralUmlautEvidence.appliesTo);
     expect(all.where(GermanPluralUmlautEvidence.isGuided),hasLength(9));
-    expect(all.where(GermanPluralUmlautEvidence.isIndependent),hasLength(6));
-    expect(all.where(GermanPluralUmlautEvidence.isIndependent).map(GermanPluralUmlautEvidence.key).toSet(),hasLength(6));
+    expect(all.where(GermanPluralUmlautEvidence.isIndependent),hasLength(12));
+    expect(all.where(GermanPluralUmlautEvidence.isIndependent).map(GermanPluralUmlautEvidence.key).toSet(),hasLength(12));
     final hut=task('g2-plural-write-hut'),ball=task('g2-plural-balls-build');
     expect(GermanAnswerFeedback.kindForIncorrect(hut,'Hute'),GermanMistakeKind.pluralUmlaut);
     expect(GermanAnswerFeedback.kindForIncorrect(hut,'Hüten'),GermanMistakeKind.wordBuilding);
@@ -64,6 +64,27 @@ void main(){
       expect(exercise.prompt,isNot(contains(exercise.acceptedAnswers.single)));
     }
   });
+  test('two full fresh written plural rounds preserve strongest-evidence requirement',(){
+    final at=DateTime(2027,1,1,9);
+    final first=GermanPracticePlanner.buildCompetencyRound(
+      gradeLevel:GradeLevel.second,competencyId:GermanCompetencyId.singularPlural,
+      history:const <GermanSessionResult>[],taskCount:6,now:at);
+    expect(first,hasLength(6));
+    expect(first.every(GermanPluralUmlautEvidence.isIndependent),isTrue);
+    final finished=GermanSessionResult(gradeLevel:GradeLevel.second,
+      startedAt:at,finishedAt:at.add(const Duration(minutes:5)),taskResults:[
+        for(final exercise in first) GermanTaskResult(taskId:exercise.id,
+          competencyId:exercise.competencyId,correctFirstTry:true,
+          incorrectAttempts:0,responseMs:1000),
+      ]);
+    final second=GermanPracticePlanner.buildCompetencyRound(
+      gradeLevel:GradeLevel.second,competencyId:GermanCompetencyId.singularPlural,
+      history:[finished],taskCount:6,now:at.add(const Duration(minutes:6)));
+    expect(second,hasLength(6));
+    expect(second.every(GermanPluralUmlautEvidence.isIndependent),isTrue);
+    expect([...first,...second].map(GermanPluralUmlautEvidence.key).toSet(),hasLength(12));
+  });
+
   test('actual recurrence guides builders then two first-recorded independent written forms',(){
     final at=DateTime(2027,1,1,9),latest=at.add(const Duration(days:1));
     final now=latest.add(const Duration(days:5));

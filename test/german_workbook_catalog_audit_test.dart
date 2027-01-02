@@ -68,7 +68,7 @@ String layoutFamily(GermanTask task) {
 void main() {
   test('every catalog row has a well-formed answer and explicit rendering family', () {
     final tasks = GermanTaskCatalog.tasks;
-    expect(tasks, hasLength(874));
+    expect(tasks, hasLength(880));
     expect(tasks.map((task) => task.id).toSet(), hasLength(tasks.length));
     final families = <String, int>{};
     final gradeCounts = <String, int>{};
@@ -105,15 +105,15 @@ void main() {
       }
     }
     expect(gradeCounts, <String, int>{
-      'first': 188, 'second': 212, 'third': 226, 'fourth': 248,
+      'first': 188, 'second': 218, 'third': 226, 'fourth': 248,
     });
     expect(interactions,<String,int>{
       'singleChoice':224,'listeningChoice':59,'wordOrder':120,
-      'typedText':60,'wordBuilder':140,'tokenSelection':271,
+      'typedText':66,'wordBuilder':140,'tokenSelection':271,
     });
     expect(families, <String, int>{
       'editingChoiceWorkbook': 24, 'readingChoiceWorkbook': 46, 'foundationalChoiceWorkbook': 30, 'morphologyChoiceWorkbook': 30, 'grammarChoiceWorkbook': 24, 'ruleChoiceWorkbook': 26, 'lexicalChoiceWorkbook': 44, 'listeningChoiceWorkbook': 59, 'listeningOrderWorkbook': 36, 'sequenceWorkbook': 24, 'sentenceOrderWorkbook': 24, 'alphabeticalWorkbook': 36,
-      'writingWorkbook': 54, 'pluralWritten': 6, 'spellingBlank': 19, 'spellingTransform': 11,
+      'writingWorkbook': 54, 'pluralWritten': 12, 'spellingBlank': 19, 'spellingTransform': 11,
       'verbGap': 36, 'pluralTransform': 12, 'basicWord': 14, 'compound': 24,
       'inlineGrammar': 23, 'inlinePassage': 47, 'syllable': 12,
       'directSpeech': 12, 'inlineSentence': 12, 'wordFamilies': 36,
