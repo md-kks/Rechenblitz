@@ -1,3 +1,5 @@
+import '../models/story_interpret_given.dart';
+import 'workbook_story_interpret.dart';
 import '../models/story_equation_given.dart';
 import 'workbook_story_equation.dart';
 import '../models/story_multi_given.dart';
@@ -112,7 +114,8 @@ class LearningVisualAid extends StatelessWidget {
         methodKey: methodKey,
       );
     }
-    if (StoryEquationGiven.fromTaskKey(taskKey)!=null ||
+    if (StoryInterpretGiven.fromTaskKey(taskKey)!=null ||
+        StoryEquationGiven.fromTaskKey(taskKey)!=null ||
         StoryMultiGiven.fromTaskKey(taskKey)!=null ||
         StoryIrrelevantGiven.fromTaskKey(taskKey)!=null ||
         StoryReverseGiven.fromTaskKey(taskKey)!=null ||
@@ -296,7 +299,13 @@ class LearningVisualAid extends StatelessWidget {
     final relevant=StoryIrrelevantGiven.fromTaskKey(taskKey);
     final multi=StoryMultiGiven.fromTaskKey(taskKey);
     final equation=StoryEquationGiven.fromTaskKey(taskKey);
-    final extendedChild = equation!=null
+    final interpretation=StoryInterpretGiven.fromTaskKey(taskKey);
+    final extendedChild = interpretation!=null
+        ? Column(key:const ValueKey('help-story-interpret-open'),crossAxisAlignment:CrossAxisAlignment.stretch,children:[
+            const _AidLabel(title:'Ergebnis verstehen',text:'Die Rechnung ist bereits gelöst. Prüfe, was die Zahl bedeutet und welche Dinge sie zählt.'),
+            const SizedBox(height:8),WorkbookStoryInterpret(given:interpretation,showGivens:!tenBridgeGivenVisible,showHelp:true),
+          ])
+        : equation!=null
         ? Column(key:const ValueKey('help-story-equation-open'),crossAxisAlignment:CrossAxisAlignment.stretch,children:[
             const _AidLabel(title:'Rechnung aus dem Text',text:'Lies die Frage und ordne beide Angaben ihrer Bedeutung nach.'),
             const SizedBox(height:8),WorkbookStoryEquation(given:equation,showGivens:!tenBridgeGivenVisible,showHelp:true),

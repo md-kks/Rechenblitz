@@ -1,3 +1,5 @@
+import '../models/story_interpret_given.dart';
+import '../widgets/workbook_story_interpret.dart';
 import '../models/story_equation_given.dart';
 import '../widgets/workbook_story_equation.dart';
 import '../widgets/workbook_story_multi.dart';
@@ -247,7 +249,7 @@ class _RemediationScreenState extends State<RemediationScreen> {
       evidenceWeight:attempt.evidenceWeight));
   }
 
-  Future<void> _answer(int answer, {int? clockHour, int? clockMinute, int? partSize, int? markedCount,int? measureChoice,int? measureMarkedCount,int? relativePercent,Set<int>? diceIndexes,bool? diceNone,Set<int>? bodyIndexes,bool? bodyNone,int? strategyJump,int? volumeLayers,int? volumeNumber,List<int>? doubleHalfGroups,bool? familyOperationCorrect,int? familyNumber,Set<int>? storyFacts,int? storyLeft,int? storyRight,String? storyOperation,String? lengthRelation,int? lengthNumber,int? estimationA,int? estimationB,int? estimationChoice}) async {
+  Future<void> _answer(int answer, {int? clockHour, int? clockMinute, int? partSize, int? markedCount,int? measureChoice,int? measureMarkedCount,int? relativePercent,Set<int>? diceIndexes,bool? diceNone,Set<int>? bodyIndexes,bool? bodyNone,int? strategyJump,int? volumeLayers,int? volumeNumber,List<int>? doubleHalfGroups,bool? familyOperationCorrect,int? familyNumber,Set<int>? storyFacts,int? storyLeft,int? storyRight,String? storyOperation,String? storyMeaning,String? storyUnit,String? lengthRelation,int? lengthNumber,int? estimationA,int? estimationB,int? estimationChoice}) async {
     if (locked || submitting || finishing) return;
     final answeredIndex = index;
     final answeredTask = current;
@@ -306,6 +308,7 @@ class _RemediationScreenState extends State<RemediationScreen> {
                     observedFamilyOperationCorrect:familyOperationCorrect,observedFamilyNumber:familyNumber,
                     observedStoryFacts:storyFacts,
                     observedStoryLeft:storyLeft,observedStoryRight:storyRight,observedStoryOperation:storyOperation,storyChoices:current.choices,
+                    observedStoryMeaning:storyMeaning,observedStoryUnit:storyUnit,
                 relativeFrequencyChoices:answeredTask.choices,
                 probabilityBagChoices:answeredTask.choices,
                  probabilityExperimentChoices:answeredTask.choices,
@@ -491,7 +494,7 @@ class _RemediationScreenState extends State<RemediationScreen> {
                 expected: current.answer,
                 methodKey: _guide.methodKey,
                 moneyGivensVisible: stimulus is WorkbookMoneyGivens,
-                tenBridgeGivenVisible:stimulus is WorkbookTenBridge||stimulus is WorkbookDirectHundred||stimulus is WorkbookBasicGroups||stimulus is WorkbookStoryDifference||stimulus is WorkbookStoryReverse||stimulus is WorkbookStoryFacts||stimulus is WorkbookStoryMulti||stimulus is WorkbookStoryEquation||(useTouchInput&&(_touchInteraction?.kind==TouchInteractionKind.storyDifferenceGap||(_touchInteraction?.kind==TouchInteractionKind.storyEquationBuilder&&StoryEquationGiven.fromTaskKey(current.sourceTaskKey)!=null)||(_touchInteraction?.kind==TouchInteractionKind.storyRelevantFacts&&StoryIrrelevantGiven.fromTaskKey(current.sourceTaskKey)!=null)||(_touchInteraction?.kind==TouchInteractionKind.inverseFamilyMachine&&current.sourceTaskKey.startsWith('story:transfer:reverse:')))),
+                tenBridgeGivenVisible:stimulus is WorkbookTenBridge||stimulus is WorkbookDirectHundred||stimulus is WorkbookBasicGroups||stimulus is WorkbookStoryDifference||stimulus is WorkbookStoryReverse||stimulus is WorkbookStoryFacts||stimulus is WorkbookStoryMulti||stimulus is WorkbookStoryEquation||stimulus is WorkbookStoryInterpret||(useTouchInput&&(_touchInteraction?.kind==TouchInteractionKind.storyDifferenceGap||(_touchInteraction?.kind==TouchInteractionKind.storyInterpretationBuilder&&StoryInterpretGiven.fromTaskKey(current.sourceTaskKey)!=null)||(_touchInteraction?.kind==TouchInteractionKind.storyEquationBuilder&&StoryEquationGiven.fromTaskKey(current.sourceTaskKey)!=null)||(_touchInteraction?.kind==TouchInteractionKind.storyRelevantFacts&&StoryIrrelevantGiven.fromTaskKey(current.sourceTaskKey)!=null)||(_touchInteraction?.kind==TouchInteractionKind.inverseFamilyMachine&&current.sourceTaskKey.startsWith('story:transfer:reverse:')))),
                 estimationGivensVisible:EstimationGiven.forRoundingTask(current.sourceTaskKey)!=null &&
                   (stimulus is WorkbookEstimationSheet||(useTouchInput&&_touchInteraction?.kind==TouchInteractionKind.estimationRounding)),
                 experimentGivensVisible:ExperimentComparisonGiven.fromTaskKey(current.sourceTaskKey)!=null &&
@@ -553,6 +556,7 @@ class _RemediationScreenState extends State<RemediationScreen> {
                   onStrategyJumpAnswer:(answer,jump)=>_answer(answer,strategyJump:jump),
                   onVolumeAnswer:(answer,layers,number)=>_answer(answer,volumeLayers:layers,volumeNumber:number),
                   onDoubleHalfAnswer:(answer,groups)=>_answer(answer,doubleHalfGroups:groups),
+                  onStoryInterpretationAnswer:(answer,meaning,unit)=>_answer(answer,storyMeaning:meaning,storyUnit:unit),
                   onStoryEquationAnswer:(answer,left,right,operation)=>_answer(answer,storyLeft:left,storyRight:right,storyOperation:operation),
                   onStoryFactsAnswer:(answer,selected)=>_answer(answer,storyFacts:selected),
                   onFactFamilyAnswer:(answer,operationCorrect,number)=>_answer(answer,familyOperationCorrect:operationCorrect,familyNumber:number),

@@ -1,3 +1,4 @@
+import 'story_interpret_given.dart';
 import 'story_multi_given.dart';
 import 'length_conversion_given.dart';
 import 'dart:math';
@@ -3452,6 +3453,13 @@ class GuidedMethodFactory {
   }
 
   static GuidedMethodGuide _wordProblem(String key) {
+    final interpretation=StoryInterpretGiven.fromTaskKey(key);
+    if(interpretation!=null)return GuidedMethodGuide(methodKey:'wordProblem:meaning',methodLabel:'Ergebnis verstehen',nudge:'Die Rechnung ist schon gelöst. Die Ergebniszahl braucht noch ihre Bedeutung und Einheit.',steps:[
+      const GuidedMethodStep(title:'Veränderung erkennen',instruction:'Vergleiche die Anfangsmenge und die Veränderung mit der gegebenen Rechnung.'),
+      if(_wordProblemEvidenceStep(key) case final step?)step,
+      const GuidedMethodStep(title:'Antwort prüfen',instruction:'Prüfe, welche Dinge gezählt werden und was die Ergebniszahl in der Geschichte bedeutet.'),
+    ]);
+
     final multi=StoryMultiGiven.fromTaskKey(key);
     if(multi!=null)return GuidedMethodGuide(methodKey:'wordProblem:meaning',methodLabel:'Schrittweise Sachaufgabe',nudge:'In der Geschichte passieren zwei Dinge. Bestimme zuerst die Zwischenmenge.',steps:[
       GuidedMethodStep(title:'Erste Menge',instruction:multi.boxes?'Berechne die Inhalte aller ${multi.a} Schachteln selbst.':'Ergänze die ${multi.a} Bücher um die neu einsortierten ${multi.b}.'),

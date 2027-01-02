@@ -1,3 +1,5 @@
+import '../models/story_interpret_given.dart';
+import 'workbook_story_interpret.dart';
 import '../models/story_equation_given.dart';
 import 'workbook_story_equation.dart';
 import '../models/story_irrelevant_given.dart';
@@ -79,6 +81,7 @@ class TouchAnswerInteraction extends StatefulWidget {
     this.onFactFamilyAnswer,
     this.onStoryFactsAnswer,
     this.onStoryEquationAnswer,
+    this.onStoryInterpretationAnswer,
     this.onEstimationAnswer,
     this.onLengthConversionAnswer,
     this.onClockAnswer,
@@ -101,6 +104,7 @@ class TouchAnswerInteraction extends StatefulWidget {
   final void Function(int answer,bool operationCorrect,int enteredNumber)? onFactFamilyAnswer;
   final void Function(int answer,Set<int> selected)? onStoryFactsAnswer;
   final void Function(int answer,int left,int right,String operation)? onStoryEquationAnswer;
+  final void Function(int answer,String meaning,String unit)? onStoryInterpretationAnswer;
   final void Function(int answer,int? roundedA,int? roundedB,int selectedChoice)? onEstimationAnswer;
   final void Function(int answer,String? observedRelation,int observedNumber)? onLengthConversionAnswer;
   final void Function(int answer, int hour, int minute)? onClockAnswer;
@@ -823,6 +827,7 @@ class _TouchAnswerInteractionState extends State<TouchAnswerInteraction> {
       return const SizedBox.shrink();
     }
     final result = widget.plan.dataValues[2];
+    final interpretation=StoryInterpretGiven.fromTaskKey(widget.plan.taskKey);
     final expected = widget.plan.expectedAnswer ?? 0;
     final correctMeaning = widget.plan.correctSelectionIndexes[0];
     final correctUnit = widget.plan.correctSelectionIndexes[1];
@@ -832,7 +837,8 @@ class _TouchAnswerInteractionState extends State<TouchAnswerInteraction> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Container(
+        if(interpretation!=null)WorkbookStoryInterpret(key:const ValueKey('touch-story-interpretation-result'),given:interpretation)
+        else Container(
           key: const ValueKey('touch-story-interpretation-result'),
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
           decoration: BoxDecoration(
@@ -860,22 +866,15 @@ class _TouchAnswerInteractionState extends State<TouchAnswerInteraction> {
           style: TextStyle(fontWeight: FontWeight.w800),
         ),
         const SizedBox(height: 8),
-        Wrap(
-          key: const ValueKey('touch-story-interpretation-meanings'),
-          alignment: WrapAlignment.center,
-          spacing: 8,
-          runSpacing: 8,
-          children: List<Widget>.generate(widget.plan.dataLabels.length, (index) {
-            return ChoiceChip(
-              key: ValueKey('touch-story-interpretation-meaning-$index'),
-              selected: selectedStoryInterpretationMeaning == index,
-              label: Text(widget.plan.dataLabels[index]),
-              onSelected: widget.locked
-                  ? null
-                  : (_) => setState(() => selectedStoryInterpretationMeaning = index),
-            );
-          }),
-        ),
+        Column(key:const ValueKey('touch-story-interpretation-meanings'),crossAxisAlignment:CrossAxisAlignment.stretch,children:[
+          for(var index=0;index<widget.plan.dataLabels.length;index++)
+            Padding(padding:const EdgeInsets.only(bottom:4),child:Semantics(selected:selectedStoryInterpretationMeaning==index,
+              child:OutlinedButton(key:ValueKey('touch-story-interpretation-meaning-$index'),
+                style:OutlinedButton.styleFrom(minimumSize:const Size(48,48),
+                  backgroundColor:selectedStoryInterpretationMeaning==index?Theme.of(context).colorScheme.secondaryContainer:null),
+                onPressed:widget.locked?null:()=>setState(()=>selectedStoryInterpretationMeaning=index),
+                child:Text(widget.plan.dataLabels[index],textAlign:TextAlign.center,softWrap:true)))),
+        ]),
         const SizedBox(height: 14),
         const Text(
           'Wozu gehört die Zahl?',
@@ -889,14 +888,10 @@ class _TouchAnswerInteractionState extends State<TouchAnswerInteraction> {
           spacing: 8,
           runSpacing: 8,
           children: List<Widget>.generate(widget.plan.selectionLabels.length, (index) {
-            return ChoiceChip(
-              key: ValueKey('touch-story-interpretation-unit-$index'),
-              selected: selectedStoryInterpretationUnit == index,
-              label: Text(widget.plan.selectionLabels[index]),
-              onSelected: widget.locked
-                  ? null
-                  : (_) => setState(() => selectedStoryInterpretationUnit = index),
-            );
+            return Semantics(selected:selectedStoryInterpretationUnit==index,child:OutlinedButton(
+              key:ValueKey('touch-story-interpretation-unit-$index'),
+              style:OutlinedButton.styleFrom(minimumSize:const Size(48,48),backgroundColor:selectedStoryInterpretationUnit==index?Theme.of(context).colorScheme.secondaryContainer:null),
+              onPressed:widget.locked?null:()=>setState(()=>selectedStoryInterpretationUnit=index),child:Text(widget.plan.selectionLabels[index],textAlign:TextAlign.center)));
           }),
         ),
         if (ready) ...[
@@ -916,7 +911,10 @@ class _TouchAnswerInteractionState extends State<TouchAnswerInteraction> {
               : () {
                   final correct = selectedStoryInterpretationMeaning == correctMeaning &&
                       selectedStoryInterpretationUnit == correctUnit;
-                  widget.onAnswer(correct ? expected : _wrongAnswer(expected, expected));
+                  final answer=correct?expected:_wrongAnswer(expected,expected);
+                  final callback=widget.onStoryInterpretationAnswer;
+                  if(interpretation!=null&&callback!=null)callback(answer,widget.plan.dataLabels[selectedStoryInterpretationMeaning!],widget.plan.selectionLabels[selectedStoryInterpretationUnit!]);
+                  else widget.onAnswer(answer);
                 },
           icon: const Icon(Icons.check_rounded),
           label: const Text('Deutung prüfen'),

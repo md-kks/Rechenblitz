@@ -1,3 +1,5 @@
+import '../models/story_interpret_given.dart';
+import '../widgets/workbook_story_interpret.dart';
 import '../models/story_equation_given.dart';
 import '../widgets/workbook_story_equation.dart';
 import '../widgets/workbook_story_multi.dart';
@@ -462,7 +464,7 @@ class _StructuredTrainingScreenState extends State<StructuredTrainingScreen>
     await _persistSession();
   }
 
-  Future<void> _answer(int answer, {int? clockHour, int? clockMinute,String? lengthRelation,int? lengthNumber,List<int>? doubleHalfGroups,bool? familyOperationCorrect,int? familyNumber,Set<int>? storyFacts,int? storyLeft,int? storyRight,String? storyOperation}) async {
+  Future<void> _answer(int answer, {int? clockHour, int? clockMinute,String? lengthRelation,int? lengthNumber,List<int>? doubleHalfGroups,bool? familyOperationCorrect,int? familyNumber,Set<int>? storyFacts,int? storyLeft,int? storyRight,String? storyOperation,String? storyMeaning,String? storyUnit}) async {
     if (locked || finishing || !_checkpointsComplete) return;
     final response = responseTimer.elapsed();
     final diagnosedPattern = answer == current.answer
@@ -529,6 +531,7 @@ class _StructuredTrainingScreenState extends State<StructuredTrainingScreen>
                     observedFamilyOperationCorrect:familyOperationCorrect,observedFamilyNumber:familyNumber,
                     observedStoryFacts:storyFacts,
                     observedStoryLeft:storyLeft,observedStoryRight:storyRight,observedStoryOperation:storyOperation,storyChoices:current.choices,
+                    observedStoryMeaning:storyMeaning,observedStoryUnit:storyUnit,
                     clockChoices: current.hasClock ? current.choices : null,
                   ) ?? 'Probier es noch einmal.'
                 : 'Probier es noch einmal.';
@@ -782,6 +785,10 @@ class _StructuredTrainingScreenState extends State<StructuredTrainingScreen>
                     if (!(_checkpointsComplete&&useTouchInput&&(_touchInteraction?.kind==TouchInteractionKind.equalGroupsBuilder||_touchInteraction?.kind==TouchInteractionKind.divisionGroupsBuilder))) ...[
                       SizedBox(height:visualGap),WorkbookDoubleHalf(given:pair,showFields:_checkpointsComplete),
                     ],
+                  if(StoryInterpretGiven.fromTaskKey(current.key) case final interpretation?)
+                    if(!(_checkpointsComplete&&useTouchInput&&_touchInteraction?.kind==TouchInteractionKind.storyInterpretationBuilder)) ...[
+                      SizedBox(height:visualGap),WorkbookStoryInterpret(key:const ValueKey('workbook-given-story-interpret'),given:interpretation),
+                    ],
                   if(StoryEquationGiven.fromTaskKey(current.key) case final equation?)
                     if(!(_checkpointsComplete&&useTouchInput&&_touchInteraction?.kind==TouchInteractionKind.storyEquationBuilder)) ...[
                       SizedBox(height:visualGap),WorkbookStoryEquation(key:const ValueKey('workbook-given-story-equation'),given:equation),
@@ -864,7 +871,7 @@ class _StructuredTrainingScreenState extends State<StructuredTrainingScreen>
                   taskKey: current.key,
                   expected: current.answer,
                   moneyGivensVisible: MoneyGiven.fromTaskKey(current.key) != null,
-                  tenBridgeGivenVisible:StoryEquationGiven.fromTaskKey(current.key)!=null||StoryMultiGiven.fromTaskKey(current.key)!=null||StoryIrrelevantGiven.fromTaskKey(current.key)!=null||StoryReverseGiven.fromTaskKey(current.key)!=null||StoryDifferenceGiven.fromTaskKey(current.key)!=null,
+                  tenBridgeGivenVisible:StoryInterpretGiven.fromTaskKey(current.key)!=null||StoryEquationGiven.fromTaskKey(current.key)!=null||StoryMultiGiven.fromTaskKey(current.key)!=null||StoryIrrelevantGiven.fromTaskKey(current.key)!=null||StoryReverseGiven.fromTaskKey(current.key)!=null||StoryDifferenceGiven.fromTaskKey(current.key)!=null,
                   onStepAttempt: (step, correct) =>
                       widget.controller.recordGuidedStepAttempt(
                         mode: widget.mode,
@@ -923,6 +930,7 @@ class _StructuredTrainingScreenState extends State<StructuredTrainingScreen>
                   ),
                   onLengthConversionAnswer:(answer,relation,number)=>_answer(answer,lengthRelation:relation,lengthNumber:number),
                   onDoubleHalfAnswer:(answer,groups)=>_answer(answer,doubleHalfGroups:groups),
+                  onStoryInterpretationAnswer:(answer,meaning,unit)=>_answer(answer,storyMeaning:meaning,storyUnit:unit),
                   onStoryEquationAnswer:(answer,left,right,operation)=>_answer(answer,storyLeft:left,storyRight:right,storyOperation:operation),
                   onStoryFactsAnswer:(answer,selected)=>_answer(answer,storyFacts:selected),
                   onFactFamilyAnswer:(answer,operationCorrect,number)=>_answer(answer,familyOperationCorrect:operationCorrect,familyNumber:number),
